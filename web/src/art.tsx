@@ -16,7 +16,7 @@ const paths = {
   note: 'M5 3h14v13l-5 5H5zM14 21v-5h5M9 8h6M9 12h4'
 }
 
-export function Duck({ kind = 'site', className = '' }: { kind?: SourceKind; className?: string }) {
+export function Duck({ kind = 'site', className = '', visitor = false }: { kind?: SourceKind; className?: string; visitor?: boolean }) {
   const mallard = kind === 'listing'
   const slides = kind === 'slides' || kind === 'pdf'
   const head = mallard ? '#117763' : slides || kind === 'video' ? '#fffdf2' : kind === 'repo' ? '#536796' : '#ffcb32'
@@ -35,7 +35,12 @@ export function Duck({ kind = 'site', className = '' }: { kind?: SourceKind; cla
     <ellipse cx="36" cy="40" rx="4.2" ry="5.4" fill={mallard || kind === 'repo' ? '#092335' : '#102641'}/>
     <circle cx="37.4" cy="38.2" r="1.45" fill="white"/>
     {!mallard && <ellipse cx="48" cy="51" rx="6.6" ry="3.5" fill="#f38465" opacity=".7"/>}
-    {kind === 'site' && <g>
+    {kind === 'site' && visitor && <g>
+      <path d="M20 25Q28 3 57 9Q69 12 74 29L57 23Q34 20 20 25" fill="#0d877d"/>
+      <path d="M10 25Q48 12 85 28Q77 35 59 30Q39 24 10 30Z" fill="#17635d"/>
+      <path d="M39 65Q59 72 74 58L77 65Q52 80 39 70Z" fill="#e7597b"/>
+    </g>}
+    {kind === 'site' && !visitor && <g>
       <path d="M37 63Q55 69 73 56L77 63Q61 77 34 69Z" fill="#dd4228"/>
       <path d="M72 61q9-8 24-5l-6 4 6 4q-15 4-24 0l10 11-10-2-3-9" fill="#ee5232"/>
       <g transform="rotate(6 47 21)">
@@ -73,7 +78,7 @@ export function Parade() {
   </div>
 }
 
-function Bank({ right = false }: { right?: boolean }) {
+export function Bank({ right = false }: { right?: boolean }) {
   return <svg class={'bank ' + (right ? 'right' : '')} viewBox="0 0 420 315" aria-hidden="true">
     <path d="M-10 305Q37 137 154 91Q86 171 88 316M-12 285Q45 135 2 19Q72 110 49 284M60 289Q89 191 231 162Q151 202 118 299" fill="#3da37a"/>
     <g stroke="#206d54" stroke-width="6" fill="none">
@@ -86,7 +91,7 @@ function Bank({ right = false }: { right?: boolean }) {
     <path d="M-10 318V263Q37 278 48 311Q44 282 34 263Q68 274 85 316Q113 281 153 282L117 320" fill="#0b594d"/>
   </svg>
 }
-function Lily({ right = false }: { right?: boolean }) {
+export function Lily({ right = false }: { right?: boolean }) {
   return <svg class={'lily ' + (right ? 'right' : '')} viewBox="0 0 210 90" aria-hidden="true">
     <ellipse cx="108" cy="68" rx="92" ry="13" fill="#2391af" opacity=".32"/>
     <path d="M23 64C16 42 142 37 166 59Q170 63 166 66L129 64 151 73C91 85 29 76 23 64" fill="#319a67"/>
@@ -100,7 +105,8 @@ function Lily({ right = false }: { right?: boolean }) {
 export function Scenery() {
   return <div class="scenery" aria-hidden="true">
     <svg class="sky" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMin slice">
-      <g fill="#fff" opacity=".78">
+      <circle cx="1060" cy="148" r="70" fill="#ffe69a"/>
+      <g fill="#fff" opacity=".88">
         <path d="M-32 151Q5 111 49 121C48 55 147 26 176 103Q229 88 247 137Q298 130 313 155Q123 165-32 151"/>
         <path d="M1139 216Q1148 191 1200 191Q1205 154 1253 161C1279 85 1393 104 1398 179Q1430 159 1483 197V218Z"/>
         <path d="M899 89q8-15 36-13q26-47 64-4q33-5 43 16Z"/>

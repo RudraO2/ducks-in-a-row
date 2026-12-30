@@ -6,6 +6,23 @@ export type Check = Input | { id: string; sourceId?: string }
 export type Choices = Record<string, number>
 export type Frequency = 'hour' | 'day' | 'off'
 export const mock = new URLSearchParams(location.search).get('mock') === '1'
+const params = new URLSearchParams(location.search)
+export const replay = (import.meta.env.DEV || ['localhost','127.0.0.1','[::1]'].includes(location.hostname))
+  && location.pathname === '/' && params.get('replay') === '1'
+
+export class ServiceError extends Error {
+  constructor(message: string, readonly status: number) { super(message) }
+}
+
+export function sessionKey(value?: string) {
+  try {
+    if (value !== undefined) {
+      if (value) sessionStorage.setItem('produck-key', value)
+      else sessionStorage.removeItem('produck-key')
+    }
+    return sessionStorage.getItem('produck-key') || ''
+  } catch { return '' }
+}
 
 export function safeUrl(value: string) {
   try {
@@ -19,12 +36,13 @@ export function endpoint(route: string, id: string) {
 }
 
 async function request(url: string, body?: unknown, signal?: AbortSignal) {
+  const key = url === '/api/check' || url === '/api/recheck' ? sessionKey() : ''
   const res = await fetch(url, { signal, ...(body ? {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...key && { 'x-produck-key': key } }, body: JSON.stringify(body)
   } : {}) })
   if (!res.ok) {
     const details = await res.json().catch(() => null)
-    throw new Error(details?.error || 'The check service did not respond. Try again in a moment.')
+    throw new ServiceError(details?.error || (res.status === 429 ? 'The check limit has been reached.' : 'The check service did not respond. Try again in a moment.'), res.status)
   }
   return res
 }
@@ -46,6 +64,25 @@ export async function watch(report: Report, every: Frequency): Promise<Report> {
 }
 
 export async function* stream(input: Check, signal: AbortSignal): AsyncGenerator<Progress> {
+  if (replay && !('id' in input) && !input.url && !input.pasted) {
+    const recording = (await import('./mock/run.ndjson?raw')).default
+    const start = performance.now()
+    const speed = params.get('speed') === '1' ? 1 : 4
+    for (const line of recording.trim().split('\n')) {
+      const { at, e } = JSON.parse(line)
+      const delay = at / speed - (performance.now() - start)
+      if (delay > 0) await new Promise<void>(resolve => {
+        const done = () => { clearTimeout(timer); signal.removeEventListener('abort', done); resolve() }
+        const timer = setTimeout(done, delay)
+        signal.addEventListener('abort', done, { once: true })
+      })
+      if (signal.aborted) return
+      // The recording predates the stable public report link.
+      if (e.type === 'done') e.report.id = 'quackathon'
+      yield e
+    }
+    return
+  }
   if (mock) {
     yield* (await import('./mock')).replay(input, signal)
     return
