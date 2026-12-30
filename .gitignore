@@ -6,3 +6,7 @@ node_modules/
 dist/
 .vercel/
 *.log
+src/_*.ts
+web/shots/
+web/node_modules/
+web/dist/

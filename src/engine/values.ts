@@ -1,0 +1,197 @@
+import type { Bound, Value } from '../shared/types.js';
+
+/** Turning written values into comparable ones, and comparing them. No model in here. */
+
+const ZONES: Record<string, string> = {
+  IST: 'Asia/Kolkata', UTC: 'UTC', GMT: 'UTC', Z: 'UTC',
+  ET: 'America/New_York', EST: 'America/New_York', EDT: 'America/New_York',
+  CT: 'America/Chicago', CST: 'America/Chicago', CDT: 'America/Chicago',
+  MT: 'America/Denver', MST: 'America/Denver', MDT: 'America/Denver',
+  PT: 'America/Los_Angeles', PST: 'America/Los_Angeles', PDT: 'America/Los_Angeles',
+  BST: 'Europe/London', WET: 'Europe/Lisbon', WEST: 'Europe/Lisbon',
+  CET: 'Europe/Paris', CEST: 'Europe/Paris', EET: 'Europe/Helsinki', EEST: 'Europe/Helsinki',
+  SAST: 'Africa/Johannesburg', WAT: 'Africa/Lagos', EAT: 'Africa/Nairobi',
+  GST: 'Asia/Dubai', PKT: 'Asia/Karachi', NPT: 'Asia/Kathmandu',
+  WIB: 'Asia/Jakarta', ICT: 'Asia/Bangkok', SGT: 'Asia/Singapore', MYT: 'Asia/Kuala_Lumpur', HKT: 'Asia/Hong_Kong', PHT: 'Asia/Manila',
+  JST: 'Asia/Tokyo', KST: 'Asia/Seoul', AWST: 'Australia/Perth',
+  AEST: 'Australia/Brisbane', AEDT: 'Australia/Sydney', AET: 'Australia/Sydney', NZST: 'Pacific/Auckland', NZDT: 'Pacific/Auckland',
+  BRT: 'America/Sao_Paulo', ART: 'America/Argentina/Buenos_Aires',
+};
+
+/** "IST", "UTC+5:30", "+05:30" or "Asia/Kolkata" to something we can calculate with. */
+export function readZone(raw: string | null | undefined): string | undefined {
+  if (!raw) return undefined;
+  const s = raw.trim();
+  const offset = /^(?:UTC|GMT)?\s*([+\-−])\s*(\d{1,2})(?::?(\d{2}))?$/i.exec(s);
+  if (offset) return `${offset[1] === '+' ? '+' : '-'}${offset[2]!.padStart(2, '0')}:${offset[3] ?? '00'}`;
+  const known = ZONES[s.toUpperCase()];
+  if (known) return known;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: s });
+    return s;
+  } catch {
+    return undefined;
+  }
+}
+
+function offsetMinutes(zone: string, at: Date): number {
+  const fixed = /^([+-])(\d{2}):(\d{2})$/.exec(zone);
+  if (fixed) return (fixed[1] === '+' ? 1 : -1) * (Number(fixed[2]) * 60 + Number(fixed[3]));
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',
+    })
+      .formatToParts(at)
+      .map((p) => [p.type, Number(p.value)]),
+  ) as Record<string, number>;
+  const local = Date.UTC(parts['year']!, parts['month']! - 1, parts['day']!, parts['hour']!, parts['minute']!, parts['second']!);
+  return Math.round((local - Math.floor(at.getTime() / 1000) * 1000) / 60_000);
+}
+
+export function isRealDay(day: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!m) return false;
+  const d = new Date(`${day}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === day;
+}
+
+/** Wall-clock time in a zone to a moment. "24:00" is midnight at the end of that day. */
+export function toInstant(day: string, time: string, zone: string): Date | undefined {
+  const t = /^(\d{1,2}):(\d{2})/.exec(time);
+  if (!isRealDay(day) || !t || Number(t[1]) > 24 || Number(t[2]) > 59) return undefined;
+  const guess = Date.parse(`${day}T00:00:00Z`) + (Number(t[1]) * 60 + Number(t[2])) * 60_000;
+  let at = new Date(guess - offsetMinutes(zone, new Date(guess)) * 60_000);
+  at = new Date(guess - offsetMinutes(zone, at) * 60_000);
+  return at;
+}
+
+function wall(value: Extract<Value, { kind: 'instant' }>): Date {
+  const at = new Date(value.iso);
+  return new Date(at.getTime() + offsetMinutes(value.zone ?? 'UTC', at) * 60_000);
+}
+
+export type Relation = 'same' | 'different' | 'unknown';
+
+const near = (a: number, b: number, slack = 1e-9): boolean => Math.abs(a - b) <= slack * Math.max(1, Math.abs(a), Math.abs(b));
+
+function compareRanges(a: { min: number; max: number; bound?: Bound }, b: { min: number; max: number; bound?: Bound }): Relation {
+  if (near(a.min, b.min) && near(a.max, b.max)) return 'same';
+  const [x, y] = [a.bound ?? 'exact', b.bound ?? 'exact'];
+  if (x === 'limit' && y === 'limit') {
+    // "up to 4" and "1 to 4" are the same limit. "up to 4" and "up to 5" are not.
+    if (!near(a.max, b.max)) return 'different';
+    const low = Math.max(a.min, b.min);
+    return low <= 1 || near(a.min, b.min) ? 'same' : 'different';
+  }
+  if (x === 'about' || y === 'about') {
+    const [m, n] = [(a.min + a.max) / 2, (b.min + b.max) / 2];
+    return Math.abs(m - n) <= 0.15 * Math.max(m, n) ? 'same' : 'different';
+  }
+  // Anything that can be true at once is not a contradiction.
+  const low = Math.max(a.min, b.min);
+  const high = Math.min(a.max, b.max);
+  return low <= high || near(low, high) ? 'same' : 'different';
+}
+
+export function compare(a: Value, b: Value): Relation {
+  if (a.kind === 'instant' && b.kind === 'instant') {
+    if (a.precision === 'day' && b.precision === 'day') return a.iso === b.iso ? 'same' : 'different';
+    if (a.precision === 'minute' && b.precision === 'minute') {
+      if (Math.abs(Date.parse(a.iso) - Date.parse(b.iso)) <= 60_000) return 'same';
+      if (!a.zoneAssumed && !b.zoneAssumed) return 'different';
+      const gap = Math.abs(wall(a).getTime() - wall(b).getTime());
+      if (gap <= 60_000) return 'same';
+      // One of them names no time zone. A gap that a time zone could explain proves nothing.
+      if (a.zoneAssumed && b.zoneAssumed) return 'different';
+      return gap <= 14 * 3_600_000 ? 'unknown' : 'different';
+    }
+    const [day, minute] = a.precision === 'day' ? [a, b] : [b, a];
+    const local = wall(minute);
+    const today = local.toISOString().slice(0, 10);
+    if (today === day.iso) return 'same';
+    // Midnight belongs to the day that ends and to the day that starts.
+    const justBefore = new Date(local.getTime() - 60_000).toISOString().slice(0, 10);
+    return local.getUTCHours() === 0 && local.getUTCMinutes() === 0 && justBefore === day.iso ? 'same' : 'different';
+  }
+  if (a.kind === 'duration' && b.kind === 'duration')
+    return compareRanges({ min: a.minMinutes, max: a.maxMinutes, bound: a.bound }, { min: b.minMinutes, max: b.maxMinutes, bound: b.bound });
+  if (a.kind === 'money' && b.kind === 'money') return a.currency === b.currency ? compareRanges(a, b) : 'unknown';
+  if (a.kind === 'number' && b.kind === 'number') return compareRanges(a, b);
+  if (a.kind === 'text' && b.kind === 'text') return a.text.trim().toLowerCase() === b.text.trim().toLowerCase() ? 'same' : 'unknown';
+  return 'unknown';
+}
+
+const UNIT_MINUTES: Record<string, number> = { minute: 1, hour: 60, day: 1440, week: 10_080, month: 43_830, year: 525_960 };
+
+export function toMinutes(n: number, unit: string): number | undefined {
+  const per = UNIT_MINUTES[unit.toLowerCase().replace(/s$/, '')];
+  return per === undefined ? undefined : n * per;
+}
+
+const WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30,
+  forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, once: 1, twice: 2, half: 0.5, free: 0, zero: 0, no: 0, nil: 0,
+  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, solo: 1, single: 1, individual: 1, pair: 2, couple: 2, a: 1, an: 1,
+};
+const SCALE: Record<string, number> = {
+  hundred: 100, k: 1e3, thousand: 1e3, lakh: 1e5, lakhs: 1e5, lac: 1e5, lacs: 1e5, l: 1e5, m: 1e6, mn: 1e6, million: 1e6, crore: 1e7, crores: 1e7, cr: 1e7, bn: 1e9, billion: 1e9,
+};
+
+/** Every number the text states, in digits or words, with "20k", "1,00,000" and "2 lakh" worked out. */
+export function numbersIn(s: string): Set<number> {
+  const out = new Set<number>();
+  const low = s.toLowerCase();
+  for (const m of low.matchAll(/(\d[\d,.\u202f' ]*\d|\d)\s*([a-z]+)?/g)) {
+    const raw = m[1]!;
+    const scale = SCALE[m[2] ?? ''];
+    for (const part of [raw, ...raw.split(/[ ']/), ...raw.split(/[,.]/)]) {
+      for (const text of [part.replace(/[, '\u202f]/g, ''), part.replace(/[.' \u202f]/g, '').replace(',', '.')]) {
+        const n = Number(text.replace(/\.$/, ''));
+        if (text !== '' && Number.isFinite(n)) {
+          out.add(n);
+          if (scale) out.add(n * scale);
+        }
+      }
+    }
+  }
+  const words = low.split(/[^a-z]+/);
+  words.forEach((w, i) => {
+    const n = WORDS[w];
+    if (n === undefined) return;
+    out.add(n);
+    const next = words[i + 1] ?? '';
+    if (n >= 20 && (WORDS[next] ?? 99) < 10) out.add(n + WORDS[next]!);
+    if (SCALE[next]) out.add(n * SCALE[next]!);
+  });
+  return out;
+}
+
+const fmt = (n: number): string => new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(n);
+
+export function showInstant(value: Extract<Value, { kind: 'instant' }>, label?: string): string {
+  if (value.precision === 'day') {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(
+      new Date(`${value.iso}T00:00:00Z`),
+    );
+  }
+  const local = wall(value);
+  const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(local);
+  const [h, m] = [local.getUTCHours(), local.getUTCMinutes()];
+  const clock = `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+  return `${day}, ${clock}${value.zoneAssumed ? '' : label ? ` ${label}` : ''}`;
+}
+
+export function showMoney(currency: string, min: number, max: number, bound?: Bound): string {
+  const one = (n: number): string => {
+    try {
+      return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+    } catch {
+      return `${currency} ${fmt(n)}`;
+    }
+  };
+  if (min === max) return max === 0 ? 'Free' : `${bound === 'about' ? 'About ' : ''}${one(max)}`;
+  if (bound === 'limit' && min <= 1) return `Up to ${one(max)}`;
+  if (bound === 'least' || max >= 1e15) return `${one(min)} or more`;
+  return `${one(min)} to ${one(max)}`;
+}

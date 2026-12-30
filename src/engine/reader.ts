@@ -1,0 +1,227 @@
+import type { Source, SourceKind } from '../shared/types.js';
+import { fetchPage } from './net.js';
+import { message, RouteError, type Router } from './router.js';
+import { hashOf, htmlToText, markdownToText, tidyLines, type PageLink } from './text.js';
+
+export interface Page {
+  url: string;
+  title: string;
+  text: string;
+  links: PageLink[];
+  via: string;
+  hash: string;
+  readAt: string;
+  /** Set when this is somebody's stored copy and not the live page. */
+  cached?: boolean;
+  publishedAt?: string;
+}
+
+type Reader = { route: string; read: (url: string, router: Router, why: string, more: boolean) => Promise<Page> };
+
+const page = (url: string, title: string, raw: { text: string; links: PageLink[] }, via: string, extra: Partial<Page> = {}): Page => ({
+  url,
+  title: title.trim() || new URL(url).hostname,
+  text: raw.text,
+  links: absolute(raw.links, url),
+  via,
+  hash: hashOf(raw.text),
+  readAt: new Date().toISOString(),
+  ...extra,
+});
+
+function absolute(links: PageLink[], base: string): PageLink[] {
+  const seen = new Set<string>();
+  const out: PageLink[] = [];
+  for (const link of links) {
+    try {
+      const url = new URL(link.url, base);
+      if (!/^https?:$/.test(url.protocol)) continue;
+      url.hash = '';
+      if (seen.has(url.href)) continue;
+      seen.add(url.href);
+      out.push({ text: link.text, url: url.href });
+    } catch {
+      // Not a link we can follow.
+    }
+  }
+  return out;
+}
+
+const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+const firecrawl: Reader = {
+  route: 'firecrawl:post:/scrape',
+  async read(url, router, why, more) {
+    const reply = await router.call(
+      // maxAge 0 asks for the live page. The default can hand back an old copy.
+      { route_id: this.route, body: { url, formats: ['markdown'], onlyMainContent: false, maxAge: 0 } },
+      why,
+      more,
+    );
+    const data = (reply.body as { data?: { markdown?: string; metadata?: Record<string, unknown> } }).data;
+    const code = Number(data?.metadata?.['statusCode'] ?? 200);
+    if (code >= 400) throw new RouteError('missing', code, `The page answered with ${code}`);
+    return page(url, text(data?.metadata?.['title']), markdownToText(data?.markdown ?? ''), this.route);
+  },
+};
+
+const jina: Reader = {
+  route: 'jina:get:/{url}',
+  async read(url, router, why, more) {
+    const reply = await router.call({ route_id: this.route, path_params: { url } }, why, more);
+    const body = reply.body as { data?: { title?: string; content?: string } } | string;
+    const md = typeof body === 'string' ? body : (body.data?.content ?? '');
+    return page(url, typeof body === 'string' ? '' : (body.data?.title ?? ''), markdownToText(md), this.route);
+  },
+};
+
+const direct: Reader = {
+  route: 'direct',
+  async read(url, router, why, more) {
+    const started = Date.now();
+    try {
+      const res = await fetchPage(url);
+      if (res.status >= 400) throw new RouteError('missing', res.status, `The page answered with ${res.status}`);
+      if (!/html|text|json|xml/.test(res.type)) throw new RouteError('bad-request', res.status, 'Not a text page');
+      const parsed = /html/.test(res.type) ? htmlToText(res.text) : { text: tidyLines(res.text), title: '', links: [] };
+      router.note('direct', why, res.status, Date.now() - started, 'ok', 'Read without the router');
+      return page(url, parsed.title, parsed, 'direct');
+    } catch (error) {
+      const status = error instanceof RouteError ? error.status : 0;
+      router.note('direct', why, status, Date.now() - started, more ? 'switched' : 'failed', message(error));
+      throw error;
+    }
+  },
+};
+
+/** Exa keeps its own copy of the page. Better than nothing, but it may be old. */
+const exaCopy: Reader = {
+  route: 'exa:post:/search',
+  async read(url, router, why, more) {
+    const host = new URL(url).hostname;
+    const reply = await router.call(
+      { route_id: this.route, body: { query: url, includeDomains: [host], numResults: 3, contents: { text: true } } },
+      why,
+      more,
+    );
+    const results = (reply.body as { results?: { url: string; title?: string; text?: string; publishedDate?: string }[] }).results ?? [];
+    const hit = results.find((r) => sameAddress(r.url, url));
+    if (!hit?.text) throw new RouteError('missing', 200, 'No stored copy');
+    return page(url, hit.title ?? '', markdownToText(hit.text), this.route, { cached: true, publishedAt: hit.publishedDate });
+  },
+};
+
+const github: Reader = {
+  route: 'github:get:/repos/{owner}/{repo}/readme',
+  async read(url, router, why, more) {
+    const [, owner, repo] = new URL(url).pathname.split('/');
+    const reply = await router.call({ route_id: this.route, path_params: { owner: owner!, repo: repo! } }, why, more);
+    const body = reply.body as { content?: string };
+    const md = Buffer.from(body.content ?? '', 'base64').toString('utf8');
+    return page(url, `${owner}/${repo} README`, markdownToText(md), this.route);
+  },
+};
+
+const post: Reader = {
+  route: 'supadata:get:/metadata',
+  async read(url, router, why, more) {
+    const reply = await router.call({ route_id: this.route, query: { url } }, why, more);
+    const body = reply.body as { title?: string; description?: string; createdAt?: string; author?: { displayName?: string } };
+    const words = tidyLines([body.title, body.description].filter(Boolean).join('\n\n'));
+    return page(url, body.title || `Post by ${body.author?.displayName ?? 'unknown'}`, { text: words, links: [] }, this.route, {
+      publishedAt: body.createdAt,
+    });
+  },
+};
+
+/** Google Docs and Slides have a text version of any file that is shared by link. */
+const googleText: Reader = {
+  route: 'direct',
+  async read(url, router, why, more) {
+    const m = /\/(presentation|document)\/d\/([\w-]+)/.exec(url)!;
+    const started = Date.now();
+    const res = await fetchPage(`https://docs.google.com/${m[1]}/d/${m[2]}/export${m[1] === 'document' ? '?format=txt' : '/txt'}`).catch(
+      (error: unknown) => {
+        router.note('direct', why, 0, Date.now() - started, more ? 'switched' : 'failed', message(error));
+        throw error;
+      },
+    );
+    if (res.status >= 400 || /html/.test(res.type)) {
+      const note = 'The file is not shared with everyone';
+      router.note('direct', why, res.status, Date.now() - started, 'failed', note);
+      throw new RouteError('login', res.status, note);
+    }
+    router.note('direct', why, res.status, Date.now() - started, 'ok', 'Read the shared text version');
+    const words = tidyLines(res.text);
+    return page(url, words.split('\n').find((l) => l.length > 3)?.slice(0, 80) ?? 'Slides', { text: words, links: [] }, 'direct');
+  },
+};
+
+export function kindOf(url: string): SourceKind {
+  const { hostname: h, pathname: p } = new URL(url);
+  if (/docs\.google\.com$/.test(h)) return p.startsWith('/presentation') ? 'slides' : 'docs';
+  if (/(^|\.)github\.com$/.test(h)) return 'repo';
+  if (/(^|\.)(youtube\.com|youtu\.be|vimeo\.com|loom\.com)$/.test(h)) return 'video';
+  if (/(^|\.)(x\.com|twitter\.com|instagram\.com|tiktok\.com|facebook\.com|linkedin\.com|threads\.net|threads\.com|reddit\.com)$/.test(h)) return 'social';
+  if (/(^|\.)(unstop\.com|devpost\.com|devfolio\.co|lu\.ma|luma\.com|eventbrite\.\w+|meetup\.com|producthunt\.com|hackerearth\.com|internshala\.com|naukri\.com|g2\.com|capterra\.com)$/.test(h)) return 'listing';
+  if (/^docs?\./.test(h) || /^\/docs?(\/|$)/.test(p)) return 'docs';
+  if (/\.pdf$/i.test(p)) return 'pdf';
+  return 'site';
+}
+
+/** Which ways to read this address, best first. */
+export function readersFor(url: string): Reader[] {
+  const { hostname, pathname } = new URL(url);
+  if (/(^|\.)docs\.google\.com$/.test(hostname) && /\/(presentation|document)\/d\/[\w-]+/.test(pathname)) return [googleText, firecrawl];
+  if (/(^|\.)github\.com$/.test(hostname) && /^\/[^/]+\/[^/]+\/?$/.test(pathname)) return [github, firecrawl, direct];
+  if (/(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|x\.com|twitter\.com|facebook\.com)$/.test(hostname)) return [post, firecrawl];
+  return [firecrawl, jina, direct, exaCopy];
+}
+
+/** Read one page, moving down the list of readers until one of them works. */
+export async function readPage(url: string, router: Router, why: string): Promise<Page> {
+  // Skip readers we already know we cannot use, without adding noise to the log.
+  const all = readersFor(url);
+  const known = all.filter((r) => r.route === 'direct' || router.unusable(r.route) !== 'login');
+  let last: unknown;
+  for (const [i, reader] of known.entries()) {
+    try {
+      const got = await reader.read(url, router, why, i < known.length - 1);
+      if (got.text.length >= 80 || (kindOf(url) === 'social' && got.text.length > 0) || (kindOf(url) === 'video' && got.text.length > 0)) return got;
+      last = new Error('The page had no text we could read');
+    } catch (error) {
+      last = error;
+      // A page that is gone is gone, whoever asks. Only a stored copy could help.
+      if (error instanceof RouteError && error.failure === 'missing' && reader.route === 'direct') continue;
+    }
+  }
+  throw last instanceof Error ? last : new Error('Could not be read');
+}
+
+export function sameAddress(a: string, b: string): boolean {
+  const norm = (u: string): string => {
+    try {
+      const x = new URL(u);
+      return `${x.hostname.replace(/^www\./, '')}${x.pathname.replace(/\/+$/, '')}`.toLowerCase();
+    } catch {
+      return u;
+    }
+  };
+  return norm(a) === norm(b);
+}
+
+export function sourceFrom(page: Page, id: string, owner: Source['owner'], kind = kindOf(page.url)): Source {
+  return {
+    id,
+    url: page.url,
+    title: page.title.replace(/\s+/g, ' ').slice(0, 120),
+    kind,
+    owner,
+    status: page.cached ? 'cached' : 'read',
+    ...(page.cached && { reason: 'Only an older stored copy could be read' }),
+    ...(page.publishedAt && { statedAt: page.publishedAt }),
+    readAt: page.readAt,
+    via: page.via,
+    hash: page.hash,
+  };
+}

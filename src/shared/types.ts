@@ -13,9 +13,12 @@ export interface Source {
   title: string;
   kind: SourceKind;
   owner: Owner;
-  /** 'cached' means we only got an old copy. A cached copy can never start a disagreement. */
-  status: 'reading' | 'read' | 'cached' | 'failed';
-  /** Plain words, shown to people, when status is 'failed' or 'cached'. */
+  /**
+   * cached: we only got an old copy. A cached copy can never start a disagreement.
+   * unused: read, but it is about another edition or something else.
+   */
+  status: 'reading' | 'read' | 'cached' | 'failed' | 'unused';
+  /** Plain words, shown to people, when status is 'failed', 'cached' or 'unused'. */
   reason?: string;
   /** Date the page itself gives for when it was written or updated. */
   statedAt?: string;
@@ -26,11 +29,17 @@ export interface Source {
   hash?: string;
 }
 
+/**
+ * How a number is meant. limit: "up to 4", "1 to 4 members". least: "1,000+".
+ * about: "around 500". Missing means exact.
+ */
+export type Bound = 'exact' | 'limit' | 'least' | 'about' | 'range';
+
 export type Value =
   | { kind: 'instant'; iso: string; precision: 'minute' | 'day'; zone?: string; zoneAssumed?: boolean }
-  | { kind: 'duration'; minMinutes: number; maxMinutes: number }
-  | { kind: 'money'; currency: string; min: number; max: number }
-  | { kind: 'number'; min: number; max: number; unit: string }
+  | { kind: 'duration'; minMinutes: number; maxMinutes: number; bound?: Bound }
+  | { kind: 'money'; currency: string; min: number; max: number; bound?: Bound }
+  | { kind: 'number'; min: number; max: number; unit: string; bound?: Bound }
   | { kind: 'text'; text: string };
 
 export interface Claim {

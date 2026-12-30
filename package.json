@@ -1,0 +1,28 @@
+{
+  "name": "ducks-in-a-row",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Paste a link. See whether the official sources agree with each other.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file=.env.local src/server/local.ts",
+    "check": "tsx --env-file=.env.local src/cli.ts",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@vercel/blob": "^3.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2"
+  }
+}
