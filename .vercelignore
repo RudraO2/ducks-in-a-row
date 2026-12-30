@@ -1,0 +1,8 @@
+.env*
+.data
+bench
+web/shots
+web/node_modules
+node_modules
+src/_*
+docs

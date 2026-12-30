@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci && npm --prefix web ci",
+  "buildCommand": "npm --prefix web run build",
+  "outputDirectory": "web/dist",
+  "functions": { "api/index.ts": { "maxDuration": 300, "includeFiles": "samples/**" } },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" },
+    { "source": "/practice/:path*", "destination": "/api" },
+    { "source": "/r/:path*", "destination": "/index.html" }
+  ],
+  "crons": [{ "path": "/api/tick", "schedule": "30 2 * * *" }]
+}
