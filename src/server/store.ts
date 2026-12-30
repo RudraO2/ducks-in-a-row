@@ -1,0 +1,53 @@
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { get, list, put } from '@vercel/blob';
+
+/** Small JSON files. Vercel Blob when it is set up, a local folder otherwise. */
+export interface Store {
+  read<T>(key: string): Promise<T | undefined>;
+  write(key: string, value: unknown): Promise<void>;
+  keys(prefix: string): Promise<string[]>;
+}
+
+class Files implements Store {
+  constructor(private readonly root: string) {}
+  async read<T>(key: string): Promise<T | undefined> {
+    try {
+      return JSON.parse(await readFile(join(this.root, key), 'utf8')) as T;
+    } catch {
+      return undefined;
+    }
+  }
+  async write(key: string, value: unknown): Promise<void> {
+    const file = join(this.root, key);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify(value));
+  }
+  async keys(prefix: string): Promise<string[]> {
+    const names = await readdir(join(this.root, prefix)).catch(() => [] as string[]);
+    return names.map((n) => `${prefix}${n}`);
+  }
+}
+
+class Blobs implements Store {
+  async read<T>(key: string): Promise<T | undefined> {
+    const found = await get(key, { access: 'private', useCache: false }).catch(() => null);
+    if (!found || found.statusCode !== 200) return undefined;
+    return (await new Response(found.stream).json()) as T;
+  }
+  async write(key: string, value: unknown): Promise<void> {
+    await put(key, JSON.stringify(value), { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
+  }
+  async keys(prefix: string): Promise<string[]> {
+    const out: string[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await list({ prefix, limit: 1000, ...(cursor && { cursor }) });
+      out.push(...page.blobs.map((b) => b.pathname));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
+    return out;
+  }
+}
+
+export const store: Store = process.env.BLOB_READ_WRITE_TOKEN ? new Blobs() : new Files(process.env.DUCKS_DATA ?? '.data');

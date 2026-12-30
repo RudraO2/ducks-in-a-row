@@ -91,6 +91,7 @@ export async function settleAll(
     for (const c of claims) seen.add(spot(c));
     todo.push({ ...candidate, claims });
   }
+  mergeTwins(todo);
   return Promise.all(
     todo.map(async (c) => {
       const draft = await settle(model, subject, c, pages);
@@ -98,6 +99,25 @@ export async function settleAll(
       return draft;
     }),
   );
+}
+
+/**
+ * Two candidates about the same kind of thing, holding the same value from the same page,
+ * are one question that was worded twice.
+ */
+function mergeTwins(todo: Candidate[]): void {
+  for (let i = 0; i < todo.length; i++) {
+    for (let j = todo.length - 1; j > i; j--) {
+      const [a, b] = [todo[i]!, todo[j]!];
+      if (a.topic !== b.topic || a.topic === 'other') continue;
+      const shared = b.claims.filter((x) => x.value.kind !== 'text' && a.claims.some((y) => y.sourceId === x.sourceId && compare(x.value, y.value) === 'same'));
+      const pages = new Set(shared.map((c) => c.sourceId)).size;
+      if (pages < Math.min(2, new Set(b.claims.map((c) => c.sourceId)).size) || !(a.suspected || b.suspected)) continue;
+      a.claims.push(...b.claims.filter((c) => !shared.includes(c)));
+      a.suspected ||= b.suspected;
+      todo.splice(j, 1);
+    }
+  }
 }
 
 /** The same place on the same page, quoted a little longer or shorter. */

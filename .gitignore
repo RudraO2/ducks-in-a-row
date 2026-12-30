@@ -11,3 +11,4 @@ web/shots/
 web/node_modules/
 web/dist/
 bench/results/dev-*
+.data/

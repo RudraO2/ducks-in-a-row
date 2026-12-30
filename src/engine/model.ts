@@ -37,7 +37,7 @@ export class Model {
     schema: T,
     system: string,
     prompt: string,
-    options: { effort?: 'low' | 'medium' | 'high'; maxTokens?: number } = {},
+    options: { effort?: 'low' | 'medium' | 'high'; maxTokens?: number; think?: boolean } = {},
   ): Promise<z.infer<T>> {
     let last = 'no answer';
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -46,6 +46,7 @@ export class Model {
           model: MODEL,
           max_tokens: options.maxTokens ?? 16_000,
           system,
+          ...(options.think === false && { thinking: { type: 'disabled' as const } }),
           output_config: { effort: options.effort ?? 'low', format: zodOutputFormat(schema) },
           messages: [{ role: 'user', content: prompt }],
         });

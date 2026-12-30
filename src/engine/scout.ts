@@ -2,6 +2,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 import type { Owner, Source, SourceKind } from '../shared/types.js';
 import { MODEL, type Model } from './model.js';
 import { kindOf, readPage, sameAddress, sourceFrom, type Page } from './reader.js';
+import type { RouteHit } from './produck.js';
 import { message, type Router } from './router.js';
 
 /**
@@ -207,14 +208,14 @@ export async function scout(
  * The first web search is not left to chance. Produck tells us which search routes exist
  * and can be used now, and we go down that list until one answers.
  */
-export async function searchWeb(router: Router, query: string): Promise<string> {
+export async function searchWeb(router: Router, routes: RouteHit[], query: string): Promise<string> {
   const known: Record<string, (q: string) => unknown> = {
     'exa:post:/search': (q) => ({ query: q, numResults: 8, contents: { text: { maxCharacters: 500 } } }),
     'tavily:post:/search': (q) => ({ query: q, max_results: 8 }),
     'firecrawl:post:/search': (q) => ({ query: q, limit: 8 }),
     'parallel:post:/v1/search': (q) => ({ objective: q, search_queries: [q] }),
   };
-  const listed = (await router.find('search the web')).map((h) => h.routeId).filter((r) => r in known);
+  const listed = routes.map((h) => h.routeId).filter((r) => r in known);
   const order = [...new Set([...listed, 'exa:post:/search', 'tavily:post:/search'])].filter((r) => router.unusable(r) !== 'login');
   for (const [i, route] of order.entries()) {
     try {

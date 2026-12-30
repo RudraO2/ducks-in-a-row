@@ -99,6 +99,12 @@ ${SHARED}`;
 /** Most pages are far shorter. A longer one is cut, and the source says so. */
 export const PAGE_LIMIT = 48_000;
 
+/**
+ * Both passes copy from pages, so they run without thinking. Measured on six real pages: 12 s
+ * instead of 52 s, with more true clashes found. The judge that rules on each clash does think.
+ */
+const FAST = { effort: 'low', maxTokens: 24_000, think: false } as const;
+
 export async function readAll(
   model: Model,
   subject: string,
@@ -113,12 +119,12 @@ export async function readAll(
   const count = { n: 0, dropped: 0 };
 
   const [first, table] = await Promise.all([
-    model.ask(Clashes, CLASH_SYSTEM, prompt, { effort: 'medium', maxTokens: 24_000 }).then((r) => {
+    model.ask(Clashes, CLASH_SYSTEM, prompt, FAST).then((r) => {
       const candidates = r.clashes.map((c) => toCandidate(c, texts, count, true));
       onClashes?.(candidates);
       return { pages: r.pages, candidates };
     }),
-    model.ask(Table, TABLE_SYSTEM, prompt, { effort: 'low', maxTokens: 24_000 }).then((r) => r.facts.map((c) => toCandidate(c, texts, count, false))),
+    model.ask(Table, TABLE_SYSTEM, prompt, FAST).then((r) => r.facts.map((c) => toCandidate(c, texts, count, false))),
   ]);
 
   const notes = new Map<string, PageNote>();
@@ -212,3 +218,6 @@ function show(value: Value, fact: RawFact): string {
   if (value.kind === 'money' && value.currency !== '?') return showMoney(value.currency, value.min, value.max, value.bound);
   return fact.short;
 }
+
+/** For experiments and tests. */
+export const _test = { Clashes, Table, CLASH_SYSTEM, TABLE_SYSTEM };

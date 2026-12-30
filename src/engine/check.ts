@@ -22,6 +22,8 @@ export interface CheckOptions {
   produck?: ProduckPort;
   today?: string;
   emit?: (event: Progress) => void;
+  /** Gets the text of every page that was read, needed to notice changes later. */
+  keep?: (texts: Record<string, string>) => void;
 }
 
 const Subject = z.object({
@@ -72,43 +74,34 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
     const start: { source: Source; page: Page }[] = (input.pasted ?? []).map((p, i) => pastedPage(p, `p${i + 1}`));
     for (const s of start) show(s.source);
 
-    if (input.url) {
-      const url = new URL(input.url).href;
-      emit({ type: 'say', text: 'Reading the page you gave' });
-      show({ id: 's1', url, title: new URL(url).hostname, kind: 'site', owner: 'organiser', status: 'reading' });
-      try {
-        // Ask the router what can read pages today, so that a newly connected service is used.
-        await router.find('read a web page and return its text');
-        const page = await readPage(url, router, 'Read the page you gave');
-        const source = sourceFrom(page, 's1', 'organiser');
-        start.unshift({ source, page });
-        show(source);
-      } catch (error) {
-        show({ id: 's1', url, title: new URL(url).hostname, kind: 'site', owner: 'organiser', status: 'failed', reason: message(error) });
-        if (start.length === 0) throw new Error(`We could not read that page. ${message(error)}`);
-      }
-    }
-    // Links inside a pasted message are the organiser's own pointers. Read them first.
-    const linked = [...new Set((input.pasted ?? []).flatMap((_, i) => start.find((s) => s.source.id === `p${i + 1}`)?.page.links.map((l) => l.url) ?? []))]
-      .filter((u) => !/(discord\.(gg|com)|t\.me|wa\.me|chat\.whatsapp\.com|meet\.google\.com|zoom\.us)/i.test(u) && !start.some((s) => sameAddress(s.page.url, u)))
+    // Links inside a pasted message are the organiser's own pointers. Read them with the page itself.
+    const first = input.url ? new URL(input.url).href : undefined;
+    const linked = [...new Set(start.flatMap((s) => s.page.links.map((l) => l.url)))]
+      .filter((u) => !/(discord\.(gg|com)|t\.me|wa\.me|chat\.whatsapp\.com|meet\.google\.com|zoom\.us)/i.test(u) && !(first && sameAddress(first, u)))
       .slice(0, 4);
-    const opened = await Promise.all(
-      linked.map(async (url, i) => {
-        const id = `l${i + 1}`;
-        const stub = { id, url, title: new URL(url).hostname, kind: kindOf(url), owner: 'organiser' as const };
-        show({ ...stub, status: 'reading' });
-        try {
-          const page = await readPage(url, router, 'Open a link from the message');
-          const source = sourceFrom(page, id, 'organiser');
-          show(source);
-          return { source, page };
-        } catch (error) {
-          show({ ...stub, status: 'failed', reason: message(error) });
-          return undefined;
-        }
-      }),
-    );
-    start.push(...opened.filter((x) => x !== undefined));
+    const open = async (url: string, id: string, why: string): Promise<{ source: Source; page: Page } | string> => {
+      const stub = { id, url, title: new URL(url).hostname, kind: id === 's1' ? ('site' as const) : kindOf(url), owner: 'organiser' as const };
+      show({ ...stub, status: 'reading' });
+      try {
+        const page = await readPage(url, router, why);
+        const source = sourceFrom(page, id, 'organiser');
+        show(source);
+        return { source, page };
+      } catch (error) {
+        show({ ...stub, status: 'failed', reason: message(error) });
+        return message(error);
+      }
+    };
+    if (first) emit({ type: 'say', text: 'Reading the page you gave' });
+    // Ask the router early what can read and search today, so that a newly connected service is used.
+    const ready = Promise.all([router.find('read a web page and return its text'), router.find('search the web')]);
+    const [main, ...opened] = await Promise.all([
+      first ? open(first, 's1', 'Read the page you gave') : undefined,
+      ...linked.map((url, i) => open(url, `l${i + 1}`, 'Open a link from the message')),
+    ]);
+    if (typeof main === 'object') start.unshift(main);
+    start.push(...opened.filter((x) => typeof x === 'object'));
+    if (typeof main === 'string' && start.length === 0) throw new Error(`We could not read that page. ${main}`);
     if (start.length === 0) throw new Error('Give a link or paste an announcement');
 
     const subject = await model.ask(
@@ -121,13 +114,16 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
     emit({ type: 'subject', subject: report.subject });
 
     emit({ type: 'say', text: `Looking for other places that talk about ${subject.title}` });
-    const leads = await searchWeb(router, [subject.title, subject.organiser, subject.edition].filter(Boolean).join(' '));
+    const [, searchers] = await ready;
+    const leads = await searchWeb(router, searchers, [subject.title, subject.organiser, subject.edition].filter(Boolean).join(' '));
     const more = await scout(model, router, start, report.subject, leads, day, {
       say: (text) => emit({ type: 'say', text }),
       source: show,
     });
 
-    await analyse(report, [...start, ...more], { model, day, emit, show });
+    const pages = [...start, ...more];
+    options.keep?.(Object.fromEntries(pages.map((p) => [p.source.id, p.page.text])));
+    await analyse(report, pages, { model, day, emit, show });
     report.status = 'done';
   } catch (error) {
     report.status = 'failed';
