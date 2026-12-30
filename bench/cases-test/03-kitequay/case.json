@@ -1,0 +1,61 @@
+{
+  "id": "03-kitequay",
+  "group": "contradiction",
+  "subject": "Kite Quay lantern walk in Hobart, 16 October 2027",
+  "sources": [
+    {
+      "file": "programme.md",
+      "label": "Kite Quay programme",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://kitequay.example/programme"
+    },
+    {
+      "file": "diary.md",
+      "label": "Harbour Button family diary",
+      "kind": "listing",
+      "owner": "third-party",
+      "url": "https://diary.kitequay.example/diary"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "What weekday is printed for the 16 October walk?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "Saturday",
+            "sources": [
+              "programme.md"
+            ],
+            "anchor": "Saturday 16 October 2027"
+          },
+          {
+            "value": "Sunday",
+            "sources": [
+              "diary.md"
+            ],
+            "anchor": "Sunday 16 October 2027"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "When does the lantern procession set off?",
+        "why": "The times are the same in local civil time.",
+        "anchors": [
+          {
+            "source": "programme.md",
+            "text": "procession leaves at 7:30 pm"
+          },
+          {
+            "source": "diary.md",
+            "text": "procession starts at 19:30"
+          }
+        ]
+      }
+    ]
+  }
+}

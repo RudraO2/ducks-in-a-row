@@ -1,0 +1,61 @@
+{
+  "id": "09-pipermoth",
+  "group": "contradiction",
+  "subject": "Pipermoth night survey at Lake Nilo, Uganda, 12 June 2027",
+  "sources": [
+    {
+      "file": "bulletin.md",
+      "label": "Pipermoth field club circular",
+      "kind": "social",
+      "owner": "organiser",
+      "url": "https://pipermoth.example/bulletin"
+    },
+    {
+      "file": "forward.md",
+      "label": "Lake Nilo volunteer WhatsApp thread",
+      "kind": "pasted",
+      "owner": "unknown",
+      "url": "https://forward.pipermoth.example/forward"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "Where must all volunteers check in?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "West jetty",
+            "sources": [
+              "bulletin.md"
+            ],
+            "anchor": "check in at the west jetty"
+          },
+          {
+            "value": "East gate",
+            "sources": [
+              "forward.md"
+            ],
+            "anchor": "check in at the east gate"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "What time does check-in open?",
+        "why": "Both notices say six in the evening.",
+        "anchors": [
+          {
+            "source": "bulletin.md",
+            "text": "opens at 18:00"
+          },
+          {
+            "source": "forward.md",
+            "text": "opens at 6 pm"
+          }
+        ]
+      }
+    ]
+  }
+}

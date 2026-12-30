@@ -1,0 +1,54 @@
+{
+  "id": "16-russetdesk",
+  "group": "trap",
+  "subject": "Russet Desk Solo cloud plan in New Zealand",
+  "sources": [
+    {
+      "file": "monthly.md",
+      "label": "Russet Desk monthly checkout",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://russetdesk.example/monthly"
+    },
+    {
+      "file": "annual.md",
+      "label": "Russet Desk annual billing notes",
+      "kind": "docs",
+      "owner": "organiser",
+      "url": "https://russetdesk.example/annual"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "What does Solo cost?",
+        "why": "Monthly renewal and discounted annual prepayment have different billing periods.",
+        "anchors": [
+          {
+            "source": "monthly.md",
+            "text": "NZ$18 per month for Solo"
+          },
+          {
+            "source": "annual.md",
+            "text": "NZ$180 per year for Solo"
+          }
+        ]
+      },
+      {
+        "question": "How much storage comes with Solo?",
+        "why": "Billing frequency does not affect the included storage.",
+        "anchors": [
+          {
+            "source": "monthly.md",
+            "text": "25 GB of storage"
+          },
+          {
+            "source": "annual.md",
+            "text": "25 GB of storage"
+          }
+        ]
+      }
+    ]
+  }
+}

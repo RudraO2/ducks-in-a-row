@@ -1,0 +1,61 @@
+{
+  "id": "27-tumbleink",
+  "group": "correction",
+  "subject": "Tumble Ink risograph course in Bogotá, November 2027",
+  "sources": [
+    {
+      "file": "catalogue.md",
+      "label": "Tumble Ink November course catalogue",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://tumbleink.example/catalogue"
+    },
+    {
+      "file": "errata.md",
+      "label": "Tumble Ink fees desk correction",
+      "kind": "social",
+      "owner": "organiser",
+      "url": "https://tumbleink.example/errata"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "What is the full tuition per person?",
+        "pick": "COP 210,000",
+        "answers": [
+          {
+            "value": "COP 240,000",
+            "sources": [
+              "catalogue.md"
+            ],
+            "anchor": "COP 240,000 including materials"
+          },
+          {
+            "value": "COP 210,000",
+            "sources": [
+              "errata.md"
+            ],
+            "anchor": "corrected to COP 210,000 including materials"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "How many classes does tuition cover?",
+        "why": "The price correction leaves the number of classes unchanged.",
+        "anchors": [
+          {
+            "source": "catalogue.md",
+            "text": "all four classes"
+          },
+          {
+            "source": "errata.md",
+            "text": "the same four classes"
+          }
+        ]
+      }
+    ]
+  }
+}

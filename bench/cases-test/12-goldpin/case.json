@@ -1,0 +1,81 @@
+{
+  "id": "12-goldpin",
+  "group": "contradiction",
+  "subject": "Goldpin Ledger Studio plan for Australian accounts",
+  "sources": [
+    {
+      "file": "pricing.md",
+      "label": "Goldpin Australian pricing",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://goldpin.example/pricing"
+    },
+    {
+      "file": "setup.md",
+      "label": "Goldpin help centre",
+      "kind": "docs",
+      "owner": "organiser",
+      "url": "https://goldpin.example/setup"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "How many active editors are included?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "8 editors",
+            "sources": [
+              "pricing.md"
+            ],
+            "anchor": "eight active editors"
+          },
+          {
+            "value": "6 editors",
+            "sources": [
+              "setup.md"
+            ],
+            "anchor": "six active editors"
+          }
+        ]
+      },
+      {
+        "question": "Is a payment card needed to begin the trial?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "Yes",
+            "sources": [
+              "pricing.md"
+            ],
+            "anchor": "A payment card is required to start the trial"
+          },
+          {
+            "value": "No",
+            "sources": [
+              "setup.md"
+            ],
+            "anchor": "No payment card is needed to start the trial"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "How long is the Studio trial?",
+        "why": "A fortnight is fourteen days.",
+        "anchors": [
+          {
+            "source": "pricing.md",
+            "text": "free trial lasts a fortnight"
+          },
+          {
+            "source": "setup.md",
+            "text": "14 day free trial"
+          }
+        ]
+      }
+    ]
+  }
+}

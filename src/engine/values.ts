@@ -87,6 +87,8 @@ function compareRanges(a: { min: number; max: number; bound?: Bound }, b: { min:
     const [m, n] = [(a.min + a.max) / 2, (b.min + b.max) / 2];
     return Math.abs(m - n) <= 0.15 * Math.max(m, n) ? 'same' : 'different';
   }
+  // "at least 16" and "at least 18" are two rules, although 20 satisfies both.
+  if (x === 'least' && y === 'least') return 'different';
   // Anything that can be true at once is not a contradiction.
   const low = Math.max(a.min, b.min);
   const high = Math.min(a.max, b.max);

@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import type { Call, Claim, Progress, Report, Source, SourceKind, Owner } from '../shared/types.js';
-import { compareAll } from './compare.js';
-import { extract, type Reading } from './extract.js';
+import type { Call, Progress, Report, Source, SourceKind, Owner } from '../shared/types.js';
+import { settleAll } from './compare.js';
+import { PAGE_LIMIT, readAll } from './extract.js';
 import { Model } from './model.js';
 import { ProduckClient, type ProduckPort } from './produck.js';
 import { kindOf, readPage, sameAddress, sourceFrom, type Page } from './reader.js';
@@ -150,70 +150,56 @@ export async function analyse(
 ): Promise<void> {
   const emit = ctx.emit ?? (() => undefined);
   const name = `${report.subject.title}${report.subject.edition ? ` (${report.subject.edition})` : ''}. ${report.subject.about}`;
-  emit({ type: 'say', text: `Reading ${pages.length} ${pages.length === 1 ? 'source' : 'sources'} line by line` });
+  emit({ type: 'say', text: `Comparing ${pages.length} ${pages.length === 1 ? 'source' : 'sources'} line by line` });
 
-  const readings = await Promise.all(
-    pages.map(async ({ source, page }) => {
-      try {
-        const reading = await extract(ctx.model, name, source, page.text, ctx.day);
-        const next: Source = { ...source, ...(reading.written && { statedAt: reading.written }) };
-        if (reading.match === 'same' && reading.claims.length > 0) emit({ type: 'claims', sourceId: source.id, claims: reading.claims });
-        return { source: next, reading };
-      } catch (error) {
-        return { source: { ...source, status: 'failed' as const, reason: `Read, but not understood: ${message(error)}` }, reading: undefined };
-      }
-    }),
+  const { candidates, notes } = await readAll(
+    ctx.model,
+    name,
+    pages.map((p) => ({ source: p.source, text: p.page.text })),
+    ctx.day,
+    (found) => emit({ type: 'say', text: found.length ? `Checking ${found.length} possible ${found.length === 1 ? 'mismatch' : 'mismatches'}` : 'No mismatch at first sight. Checking the details' }),
   );
 
-  const kept: { source: Source; reading: Reading }[] = [];
-  for (const { source, reading } of readings) {
+  const sources: Source[] = [];
+  for (const { source, page } of pages) {
+    const note = notes.get(source.id);
+    const next: Source = {
+      ...source,
+      ...(note?.written && { statedAt: note.written }),
+      ...(page.text.length > PAGE_LIMIT && { reason: 'A very long page. Only the first part was compared' }),
+    };
+    // The page the person gave us is the subject, whatever the model thinks of it.
+    if (note && note.match !== 'same' && source.id !== 's1') {
+      next.status = 'unused';
+      next.reason = note.match === 'other-edition' ? 'About another edition, so it was left out' : 'About something else, so it was left out';
+    } else sources.push(next);
     const i = report.sources.findIndex((s) => s.id === source.id);
-    if (reading && reading.match !== 'same') {
-      const reason = reading.match === 'other-edition' ? 'About another edition, so it was left out' : 'About something else, so it was left out';
-      const out: Source = { ...source, status: 'unused', reason };
-      if (i >= 0) report.sources[i] = out;
-      else report.sources.push(out);
-      ctx.show?.(out);
-      continue;
-    }
-    if (i >= 0) report.sources[i] = source;
-    else report.sources.push(source);
-    ctx.show?.(source);
-    if (reading) kept.push({ source, reading });
+    if (i >= 0) report.sources[i] = next;
+    else report.sources.push(next);
+    ctx.show?.(next);
   }
 
-  const claims = kept.flatMap((k) => k.reading.claims);
-  report.claims = claims.map(({ question: _, ...claim }): Claim => claim);
-  emit({ type: 'say', text: `Comparing ${claims.length} statements` });
-
-  const sources = kept.map((k) => k.source);
-  const drafts = await compareAll(ctx.model, name, claims, sources);
   const evidence = {
     sources: new Map(sources.map((s) => [s.id, s])),
-    claims: new Map(claims.map((c) => [c.id, c as Claim])),
-    newer: new Map(kept.flatMap((k) => (k.reading.newer ? [[k.source.id, k.reading.newer] as const] : []))),
+    claims: new Map(candidates.flatMap((c) => c.claims).map((c) => [c.id, c])),
+    newer: new Map([...notes].flatMap(([id, n]) => (n.newer ? [[id, n.newer] as const] : []))),
   };
-  const questions = drafts.map((d, i) => decide(d, `q${i + 1}`, evidence));
+  let n = 0;
+  await settleAll(ctx.model, name, candidates, sources, (draft) => {
+    const question = decide(draft, `q${++n}`, evidence);
+    report.questions.push(question);
+    // Send the quotes first, so that the question can be opened as soon as it appears.
+    for (const id of new Set(question.rows.flatMap((r) => r.claimIds).map((c) => evidence.claims.get(c)!.sourceId))) {
+      const claims = question.rows.flatMap((r) => r.claimIds).map((c) => evidence.claims.get(c)!).filter((c) => c.sourceId === id);
+      emit({ type: 'claims', sourceId: id, claims });
+    }
+    emit({ type: 'question', question });
+  });
 
-  // Facts that only one source gives are still useful to the reader.
-  const used = new Set(questions.flatMap((q) => q.rows.flatMap((r) => r.claimIds)));
-  let n = questions.length;
-  for (const claim of claims) {
-    if (used.has(claim.id)) continue;
-    questions.push({
-      id: `q${++n}`,
-      label: claim.question,
-      state: 'single',
-      rows: [{ display: claim.display, value: claim.value, claimIds: [claim.id] }],
-      pick: 0,
-      confidence: 'likely',
-      reasons: [],
-    });
-  }
-  questions.sort(byImportance);
-  report.questions = questions;
-  for (const question of questions) emit({ type: 'question', question });
-  report.headline = headline(questions, sources.length);
+  report.questions.sort(byImportance);
+  const used = new Set(report.questions.flatMap((q) => q.rows.flatMap((r) => r.claimIds)));
+  report.claims = [...evidence.claims.values()].filter((c) => used.has(c.id));
+  report.headline = headline(report.questions, sources.length);
 }
 
 export function pastedPage(

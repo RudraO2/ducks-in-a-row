@@ -1,0 +1,69 @@
+{
+  "id": "07-vellumloop",
+  "group": "contradiction",
+  "subject": "Vellum Loop portfolio clinic in Nairobi on 3 March 2027",
+  "sources": [
+    {
+      "file": "book.md",
+      "label": "Vellum Loop clinic bookings",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://vellumloop.example/book"
+    },
+    {
+      "file": "orientation.md",
+      "label": "Welcome deck for participants",
+      "kind": "slides",
+      "owner": "organiser",
+      "url": "https://vellumloop.example/orientation"
+    },
+    {
+      "file": "chat.md",
+      "label": "Clinic WhatsApp group export",
+      "kind": "pasted",
+      "owner": "unknown",
+      "url": "https://chat.vellumloop.example/chat"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "How long is each individual review?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "15 minutes",
+            "sources": [
+              "book.md",
+              "chat.md"
+            ],
+            "anchor": "15 minutes with one reviewer"
+          },
+          {
+            "value": "25 minutes",
+            "sources": [
+              "orientation.md"
+            ],
+            "anchor": "25 minutes with one reviewer"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "How much is a clinic seat?",
+        "why": "KSh and KES describe the same currency.",
+        "anchors": [
+          {
+            "source": "book.md",
+            "text": "clinic seat costs KSh 800"
+          },
+          {
+            "source": "orientation.md",
+            "text": "KES 800 per clinic seat"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "14-marrowbay",
+  "group": "trap",
+  "subject": "Marrow Bay coastal writing residency in Nova Scotia",
+  "sources": [
+    {
+      "file": "archive.md",
+      "label": "Marrow Bay 2026 archive",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://marrowbay.example/archive"
+    },
+    {
+      "file": "apply.md",
+      "label": "Marrow Bay 2027 call",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://marrowbay.example/apply"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "When are applications due?",
+        "why": "The archive describes the 2026 edition and the open call describes the 2027 edition.",
+        "anchors": [
+          {
+            "source": "archive.md",
+            "text": "2026 application deadline was 15 January 2026"
+          },
+          {
+            "source": "apply.md",
+            "text": "2027 application deadline is 21 January 2027"
+          }
+        ]
+      },
+      {
+        "question": "How long does the residency last?",
+        "why": "The lengths belong to different annual cohorts.",
+        "anchors": [
+          {
+            "source": "archive.md",
+            "text": "three weeks in the 2026 season"
+          },
+          {
+            "source": "apply.md",
+            "text": "four weeks in residence in 2027"
+          }
+        ]
+      },
+      {
+        "question": "How much is the travel grant?",
+        "why": "The grants cover different years of the programme.",
+        "anchors": [
+          {
+            "source": "archive.md",
+            "text": "2026 travel grant of C$450"
+          },
+          {
+            "source": "apply.md",
+            "text": "2027 travel grant of C$600"
+          }
+        ]
+      }
+    ]
+  }
+}

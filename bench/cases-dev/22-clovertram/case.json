@@ -1,0 +1,54 @@
+{
+  "id": "22-clovertram",
+  "group": "trap",
+  "subject": "Clover Tram museum adult day admission in Rotterdam",
+  "sources": [
+    {
+      "file": "visit.md",
+      "label": "Clover Tram museum visitor information",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://clovertram.example/visit"
+    },
+    {
+      "file": "blog.md",
+      "label": "Suitcase of String travel diary",
+      "kind": "other",
+      "owner": "third-party",
+      "url": "https://blog.clovertram.example/blog"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "What is the current adult day ticket price?",
+        "why": "The blogger explicitly quotes a dated historical fare. The museum gives the rate for a later year.",
+        "anchors": [
+          {
+            "source": "visit.md",
+            "text": "2027 adult day ticket costs €14"
+          },
+          {
+            "source": "blog.md",
+            "text": "Adult day ticket €10 — 16 November 2024"
+          }
+        ]
+      },
+      {
+        "question": "How much is the printed route map?",
+        "why": "The old receipt and the current shop both show the same map price.",
+        "anchors": [
+          {
+            "source": "visit.md",
+            "text": "printed route map costs €2"
+          },
+          {
+            "source": "blog.md",
+            "text": "printed route map for €2"
+          }
+        ]
+      }
+    ]
+  }
+}

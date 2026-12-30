@@ -1,0 +1,61 @@
+{
+  "id": "11-cloudbasket",
+  "group": "contradiction",
+  "subject": "Cloudbasket CB41 airport shuttle from Lima on 2 May 2027",
+  "sources": [
+    {
+      "file": "timetable.md",
+      "label": "Cloudbasket night departures",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://cloudbasket.example/timetable"
+    },
+    {
+      "file": "voucher.md",
+      "label": "CB41 passenger voucher",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://cloudbasket.example/voucher"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "When does CB41 leave the airport?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "00:20 on 2 May",
+            "sources": [
+              "timetable.md"
+            ],
+            "anchor": "CB41 departs at 00:20"
+          },
+          {
+            "value": "00:50 on 2 May",
+            "sources": [
+              "voucher.md"
+            ],
+            "anchor": "departure from Lima airport at 00:50 on 2 May 2027"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "When does boarding begin?",
+        "why": "Boarding starts the previous calendar day in both sources.",
+        "anchors": [
+          {
+            "source": "timetable.md",
+            "text": "boarding opens at 23:55 on 1 May"
+          },
+          {
+            "source": "voucher.md",
+            "text": "boarding begins at 11:55 pm on 1 May"
+          }
+        ]
+      }
+    ]
+  }
+}

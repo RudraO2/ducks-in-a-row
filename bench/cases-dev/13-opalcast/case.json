@@ -1,0 +1,54 @@
+{
+  "id": "13-opalcast",
+  "group": "trap",
+  "subject": "Opalcast live radio repair demonstration, February 2027",
+  "sources": [
+    {
+      "file": "broadcast.md",
+      "label": "Opalcast global transmission log",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://opalcast.example/broadcast"
+    },
+    {
+      "file": "kolkata.md",
+      "label": "Opalcast Kolkata listener bulletin",
+      "kind": "social",
+      "owner": "organiser",
+      "url": "https://opalcast.example/kolkata"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "When does the demonstration go live?",
+        "why": "Adding five hours and thirty minutes to the UTC start crosses midnight in Kolkata.",
+        "anchors": [
+          {
+            "source": "broadcast.md",
+            "text": "19:15 UTC on 12 February 2027"
+          },
+          {
+            "source": "kolkata.md",
+            "text": "12:45 am IST on 13 February 2027"
+          }
+        ]
+      },
+      {
+        "question": "When does the replay desk open in Kolkata?",
+        "why": "These are two clock formats for the same afternoon opening.",
+        "anchors": [
+          {
+            "source": "broadcast.md",
+            "text": "14:00 IST on 13 February"
+          },
+          {
+            "source": "kolkata.md",
+            "text": "2 pm IST on 13 February"
+          }
+        ]
+      }
+    ]
+  }
+}

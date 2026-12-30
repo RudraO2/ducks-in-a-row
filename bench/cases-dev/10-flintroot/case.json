@@ -1,0 +1,81 @@
+{
+  "id": "10-flintroot",
+  "group": "contradiction",
+  "subject": "Flintroot shared garden full plot lease for 2027 in Cape Town",
+  "sources": [
+    {
+      "file": "lease.md",
+      "label": "Full plot agreement",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://flintroot.example/lease"
+    },
+    {
+      "file": "join.md",
+      "label": "Flintroot member questions",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://flintroot.example/join"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "What is the refundable key deposit per plot?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "R200",
+            "sources": [
+              "lease.md"
+            ],
+            "anchor": "refundable key deposit of R200 per plot"
+          },
+          {
+            "value": "R250",
+            "sources": [
+              "join.md"
+            ],
+            "anchor": "refundable deposit of R250 per plot"
+          }
+        ]
+      },
+      {
+        "question": "How many keys may a plot hold at once?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "2 keys",
+            "sources": [
+              "lease.md"
+            ],
+            "anchor": "at most two keys at one time"
+          },
+          {
+            "value": "3 keys",
+            "sources": [
+              "join.md"
+            ],
+            "anchor": "three keys per full plot at any one time"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "What is the annual plot rent?",
+        "why": "The rent excludes the separate refundable deposit.",
+        "anchors": [
+          {
+            "source": "lease.md",
+            "text": "annual rent is R900 per full plot"
+          },
+          {
+            "source": "join.md",
+            "text": "R900 a year for full plot rent"
+          }
+        ]
+      }
+    ]
+  }
+}

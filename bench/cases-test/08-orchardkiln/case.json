@@ -1,0 +1,66 @@
+{
+  "id": "08-orchardkiln",
+  "group": "contradiction",
+  "subject": "Orchard Kiln winter ceramics diploma intake in Wellington, 2027",
+  "sources": [
+    {
+      "file": "prospectus.md",
+      "label": "Orchard Kiln prospectus",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://orchardkiln.example/prospectus"
+    },
+    {
+      "file": "apply.md",
+      "label": "Winter diploma application portal",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://orchardkiln.example/apply"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "What is the minimum age on the first day?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "18 years",
+            "sources": [
+              "prospectus.md"
+            ],
+            "anchor": "minimum age on the first day is 18"
+          },
+          {
+            "value": "16 years",
+            "sources": [
+              "apply.md"
+            ],
+            "anchor": "minimum age at the start of classes is 16"
+          }
+        ]
+      },
+      {
+        "question": "Are international applicants eligible?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "Yes",
+            "sources": [
+              "prospectus.md"
+            ],
+            "anchor": "International applicants are eligible"
+          },
+          {
+            "value": "No",
+            "sources": [
+              "apply.md"
+            ],
+            "anchor": "International applicants are not eligible"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": []
+  }
+}

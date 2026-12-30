@@ -75,6 +75,17 @@ const jina: Reader = {
   },
 };
 
+async function fetchPlain(url: string): Promise<Page | undefined> {
+  try {
+    const res = await fetchPage(url, 8_000);
+    if (res.status >= 400 || !/html/.test(res.type)) return undefined;
+    const parsed = htmlToText(res.text);
+    return page(url, parsed.title, parsed, 'direct');
+  } catch {
+    return undefined;
+  }
+}
+
 const direct: Reader = {
   route: 'direct',
   async read(url, router, why, more) {
@@ -178,6 +189,23 @@ export function readersFor(url: string): Reader[] {
   return [firecrawl, jina, direct, exaCopy];
 }
 
+/**
+ * A page read in a browser can be caught halfway through an animation: we have seen a
+ * prize of 20,000 read as 0 because the number was still counting up. So the page's own
+ * HTML is fetched as a second witness. When it holds nearly all the same lines, its
+ * numbers are the ones the author typed, and we use it.
+ */
+export function steadier(rendered: Page, plain: Page | undefined): Page {
+  if (!plain) return rendered;
+  const lines = [...new Set(rendered.text.split('\n').filter((l) => l.length > 12 && !/\d/.test(l)))];
+  if (lines.length < 5) return rendered;
+  const squash = (s: string): string => s.toLowerCase().replace(/[^\p{L}]+/gu, '');
+  const hay = squash(plain.text);
+  const shared = lines.filter((l) => hay.includes(squash(l))).length / lines.length;
+  if (shared < 0.85) return rendered;
+  return { ...rendered, text: plain.text, hash: plain.hash };
+}
+
 /** Read one page, moving down the list of readers until one of them works. */
 export async function readPage(url: string, router: Router, why: string): Promise<Page> {
   // Skip readers we already know we cannot use, without adding noise to the log.
@@ -186,7 +214,8 @@ export async function readPage(url: string, router: Router, why: string): Promis
   let last: unknown;
   for (const [i, reader] of known.entries()) {
     try {
-      const got = await reader.read(url, router, why, i < known.length - 1);
+      const witness = reader === firecrawl && known.includes(direct) ? fetchPlain(url) : undefined;
+      const got = steadier(await reader.read(url, router, why, i < known.length - 1), await witness);
       if (got.text.length >= 80 || (kindOf(url) === 'social' && got.text.length > 0) || (kindOf(url) === 'video' && got.text.length > 0)) return got;
       last = new Error('The page had no text we could read');
     } catch (error) {

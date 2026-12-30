@@ -1,0 +1,69 @@
+{
+  "id": "28-silkspan",
+  "group": "correction",
+  "subject": "Silkspan community mural apprenticeship in Durban, 2027",
+  "sources": [
+    {
+      "file": "details.md",
+      "label": "Silkspan apprenticeship details",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://silkspan.example/details"
+    },
+    {
+      "file": "amendment.md",
+      "label": "Silkspan signed eligibility amendment",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://silkspan.example/amendment"
+    },
+    {
+      "file": "handout.md",
+      "label": "Silkspan recruitment talk",
+      "kind": "slides",
+      "owner": "organiser",
+      "url": "https://silkspan.example/handout"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "What is the minimum age at enrolment?",
+        "pick": "16 years",
+        "answers": [
+          {
+            "value": "18 years",
+            "sources": [
+              "details.md",
+              "handout.md"
+            ],
+            "anchor": "minimum age at enrolment is 18 years"
+          },
+          {
+            "value": "16 years",
+            "sources": [
+              "amendment.md"
+            ],
+            "anchor": "minimum age at enrolment is lowered to 16 years"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "Does the apprenticeship pay a travel allowance?",
+        "why": "The age amendment leaves the daily amount intact.",
+        "anchors": [
+          {
+            "source": "details.md",
+            "text": "travel allowance of R60 per day"
+          },
+          {
+            "source": "amendment.md",
+            "text": "travel allowance remains R60 per day"
+          }
+        ]
+      }
+    ]
+  }
+}

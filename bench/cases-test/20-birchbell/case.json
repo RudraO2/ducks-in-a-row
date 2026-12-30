@@ -1,0 +1,54 @@
+{
+  "id": "20-birchbell",
+  "group": "trap",
+  "subject": "Birchbell custom linen curtains shipped to Lyon",
+  "sources": [
+    {
+      "file": "measure.md",
+      "label": "Birchbell made-to-order guide",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://birchbell.example/measure"
+    },
+    {
+      "file": "estimate.md",
+      "label": "Birchbell sample order estimate",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://birchbell.example/estimate"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "How long should a buyer allow for dispatch?",
+        "why": "Both are estimates from fabric approval to dispatch. Seven to nine business days falls inside six to ten.",
+        "anchors": [
+          {
+            "source": "measure.md",
+            "text": "6 to 10 business days from fabric approval"
+          },
+          {
+            "source": "estimate.md",
+            "text": "dispatch in 7–9 business days after fabric approval"
+          }
+        ]
+      },
+      {
+        "question": "How wide is the curtain compared with the sample rail?",
+        "why": "The small demonstration rail and the finished curtain are separate objects.",
+        "anchors": [
+          {
+            "source": "measure.md",
+            "text": "finished curtain is 140 cm wide"
+          },
+          {
+            "source": "estimate.md",
+            "text": "sample rail is 80 cm wide"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "04-tinlark",
+  "group": "contradiction",
+  "subject": "Tinlark Press junior colourist vacancy TL72 in Bristol",
+  "sources": [
+    {
+      "file": "jobs.md",
+      "label": "Tinlark careers",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://tinlark.example/jobs"
+    },
+    {
+      "file": "pack.md",
+      "label": "TL72 recruitment pack",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://tinlark.example/pack"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "What is the annual base salary?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "£29,500",
+            "sources": [
+              "jobs.md"
+            ],
+            "anchor": "annual base salary is £29,500"
+          },
+          {
+            "value": "£27,500",
+            "sources": [
+              "pack.md"
+            ],
+            "anchor": "base salary of £27,500 per year"
+          }
+        ]
+      },
+      {
+        "question": "How many studio days are required each week?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "3 days",
+            "sources": [
+              "jobs.md"
+            ],
+            "anchor": "exactly three days in the Bristol studio each week"
+          },
+          {
+            "value": "2 days",
+            "sources": [
+              "pack.md"
+            ],
+            "anchor": "exactly two days on site each week"
+          }
+        ]
+      },
+      {
+        "question": "Is a degree compulsory?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "No",
+            "sources": [
+              "jobs.md"
+            ],
+            "anchor": "No degree is required"
+          },
+          {
+            "value": "Yes",
+            "sources": [
+              "pack.md"
+            ],
+            "anchor": "A university degree is mandatory"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": []
+  }
+}

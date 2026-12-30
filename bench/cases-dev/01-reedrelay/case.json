@@ -1,0 +1,81 @@
+{
+  "id": "01-reedrelay",
+  "group": "contradiction",
+  "subject": "Reed Relay 2027 design sprint in Pune",
+  "sources": [
+    {
+      "file": "enter.md",
+      "label": "Reed Relay entry form",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://reedrelay.example/enter"
+    },
+    {
+      "file": "handbook.md",
+      "label": "Captain’s pocket guide",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://reedrelay.example/handbook"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "How many people can be on a team?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "5 people",
+            "sources": [
+              "enter.md"
+            ],
+            "anchor": "up to 5 people per team"
+          },
+          {
+            "value": "4 people",
+            "sources": [
+              "handbook.md"
+            ],
+            "anchor": "maximum of four people per team"
+          }
+        ]
+      },
+      {
+        "question": "When does team registration close?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "8 July at 6 pm IST",
+            "sources": [
+              "enter.md"
+            ],
+            "anchor": "8 July 2027 at 6 pm IST"
+          },
+          {
+            "value": "9 July at 6 pm IST",
+            "sources": [
+              "handbook.md"
+            ],
+            "anchor": "6 pm IST on 9 July 2027"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "What does a spectator pass cost?",
+        "why": "Both pages offer the same gallery ticket.",
+        "anchors": [
+          {
+            "source": "enter.md",
+            "text": "spectator pass costs ₹150"
+          },
+          {
+            "source": "handbook.md",
+            "text": "₹150 for each spectator pass"
+          }
+        ]
+      }
+    ]
+  }
+}

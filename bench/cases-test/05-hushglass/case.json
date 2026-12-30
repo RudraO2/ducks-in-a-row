@@ -1,0 +1,61 @@
+{
+  "id": "05-hushglass",
+  "group": "contradiction",
+  "subject": "Hushglass Sound Fair 2027 public programme in Kyoto",
+  "sources": [
+    {
+      "file": "schedule.md",
+      "label": "Fair running order",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://hushglass.example/schedule"
+    },
+    {
+      "file": "questions.md",
+      "label": "Visitor questions",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://hushglass.example/questions"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "When does the final public listening session begin?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "16:40",
+            "sources": [
+              "schedule.md"
+            ],
+            "anchor": "16:40 — Final public listening session"
+          },
+          {
+            "value": "16:15",
+            "sources": [
+              "questions.md"
+            ],
+            "anchor": "final public listening session starts at 16:15"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "When do the market stalls close?",
+        "why": "Both refer to the same market closing time.",
+        "anchors": [
+          {
+            "source": "schedule.md",
+            "text": "market stalls close at 18:00"
+          },
+          {
+            "source": "questions.md",
+            "text": "record market closes at 6 pm"
+          }
+        ]
+      }
+    ]
+  }
+}

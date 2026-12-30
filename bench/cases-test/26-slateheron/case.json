@@ -1,0 +1,61 @@
+{
+  "id": "26-slateheron",
+  "group": "correction",
+  "subject": "Slate Heron youth orchestra audition on 7 August 2027 in Bangkok",
+  "sources": [
+    {
+      "file": "move.md",
+      "label": "Slate Heron venue change",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://slateheron.example/move"
+    },
+    {
+      "file": "invite.md",
+      "label": "Slate Heron invitation",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://slateheron.example/invite"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "Where will the live audition take place?",
+        "pick": "Pepper Hall",
+        "answers": [
+          {
+            "value": "Pepper Hall",
+            "sources": [
+              "move.md"
+            ],
+            "anchor": "moved to Pepper Hall, Bangkok"
+          },
+          {
+            "value": "Canal Theatre",
+            "sources": [
+              "invite.md"
+            ],
+            "anchor": "Canal Theatre, Bangkok"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "What time do auditions begin?",
+        "why": "The relocation leaves the first slot unchanged.",
+        "anchors": [
+          {
+            "source": "invite.md",
+            "text": "first audition starts at 9 am"
+          },
+          {
+            "source": "move.md",
+            "text": "first audition still starts at 09:00"
+          }
+        ]
+      }
+    ]
+  }
+}

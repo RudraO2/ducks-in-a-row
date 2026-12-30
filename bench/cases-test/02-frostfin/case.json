@@ -1,0 +1,61 @@
+{
+  "id": "02-frostfin",
+  "group": "contradiction",
+  "subject": "Frostfin Cairn 20 daypack delivered in Ireland",
+  "sources": [
+    {
+      "file": "shop.md",
+      "label": "Frostfin Ireland shop",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://frostfin.example/shop"
+    },
+    {
+      "file": "checkout.md",
+      "label": "Frostfin order help",
+      "kind": "docs",
+      "owner": "organiser",
+      "url": "https://frostfin.example/checkout"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "Does the advertised €84 price include VAT?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "VAT included",
+            "sources": [
+              "shop.md"
+            ],
+            "anchor": "€84 including VAT"
+          },
+          {
+            "value": "VAT excluded",
+            "sources": [
+              "checkout.md"
+            ],
+            "anchor": "The €84 price excludes VAT"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "What is standard delivery in Ireland?",
+        "why": "The delivery charge is separate from the bag price on both pages.",
+        "anchors": [
+          {
+            "source": "shop.md",
+            "text": "Standard delivery in Ireland is €6"
+          },
+          {
+            "source": "checkout.md",
+            "text": "standard shipping is €6"
+          }
+        ]
+      }
+    ]
+  }
+}

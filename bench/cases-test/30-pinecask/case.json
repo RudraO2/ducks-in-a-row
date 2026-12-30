@@ -1,0 +1,98 @@
+{
+  "id": "30-pinecask",
+  "group": "correction",
+  "subject": "Pinecask cider fair amateur bottle competition in Oregon, 2027",
+  "sources": [
+    {
+      "file": "newsletter.md",
+      "label": "Stony Apple growers circular",
+      "kind": "other",
+      "owner": "third-party",
+      "url": "https://newsletter.pinecask.example/newsletter"
+    },
+    {
+      "file": "ruling.md",
+      "label": "Pinecask committee amendment",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://pinecask.example/ruling"
+    },
+    {
+      "file": "rules.md",
+      "label": "Pinecask amateur rulebook",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://pinecask.example/rules"
+    },
+    {
+      "file": "form.md",
+      "label": "Pinecask entry form",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://pinecask.example/form"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "How many entries can one amateur submit?",
+        "pick": "4 entries",
+        "answers": [
+          {
+            "value": "4 entries",
+            "sources": [
+              "ruling.md"
+            ],
+            "anchor": "raised the overall limit to four entries per amateur"
+          },
+          {
+            "value": "2 entries",
+            "sources": [
+              "rules.md",
+              "form.md",
+              "newsletter.md"
+            ],
+            "anchor": "limit is two entries per amateur"
+          }
+        ]
+      },
+      {
+        "question": "How many bottles are required for each entry?",
+        "pick": "2 bottles",
+        "answers": [
+          {
+            "value": "3 bottles",
+            "sources": [
+              "rules.md",
+              "form.md"
+            ],
+            "anchor": "three bottles for each entry"
+          },
+          {
+            "value": "2 bottles",
+            "sources": [
+              "ruling.md"
+            ],
+            "anchor": "reduced the requirement to two bottles per entry"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "What is the entry fee?",
+        "why": "The revised limits do not change the price per entry.",
+        "anchors": [
+          {
+            "source": "rules.md",
+            "text": "fee is $8 per entry"
+          },
+          {
+            "source": "ruling.md",
+            "text": "fee remains $8 per entry"
+          }
+        ]
+      }
+    ]
+  }
+}

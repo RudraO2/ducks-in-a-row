@@ -1,0 +1,54 @@
+{
+  "id": "18-lobeliajet",
+  "group": "trap",
+  "subject": "Lobelia Jet print workshop in Buenos Aires, September 2027",
+  "sources": [
+    {
+      "file": "advance.md",
+      "label": "Lobelia Jet advance sale archive",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://lobeliajet.example/advance"
+    },
+    {
+      "file": "tickets.md",
+      "label": "Four Plum ticket window",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://lobeliajet.example/tickets"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "How much is a standard adult workshop ticket?",
+        "why": "The advance sale has closed. The two price windows do not overlap.",
+        "anchors": [
+          {
+            "source": "advance.md",
+            "text": "early bird adult ticket was ARS 28,000 through 30 June 2027"
+          },
+          {
+            "source": "tickets.md",
+            "text": "Regular adult admission is ARS 35,000 from 1 July 2027"
+          }
+        ]
+      },
+      {
+        "question": "What does apron hire cost?",
+        "why": "The same optional rental is quoted in both sale windows.",
+        "anchors": [
+          {
+            "source": "advance.md",
+            "text": "Apron hire was ARS 2,000"
+          },
+          {
+            "source": "tickets.md",
+            "text": "apron hire for ARS 2,000"
+          }
+        ]
+      }
+    ]
+  }
+}

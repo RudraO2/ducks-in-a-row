@@ -1,0 +1,65 @@
+{
+  "id": "24-chitraseed",
+  "group": "trap",
+  "subject": "Chitraseed documentary fund 2027 first film award in Chennai",
+  "sources": [
+    {
+      "file": "fund.md",
+      "label": "Chitraseed award details",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://chitraseed.example/fund"
+    },
+    {
+      "file": "briefing.md",
+      "label": "Chitraseed applicant briefing",
+      "kind": "slides",
+      "owner": "organiser",
+      "url": "https://chitraseed.example/briefing"
+    },
+    {
+      "file": "digest.md",
+      "label": "Seashell Cuts funding digest",
+      "kind": "listing",
+      "owner": "third-party",
+      "url": "https://digest.chitraseed.example/digest"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "How large is the single first film grant?",
+        "why": "One lakh, 1,00,000 and 100,000 rupees are equal.",
+        "anchors": [
+          {
+            "source": "fund.md",
+            "text": "single grant of ₹1,00,000"
+          },
+          {
+            "source": "briefing.md",
+            "text": "one lakh rupees in total"
+          },
+          {
+            "source": "digest.md",
+            "text": "INR 100,000 for one film"
+          }
+        ]
+      },
+      {
+        "question": "How many minutes may the sample run?",
+        "why": "The word and the digit give the same upper bound.",
+        "anchors": [
+          {
+            "source": "fund.md",
+            "text": "no more than five minutes"
+          },
+          {
+            "source": "briefing.md",
+            "text": "maximum length of 5 minutes"
+          }
+        ]
+      }
+    ]
+  }
+}

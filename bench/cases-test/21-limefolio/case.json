@@ -1,0 +1,54 @@
+{
+  "id": "21-limefolio",
+  "group": "trap",
+  "subject": "Limefolio opening collection of digitised theatre posters in Mexico City",
+  "sources": [
+    {
+      "file": "opening.md",
+      "label": "Limefolio launch poster",
+      "kind": "slides",
+      "owner": "organiser",
+      "url": "https://limefolio.example/opening"
+    },
+    {
+      "file": "catalogue.md",
+      "label": "Limefolio catalogue release notes",
+      "kind": "repo",
+      "owner": "organiser",
+      "url": "https://limefolio.example/catalogue"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "How many posters were online at launch?",
+        "why": "The promotional lower bound includes the exact launch count in the catalogue.",
+        "anchors": [
+          {
+            "source": "opening.md",
+            "text": "1,000+ posters online at launch"
+          },
+          {
+            "source": "catalogue.md",
+            "text": "1,240 digitised posters online at launch"
+          }
+        ]
+      },
+      {
+        "question": "How many venues are represented?",
+        "why": "Both counts refer to the same eighteen venues.",
+        "anchors": [
+          {
+            "source": "opening.md",
+            "text": "18 venues"
+          },
+          {
+            "source": "catalogue.md",
+            "text": "eighteen venues"
+          }
+        ]
+      }
+    ]
+  }
+}

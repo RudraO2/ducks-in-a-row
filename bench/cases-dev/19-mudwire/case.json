@@ -1,0 +1,65 @@
+{
+  "id": "19-mudwire",
+  "group": "trap",
+  "subject": "Mudwire trail recording marathon in Singapore, April 2027",
+  "sources": [
+    {
+      "file": "launch.md",
+      "label": "Mudwire marathon announcement",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://mudwire.example/launch"
+    },
+    {
+      "file": "clock.md",
+      "label": "April marathon run sheet",
+      "kind": "slides",
+      "owner": "organiser",
+      "url": "https://mudwire.example/clock"
+    },
+    {
+      "file": "thread.md",
+      "label": "Mudwire field group messages",
+      "kind": "pasted",
+      "url": "https://mudwire.example/thread",
+      "owner": "organiser"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "How long is the field recording window?",
+        "why": "The continuous Singapore window from 18:00 on 9 April to 18:00 on 11 April is two full days, or 48 hours.",
+        "anchors": [
+          {
+            "source": "launch.md",
+            "text": "48 hours of field recording time"
+          },
+          {
+            "source": "clock.md",
+            "text": "from 18:00 on 9 April to 18:00 on 11 April 2027"
+          },
+          {
+            "source": "thread.md",
+            "text": "two full days straight"
+          }
+        ]
+      },
+      {
+        "question": "How long may one uploaded clip be?",
+        "why": "One minute and sixty seconds express the same cap.",
+        "anchors": [
+          {
+            "source": "launch.md",
+            "text": "at most one minute long"
+          },
+          {
+            "source": "thread.md",
+            "text": "capped at 60 seconds per clip"
+          }
+        ]
+      }
+    ]
+  }
+}

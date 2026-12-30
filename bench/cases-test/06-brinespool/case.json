@@ -1,0 +1,106 @@
+{
+  "id": "06-brinespool",
+  "group": "contradiction",
+  "subject": "Brinespool Mini B7 standard retail kit in Canada",
+  "sources": [
+    {
+      "file": "store.md",
+      "label": "Brinespool Canada store",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://brinespool.example/store"
+    },
+    {
+      "file": "quickstart.md",
+      "label": "Mini B7 Canadian insert",
+      "kind": "docs",
+      "owner": "organiser",
+      "url": "https://brinespool.example/quickstart"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "What is the supplied cable length?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "2 metres",
+            "sources": [
+              "store.md"
+            ],
+            "anchor": "2 metre charging cable"
+          },
+          {
+            "value": "1 metre",
+            "sources": [
+              "quickstart.md"
+            ],
+            "anchor": "one metre charging cable"
+          }
+        ]
+      },
+      {
+        "question": "How long is the included manufacturer warranty?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "24 months",
+            "sources": [
+              "store.md"
+            ],
+            "anchor": "manufacturer warranty runs for 24 months"
+          },
+          {
+            "value": "12 months",
+            "sources": [
+              "quickstart.md"
+            ],
+            "anchor": "included manufacturer warranty lasts 12 months"
+          }
+        ]
+      },
+      {
+        "question": "How many sensors are in the box?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "3",
+            "sources": [
+              "store.md"
+            ],
+            "anchor": "three temperature sensors in each kit"
+          },
+          {
+            "value": "2",
+            "sources": [
+              "quickstart.md"
+            ],
+            "anchor": "two temperature sensors in total"
+          }
+        ]
+      },
+      {
+        "question": "Can the logger record without a phone connected?",
+        "pick": null,
+        "answers": [
+          {
+            "value": "Yes",
+            "sources": [
+              "store.md"
+            ],
+            "anchor": "can record with no phone connected"
+          },
+          {
+            "value": "No",
+            "sources": [
+              "quickstart.md"
+            ],
+            "anchor": "connected phone is required throughout recording"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": []
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "15-gildfern",
+  "group": "trap",
+  "subject": "Gildfern mapmaking congress in Accra, October 2027",
+  "sources": [
+    {
+      "file": "campus.md",
+      "label": "Gildfern campus allocation",
+      "kind": "docs",
+      "owner": "organiser",
+      "url": "https://gildfern.example/campus"
+    },
+    {
+      "file": "business.md",
+      "label": "Gildfern professional registration",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://gildfern.example/business"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "What does a full congress pass cost?",
+        "why": "The student concession requires enrolment. The professional delegate pays the regular rate.",
+        "anchors": [
+          {
+            "source": "campus.md",
+            "text": "student full congress pass for GH₵120"
+          },
+          {
+            "source": "business.md",
+            "text": "professional full congress pass costs GHS 360"
+          }
+        ]
+      },
+      {
+        "question": "How much is the optional field trip?",
+        "why": "Both delegate groups pay the same supplement.",
+        "anchors": [
+          {
+            "source": "campus.md",
+            "text": "optional field trip costs GH₵40"
+          },
+          {
+            "source": "business.md",
+            "text": "optional field trip is GHS 40"
+          }
+        ]
+      }
+    ]
+  }
+}

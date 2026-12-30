@@ -1,0 +1,68 @@
+{
+  "id": "23-cranepatch",
+  "group": "trap",
+  "subject": "Crane Patch 2027 bicycle repair roadshow in Brazil",
+  "sources": [
+    {
+      "file": "recife.md",
+      "label": "Crane Patch Recife booking",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://cranepatch.example/recife"
+    },
+    {
+      "file": "curitiba.md",
+      "label": "Crane Patch Curitiba announcement",
+      "kind": "social",
+      "owner": "organiser",
+      "url": "https://cranepatch.example/curitiba"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "Where and when does the repair clinic open?",
+        "why": "The touring clinic has separate dates and venues in two cities.",
+        "anchors": [
+          {
+            "source": "recife.md",
+            "text": "Recife clinic opens on 6 March 2027 at Salt Yard Cycles"
+          },
+          {
+            "source": "curitiba.md",
+            "text": "Curitiba clinic opens on 20 March 2027 at Mill Step Bikes"
+          }
+        ]
+      },
+      {
+        "question": "How many places are available in a class?",
+        "why": "Capacity is set by the host workshop in each city.",
+        "anchors": [
+          {
+            "source": "recife.md",
+            "text": "12 people per class in Recife"
+          },
+          {
+            "source": "curitiba.md",
+            "text": "eight riders per class in Curitiba"
+          }
+        ]
+      },
+      {
+        "question": "How much is a spoke kit?",
+        "why": "Both stops sell the same optional kit for the same price.",
+        "anchors": [
+          {
+            "source": "recife.md",
+            "text": "optional spoke kit costs R$25"
+          },
+          {
+            "source": "curitiba.md",
+            "text": "optional spoke kit is R$25"
+          }
+        ]
+      }
+    ]
+  }
+}

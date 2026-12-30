@@ -1,0 +1,54 @@
+{
+  "id": "17-bellweft",
+  "group": "trap",
+  "subject": "Bellweft street photography prize in Manila, 2027",
+  "sources": [
+    {
+      "file": "register.md",
+      "label": "Bellweft entrant registration",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://bellweft.example/register"
+    },
+    {
+      "file": "upload.md",
+      "label": "Bellweft private gallery help",
+      "kind": "docs",
+      "owner": "organiser",
+      "url": "https://bellweft.example/upload"
+    }
+  ],
+  "expect": {
+    "disagree": [],
+    "mustNotDisagree": [
+      {
+        "question": "What is the deadline to take part?",
+        "why": "Registration creates an entrant number. Submission is a later step for registered photographers.",
+        "anchors": [
+          {
+            "source": "register.md",
+            "text": "Registration closes at noon on 2 August 2027"
+          },
+          {
+            "source": "upload.md",
+            "text": "submission closes at noon on 16 August 2027"
+          }
+        ]
+      },
+      {
+        "question": "How many photographs can go in a set?",
+        "why": "Both places limit each set to six photos.",
+        "anchors": [
+          {
+            "source": "register.md",
+            "text": "up to six photographs per set"
+          },
+          {
+            "source": "upload.md",
+            "text": "maximum of 6 photographs per set"
+          }
+        ]
+      }
+    ]
+  }
+}

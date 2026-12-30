@@ -1,0 +1,61 @@
+{
+  "id": "29-amberwake",
+  "group": "correction",
+  "subject": "Amberwake sunrise ferry from Muscat, 18 December 2027",
+  "sources": [
+    {
+      "file": "alert.md",
+      "label": "Amberwake harbour operations alert",
+      "kind": "social",
+      "owner": "organiser",
+      "url": "https://amberwake.example/alert"
+    },
+    {
+      "file": "pass.md",
+      "label": "Amberwake boarding pass",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://amberwake.example/pass"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "When does the sunrise boat leave the pier?",
+        "pick": "06:10 local time",
+        "answers": [
+          {
+            "value": "06:10 local time",
+            "sources": [
+              "alert.md"
+            ],
+            "anchor": "will now leave the pier at 06:10 local time"
+          },
+          {
+            "value": "05:40 local time",
+            "sources": [
+              "pass.md"
+            ],
+            "anchor": "05:40 Muscat local time"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "How much does a child ticket cost?",
+        "why": "The timetable change has no effect on fares.",
+        "anchors": [
+          {
+            "source": "pass.md",
+            "text": "Child ticket OMR 4"
+          },
+          {
+            "source": "alert.md",
+            "text": "child ticket is still OMR 4"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "25-honeywheel",
+  "group": "correction",
+  "subject": "Honeywheel bakery traineeship applications in Leeds, 2027",
+  "sources": [
+    {
+      "file": "apply.md",
+      "label": "Honeywheel application page",
+      "kind": "site",
+      "owner": "organiser",
+      "url": "https://honeywheel.example/apply"
+    },
+    {
+      "file": "poster.md",
+      "label": "Honeywheel counter flyer",
+      "kind": "pdf",
+      "owner": "organiser",
+      "url": "https://honeywheel.example/poster"
+    },
+    {
+      "file": "notice.md",
+      "label": "Honeywheel recruitment update",
+      "kind": "social",
+      "owner": "organiser",
+      "url": "https://honeywheel.example/notice"
+    }
+  ],
+  "expect": {
+    "disagree": [
+      {
+        "question": "When do applications close?",
+        "pick": "30 April 2027 at 5 pm BST",
+        "answers": [
+          {
+            "value": "23 April 2027 at 5 pm BST",
+            "sources": [
+              "apply.md",
+              "poster.md"
+            ],
+            "anchor": "5 pm BST on 23 April 2027"
+          },
+          {
+            "value": "30 April 2027 at 5 pm BST",
+            "sources": [
+              "notice.md"
+            ],
+            "anchor": "extended to 5 pm BST on 30 April 2027"
+          }
+        ]
+      }
+    ],
+    "mustNotDisagree": [
+      {
+        "question": "What is the length of the placement?",
+        "why": "The extension affects applications only.",
+        "anchors": [
+          {
+            "source": "apply.md",
+            "text": "placement lasts twelve weeks"
+          },
+          {
+            "source": "notice.md",
+            "text": "placement still runs for 12 weeks"
+          }
+        ]
+      }
+    ]
+  }
+}
