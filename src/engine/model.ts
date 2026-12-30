@@ -41,6 +41,7 @@ export class Model {
   ): Promise<z.infer<T>> {
     let last = 'no answer';
     for (let attempt = 0; attempt < 2; attempt++) {
+      const began = Date.now();
       try {
         const reply = await this.client.messages.parse({
           model: MODEL,
@@ -51,6 +52,7 @@ export class Model {
           messages: [{ role: 'user', content: prompt }],
         });
         this.count(reply.usage);
+        if (process.env.DUCKS_DEBUG) console.log(`MODEL ${Date.now() - began} ms, ${reply.usage.input_tokens} in, ${reply.usage.output_tokens} out: ${system.slice(0, 24)} ${/about: (.{0,24})/.exec(prompt)?.[1] ?? ''}`);
         if (reply.stop_reason === 'end_turn' && reply.parsed_output) return reply.parsed_output as z.infer<T>;
         last = `stopped with ${reply.stop_reason}`;
       } catch (error) {

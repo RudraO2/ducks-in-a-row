@@ -91,19 +91,19 @@ function safeAdvice(draft: Draft, rows: Row[]): { safe?: string } {
   const when = (v: Value): number | undefined =>
     v.kind !== 'instant' ? undefined : v.precision === 'day' ? Date.parse(`${v.iso}T00:00:00Z`) : Date.parse(v.iso);
 
-  if (draft.topic === 'deadline' || draft.topic === 'start' || draft.topic === 'end') {
+  if (draft.kind === 'register' || draft.kind === 'start' || draft.kind === 'finish') {
     const row = pickBy(when);
     if (row) return { safe: `Plan for ${row.display}. It is the earliest one.` };
   }
-  if (draft.topic === 'length') {
+  if (draft.kind === 'length') {
     const row = pickBy((v) => (v.kind === 'duration' ? v.maxMinutes : undefined));
     if (row) return { safe: `Plan for ${lower(row.display)}. If it turns out longer, you lose nothing.` };
   }
-  if (draft.topic === 'limit') {
+  if (draft.kind === 'size') {
     const row = pickBy((v) => (v.kind === 'number' || v.kind === 'money' ? v.max : v.kind === 'duration' ? v.maxMinutes : undefined));
     if (row) return { safe: `Stay within ${lower(row.display)}. That fits both.` };
   }
-  if (draft.topic === 'price') {
+  if (draft.kind === 'cost') {
     const row = pickBy((v) => (v.kind === 'money' ? -v.max : undefined));
     if (row) return { safe: `Set aside ${lower(row.display)} until they confirm.` };
   }

@@ -29,6 +29,8 @@ export function htmlToText(html: string): { text: string; title: string; links: 
   }
   const text = body
     .replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/section|\/article|\/dt|\/dd|\/td|\/th|\/button|\/a)\b[^>]*>/gi, '\n')
+    // Neighbouring elements are drawn apart even when the code has no space between them.
+    .replace(/<\/[a-z][^>]*>\s*(?=<[a-z])/gi, ' ')
     .replace(/<[^>]+>/g, '');
   return { text: tidyLines(decodeEntities(text)), title, links };
 }
@@ -80,7 +82,7 @@ export interface Located {
  * Find a quote in the page. Spacing, letter case and the style of dashes and quote marks
  * may differ. Everything else must match, and what we return is the page's own text.
  */
-export function locate(page: string, quote: string, context = 160): Located | undefined {
+export function locate(page: string, quote: string, context = 160, after = -1): Located | undefined {
   const wanted = fold(quote.trim().replace(/^["“'‘]+|["”'’]+$/g, '').replace(/^\.\.\.|\.\.\.$/g, '')).text.trim();
   if (wanted.length < 2) return undefined;
   const { text, map } = fold(page);
@@ -93,7 +95,7 @@ export function locate(page: string, quote: string, context = 160): Located | un
     const left = at === 0 || !(isWord(text[at - 1]!) && isWord(wanted[0]!));
     const end = at + wanted.length;
     const right = end >= text.length || !(isWord(text[end]!) && isWord(wanted[wanted.length - 1]!));
-    if (left && right) break;
+    if (left && right && map[at]! > after) break;
     from = at + 1;
   }
   const start = map[at]!;
@@ -133,4 +135,14 @@ function fold(s: string): { text: string; map: number[] } {
     map.push(i);
   }
   return { text, map };
+}
+
+const LITTLE = new Set(['the', 'what', 'when', 'how', 'does', 'are', 'for', 'and', 'you', 'can', 'must', 'many', 'much', 'who', 'which', 'where', 'will', 'there', 'any']);
+const wordsOf = (s: string): Set<string> => new Set((s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter((w) => !LITTLE.has(w)).map((w) => w.replace(/(ing|ed|es|s)$/, '')));
+
+/** How many words two short texts share, from 0 to 1. */
+export function likeness(a: string, b: string): number {
+  const [x, y] = [wordsOf(a), wordsOf(b)];
+  if (x.size === 0 || y.size === 0) return 0;
+  return (2 * [...x].filter((w) => y.has(w)).length) / (x.size + y.size);
 }

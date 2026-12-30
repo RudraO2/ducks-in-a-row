@@ -4,7 +4,7 @@ import { Model } from './model.js';
 import { ProduckClient, type ProduckPort } from './produck.js';
 import { readPage } from './reader.js';
 import { message, Router } from './router.js';
-import { locate } from './text.js';
+import { likeness, locate } from './text.js';
 
 export type Texts = Record<string, string>;
 
@@ -82,14 +82,6 @@ export async function recheck(old: Report, texts: Texts, options: RecheckOptions
   await produck.close();
   emit({ type: 'done', report });
   return { report, texts: next };
-}
-
-const wordsOf = (s: string): Set<string> => new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []);
-
-export function likeness(a: string, b: string): number {
-  const [x, y] = [wordsOf(a), wordsOf(b)];
-  if (x.size === 0 || y.size === 0) return 0;
-  return (2 * [...x].filter((w) => y.has(w)).length) / (x.size + y.size);
 }
 
 function bestMatch(question: Question, claims: Map<string, Claim>, pool: Question[], poolClaims: Map<string, Claim>): Question | undefined {

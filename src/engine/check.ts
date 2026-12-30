@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { Call, Progress, Report, Source, SourceKind, Owner } from '../shared/types.js';
 import { settleAll } from './compare.js';
-import { PAGE_LIMIT, readAll } from './extract.js';
+import { findClashes, PAGE_LIMIT, readAll } from './extract.js';
 import { Model } from './model.js';
 import { ProduckClient, type ProduckPort } from './produck.js';
 import { kindOf, readPage, sameAddress, sourceFrom, type Page } from './reader.js';
@@ -28,7 +28,7 @@ export interface CheckOptions {
 
 const Subject = z.object({
   title: z.string().describe('The exact name of the event, job, course, product or offer'),
-  about: z.string().describe('What it is and who runs it, in one short sentence'),
+  about: z.string().describe('What it is and who runs it, in one short sentence. No dates, lengths, prices, limits or other numbers, because those are what we are about to check'),
   organiser: z.string().nullable().describe('Name of the organisation behind it'),
   edition: z.string().nullable().describe('Year, round or season, if the page says so'),
 });
@@ -146,15 +146,13 @@ export async function analyse(
 ): Promise<void> {
   const emit = ctx.emit ?? (() => undefined);
   const name = `${report.subject.title}${report.subject.edition ? ` (${report.subject.edition})` : ''}. ${report.subject.about}`;
-  emit({ type: 'say', text: `Comparing ${pages.length} ${pages.length === 1 ? 'source' : 'sources'} line by line` });
+  emit({ type: 'say', text: `Going through ${pages.length} ${pages.length === 1 ? 'source' : 'sources'} line by line` });
 
-  const { candidates, notes } = await readAll(
-    ctx.model,
-    name,
-    pages.map((p) => ({ source: p.source, text: p.page.text })),
-    ctx.day,
-    (found) => emit({ type: 'say', text: found.length ? `Checking ${found.length} possible ${found.length === 1 ? 'mismatch' : 'mismatches'}` : 'No mismatch at first sight. Checking the details' }),
-  );
+  const read = pages.map((p) => ({ source: p.source, text: p.page.text }));
+  // Two independent readings. If the second one fails, the first still gives a full report.
+  const clashes = findClashes(ctx.model, name, read, ctx.day).catch(() => []);
+  const { facts, notes } = await readAll(ctx.model, name, read, ctx.day);
+  emit({ type: 'say', text: `Found ${facts.length} dates, prices, rules and other facts. Comparing them` });
 
   const sources: Source[] = [];
   for (const { source, page } of pages) {
@@ -177,11 +175,15 @@ export async function analyse(
 
   const evidence = {
     sources: new Map(sources.map((s) => [s.id, s])),
-    claims: new Map(candidates.flatMap((c) => c.claims).map((c) => [c.id, c])),
+    claims: new Map(facts.map((f) => [f.claim.id, f.claim])),
     newer: new Map([...notes].flatMap(([id, n]) => (n.newer ? [[id, n.newer] as const] : []))),
   };
+  const second = clashes.then((all) => {
+    for (const f of all.flatMap((c) => c.sets.flat())) evidence.claims.set(f.claim.id, f.claim);
+    return all;
+  });
   let n = 0;
-  await settleAll(ctx.model, name, candidates, sources, (draft) => {
+  await settleAll(ctx.model, name, facts, sources, second, (draft) => {
     const question = decide(draft, `q${++n}`, evidence);
     report.questions.push(question);
     // Send the quotes first, so that the question can be opened as soon as it appears.
