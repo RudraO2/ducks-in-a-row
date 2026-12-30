@@ -202,6 +202,11 @@ export function numbersIn(s: string): Set<number> {
     if (n >= 20 && (WORDS[next] ?? 99) < 10) out.add(n + WORDS[next]!);
     if (SCALE[next]) out.add(n * SCALE[next]!);
   });
+  // Lengths that are said without a number.
+  if (/\bfortnight\b/.test(low)) for (const n of [1, 2, 14]) out.add(n);
+  if (/\ban? (minute|hour|day|week|month|year|dozen)\b/.test(low)) out.add(1);
+  if (/\bdozen\b/.test(low)) out.add(12);
+  if (/\bhalf an hour\b/.test(low)) for (const n of [0.5, 30]) out.add(n);
   return out;
 }
 

@@ -131,7 +131,7 @@ export async function settleAll(
   };
   const second = clashes.then((all) =>
     all
-      .map((c) => ({ question: c.question, sets: c.sets.map((set) => set.filter((f) => pages.has(f.claim.sourceId))).filter((set) => set.length > 0), used: false }))
+      .map((c) => ({ question: c.question, sets: c.sets.map((set) => set.filter((f) => pages.has(f.claim.sourceId))).filter((set) => set.length > 0), used: false, ...(c.alone && { alone: true }) }))
       .filter((c) => c.sets.length > 1 && regroup(c.sets.map((set) => set.map((f) => f.claim))).length > 1),
   );
   const problems: unknown[] = [];
@@ -162,6 +162,24 @@ export async function settleAll(
 /** A clash from the second reader. Used once it has been joined to a question. */
 type Seen = Clash & { used: boolean };
 
+/**
+ * "€84 including VAT" and "€84, VAT not included" have the same number, and still contradict each other.
+ * Then the words are compared, and it stays a question of its own.
+ */
+function sameNumber(clash: Clash): Clash {
+  const claims = clash.sets.flat().map((f) => f.claim);
+  if (claims.some((c) => c.value.kind === 'text') || toRows(claims).length > 1) return clash;
+  // The same day or hour in other words is no news. The same date with another weekday is.
+  if (claims.some((c) => c.value.kind === 'instant') && new Set(claims.flatMap((c) => weekdays(c.quote))).size < 2) return clash;
+  const inWords = (f: Fact): Fact => {
+    const text = f.claim.quote.replace(/\s+/g, ' ').trim();
+    return { ...f, claim: { ...f.claim, value: { kind: 'text', text }, display: text } };
+  };
+  return { ...clash, sets: clash.sets.map((set) => set.map(inWords)), alone: true };
+}
+
+const weekdays = (s: string): string[] => (s.toLowerCase().match(/\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/g) ?? []);
+
 /** Both readers point at the same statement: the same words, or the same value of the same kind on the same page. */
 const sameSpot = (a: Fact, b: Fact): boolean => {
   if (a.claim.sourceId !== b.claim.sourceId) return false;
@@ -185,7 +203,7 @@ export function oneOfEach(clashes: Clash[]): Clash[] {
       if (fresh.length > 0) twin.sets.push(fresh);
     }
   }
-  return out;
+  return out.map(sameNumber);
 }
 
 async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[number], facts: Fact[], pages: Map<string, Source>, second: Promise<Seen[]>, done: (draft: Draft) => void): Promise<void> {
@@ -228,11 +246,17 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
 
   // Join what the second reader found, so that one question never appears twice.
   for (const clash of await second) {
-    if (clash.used) continue;
+    if (clash.used || clash.alone) continue;
     const theirs = clash.sets.flat();
     const shared = (q: (typeof found)[number]): number => theirs.filter((f) => q.sets.flat().some((x) => sameSpot(x, f))).length;
     const home = found.map((q) => ({ q, n: shared(q) })).sort((a, b) => b.n - a.n)[0];
     if (!home || home.n === 0) continue;
+    // "What is in the box?" holds the cable, but it is not the question how long the cable is.
+    const sides = clash.sets.filter((set) => set.some((f) => home.q.sets.flat().some((x) => sameSpot(x, f)))).length;
+    if (sides < 2 && likeness(home.q.label, clash.question) < 0.3) continue;
+    // All its quotes are there, under one and the same number. Then it is about something else on those lines.
+    const merged = [...home.q.sets, ...clash.sets.map((set) => set.filter((f) => !home.q.sets.flat().some((x) => sameSpot(x, f)))).filter((set) => set.length > 0)];
+    if (regroup(merged.map((set) => set.map((f) => f.claim))).length < 2) continue;
     clash.used = true;
     for (const set of clash.sets) {
       const fresh = set.filter((f) => !home.q.sets.flat().some((x) => sameSpot(x, f)));

@@ -76,7 +76,7 @@ export function scoreCase(caseJson: CaseJson, report: Report) {
       if (q.pick === null || question.pick === undefined) return;
       const direct = evidence(groups,true)[question.pick];
       const picked = direct?.length ? direct : hits[question.pick];
-      if (picked?.length === 1 && q.answers[picked[0]].value === q.pick) correct.add(i);
+      if (picked?.length === 1 && q.answers[picked[0]!]!.value === q.pick) correct.add(i);
     });
     for (const guard of expect.mustNotDisagree) {
       if (separated(evidence(guard.anchors.map(a => [a])))) violations.push({question, guard});
@@ -121,6 +121,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!args.length || args.length % 2) throw new Error('Supply case.json and report.json pairs');
   const results: CaseResult[] = [];
   const load = (file: string) => JSON.parse(readFileSync(file,'utf8'));
-  for (let i = 0; i < args.length; i += 2) results.push(scoreCase(load(args[i]), load(args[i+1])));
+  for (let i = 0; i < args.length; i += 2) results.push(scoreCase(load(args[i]!), load(args[i+1]!)));
   console.log(JSON.stringify(summarise(results), null, 2));
 }

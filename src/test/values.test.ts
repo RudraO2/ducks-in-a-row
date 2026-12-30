@@ -122,3 +122,17 @@ test('a zone counts when the page names it in any of its names', () => {
   assert.ok(!namesZone('We meet at 8 pm', 'ET', 'America/New_York'));
   assert.ok(namesZone('at 20:00 (UTC +5:30)', 'UTC+5:30', '+05:30'));
 });
+
+test('a clock time may stand away from its day, if the page names that day', () => {
+  const at = { type: 'date', short: '', min: null, max: null, unit: null, currency: null, bound: 'exact', date: '2027-12-18', time: '05:40', zone: null } as const;
+  const quote = 'The boat leaves at 05:40';
+  assert.equal(toValue(at, quote, '', `Sunrise trip, 18 December 2027\n\n${quote}`)?.kind, 'instant');
+  assert.equal(toValue(at, quote, '', `Sunrise trip, 11 December 2027\n\n${quote}`), undefined);
+});
+
+test('lengths said without a number', () => {
+  assert.ok(numbersIn('lasts a fortnight').has(14));
+  assert.ok(numbersIn('a dozen seats').has(12));
+  assert.ok(numbersIn('takes an hour').has(1));
+  assert.ok(!numbersIn('a day out').has(2));
+});

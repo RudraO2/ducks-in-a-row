@@ -39,7 +39,8 @@ export const kinds = {
 export type Kind = keyof typeof kinds;
 
 const Facts = z.object({
-  match: z.enum(['same', 'other-edition', 'other-thing']).describe('Is this page about the subject? other-edition: same series, different year or round'),
+  page_is: z.string().describe('What this page is, and what on it concerns a person dealing with the subject. One short sentence'),
+  match: z.enum(['same', 'other-edition', 'other-thing']).describe('Would a person dealing with the subject act on this page? same: yes, also if the page is only a help, order, terms, venue or FAQ page that covers it among other things. other-edition: same series, but only about a different year or round. other-thing: nothing on it concerns the subject'),
   written: z.string().nullable().describe('YYYY-MM-DD the page says it was written, posted or updated. Null if it does not say'),
   newer: z.string().nullable().describe('Short exact quote that shows the page was written after a change of plan, such as "we moved the start by a day". Else null'),
   facts: z.array(
@@ -184,13 +185,15 @@ ${QUOTES}`;
 export interface Clash {
   question: string;
   sets: Fact[][];
+  /** The numbers are equal and the words differ, so it cannot be joined to a question about the number. */
+  alone?: boolean;
 }
 
 /**
  * A second pair of eyes. It reads all pages at once and names contradictions directly, so it
  * notices things the page-by-page list files in different places, and the other way round.
  */
-export async function findClashes(model: Model, subject: string, pages: { source: Source; text: string }[], today: string, mark = 'x'): Promise<Clash[]> {
+export async function findClashes(model: Model, subject: string, pages: { source: Source; text: string }[], today: string, mark: 'x' | 'y' | 'z' = 'x'): Promise<Clash[]> {
   if (pages.length === 0) return [];
   const count = { n: 0, dropped: 0 };
   const { clashes } = await model.ask(
@@ -199,8 +202,10 @@ export async function findClashes(model: Model, subject: string, pages: { source
     `Subject: ${subject}\nToday: ${today}\n\n${pages
       .map((p) => `<page id="${p.source.id}" title="${p.source.title.replace(/"/g, "'")}" run_by="${p.source.owner}">\n${p.text.slice(0, PAGE_LIMIT)}\n</page>`)
       .join('\n\n')}`,
-    { effort: 'low', maxTokens: 16_000, think: false },
+    // Copying needs no thinking, comparing does. One page against itself is the lighter job.
+    mark === 'x' ? { effort: 'low', maxTokens: 24_000 } : { effort: 'low', maxTokens: 16_000, think: false },
   );
+  if (process.env.DUCKS_DEBUG) for (const c of clashes) console.log('CLASH', mark, c.question, '|', c.answers.map((a) => `${a.short} [${a.type}] <- ${a.quotes.map((q) => `${q.page}:${q.quote}`).join(' + ')}`).join(' // '));
   return clashes
     .map((c) => ({
       question: c.question,
@@ -208,7 +213,7 @@ export async function findClashes(model: Model, subject: string, pages: { source
         .map((a) =>
           a.quotes.flatMap((q): Fact[] => {
             const page = pages.find((p) => p.source.id === q.page);
-            const claim = page && toClaim({ ...a, kind: c.kind, question: c.question, applies_to: null, quote: q.quote, replaces: false }, page.source.id, page.text, today, count);
+            const claim = page && toClaim({ ...a, kind: c.kind, question: c.question, applies_to: null, quote: q.quote, replaces: false }, page.source.id, page.text, today, count, true);
             return claim ? [{ kind: c.kind, question: c.question, claim: { ...claim, id: `${mark}${claim.id}` } }] : [];
           }),
         )
@@ -242,7 +247,7 @@ function widen(text: string, at: Located, lines: number): Located {
 }
 
 type RawAnswer = z.infer<typeof Facts>['facts'][number];
-function toClaim(given: RawAnswer, sourceId: string, text: string, today: string, count: { n: number; dropped: number }): Claim | undefined {
+function toClaim(given: RawAnswer, sourceId: string, text: string, today: string, count: { n: number; dropped: number }, asWords = false): Claim | undefined {
   const raw = { ...given, date: nearestYear(given.date, given.quote, today) };
   let found: Located | undefined;
   let value: Value | undefined;
@@ -252,12 +257,17 @@ function toClaim(given: RawAnswer, sourceId: string, text: string, today: string
     // Tables and timelines put the label on one line and the value on the next.
     for (let lines = 0; !value && lines <= 3; lines++) {
       const wider = lines === 0 ? at : widen(text, at, lines);
-      value = valueOf(raw, wider, text);
+      // A heading that only asks is no evidence for an answer. The answer stands below it.
+      value = /\?\s*$/.test(wider.quote) ? undefined : valueOf(raw, wider, text);
       if (value) found = wider;
     }
   }
-  // A heading that only asks is no evidence for an answer.
-  if (found && value && /\?\s*$/.test(found.quote)) value = undefined;
+  // The words are there, but the value was worked out from them ("one adult and one child" is two).
+  // Then the words themselves are the answer, not our sum.
+  if (found && !value && asWords && !/\?\s*$/.test(found.quote) && found.quote.trim().length <= 120) {
+    value = { kind: 'text', text: found.quote.replace(/\s+/g, ' ').trim() };
+    raw.short = value.text;
+  }
   if (!found || !value) {
     if (process.env.DUCKS_DEBUG) console.log('DROP', sourceId, raw.kind, raw.type, raw.short, '|', JSON.stringify(raw.quote).slice(0, 140), found ? 'VALUE' : 'NOT FOUND');
     count.dropped++;
@@ -287,6 +297,12 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 const monthsIn = (s: string): Set<number> =>
   new Set([...s.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:[a-z]{0,2}\b|uary|ruary|ch|il|ust|tember|ober|ember)/gi)].map((m) => MONTHS.indexOf(m[1]!.toLowerCase()) + 1));
 
+/** Does the page give this day somewhere? "Leaves at 05:40" under a title "Boat trip, 18 December" is about that day. */
+function namesDay(page: string, date: string): boolean {
+  const [month, day] = [MONTHS[Number(date.slice(5, 7)) - 1]!, String(Number(date.slice(8)))];
+  return new RegExp(`(?<!\\d)0?${day}(st|nd|rd|th)?\\s*(of\\s+)?${month}|\\b${month}[a-z]*\\.?\\s+0?${day}(?!\\d)|${date}`, 'i').test(page);
+}
+
 /** Is this clock time written in the text? "20:00" may stand there as "8 pm", and "23:59" as "end of day". */
 function saysTime(time: string, words: string): boolean {
   const [h = 0, m = 0] = time.split(':').map(Number);
@@ -313,7 +329,7 @@ export function toValue(fact: RawFact, quote: string, near = '', page = `${quote
     if (!fact.date || !isRealDay(fact.date)) return text;
     // "Friday, 8 pm" next to a heading "3 March": the day may stand just beside the quote.
     const day = Number(fact.date.slice(8));
-    if (!has(day) && !numbersIn(near).has(day)) return undefined;
+    if (!has(day) && !numbersIn(near).has(day) && !(fact.time && saysTime(fact.time, quote) && namesDay(page, fact.date))) return undefined;
     // A month in the quote must be the month of the value.
     const months = monthsIn(quote);
     if (months.size > 0 && !months.has(Number(fact.date.slice(5, 7)))) return undefined;

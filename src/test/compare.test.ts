@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Claim, Source, Value } from '../shared/types.js';
-import { settleAll, type Draft } from '../engine/compare.js';
+import { oneOfEach, settleAll, type Draft } from '../engine/compare.js';
 import type { Clash, Fact, Kind } from '../engine/extract.js';
 import type { Model } from '../engine/model.js';
 import { decide } from '../engine/verdict.js';
@@ -110,4 +110,36 @@ test('a page that contradicts itself loses to the pages that do not', () => {
   const q = decide(draft, 'q1', evidence(facts, [source('a'), source('b')]));
   assert.equal(q.rows[q.pick!]?.display, '48 hours');
   assert.match(q.reasons[0]!, /a gives both answers\. b gives only this one/);
+});
+
+const euros = (n: number): Value => ({ kind: 'money', currency: 'EUR', min: n, max: n });
+
+test('one price, with tax on one page and without it on the other, is a question of its own', async () => {
+  const [a, b] = [fact('a', euros(84), '€84', { quote: '€84 including VAT' }, 'cost', 'What does it cost?'), fact('b', euros(84), '€84', { quote: 'The €84 price excludes VAT' }, 'cost', 'What does it cost?')];
+  const model = scripted(
+    { questions: [{ question: 'What does it cost?', answers: [{ says: '€84', statements: [1, 2] }], verdict: 'one-answer', reason: null }] },
+    { outsiders: [], verdict: 'contradiction', because: 'they-contradict', reason: 'One includes VAT.' },
+  );
+  const drafts = await run(model, [a, b], [source('a'), source('b')], oneOfEach([{ question: 'Is VAT included?', sets: [[a], [b]] }]));
+  assert.deepEqual(drafts.map((d) => [d.label, d.state]).sort(), [['Is VAT included?', 'disagree'], ['What does it cost?', 'agree']]);
+});
+
+test('one date with two weekdays is kept, one date in other words is not', () => {
+  const day = (id: string, quote: string): Fact => fact(id, { kind: 'instant', iso: '2027-10-16', precision: 'day' }, '16 Oct 2027', { quote }, 'start');
+  const words = (x: string, y: string) => oneOfEach([{ question: 'Which day?', sets: [[day('a', x)], [day('b', y)]] }])[0]!.alone;
+  assert.equal(words('Saturday 16 October', 'Sunday 16 October'), true);
+  assert.equal(words('Saturday 16 October', 'Oct 16'), undefined);
+});
+
+test('a clash about one item is not lost in the question about the whole box', async () => {
+  const text = (s: string): Value => ({ kind: 'text', text: s });
+  const box = fact('a', text('Logger, cable, stand'), 'Logger, cable, stand', { quote: 'a logger, a 2 metre charging cable and a stand' }, 'other', 'What is in the box?');
+  const other = fact('b', text('Blue case'), 'Blue case', { quote: 'a blue case' }, 'other', 'What colour is the case?');
+  const clash: Clash = { question: 'How long is the charging cable?', sets: [[fact('a', text('2 metres'), '2 metres', { quote: '2 metre charging cable' }, 'other')], [fact('b', text('1 metre'), '1 metre', { quote: 'one metre charging cable' }, 'other')]] };
+  const model = scripted(
+    { questions: [{ question: 'What is in the box?', answers: [{ says: 'Logger, cable, stand', statements: [1] }], verdict: 'one-answer', reason: null }, { question: 'What colour is the case?', answers: [{ says: 'Blue case', statements: [2] }], verdict: 'one-answer', reason: null }] },
+    { outsiders: [], verdict: 'contradiction', because: 'they-contradict', reason: 'Two lengths.' },
+  );
+  const drafts = await run(model, [box, other], [source('a'), source('b')], [clash]);
+  assert.equal(drafts.find((d) => d.state === 'disagree')?.label, 'How long is the charging cable?');
 });

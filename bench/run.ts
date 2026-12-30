@@ -7,7 +7,7 @@ import { baseline } from './baseline.js';
 import { scoreCase, summarise } from './score.js';
 
 /**
- * npx tsx --env-file=.env.local bench/run.ts dev|test [--baseline] [--only=slug] [--out=name]
+ * npx tsx --env-file=.env.local bench/run.ts dev|test|round2 [--baseline] [--only=slug] [--out=name]
  * Reads fixed pages, so no provider is called. Only the model is used.
  */
 const [set = 'dev', ...flags] = process.argv.slice(2);

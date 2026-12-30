@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { Call, Progress, Report, Source, SourceKind, Owner } from '../shared/types.js';
 import { oneOfEach, settleAll } from './compare.js';
-import { findClashes, PAGE_LIMIT, readFacts, type Reading } from './extract.js';
+import { findClashes, PAGE_LIMIT, readFacts, type Clash, type Reading } from './extract.js';
 import { Model } from './model.js';
 import { ProduckClient, type ProduckPort } from './produck.js';
 import { kindOf, readPage, sameAddress, sourceFrom, type Page } from './reader.js';
@@ -181,7 +181,7 @@ export async function analyse(
 
   const read = pages.map((p) => ({ source: p.source, text: p.page.text }));
   // Two independent readings. If the second one fails, the first still gives a full report.
-  const clashes = findClashes(ctx.model, name, read, ctx.day).catch(() => []);
+  const clashes = seeClashes(ctx.model, name, read, ctx.day);
   const readings = await Promise.all(read.map((p) => ctx.begun?.get(p.source.id) ?? readFacts(ctx.model, name, p.source, p.text, ctx.day)));
   const facts = readings.flatMap((r) => r.facts);
   const notes = new Map(read.map((p, i) => [p.source.id, readings[i]!.note]));
@@ -233,6 +233,20 @@ export async function analyse(
   const used = new Set(report.questions.flatMap((q) => q.rows.flatMap((r) => r.claimIds)));
   report.claims = [...evidence.claims.values()].filter((c) => used.has(c.id));
   report.headline = headline(report.questions, sources.length);
+}
+
+/** How long the careful reading may take before the quick one is used in its place. */
+const PATIENCE = 24_000;
+
+/** The careful reading thinks first, which now and then takes very long. A quick one stands by. */
+async function seeClashes(model: Model, name: string, read: { source: Source; text: string }[], day: string): Promise<Clash[]> {
+  const careful = findClashes(model, name, read, day).catch(() => undefined);
+  const quick = findClashes(model, name, read, day, 'z').catch(() => []);
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<undefined>((done) => (timer = setTimeout(() => done(undefined), PATIENCE)));
+  const found = await Promise.race([careful, late]);
+  clearTimeout(timer);
+  return found ?? quick;
 }
 
 export function pastedPage(
