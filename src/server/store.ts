@@ -50,4 +50,9 @@ class Blobs implements Store {
   }
 }
 
+/** Real reports that ship with the code, for the home page. They cannot be changed. */
+export async function sample<T>(id: string): Promise<T | undefined> {
+  return /^[a-z-]{3,24}$/.test(id) ? new Files(join(import.meta.dirname, '../../samples')).read<T>(`${id}.json`) : undefined;
+}
+
 export const store: Store = process.env.BLOB_READ_WRITE_TOKEN ? new Blobs() : new Files(process.env.DUCKS_DATA ?? '.data');

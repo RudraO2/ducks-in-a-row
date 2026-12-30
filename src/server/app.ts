@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import type { Progress, Report } from '../shared/types.js';
-import { check } from '../engine/check.js';
+import { check, newId } from '../engine/check.js';
 import { fixes } from '../engine/fix.js';
 import { Model } from '../engine/model.js';
 import { ProduckClient } from '../engine/produck.js';
@@ -9,7 +9,7 @@ import { recheck, type Texts } from '../engine/recheck.js';
 import { atom, calendar } from './feeds.js';
 import { mcp } from './mcp.js';
 import { change, isPond, PAGES, render } from './practice.js';
-import { store } from './store.js';
+import { sample, store } from './store.js';
 
 /** One handler for every route, used by the local server and by the hosted function. */
 
@@ -51,9 +51,17 @@ async function body<T extends z.ZodType>(req: Request, schema: T): Promise<z.inf
 }
 
 export async function loadReport(id: string | null | undefined): Promise<Report> {
-  const report = Id.safeParse(id).success ? await store.read<Report>(`reports/${id}.json`) : undefined;
+  const report = Id.safeParse(id).success ? ((await store.read<Report>(`reports/${id}.json`)) ?? (await sample<Report>(id!))) : undefined;
   if (!report) throw new Problem(404, 'There is no report with that address');
   return report;
+}
+
+/** A sample stays as it is. Whoever checks or watches it again gets a copy. */
+async function loadOwn(id: string): Promise<{ report: Report; texts: Texts }> {
+  const report = await loadReport(id);
+  const stored = await store.read<Texts>(`texts/${id}.json`);
+  if (stored || !(await sample(id))) return { report, texts: stored ?? {} };
+  return { report: { ...report, id: newId() }, texts: (await sample<Texts>(`${id}-texts`)) ?? {} };
 }
 
 export async function save(report: Report, texts?: Texts): Promise<void> {
@@ -189,9 +197,8 @@ export async function handle(req: Request): Promise<Response> {
         return json(await loadReport(url.searchParams.get('id')));
       case 'POST /api/recheck': {
         const input = await body(req, RecheckBody);
-        const report = await loadReport(input.id);
+        const { report, texts } = await loadOwn(input.id);
         if (!ownKey(req)) await spend(req);
-        const texts = (await store.read<Texts>(`texts/${report.id}.json`)) ?? {};
         const key = ownKey(req);
         return stream((emit) =>
           saved(emit, async (inner) => {
@@ -207,7 +214,7 @@ export async function handle(req: Request): Promise<Response> {
       }
       case 'POST /api/watch': {
         const input = await body(req, WatchBody);
-        const report = await loadReport(input.id);
+        const { report, texts } = await loadOwn(input.id);
         const ids = new Set((await store.read<string[]>('watching.json')) ?? []);
         if (input.every === 'off') {
           delete report.watch;
@@ -218,7 +225,7 @@ export async function handle(req: Request): Promise<Response> {
           report.watch = { every: input.every, until: new Date(Date.now() + 30 * 86_400_000).toISOString(), nextAt: later(input.every) };
           ids.add(report.id);
         }
-        await Promise.all([save(report), store.write('watching.json', [...ids])]);
+        await Promise.all([save(report, texts), store.write('watching.json', [...ids])]);
         return json(report);
       }
       case 'GET /api/calendar': {

@@ -19,7 +19,11 @@ export interface Found {
 export interface ScoutEvents {
   say(text: string): void;
   source(source: Source): void;
+  /** A page was read. Work on it can start at once. */
+  page(source: Source, page: Page): void;
 }
+
+const SELF_WRITTEN = /(^|\.)(unstop|devpost|devfolio|eventbrite|lu\.ma|luma|meetup|townscript|commudle|forms\.gle|docs\.google|notion|github|gitlab)(\.|$)/i;
 
 const LIMITS = { turns: 9, pages: 7, toolChars: 7_000, ms: 75_000 };
 
@@ -134,6 +138,8 @@ export async function scout(
     if (tried.some((t) => t && sameAddress(t, url))) return 'Already read.';
     if (pages.length >= LIMITS.pages) return 'Enough pages for one check. Finish now.';
     tried.push(url);
+    // On these sites the organiser writes the text, so it counts as their own statement.
+    if (SELF_WRITTEN.test(new URL(url).hostname)) input = { ...input, run_by: 'organiser' };
     const id = `s${++count}`;
     const kind: SourceKind = kindOf(url);
     events.source({ id, url, title: input.name, kind, owner: input.run_by, status: 'reading' });
@@ -141,6 +147,7 @@ export async function scout(
       const page = await readPage(url, router, `Read ${input.name}`);
       const source = { ...sourceFrom(page, id, input.run_by, kind), title: input.name };
       pages.push({ source, page });
+      events.page(source, page);
       events.source(source);
       const links = page.links.filter((l) => l.text).slice(0, 30).map((l) => `${l.text.slice(0, 60)} -> ${l.url}`).join('\n');
       return `${page.text.slice(0, LIMITS.toolChars)}\n\nLinks:\n${links}`;

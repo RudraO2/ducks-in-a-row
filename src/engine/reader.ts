@@ -212,6 +212,7 @@ export async function readPage(url: string, router: Router, why: string): Promis
   const all = readersFor(url);
   const known = all.filter((r) => r.route === 'direct' || router.unusable(r.route) !== 'login');
   let last: unknown;
+  let gone: unknown;
   for (const [i, reader] of known.entries()) {
     try {
       const witness = reader === firecrawl && known.includes(direct) ? fetchPlain(url) : undefined;
@@ -220,10 +221,11 @@ export async function readPage(url: string, router: Router, why: string): Promis
       last = new Error('The page had no text we could read');
     } catch (error) {
       last = error;
-      // A page that is gone is gone, whoever asks. Only a stored copy could help.
-      if (error instanceof RouteError && error.failure === 'missing' && reader.route === 'direct') continue;
+      if (error instanceof RouteError && error.failure === 'missing' && error.status >= 400) gone ??= error;
     }
   }
+  // The page itself saying 404 tells people more than "no stored copy".
+  last = gone ?? last;
   throw last instanceof Error ? last : new Error('Could not be read');
 }
 
