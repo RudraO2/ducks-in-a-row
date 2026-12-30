@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Value } from '../shared/types.js';
 import { nearestYear, toValue } from '../engine/extract.js';
-import { compare, numbersIn, readZone, showInstant, showMoney, toInstant } from '../engine/values.js';
+import { compare, namesZone, numbersIn, readZone, showInstant, showMoney, toInstant } from '../engine/values.js';
 
 const at = (day: string, time: string, zone: string): Value => ({ kind: 'instant', iso: toInstant(day, time, zone)!.toISOString(), precision: 'minute', zone });
 const day = (iso: string): Value => ({ kind: 'instant', iso, precision: 'day' });
@@ -65,6 +65,7 @@ test('a day without a year means the closest one', () => {
   assert.equal(nearestYear('2026-01-01', 'Jan 1, 8:00 PM', '2026-12-31'), '2027-01-01');
   assert.equal(nearestYear('2024-01-01', 'Jan 1, 2024', '2026-12-31'), '2024-01-01');
   assert.equal(nearestYear('2027-03-14', '14 March', '2026-12-31'), '2027-03-14');
+  assert.equal(nearestYear('2027-11-10', 'November 10', '2026-12-31'), '2027-11-10');
 });
 
 test('values are shown the way people write them', () => {
@@ -113,4 +114,11 @@ test('the day of the month is not a clock time', () => {
   assert.deepEqual(toValue({ ...raw, type: 'date', date: '2027-02-02', time: '14:00', zone: null }, quote), { kind: 'instant', iso: '2027-02-02', precision: 'day' });
   const one = toValue({ ...raw, type: 'date', date: '2027-02-02', time: '13:00', zone: 'America/New_York' }, quote, '', `${quote}. All times in America/New_York`);
   assert.ok(one?.kind === 'instant' && one.iso === '2027-02-02T18:00:00.000Z' && showInstant(one, 'America/New_York') === '2 Feb 2027, 1:00 pm New York time');
+});
+
+test('a zone counts when the page names it in any of its names', () => {
+  assert.ok(namesZone('All times in America/New_York timezone', 'ET', 'America/New_York'));
+  assert.ok(namesZone('8 pm IST', 'IST', 'Asia/Kolkata'));
+  assert.ok(!namesZone('We meet at 8 pm', 'ET', 'America/New_York'));
+  assert.ok(namesZone('at 20:00 (UTC +5:30)', 'UTC+5:30', '+05:30'));
 });

@@ -19,6 +19,16 @@ const ZONES: Record<string, string> = {
   BRT: 'America/Sao_Paulo', ART: 'America/Argentina/Buenos_Aires',
 };
 
+/** Does the page name this zone, in these or in other words? "New York" and "ET" are one zone. */
+export function namesZone(page: string, raw: string, zone: string): boolean {
+  const low = page.toLowerCase();
+  if (raw.length > 4 && low.includes(raw.trim().toLowerCase())) return true;
+  if (zone.includes('/') && low.replace(/_/g, ' ').includes(zone.split('/').at(-1)!.replace(/_/g, ' ').toLowerCase())) return true;
+  if (/^[+-]/.test(zone)) return page.replace(/\s/g, '').includes(raw.replace(/\s|UTC|GMT/gi, '')) || new RegExp(`\\b${raw.trim().replace(/[^\w]/g, '\\$&')}\\b`).test(page);
+  const names = Object.keys(ZONES).filter((k) => ZONES[k] === zone && k.length > 1);
+  return names.length > 0 && new RegExp(`\\b(${names.join('|')})\\b`).test(page);
+}
+
 /** "IST", "UTC+5:30", "+05:30" or "Asia/Kolkata" to something we can calculate with. */
 export function readZone(raw: string | null | undefined): string | undefined {
   if (!raw) return undefined;

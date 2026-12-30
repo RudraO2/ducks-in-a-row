@@ -171,6 +171,23 @@ const sameSpot = (a: Fact, b: Fact): boolean => {
   return x.includes(y) || y.includes(x) || (!words && a.kind === b.kind);
 };
 
+/** Two readings can find the same contradiction. Keep one, with the evidence of both. */
+export function oneOfEach(clashes: Clash[]): Clash[] {
+  const out: Clash[] = [];
+  for (const clash of clashes) {
+    const twin = out.find((c) => clash.sets.filter((set) => set.some((f) => c.sets.flat().some((x) => sameSpot(x, f)))).length > 1);
+    if (!twin) {
+      out.push({ ...clash, sets: clash.sets.map((s) => [...s]) });
+      continue;
+    }
+    for (const set of clash.sets) {
+      const fresh = set.filter((f) => !twin.sets.flat().some((x) => sameSpot(x, f)));
+      if (fresh.length > 0) twin.sets.push(fresh);
+    }
+  }
+  return out;
+}
+
 async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[number], facts: Fact[], pages: Map<string, Source>, second: Promise<Seen[]>, done: (draft: Draft) => void): Promise<void> {
   if (facts.length === 1) {
     const f = facts[0]!;

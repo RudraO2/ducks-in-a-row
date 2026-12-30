@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Claim, Source, Value } from '../shared/types.js';
 import type { Model } from './model.js';
 import { locate, type Located } from './text.js';
-import { isRealDay, numbersIn, readZone, showInstant, showMoney, toInstant, toMinutes } from './values.js';
+import { isRealDay, namesZone, numbersIn, readZone, showInstant, showMoney, toInstant, toMinutes } from './values.js';
 
 /** The typed part of a fact. */
 const Typed = {
@@ -81,7 +81,8 @@ ${Object.entries(kinds).map(([k, v]) => `- ${k}: ${v}`).join('\n')}
 How to list
 - Go through the text from top to bottom, including tables, badges, small print, FAQs and short lines such as "24 hour build" or "Dec 30 - Jan 1".
 - One value per fact. "30 Dec 8 pm to 1 Jan 8 pm" is a start and a finish. Three prizes are three facts.
-- If the text says the same thing twice, list it once. If it gives two different values, list both.
+- If the text says the same thing twice with the same value, list it once.
+- Pages contradict themselves: a summary, an introduction, a banner or an old paragraph gives other dates or amounts than the table below it. Read such short texts sentence by sentence and list their values too. Never drop one because another part of the page looks more exact.
 - Only facts about the subject. Leave out other editions, slogans, navigation, sponsors and what the page's software or website provider offers.
 - In timelines and tables a date can stand before or after its label. Look at how the first and the last entry of that list are written, and read the whole list the same way.
 - A date written in a past-tense story about the subject ("originally planned for") is not a current fact.
@@ -111,12 +112,15 @@ export interface Reading {
   facts: Fact[];
   note: PageNote;
   dropped: number;
+  /** Places where this page contradicts itself. */
+  clashes: Clash[];
 }
 
 /** Everything one page states. It needs no other page, so it can start while others are still being found. */
 export async function readFacts(model: Model, subject: string, source: Source, text: string, today: string): Promise<Reading> {
   const count = { n: 0, dropped: 0 };
   const parts = partsOf(text);
+  const own = findClashes(model, subject, [{ source, text }], today, 'y').catch(() => []);
   const replies = await Promise.all(
     parts.map((part, i) =>
       model.ask(
@@ -130,7 +134,7 @@ export async function readFacts(model: Model, subject: string, source: Source, t
   );
   // The top of a page says what it is about.
   const top = replies[0];
-  if (!top) return { facts: [], note: { match: 'other-thing' }, dropped: 0 };
+  if (!top) return { facts: [], note: { match: 'other-thing' }, dropped: 0, clashes: [] };
   const newer = replies.map((r) => r.newer && CHANGE.test(r.newer) && locate(text, r.newer)?.quote).find(Boolean);
   const written = replies.map((r) => r.written).find((w) => w && isRealDay(w) && w <= today);
   const facts: Fact[] = [];
@@ -144,6 +148,7 @@ export async function readFacts(model: Model, subject: string, source: Source, t
     facts,
     note: { match: replies.some((r) => r.match === 'same') ? 'same' : top.match, ...(written && { written }), ...(newer && { newer }) },
     dropped: count.dropped,
+    clashes: await own,
   };
 }
 
@@ -164,7 +169,7 @@ const Clashes = z.object({
   ),
 });
 
-const CLASH_SYSTEM = `You compare public pages and messages about one subject and list every place where they contradict each other. A contradiction means that a reader who acts on one page would be wrong according to another. A single page can also contradict itself.
+const CLASH_SYSTEM = `You compare public pages and messages about one subject and list every place where they contradict each other. A contradiction means that a reader who acts on one page would be wrong according to another. A single page can also contradict itself: compare its summary, introduction and banners with its tables and lists.
 
 Look at everything a person acts on: opening and closing dates and times, start, end, results, lengths, prices, fees, prizes, team and group limits, ages, eligibility, what must be handed in, what is required or optional, how something is judged.
 Go through every page completely, including tables, FAQs, small print and short repeated lines such as "24 hour build". List each contradiction once, with each answer and a quote from every page that gives it.
@@ -185,7 +190,7 @@ export interface Clash {
  * A second pair of eyes. It reads all pages at once and names contradictions directly, so it
  * notices things the page-by-page list files in different places, and the other way round.
  */
-export async function findClashes(model: Model, subject: string, pages: { source: Source; text: string }[], today: string): Promise<Clash[]> {
+export async function findClashes(model: Model, subject: string, pages: { source: Source; text: string }[], today: string, mark = 'x'): Promise<Clash[]> {
   if (pages.length === 0) return [];
   const count = { n: 0, dropped: 0 };
   const { clashes } = await model.ask(
@@ -204,7 +209,7 @@ export async function findClashes(model: Model, subject: string, pages: { source
           a.quotes.flatMap((q): Fact[] => {
             const page = pages.find((p) => p.source.id === q.page);
             const claim = page && toClaim({ ...a, kind: c.kind, question: c.question, applies_to: null, quote: q.quote, replaces: false }, page.source.id, page.text, today, count);
-            return claim ? [{ kind: c.kind, question: c.question, claim: { ...claim, id: `x${claim.id}` } }] : [];
+            return claim ? [{ kind: c.kind, question: c.question, claim: { ...claim, id: `${mark}${claim.id}` } }] : [];
           }),
         )
         .filter((set) => set.length > 0),
@@ -215,11 +220,11 @@ export async function findClashes(model: Model, subject: string, pages: { source
 /** Keep only what can be shown word for word on the page it is said to come from. */
 const valueOf = (raw: RawFact, at: Located, page: string): Value | undefined => toValue(raw, at.quote, `${at.before.slice(-60)} ${at.after.slice(0, 60)}`, page);
 
-/** "Jan 1" without a year, read as a day about a year away, is a slip. Take the year that is closest to today. */
+/** "Jan 1" without a year, read as a day almost a year ago, is a slip. Take the year that is closest to today. */
 export function nearestYear(date: string | null, quote: string, today: string): string | null {
   if (!date || !isRealDay(date) || /\b(19|20)\d\d\b/.test(quote)) return date;
   const far = (d: string): number => Math.abs(Date.parse(d) - Date.parse(today)) / 864e5;
-  if (far(date) < 300) return date;
+  if (Date.parse(date) >= Date.parse(today) || far(date) < 300) return date;
   const year = Number(date.slice(0, 4));
   return [year - 1, year, year + 1].map((y) => `${y}${date.slice(4)}`).filter(isRealDay).reduce((a, b) => (far(b) < far(a) ? b : a));
 }
@@ -314,7 +319,8 @@ export function toValue(fact: RawFact, quote: string, near = '', page = `${quote
     if (months.size > 0 && !months.has(Number(fact.date.slice(5, 7)))) return undefined;
     if (!fact.time || !saysTime(fact.time, `${quote} ${near}`)) return { kind: 'instant', iso: fact.date, precision: 'day' };
     // A time zone that the page never names is a guess.
-    const zone = fact.zone && page.toLowerCase().includes(fact.zone.trim().toLowerCase()) ? readZone(fact.zone) : undefined;
+    const named = readZone(fact.zone);
+    const zone = named && namesZone(page, fact.zone!, named) ? named : undefined;
     const at = toInstant(fact.date, fact.time, zone ?? 'UTC');
     if (!at) return { kind: 'instant', iso: fact.date, precision: 'day' };
     return { kind: 'instant', iso: at.toISOString(), precision: 'minute', ...(zone && { zone }), ...(!zone && { zoneAssumed: true }) };

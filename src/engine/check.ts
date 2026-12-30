@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { Call, Progress, Report, Source, SourceKind, Owner } from '../shared/types.js';
-import { settleAll } from './compare.js';
+import { oneOfEach, settleAll } from './compare.js';
 import { findClashes, PAGE_LIMIT, readFacts, type Reading } from './extract.js';
 import { Model } from './model.js';
 import { ProduckClient, type ProduckPort } from './produck.js';
@@ -212,7 +212,8 @@ export async function analyse(
     newer: new Map([...notes].flatMap(([id, n]) => (n.newer ? [[id, n.newer] as const] : []))),
     day: ctx.day,
   };
-  const second = clashes.then((all) => {
+  const second = clashes.then((across) => {
+    const all = oneOfEach([...across, ...readings.flatMap((r) => r.clashes)]);
     for (const f of all.flatMap((c) => c.sets.flat())) evidence.claims.set(f.claim.id, f.claim);
     return all;
   });
