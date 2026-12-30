@@ -16,7 +16,7 @@ export interface Page {
   publishedAt?: string;
 }
 
-type Reader = { route: string; read: (url: string, router: Router, why: string, more: boolean) => Promise<Page> };
+type Reader = { route: string; read: (url: string, router: Router, why: string, more: boolean, fresh: boolean) => Promise<Page> };
 
 const page = (url: string, title: string, raw: { text: string; links: PageLink[] }, via: string, extra: Partial<Page> = {}): Page => ({
   url,
@@ -49,19 +49,39 @@ function absolute(links: PageLink[], base: string): PageLink[] {
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
 
+interface Scraped {
+  data?: { markdown?: string; metadata?: Record<string, unknown> };
+}
+
+/**
+ * Asking for a live page is not enough. Measured on 31 Dec 2026: with maxAge 0 the reply can
+ * still be a stored copy, marked "hit". A one-time address always gave the live page.
+ */
+const onceOnly = (url: string): string => {
+  const once = new URL(url);
+  once.searchParams.set('ducks', Date.now().toString(36));
+  return once.href;
+};
+
 const firecrawl: Reader = {
   route: 'firecrawl:post:/scrape',
-  async read(url, router, why, more) {
-    const reply = await router.call(
-      // maxAge 0 asks for the live page. The default can hand back an old copy.
-      { route_id: this.route, body: { url, formats: ['markdown'], onlyMainContent: false, maxAge: 0 } },
-      why,
-      more,
-    );
-    const data = (reply.body as { data?: { markdown?: string; metadata?: Record<string, unknown> } }).data;
-    const code = Number(data?.metadata?.['statusCode'] ?? 200);
-    if (code >= 400) throw new RouteError('missing', code, `The page answered with ${code}`);
-    return page(url, text(data?.metadata?.['title']), markdownToText(data?.markdown ?? ''), this.route);
+  async read(url, router, why, more, fresh) {
+    const scrape = async (address: string, reason: string): Promise<Page & { stored: boolean }> => {
+      const reply = await router.call({ route_id: this.route, body: { url: address, formats: ['markdown'], onlyMainContent: false, maxAge: 0 } }, reason, more);
+      const data = (reply.body as Scraped).data;
+      const code = Number(data?.metadata?.['statusCode'] ?? 200);
+      if (code >= 400) throw new RouteError('missing', code, `The page answered with ${code}`);
+      return { ...page(url, text(data?.metadata?.['title']), markdownToText(data?.markdown ?? ''), this.route), stored: data?.metadata?.['cacheState'] === 'hit' };
+    };
+    if (fresh) {
+      const live = await scrape(onceOnly(url), why).catch(() => undefined);
+      if (live && !live.stored) return live;
+    }
+    const first = await scrape(url, why);
+    if (!first.stored) return first;
+    const live = fresh ? undefined : await scrape(onceOnly(url), 'Got a stored copy, so ask for the live page').catch(() => undefined);
+    // Some sites refuse an address they do not know. Then say that this is a stored copy.
+    return live && !live.stored ? live : { ...first, cached: true };
   },
 };
 
@@ -203,11 +223,12 @@ export function steadier(rendered: Page, plain: Page | undefined): Page {
   const hay = squash(plain.text);
   const shared = lines.filter((l) => hay.includes(squash(l))).length / lines.length;
   if (shared < 0.85) return rendered;
-  return { ...rendered, text: plain.text, hash: plain.hash };
+  // The plain page was fetched just now, so its text is live even if the other copy was stored.
+  return { ...rendered, text: plain.text, hash: plain.hash, cached: false };
 }
 
 /** Read one page, moving down the list of readers until one of them works. */
-export async function readPage(url: string, router: Router, why: string): Promise<Page> {
+export async function readPage(url: string, router: Router, why: string, fresh = false): Promise<Page> {
   // Skip readers we already know we cannot use, without adding noise to the log.
   const all = readersFor(url);
   const known = all.filter((r) => r.route === 'direct' || router.unusable(r.route) !== 'login');
@@ -216,7 +237,7 @@ export async function readPage(url: string, router: Router, why: string): Promis
   for (const [i, reader] of known.entries()) {
     try {
       const witness = reader === firecrawl && known.includes(direct) ? fetchPlain(url) : undefined;
-      const got = steadier(await reader.read(url, router, why, i < known.length - 1), await witness);
+      const got = steadier(await reader.read(url, router, why, i < known.length - 1, fresh), await witness);
       if (got.text.length >= 80 || (kindOf(url) === 'social' && got.text.length > 0) || (kindOf(url) === 'video' && got.text.length > 0)) return got;
       last = new Error('The page had no text we could read');
     } catch (error) {

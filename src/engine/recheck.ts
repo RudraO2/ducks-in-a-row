@@ -39,7 +39,7 @@ export async function recheck(old: Report, texts: Texts, options: RecheckOptions
       again.map(async (source) => {
         emit({ type: 'source', source: { ...source, status: 'reading' } });
         try {
-          const page = await readPage(source.url, router, `Read ${source.title} again`);
+          const page = await readPage(source.url, router, `Read ${source.title} again`, true);
           // An old stored copy must not replace a page that we have read live.
           if (page.cached && source.status === 'read') throw new Error('Only an older stored copy could be read, so the last live version is kept');
           Object.assign(source, { status: page.cached ? 'cached' : 'read', hash: page.hash, readAt: page.readAt, via: page.via });
