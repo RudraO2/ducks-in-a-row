@@ -91,17 +91,43 @@ export async function* stream(input: Check, signal: AbortSignal): AsyncGenerator
   if (!response.body) throw new Error('No check data arrived. Try again.')
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ''
+  let started: Report | undefined
+  let ended = false
   try {
     while (true) {
       const { done, value } = await reader.read()
       buffer += value || ''
       const lines = buffer.split('\n')
       buffer = done ? '' : lines.pop()!
-      for (const line of lines) if (line.trim()) yield JSON.parse(line)
-      if (done) return
+      for (const line of lines) if (line.trim()) {
+        const event: Progress = JSON.parse(line)
+        if (event.type === 'start') started = event.report
+        if (event.type === 'done' || event.type === 'error') ended = true
+        yield event
+      }
+      if (done) break
     }
+  } catch (error) {
+    if (signal.aborted || !started || ended) throw error
   } finally {
     await reader.cancel().catch(() => {})
+  }
+  // The check keeps running on the server when the connection drops, so wait for the saved report.
+  if (started && !ended && !signal.aborted) {
+    yield { type: 'say', text: 'The connection dropped. Waiting for the finished report…' }
+    const report = await finished(started, signal)
+    if (report) yield { type: 'done', report }
+  }
+}
+
+async function finished(started: Report, signal: AbortSignal): Promise<Report | undefined> {
+  const until = Date.now() + 150_000
+  while (Date.now() < until && !signal.aborted) {
+    await new Promise(resolve => setTimeout(resolve, 3_000))
+    try {
+      const report = await getReport(started.id, signal)
+      if (report.status === 'done' && report.checkedAt !== started.checkedAt) return report
+    } catch { /* It is not saved yet, or the network is still away. */ }
   }
 }
 
