@@ -123,8 +123,15 @@ export async function settleAll(
   const pages = new Map(sources.map((s) => [s.id, s]));
   let singles = 0;
   const kept: Draft[] = [];
+  // Mismatches that only the page-by-page list gives. They wait, because they may be a second wording of one that both found.
+  const waiting: { draft: Draft; facts: Fact[] }[] = [];
+  const backed: { draft: Draft; facts: Fact[] }[] = [];
   // Show each answer as soon as it is known.
-  const done = (draft: Draft): void => {
+  const done = (draft: Draft, seen?: { facts: Fact[]; backed: boolean }): void => {
+    if (draft.state === 'disagree' && seen) {
+      if (!seen.backed) return void waiting.push({ draft, facts: seen.facts });
+      backed.push({ draft, facts: seen.facts });
+    }
     if (draft.state === 'single' && ++singles > MOST_SINGLES) return;
     kept.push(draft);
     onDraft?.(draft);
@@ -153,14 +160,20 @@ export async function settleAll(
   await Promise.all(
     (await second).filter((c) => !c.used).map(async (c) => {
       const draft = await secondLook(model, subject, c.question, c.sets, pages).catch(() => undefined);
-      if (draft) done(draft);
+      if (draft) done(draft, { facts: c.sets.flat(), backed: true });
     }),
   );
+  for (const { draft, facts: own } of waiting) {
+    const again = backed.some((b) => likeness(b.draft.label, draft.label) >= 0.4 && own.some((f) => b.facts.some((x) => sameSpot(x, f))));
+    // Two loose sentences on one page rarely contradict each other. That needs a careful reader to say so.
+    const loose = new Set(own.map((f) => f.claim.sourceId)).size === 1 && own.every((f) => f.claim.value.kind === 'text');
+    if (!again && !loose) done(draft);
+  }
   return kept;
 }
 
 /** A clash from the second reader. Used once it has been joined to a question. */
-type Seen = Clash & { used: boolean };
+type Waiting = Clash & { used: boolean };
 
 /**
  * "€84 including VAT" and "€84, VAT not included" have the same number, and still contradict each other.
@@ -189,6 +202,17 @@ const sameSpot = (a: Fact, b: Fact): boolean => {
   return x.includes(y) || y.includes(x) || (!words && a.kind === b.kind);
 };
 
+/** "Keynote by Tavi at ten" holds a name and a time. Those answer two questions, even from the same words. */
+const sameAnswer = (a: Fact, b: Fact): boolean => a.claim.value.kind === b.claim.value.kind && sameSpot(a, b);
+
+/** The facts that are not known yet. A known one learns that its page announces the change. */
+const newIn = (set: Fact[], known: Fact[]): Fact[] =>
+  set.filter((f) => {
+    const twin = known.find((x) => sameSpot(x, f));
+    if (twin && f.claim.supersedes) twin.claim.supersedes = true;
+    return !twin;
+  });
+
 /** Two readings can find the same contradiction. Keep one, with the evidence of both. */
 export function oneOfEach(clashes: Clash[]): Clash[] {
   const out: Clash[] = [];
@@ -199,14 +223,14 @@ export function oneOfEach(clashes: Clash[]): Clash[] {
       continue;
     }
     for (const set of clash.sets) {
-      const fresh = set.filter((f) => !twin.sets.flat().some((x) => sameSpot(x, f)));
+      const fresh = newIn(set, twin.sets.flat());
       if (fresh.length > 0) twin.sets.push(fresh);
     }
   }
   return out.map(sameNumber);
 }
 
-async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[number], facts: Fact[], pages: Map<string, Source>, second: Promise<Seen[]>, done: (draft: Draft) => void): Promise<void> {
+async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[number], facts: Fact[], pages: Map<string, Source>, second: Promise<Waiting[]>, done: (draft: Draft, seen?: { facts: Fact[]; backed: boolean }) => void): Promise<void> {
   if (facts.length === 1) {
     const f = facts[0]!;
     const draft: Draft = { label: f.question, kind: f.kind, rows: toRows([f.claim]), state: 'single' };
@@ -228,6 +252,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
       topic: q.topic as string | undefined,
       verdict: q.verdict as string,
       reason: q.reason ?? undefined,
+      backed: false,
       sets: q.answers.map((a) => a.statements.filter((n) => order[n - 1] && fits(a.says, order[n - 1]!) && left.delete(n)).map((n) => order[n - 1]!)).filter((set) => set.length > 0),
     }))
     .filter((q) => q.sets.length > 0);
@@ -241,28 +266,29 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
     if (home && home.score >= 0.6) {
       home.q.sets.push([f]);
       if (home.q.verdict !== 'no-contradiction') home.q.verdict = 'contradiction';
-    } else found.push({ label: f.question, topic: undefined, verdict: 'one-answer', reason: undefined, sets: [[f]] });
+    } else found.push({ label: f.question, topic: undefined, verdict: 'one-answer', reason: undefined, backed: false, sets: [[f]] });
   }
 
   // Join what the second reader found, so that one question never appears twice.
   for (const clash of await second) {
     if (clash.used || clash.alone) continue;
     const theirs = clash.sets.flat();
-    const shared = (q: (typeof found)[number]): number => theirs.filter((f) => q.sets.flat().some((x) => sameSpot(x, f))).length;
+    const shared = (q: (typeof found)[number]): number => theirs.filter((f) => q.sets.flat().some((x) => sameAnswer(x, f))).length;
     const home = found.map((q) => ({ q, n: shared(q) })).sort((a, b) => b.n - a.n)[0];
     if (!home || home.n === 0) continue;
     // "What is in the box?" holds the cable, but it is not the question how long the cable is.
-    const sides = clash.sets.filter((set) => set.some((f) => home.q.sets.flat().some((x) => sameSpot(x, f)))).length;
+    const sides = clash.sets.filter((set) => set.some((f) => home.q.sets.flat().some((x) => sameAnswer(x, f)))).length;
     if (sides < 2 && likeness(home.q.label, clash.question) < 0.3) continue;
     // All its quotes are there, under one and the same number. Then it is about something else on those lines.
     const merged = [...home.q.sets, ...clash.sets.map((set) => set.filter((f) => !home.q.sets.flat().some((x) => sameSpot(x, f)))).filter((set) => set.length > 0)];
     if (regroup(merged.map((set) => set.map((f) => f.claim))).length < 2) continue;
     clash.used = true;
     for (const set of clash.sets) {
-      const fresh = set.filter((f) => !home.q.sets.flat().some((x) => sameSpot(x, f)));
+      const fresh = newIn(set, home.q.sets.flat());
       if (fresh.length > 0) home.q.sets.push(fresh);
     }
     home.q.verdict = 'contradiction';
+    home.q.backed = true;
   }
 
   await Promise.all(
@@ -270,7 +296,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
       const first = toDraft(q.label, q.sets, q.verdict, q.reason, pages);
       // Code can prove that two dates or numbers differ. Then one opinion is not enough to call them equal.
       const differ = first.rows.some((a, i) => first.rows.slice(i + 1).some((b) => compare(a.value, b.value) === 'different'));
-      done({ ...(first.state === 'disagree' || (first.state === 'agree' && differ) ? await secondLook(model, subject, q.label, q.sets, pages) : first), ...(q.topic && { topic: q.topic }) });
+      done({ ...(first.state === 'disagree' || (first.state === 'agree' && differ) ? await secondLook(model, subject, q.label, q.sets, pages) : first), ...(q.topic && { topic: q.topic }) }, { facts: q.sets.flat(), backed: q.backed });
     }),
   );
 }

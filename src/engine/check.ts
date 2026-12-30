@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { Call, Progress, Report, Source, SourceKind, Owner } from '../shared/types.js';
 import { oneOfEach, settleAll } from './compare.js';
-import { findClashes, PAGE_LIMIT, readFacts, type Clash, type Reading } from './extract.js';
+import { findClashes, PAGE_LIMIT, readFacts, type Reading, type Seen } from './extract.js';
 import { Model } from './model.js';
 import { ProduckClient, type ProduckPort } from './produck.js';
 import { kindOf, readPage, sameAddress, sourceFrom, type Page } from './reader.js';
@@ -181,10 +181,15 @@ export async function analyse(
 
   const read = pages.map((p) => ({ source: p.source, text: p.page.text }));
   // Two independent readings. If the second one fails, the first still gives a full report.
-  const clashes = seeClashes(ctx.model, name, read, ctx.day);
+  const seen = seeClashes(ctx.model, name, read, ctx.day);
   const readings = await Promise.all(read.map((p) => ctx.begun?.get(p.source.id) ?? readFacts(ctx.model, name, p.source, p.text, ctx.day)));
   const facts = readings.flatMap((r) => r.facts);
-  const notes = new Map(read.map((p, i) => [p.source.id, readings[i]!.note]));
+  const notes = new Map(read.map((p, i) => [p.source.id, { ...readings[i]!.note }]));
+  // One page read alone can look like another subject. Before it is left out, ask the reader who saw all of them.
+  if (pages.length > 1 && [...notes.values()].some((n) => n.match !== 'same')) {
+    const all = await seen;
+    if (all.careful) for (const [id, note] of notes) if (note.match !== 'same' && !all.elsewhere.includes(id)) note.match = 'same';
+  }
   emit({ type: 'say', text: `Found ${facts.length} dates, prices, rules and other facts. Comparing them` });
 
   const sources: Source[] = [];
@@ -212,8 +217,8 @@ export async function analyse(
     newer: new Map([...notes].flatMap(([id, n]) => (n.newer ? [[id, n.newer] as const] : []))),
     day: ctx.day,
   };
-  const second = clashes.then((across) => {
-    const all = oneOfEach([...across, ...readings.flatMap((r) => r.clashes)]);
+  const second = seen.then((across) => {
+    const all = oneOfEach([...across.clashes, ...readings.flatMap((r) => r.clashes)]);
     for (const f of all.flatMap((c) => c.sets.flat())) evidence.claims.set(f.claim.id, f.claim);
     return all;
   });
@@ -235,18 +240,23 @@ export async function analyse(
   report.headline = headline(report.questions, sources.length);
 }
 
-/** How long the careful reading may take before the quick one is used in its place. */
+/** How long the careful readings may take before the quick one is used in its place. */
 const PATIENCE = 24_000;
 
-/** The careful reading thinks first, which now and then takes very long. A quick one stands by. */
-async function seeClashes(model: Model, name: string, read: { source: Source; text: string }[], day: string): Promise<Clash[]> {
-  const careful = findClashes(model, name, read, day).catch(() => undefined);
-  const quick = findClashes(model, name, read, day, 'z').catch(() => []);
+/**
+ * Two careful readings think first, with the pages in opposite order, because each one overlooks
+ * something now and then. Thinking can take very long, so a quick reading stands by.
+ */
+async function seeClashes(model: Model, name: string, read: { source: Source; text: string }[], day: string): Promise<Seen & { careful: boolean }> {
+  const quick = findClashes(model, name, read, day, 'z').catch(() => ({ clashes: [], elsewhere: [] }));
+  const found: Seen[] = [];
+  const careful = [findClashes(model, name, read, day, 'x'), findClashes(model, name, [...read].reverse(), day, 'w')].map((r) => r.then((seen) => found.push(seen)).catch(() => 0));
   let timer: NodeJS.Timeout | undefined;
-  const late = new Promise<undefined>((done) => (timer = setTimeout(() => done(undefined), PATIENCE)));
-  const found = await Promise.race([careful, late]);
+  await Promise.race([Promise.all(careful), new Promise((done) => (timer = setTimeout(done, PATIENCE)))]);
   clearTimeout(timer);
-  return found ?? quick;
+  const [first, ...rest] = found;
+  if (!first) return { ...(await quick), careful: false };
+  return { clashes: found.flatMap((s) => s.clashes), elsewhere: first.elsewhere.filter((id) => rest.every((s) => s.elsewhere.includes(id))), careful: true };
 }
 
 export function pastedPage(

@@ -121,7 +121,7 @@ export interface Reading {
 export async function readFacts(model: Model, subject: string, source: Source, text: string, today: string): Promise<Reading> {
   const count = { n: 0, dropped: 0 };
   const parts = partsOf(text);
-  const own = findClashes(model, subject, [{ source, text }], today, 'y').catch(() => []);
+  const own = findClashes(model, subject, [{ source, text }], today, 'y').then((r) => r.clashes).catch(() => []);
   const replies = await Promise.all(
     parts.map((part, i) =>
       model.ask(
@@ -139,7 +139,9 @@ export async function readFacts(model: Model, subject: string, source: Source, t
   const newer = replies.map((r) => r.newer && CHANGE.test(r.newer) && locate(text, r.newer)?.quote).find(Boolean);
   const written = replies.map((r) => r.written).find((w) => w && isRealDay(w) && w <= today);
   const facts: Fact[] = [];
-  for (const raw of replies.filter((r) => r.match === 'same').flatMap((r) => r.facts)) {
+  // A side column may be about something else. If no part seems to fit, keep everything: the reader of all pages decides.
+  const fitting = replies.filter((r) => r.match === 'same');
+  for (const raw of (fitting.length > 0 ? fitting : replies).flatMap((r) => r.facts)) {
     const claim = toClaim(raw, source.id, text, today, count);
     if (!claim) continue;
     const twin = facts.find((f) => f.kind === raw.kind && f.claim.quote === claim.quote && f.claim.before === claim.before && f.claim.display === claim.display);
@@ -154,6 +156,7 @@ export async function readFacts(model: Model, subject: string, source: Source, t
 }
 
 const Clashes = z.object({
+  elsewhere: z.array(z.string()).describe('Ids of pages that are entirely about another year, round or thing, so that nothing on them concerns the subject. Usually empty'),
   clashes: z.array(
     z.object({
       kind: z.enum(Object.keys(kinds) as [Kind, ...Kind[]]),
@@ -166,6 +169,10 @@ const Clashes = z.object({
             .describe('One quote for each page that gives this answer'),
         }),
       ),
+      changed: z
+        .object({ to: z.number().describe('Index of the new answer'), page: z.string().describe('Page id'), quote: z.string().describe('Exact words that say so, one unbroken piece, such as "moved to", "replaces", "cancelled", "is now"') })
+        .nullable()
+        .describe('Only if a page run by the organiser says in words that the value was changed or corrected. Else null'),
     }),
   ),
 });
@@ -189,37 +196,52 @@ export interface Clash {
   alone?: boolean;
 }
 
+export interface Seen {
+  clashes: Clash[];
+  /** Pages that are about another edition or another thing. */
+  elsewhere: string[];
+}
+
 /**
  * A second pair of eyes. It reads all pages at once and names contradictions directly, so it
  * notices things the page-by-page list files in different places, and the other way round.
  */
-export async function findClashes(model: Model, subject: string, pages: { source: Source; text: string }[], today: string, mark: 'x' | 'y' | 'z' = 'x'): Promise<Clash[]> {
-  if (pages.length === 0) return [];
+export async function findClashes(model: Model, subject: string, pages: { source: Source; text: string }[], today: string, mark: 'w' | 'x' | 'y' | 'z' = 'x'): Promise<Seen> {
+  if (pages.length === 0) return { clashes: [], elsewhere: [] };
   const count = { n: 0, dropped: 0 };
-  const { clashes } = await model.ask(
+  const { clashes, elsewhere } = await model.ask(
     Clashes,
     CLASH_SYSTEM,
     `Subject: ${subject}\nToday: ${today}\n\n${pages
       .map((p) => `<page id="${p.source.id}" title="${p.source.title.replace(/"/g, "'")}" run_by="${p.source.owner}">\n${p.text.slice(0, PAGE_LIMIT)}\n</page>`)
       .join('\n\n')}`,
     // Copying needs no thinking, comparing does. One page against itself is the lighter job.
-    mark === 'x' ? { effort: 'low', maxTokens: 24_000 } : { effort: 'low', maxTokens: 16_000, think: false },
+    mark === 'x' || mark === 'w' ? { effort: 'low', maxTokens: 24_000 } : { effort: 'low', maxTokens: 16_000, think: false },
   );
   if (process.env.DUCKS_DEBUG) for (const c of clashes) console.log('CLASH', mark, c.question, '|', c.answers.map((a) => `${a.short} [${a.type}] <- ${a.quotes.map((q) => `${q.page}:${q.quote}`).join(' + ')}`).join(' // '));
-  return clashes
+  const list = clashes
     .map((c) => ({
       question: c.question,
       sets: c.answers
-        .map((a) =>
-          a.quotes.flatMap((q): Fact[] => {
+        .map((a, i) => {
+          const news = c.changed?.to === i ? announced(c.changed, pages) : undefined;
+          return a.quotes.flatMap((q): Fact[] => {
             const page = pages.find((p) => p.source.id === q.page);
             const claim = page && toClaim({ ...a, kind: c.kind, question: c.question, applies_to: null, quote: q.quote, replaces: false }, page.source.id, page.text, today, count, true);
-            return claim ? [{ kind: c.kind, question: c.question, claim: { ...claim, id: `${mark}${claim.id}` } }] : [];
-          }),
-        )
+            return claim ? [{ kind: c.kind, question: c.question, claim: { ...claim, id: `${mark}${claim.id}`, ...(news === q.page && { supersedes: true }) } }] : [];
+          });
+        })
         .filter((set) => set.length > 0),
     }))
     .filter((c) => c.sets.length > 1);
+  return { clashes: list, elsewhere };
+}
+
+/** The page that says a value was changed, if it is the organiser's and really has those words. */
+function announced(change: { page: string; quote: string }, pages: { source: Source; text: string }[]): string | undefined {
+  const page = pages.find((p) => p.source.id === change.page);
+  const at = page?.source.owner === 'organiser' ? locate(page.text, change.quote) : undefined;
+  return at && CHANGE.test(`${at.before.slice(-80)}${at.quote}${at.after.slice(0, 60)}`) ? change.page : undefined;
 }
 
 /** Keep only what can be shown word for word on the page it is said to come from. */
@@ -288,7 +310,7 @@ function toClaim(given: RawAnswer, sourceId: string, text: string, today: string
 }
 
 /** A page only counts as announcing a change if it uses a word for change. */
-const CHANGE = /\b(extend|postpone|reschedul|delay|mov(e|ed|ing)|chang|updat|revis|correct|lower|rais|reduc|increas|push(ed)? (back|forward|out)|now (close|end|start|open|due|cost|is|are)|instead of|no longer|replac|supersed|new (date|deadline|time|price|venue|fee|limit)|earlier (said|announced)|brought forward|prepone)/i;
+const CHANGE = /\b(extend|postpone|reschedul|delay|mov(e|ed|ing)|chang|updat|revis|correct|lower|rais|reduc|increas|push(ed)? (back|forward|out)|now (close|end|start|open|due|cost|is|are)|instead of|no longer|replac|supersed|new (date|deadline|time|price|venue|fee|limit)|cancel|withdr[ae]w|relocat|revoke|void|amend|swap|substitut|earlier (said|announced)|brought forward|prepone)/i;
 
 const TypedAnswer = z.object(Typed);
 type RawFact = z.infer<typeof TypedAnswer>;
@@ -303,11 +325,29 @@ function namesDay(page: string, date: string): boolean {
   return new RegExp(`(?<!\\d)0?${day}(st|nd|rd|th)?\\s*(of\\s+)?${month}|\\b${month}[a-z]*\\.?\\s+0?${day}(?!\\d)|${date}`, 'i').test(page);
 }
 
+const HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+const MINUTES: Record<string, number> = { quarter: 15, half: 30, five: 5, ten: 10, twenty: 20 };
+
+/** "A quarter to eight", "half past 6", "ten in the morning". Hours count from 0 to 11. */
+function spokenTimes(words: string): [number, number][] {
+  const hour = `(${HOURS.join('|')}|1[0-2]|[1-9])`;
+  const hourOf = (w: string): number => (HOURS.includes(w) ? HOURS.indexOf(w) : Number(w) % 12);
+  const low = words.toLowerCase();
+  return [
+    ...[...low.matchAll(new RegExp(`\\b(quarter|half|ten|twenty|five) (past|to) ${hour}\\b`, 'g'))].map((m): [number, number] => {
+      const minutes = MINUTES[m[1]!]!;
+      return m[2] === 'past' ? [hourOf(m[3]!), minutes] : [(hourOf(m[3]!) + 11) % 12, 60 - minutes];
+    }),
+    ...[...low.matchAll(new RegExp(`\\b${hour}(?: o['’]clock| in the (?:morning|afternoon|evening)| at night| sharp)`, 'g'))].map((m): [number, number] => [hourOf(m[1]!), 0]),
+  ];
+}
+
 /** Is this clock time written in the text? "20:00" may stand there as "8 pm", and "23:59" as "end of day". */
 function saysTime(time: string, words: string): boolean {
   const [h = 0, m = 0] = time.split(':').map(Number);
   if (/\b(midnight|end of (the )?day|eod)\b/i.test(words) && (h % 24 === 0 || h === 23)) return true;
   if (/\bnoon\b/i.test(words) && h === 12) return true;
+  if (spokenTimes(words).some(([hour, minute]) => minute === m && hour === h % 12)) return true;
   const clocks = [...words.matchAll(/(?<![\d:])(\d{1,2})(?:[:.](\d{2}))?\s*(?:hrs\b|h\b|o['’]clock)?\s*(?:([ap])\.?\s?m\b)?/gi)];
   return clocks.some((c) => {
     // "February 02" is a day. A clock time has minutes, am or pm, or a word such as hrs.
