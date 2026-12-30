@@ -102,3 +102,12 @@ test('when nothing settles it, nothing is picked and the careful plan is given',
   assert.equal(q.pick, undefined);
   assert.match(q.safe!, /24 hours/);
 });
+
+test('a page that contradicts itself loses to the pages that do not', () => {
+  const facts = [fact('a', hours(24), '24 hours'), fact('a', hours(48), '48 hours'), fact('b', hours(48), '48 hours')];
+  const draft = draftOf([facts[0]!, facts[1]!]);
+  draft.rows[1]!.claimIds.push(facts[2]!.claim.id);
+  const q = decide(draft, 'q1', evidence(facts, [source('a'), source('b')]));
+  assert.equal(q.rows[q.pick!]?.display, '48 hours');
+  assert.match(q.reasons[0]!, /a gives both answers\. b gives only this one/);
+});

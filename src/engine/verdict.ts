@@ -8,7 +8,8 @@ import type { Kind } from './extract.js';
  * settled    the sources agree, or the organiser says in words that the value changed
  * likely     only one answer is backed by a page the organiser runs, or that page was
  *            clearly written after the others, or the organiser's own site differs
- *            from a listing on somebody else's site
+ *            from a listing on somebody else's site, or the only page with another
+ *            answer gives this one as well
  * unsettled  organiser pages disagree and nothing shows which one came last
  */
 
@@ -57,6 +58,10 @@ export function decide(draft: Draft, id: string, evidence: Evidence): Question {
   } else if (best.home && !weights.slice(1).some((w) => w.home)) {
     confidence = 'likely';
     reasons.push(`${best.home.title} is the organiser’s own page. The other answer is on a listing, and listings are easily forgotten after a change.`);
+  } else if (best.organiser.length > 1 && weights.slice(1).every((w) => w.organiser.length > 0 && w.organiser.every((s) => best.organiser.includes(s)))) {
+    confidence = 'likely';
+    const both = weights[1]!.organiser[0]!;
+    reasons.push(`${both.title} gives both answers. ${list(best.organiser.filter((s) => s !== both).map((s) => s.title))} ${best.organiser.length > 2 ? 'give' : 'gives'} only this one.`);
   } else if (best.dated && next.dated && best.dated > next.dated) {
     confidence = 'likely';
     reasons.push(`It is on the page with the newer date, ${best.dated.slice(0, 10)}.`);

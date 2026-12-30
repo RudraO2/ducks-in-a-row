@@ -51,7 +51,7 @@ const Second = z.object({
   reason: z.string().describe('One plain sentence for the reader, at most 25 words, that names what differs or why it fits. No statement numbers, no advice, do not mention "a reader"'),
 });
 
-const SECOND_SYSTEM = `Someone claims that the statements below contradict each other. Check that claim before it is shown to people. First read the words on each page and put every statement that answers another question in outsiders. All pages were already checked to be about this subject and this edition. So another date, length or price is never a reason to call a statement an outsider. It is what you are here to judge. What a page says about itself (a demo, a template, a draft, posted by someone) does not change what it tells its readers. Then judge the rest.
+const SECOND_SYSTEM = `Someone claims that the statements below contradict each other. Check that claim before it is shown to people. First read the words on each page and put every statement that answers another question in outsiders. All pages were already checked to be about this subject and this edition. So another date, length or price is never a reason to call a statement an outsider. It is what you are here to judge. What a page says about itself (a demo, a template, a draft, posted by someone) does not change what it tells its readers. In a timeline the date can stand before or after its label, so check that each date was given to the right label. If it was not, that statement is an outsider. Then judge the rest.
 
 ${JUDGE_SYSTEM.slice(JUDGE_SYSTEM.indexOf('It is a contradiction when'))}`;
 

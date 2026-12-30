@@ -83,6 +83,7 @@ How to list
 - One value per fact. "30 Dec 8 pm to 1 Jan 8 pm" is a start and a finish. Three prizes are three facts.
 - If the text says the same thing twice, list it once. If it gives two different values, list both.
 - Only facts about the subject. Leave out other editions, slogans, navigation, sponsors and what the page's software or website provider offers.
+- In timelines and tables a date can stand before or after its label. Look at how the first and the last entry of that list are written, and read the whole list the same way.
 - A date written in a past-tense story about the subject ("originally planned for") is not a current fact.
 
 ${QUOTES}`;
@@ -167,6 +168,7 @@ const CLASH_SYSTEM = `You compare public pages and messages about one subject an
 
 Look at everything a person acts on: opening and closing dates and times, start, end, results, lengths, prices, fees, prizes, team and group limits, ages, eligibility, what must be handed in, what is required or optional, how something is judged.
 Go through every page completely, including tables, FAQs, small print and short repeated lines such as "24 hour build". List each contradiction once, with each answer and a quote from every page that gives it.
+In timelines and tables a date can stand before or after its label. Look at how the first and the last entry of that list are written, and read the whole list the same way.
 
 These are not contradictions, because both can be true: other editions, plans, audiences, places, stages or periods; the same moment in two time zones or clock styles; rounding; a price before and after a stated date; a total and its part; a length and the start and end that add up to it.
 These are contradictions: an official change next to a page that still shows the old value; "24 hours" on one page and "48 hours" on another for the same event; a general page that states a rule for this subject without the exception another page gives.
