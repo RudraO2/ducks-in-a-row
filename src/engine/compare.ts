@@ -205,7 +205,9 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
   await Promise.all(
     found.map(async (q) => {
       const first = toDraft(q.label, q.sets, q.verdict, q.reason, pages);
-      done(first.state === 'disagree' ? await secondLook(model, subject, q.label, q.sets, pages) : first);
+      // Code can prove that two dates or numbers differ. Then one opinion is not enough to call them equal.
+      const differ = first.rows.some((a, i) => first.rows.slice(i + 1).some((b) => compare(a.value, b.value) === 'different'));
+      done(first.state === 'disagree' || (first.state === 'agree' && differ) ? await secondLook(model, subject, q.label, q.sets, pages) : first);
     }),
   );
 }
