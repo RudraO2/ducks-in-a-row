@@ -107,3 +107,10 @@ test('5 MB and 5 GB are not one limit, and 1 GB is 1000 MB', () => {
   assert.equal(compare(size(5, 'pages'), size(5, 'MB')), 'unknown');
   assert.equal(compare(size(5, 'people'), size(5, 'members')), 'same');
 });
+
+test('the day of the month is not a clock time', () => {
+  const quote = 'February 02, 2027 1:00 PM Org Application Deadline';
+  assert.deepEqual(toValue({ ...raw, type: 'date', date: '2027-02-02', time: '14:00', zone: null }, quote), { kind: 'instant', iso: '2027-02-02', precision: 'day' });
+  const one = toValue({ ...raw, type: 'date', date: '2027-02-02', time: '13:00', zone: 'America/New_York' }, quote, '', `${quote}. All times in America/New_York`);
+  assert.ok(one?.kind === 'instant' && one.iso === '2027-02-02T18:00:00.000Z' && showInstant(one, 'America/New_York') === '2 Feb 2027, 1:00 pm New York time');
+});

@@ -256,7 +256,10 @@ async function secondLook(model: Model, subject: string, label: string, sets: Fa
   if (process.env.DUCKS_DEBUG) console.log('SECOND', label, verdict, because, outsiders.map((n) => facts[n - 1]?.claim.display), '|', facts.map((f) => f.claim.display).join(' / '), '|', reason);
   // It may not remove a statement that was read as an answer to this very question.
   const direct = (f: Fact): boolean => f.claim.scope.length === 0 && likeness(f.question, label) >= 0.75;
-  const out = new Set(outsiders.map((n) => facts[n - 1]).filter((f) => f && !direct(f)));
+  const named = outsiders.map((n) => facts[n - 1]).filter((f) => !!f);
+  const out = new Set(named.filter((f) => !direct(f)));
+  // It wanted to leave out a direct answer and called the rest equal. Then the question is open, not settled.
+  if (verdict === 'no-contradiction' && out.size < named.length) return toDraft(label, sets, 'cannot-tell', undefined, pages);
   const rest = sets.map((set) => set.filter((f) => !out.has(f))).filter((set) => set.length > 0);
   return rest.length === 0 ? toDraft(label, sets, 'cannot-tell', reason, pages) : toDraft(label, rest, verdict, verdict === said.verdict ? reason : undefined, pages);
 }

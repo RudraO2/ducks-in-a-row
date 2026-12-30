@@ -19,6 +19,10 @@ const facts: Fact[] = [
 ]
 
 export function sample(id: string): Report {
+  if (id.startsWith('pond-')) {
+    const saved = sessionStorage.getItem('report-' + id)
+    if (saved) return JSON.parse(saved)
+  }
   if (!['quackathon','agreed','single','joined','fixed-slides','fixed-unstop'].includes(id)) throw new Error('This sample is unavailable. Open an example from the home page.')
   const single = id === 'single'
   const sources = structuredClone(pages.slice(0, single ? 1 : id === 'agreed' ? 3 : 4))
@@ -47,10 +51,11 @@ export function sample(id: string): Report {
     const split = rows.length > 1
     const pending = split && key === 'close'
     questions.push({
-      id: key, label, rows, state: single ? 'single' : split ? 'disagree' : 'agree',
+      id: key, label, topic:key === 'length' ? 'Build time' : key === 'close' ? 'Submit by' : undefined,
+      rows, state: single ? 'single' : split ? 'disagree' : 'agree',
       confidence: pending || single ? 'unsettled' : split ? 'likely' : 'settled',
       pick: pending || single ? undefined : 0,
-      reasons: split ? [pending ? 'The submission portal and event page give different times. Neither mentions an extension.' : 'The event page and Unstop agree. Only the kickoff slides say 48 hours.'] : [],
+      reasons: split ? [pending ? 'The submission portal and event page give different times. Neither mentions an extension.' : 'The event page and Unstop agree. The kickoff slides say 48 hours.'] : [],
       safe: split ? pending ? 'Submit by 6 pm IST on 2 Jan. It’s the earlier cutoff.' : 'Plan for 24 hours so you have time to submit.' : undefined,
       ask: split ? pending ? 'Could you confirm whether submissions close at 6 pm or 8 pm IST on 2 Jan? The event page and Unstop differ.' : 'The event page and Unstop say 24 hours, but the kickoff slides say 48 hours. Could you confirm the build time?' : undefined
     })
@@ -64,7 +69,7 @@ export function sample(id: string): Report {
   return {
     version: 1, id, input: { url: sources[0].url }, status: 'done',
     subject: { title, about: 'A student hackathon in Bengaluru.' },
-    headline: single ? 'Only one source to go on.' : count === 1 ? 'One answer still differs.' : count ? count + ' of 5 answers don’t match.' : 'All 5 answers agree.',
+    headline: single ? 'One source to go on.' : count === 1 ? 'One answer still differs.' : count ? count + ' of 5 answers don’t match.' : 'All 5 answers agree.',
     createdAt: date, checkedAt: changes.length ? changed : date, sources, claims, questions, changes,
     stats: { ms: 24200, modelCalls: 0, inputTokens: 0, outputTokens: 0, usd: 0 },
     calls: [
@@ -83,8 +88,9 @@ export function sample(id: string): Report {
 }
 
 export function schedule(report: Report, every: Frequency) {
-  const watch = every === 'off' ? undefined : { every }
+  const watch = every === 'off' ? undefined : { every, nextAt: new Date(Date.now() + (every === 'hour' ? 1 : 24)*3600000).toISOString() }
   sessionStorage.setItem('watch-' + report.id, JSON.stringify(watch || null))
+  if (report.id.startsWith('pond-')) sessionStorage.setItem('report-' + report.id, JSON.stringify({...report, watch}))
   return { ...report, watch }
 }
 
@@ -101,17 +107,60 @@ export function replacements(report: Report, choices: Choices) {
   return fixes
 }
 
+export const fields = [
+  {name:'Entries close', label:'When do entries close?', values:['Sunday 14 March 2027, 6:00 pm IST','Sunday 14 March 2027, 9:00 pm IST']},
+  {name:'Team size', label:'How big can a team be?', values:['1 to 4 people','1 to 5 people']},
+  {name:'Entry fee', label:'What does entry cost?', values:['Free','₹200 per team']}
+]
+const titles = {event:'Event page', listing:'Campus Board', slides:'Opening slides'}
+export function values(pond:string, page:string): number[] {
+  return JSON.parse(sessionStorage.getItem(pond + '/' + page) || 'null') ?? [Number(page === 'listing'), Number(page === 'slides'), 0]
+}
+
+function practiceReport(pond:string): Report {
+  const id = 'pond-' + pond
+  const previous: Report | null = JSON.parse(sessionStorage.getItem('report-' + id) || 'null')
+  const checkedAt = new Date().toISOString()
+  const sources = Object.entries(titles).map(([key,title],i) => ({
+    ...pages[i], id:key, title, url:location.origin + '/practice/' + pond + '/' + key, readAt:checkedAt
+  }))
+  const claims: Claim[] = []
+  const changes = previous?.changes.slice() ?? []
+  const questions = fields.map(({name,label,values:options}, i): Question => {
+    const rows: Row[] = []
+    const key = 'q' + i
+    for (const s of sources) {
+      const display = options[values(pond,s.id)[i]]
+      const claim: Claim = {id:key+s.id, sourceId:s.id, quote:display, display, before:name + ': ', after:'.', scope:[], value:{kind:'text',text:display}}
+      const old = previous?.claims.find(c => c.id === claim.id)
+      if (old && old.display !== display) changes.push({at:checkedAt, sourceId:s.id, questionId:key, label, from:old.display, to:display})
+      claims.push(claim)
+      let row = rows.find(r => r.display === display)
+      if (!row) rows.push(row = {display, value:claim.value, claimIds:[]})
+      row.claimIds.push(claim.id)
+    }
+    const split = rows.length > 1
+    return {id:key, label, topic:name, rows, pick:0, state:split ? 'disagree' : 'agree',
+      confidence:split ? 'likely' : 'settled', reasons:split ? ['The event page says ' + rows[0].display + '.'] : []}
+  })
+  return {...sample('agreed'), id, subject:{title:'Paper Boat Weekend',about:'Practice pond'}, headline:'',
+    input:{url:sources[0].url}, sources, claims, questions, changes, checkedAt, watch:previous?.watch,
+    calls:sources.map(s => ({id:s.id, at:checkedAt, route:'direct', why:'Read ' + s.title, outcome:'ok', ms:250, status:200}))}
+}
+
 export async function* replay(input: Check, signal: AbortSignal): AsyncGenerator<Progress> {
   const again = 'id' in input
-  let id = again ? input.id : input.url?.includes('single.example') ? 'single' : input.url?.includes('agreed.example') ? 'agreed' : 'quackathon'
-  if (again && !['single', 'agreed', 'joined'].includes(id)) {
+  const url = 'url' in input ? input.url : ''
+  let id = again ? input.id : 'from' in input ? input.from : url?.includes('single.example') ? 'single' : url?.includes('agreed.example') ? 'agreed' : 'quackathon'
+  const pond = id.startsWith('pond-') ? id.slice(5) : url?.match(/\/practice\/([\w-]+)\/event$/)?.[1]
+  if (again && !pond && !['single', 'agreed', 'joined'].includes(id)) {
     if (!input.sourceId) id = 'joined'
     else if (['unstop', 'slides'].includes(input.sourceId)) {
       const fixed = 'fixed-' + input.sourceId
       id = id === 'quackathon' || id === fixed ? fixed : 'joined'
     }
   }
-  const result = sample(id)
+  const result = pond ? practiceReport(pond) : sample(id)
   if (again && input.id !== id) {
     const previous = sample(input.id)
     schedule(result, previous.watch?.every ?? 'off')
@@ -122,7 +171,7 @@ export async function* replay(input: Check, signal: AbortSignal): AsyncGenerator
   }
   const delay = (ms: number) => new Promise<void>(resolve => {
     const done = () => { clearTimeout(timer); signal.removeEventListener('abort', done); resolve() }
-    const timer = setTimeout(done, again ? ms / 4 : ms)
+    const timer = setTimeout(done, pond ? ms / 9 : again ? ms / 4 : ms)
     signal.addEventListener('abort', done, { once: true })
   })
   yield { type: 'start', report: { ...result, calls: [], claims: [], questions: [], sources: [], changes: [], headline: '', status: 'running' } }
@@ -132,6 +181,9 @@ export async function* replay(input: Check, signal: AbortSignal): AsyncGenerator
     if (signal.aborted) return
     yield { type: 'source', source: { ...source, status: 'reading', reason: undefined, readAt: undefined } }
     await delay(1250)
+    for (const call of result.calls.slice(Math.floor(index*result.calls.length/queue.length), Math.floor((index+1)*result.calls.length/queue.length))) {
+      yield { type:'call', call }
+    }
     if (index === 0) yield { type: 'say', text: again ? 'Checking the updated wording…' : 'Looking for other public pages…' }
     await delay(1300)
     yield { type: 'source', source }
@@ -145,5 +197,6 @@ export async function* replay(input: Check, signal: AbortSignal): AsyncGenerator
   }
   yield { type: 'say', text: 'Matching each answer to its source…' }
   await delay(2600)
+  if (pond && !signal.aborted) sessionStorage.setItem('report-' + result.id, JSON.stringify(result))
   yield { type: 'done', report: result }
 }

@@ -30,7 +30,8 @@ main,dialog{overflow-wrap:anywhere}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
 .offline,.sampleNote{text-align:center;font-size:.9rem;padding:9px;font-weight:650}
 .offline{background:#ffe2a1;color:#58310e}
-.sampleNote{position:absolute;top:12px;z-index:2;color:var(--muted)}
+.sampleNote{position:absolute;top:0;z-index:2;color:var(--muted);padding:0}
+.home:has(.sampleNote){padding-top:70px}
 /* Sky, banks and foreground */
 .home{position:relative;isolation:isolate;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#aee4ff 0%,#d5f3ff 46%,#edfcff 84%);padding:66px 22px max(142px,17vh)}
 .scenery,.ripples{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
@@ -70,11 +71,19 @@ input::placeholder,textarea::placeholder{color:#587182;opacity:1}
 .expanded .parade{width:250px}
 .expanded h1{font-size:clamp(2.6rem,6vw,4.2rem)}
 .note{border:2px solid #79b1c7;border-radius:18px;background:#f4fdff;text-align:left;padding:12px 24px 22px;position:relative;margin-top:30px}
-.note label{display:block;font-weight:600;margin-top:12px}
-.note input,.note textarea,select{display:block;background:white;border:1px solid #80aaba;border-radius:10px;padding:10px 12px;width:100%;margin-top:5px;font-weight:450}
-.note textarea{resize:vertical}
+.note>label,.noteFields>label{display:block;font-weight:600;margin-top:12px}
+.noteFields{display:flex;flex-wrap:wrap;align-items:end;gap:0 20px}
+.noteFields>label{flex:1 1 220px}
+.noteFields small{display:inline;font-weight:400}
+.noteFields fieldset{margin-top:12px}
+.noteFields legend{font-size:1rem;font-weight:600}
+.noteFields .options{margin:6px 0 0}
+.noteFields .options label{padding:10px;font-size:.94rem}
+.note .close{top:0}
+.note input,.note textarea,select{display:block;background:white;border:1px solid #50768c;border-radius:10px;padding:10px 12px;width:100%;margin-top:5px;font-weight:450}
+.note textarea{resize:vertical;margin-bottom:10px}
 .bottom{display:flex;margin:18px auto}
-[role=alert],.warning,.failed{color:#933d17}
+[role=alert],.warning,.failed{color:#793514}
 form [role=alert]{margin:20px 0 0;font-weight:650}
 /* From the link box down to the water */
 :root{background:#effbfe;font-size:16px}
@@ -141,7 +150,12 @@ details[open]>summary svg,.answerMain [aria-expanded=true] svg{transform:rotate(
 .pondTitle{height:101px;justify-content:center;flex-direction:column;gap:2px;padding-bottom:8px}
 .pondTitle h2,.still h2,.reunion h2{font-size:clamp(2rem,3vw,2.7rem)}
 .pondTitle span{font-weight:600}
-.summaryLine{position:relative;display:grid;grid-template-columns:17% 32% 13% 1fr 24px;align-items:center;gap:8px;padding:6px 12px;min-height:66px;color:var(--ink);text-decoration:none;border-radius:12px}
+.summaryLine{position:relative;display:grid;grid-template-columns:19% 33% 13% 1fr 24px;align-items:center;gap:8px;padding:6px 12px;min-height:66px;color:var(--ink);text-decoration:none;border-radius:12px}
+.summaryLine .topic,.summaryLine strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.summaryLine strong.compact{font-size:1.22rem}
+.summaryLine .flock,.summaryLine .drifted{flex-wrap:nowrap}
+.summaryLine .duck{flex:0 1 auto;min-width:0}
+.summaryLine .drifted{flex-shrink:1}
 .summaryLine+.summaryLine:before{content:"";position:absolute;top:0;left:1%;right:1%;height:1px;background:#328ea954}
 .summaryLine:hover{background:#e5fbff80;color:var(--ink)}
 .topic{font-size:1.08rem}
@@ -153,8 +167,8 @@ details[open]>summary svg,.answerMain [aria-expanded=true] svg{transform:rotate(
 .mark.settled svg{fill:none}
 .flock,.drifted{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;min-width:0}
 .flock .duck{width:clamp(48px,5vw,67px)}
-.drifted{margin-left:8%;transform:translateY(5px)}
-.drifted .duck{transform:scaleX(-1) rotate(-4deg)}
+.drifted{margin-left:8%;transform:translateY(3px) scaleX(-1)}
+.reportNote{font-size:.97rem;color:var(--muted);margin:14px 4px;max-width:80ch}
 .outliers,.outliers span{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
 .outliers{margin:13px auto 2px;max-width:78%;gap:4px 13px}
 .outliers .duck{width:36px}
@@ -164,7 +178,7 @@ details[open]>summary svg,.answerMain [aria-expanded=true] svg{transform:rotate(
 .still .duck,.reunion .duck{width:clamp(75px,12vw,145px)}
 .reunion{text-align:center;padding:16px 0 35px}
 .still:has(.reunion){padding-top:2px}
-.reunion p{font-size:1.2rem;margin-top:3px}
+.reunion p{font-size:1.12rem;margin:4px auto 0;background:#e4f9ffe6;border-radius:10px;padding:3px 12px;width:fit-content}
 .reunion+.pondTitle{height:auto;margin-bottom:15px}
 .arrival{position:relative;animation:join 3.8s cubic-bezier(.36,0,.26,1) both}
 .arrival .duck{animation:turn 3.8s ease-in-out both}
@@ -191,6 +205,9 @@ details[open]>summary svg,.answerMain [aria-expanded=true] svg{transform:rotate(
 .value{font:560 1.38rem/1.12 var(--title);letter-spacing:-.01em}
 .value strong{display:flex;align-items:center;gap:5px;font:700 .93rem "DM Sans Variable",sans-serif;margin-bottom:2px}
 .value strong svg{fill:#ffdb64}
+.lane.long{grid-template-columns:minmax(0,1fr);padding:14px 18px;gap:8px}
+.long .value{font-size:1.18rem;line-height:1.3;text-wrap:pretty}
+.long .queue button{width:min(32%,150px)}
 .queue{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-width:0;align-items:flex-start}
 .queue button{flex-flow:column;gap:0;max-width:100%;width:calc((100% - 8px)/3);font-size:.88rem;font-weight:620;border-radius:10px}
 .queue .duck{width:68px;transition:transform .2s}
@@ -215,10 +232,15 @@ details[open]>summary svg,.answerMain [aria-expanded=true] svg{transform:rotate(
 .sources button{display:flex;align-items:center;width:100%;text-align:left;gap:14px;padding:10px 0;justify-content:flex-start;font-weight:650}
 .sources .duck{width:63px}
 .status{display:flex;align-items:center;margin-left:auto;gap:4px}
-.read .status,.success{color:#146047}
-.practice{background:#fff4cd;padding:18px 25px;border-radius:16px;margin-top:18px}
-.practice ol{margin:6px 0;padding-left:20px}
-.practice a{margin-inline:5px}
+.read .status,.success{color:#10543f}
+.practice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#fff4cd;padding:12px 20px;border-radius:16px;margin-top:16px;font-weight:600}
+.practice .primary{padding:11px 16px;text-decoration:none}
+.practice .primary:hover{color:white}
+.practicePage[open]{display:flex;flex-direction:column;width:min(860px,100% - 18px);height:90svh;max-width:none;max-height:95svh}
+.practicePage .practice{border-radius:0;margin:0;flex:none}
+.practicePage span{flex:1 1 250px}
+.practicePage iframe{border:0;width:100%;flex:1}
+.report>p+.choices{margin-top:22px}
 /* Review and evidence */
 fieldset{border:none;min-width:0;padding:0;margin:25px 0 0}
 legend{padding:0}
@@ -267,7 +289,7 @@ mark{background:#ffde76;color:var(--ink)}
 .totals{display:flex;flex-wrap:wrap;gap:6px 17px;font-size:1.08rem;margin-top:15px}
 .keyField{max-width:100%;width:365px;text-align:left}
 .keyField label{margin:0}
-.keyField input{display:block;padding:10px 12px;margin:6px 0;background:white;border:1px solid #87b6cc;border-radius:10px;width:100%;min-height:44px}
+.keyField input{display:block;padding:10px 12px;margin:6px 0;background:white;border:1px solid #50768c;border-radius:10px;width:100%;min-height:44px}
 .unplug{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#b6ebf8;padding:18px 20px;margin:24px 0 12px}
 .unplug p{margin:2px 0 0}
 .unplug .actions{margin-left:auto;gap:7px}
@@ -276,8 +298,11 @@ mark{background:#ffde76;color:var(--ink)}
 .tug svg+svg{order:-1;width:52px;margin-right:-6px}
 .unplug:has(button:hover) .tug{animation:pull 1s ease-in-out infinite alternate}
 @keyframes pull{to{transform:translateX(10px) rotate(5deg)}}
-.call{grid-template-columns:17% minmax(0,1fr) 100px 140px;margin:0;padding:12px 0}
-.call>span,.call strong{text-align:right}
+.service{margin-top:22px}
+.service h3{font:570 1.4rem var(--title)}
+.call{grid-template-columns:1fr 1fr 155px;margin:0;padding:12px 0}
+.call>span{text-align:right;color:var(--muted);font-size:.93rem}
+.call:has(.warning){background:#fff4dd;border-radius:10px;padding-inline:10px}
 
 /* The live pond */
 .working{padding:5vh 0 70px;text-align:center;max-width:1000px}
@@ -286,6 +311,12 @@ mark{background:#ffde76;color:var(--ink)}
 .working .keyField{margin:24px auto}
 .line{margin:15px 0 8px;font-size:1.28rem;text-wrap:balance}
 .timer{display:flex;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums}
+.activity{min-height:6.4em;margin:16px auto 0;font-size:.96rem;line-height:1.6;color:var(--muted)}
+.activity>b{color:var(--deep)}
+.activity>div>div{display:flex;justify-content:center;gap:5px;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+.activity span{overflow:hidden;text-overflow:ellipsis}
+.activity>div>div:nth-child(2){color:#295472}
+.activity>div>div:nth-child(3){color:#486679}
 .pool{display:flex;align-items:center;justify-content:center;min-height:320px;margin:28px 0 16px;padding:105px 38px 55px}
 .pool>.ripples{display:none}
 .swimming{width:100%;display:flex;justify-content:center;gap:14px 5px;flex-wrap:wrap}
@@ -297,6 +328,8 @@ mark{background:#ffde76;color:var(--ink)}
 .swimming .unused{animation:leave 1.4s both}
 .swimming .status{margin:0;font-weight:500}
 .swimming .bird>span{max-width:100%}
+.swimming .bird:focus-visible,.queue button:focus-visible{outline-offset:0}
+.search:has(input:focus-visible){outline:3px solid #a23b10;outline-offset:5px}
 @keyframes enter{from{transform:translateX(52px);opacity:.3}}
 @keyframes dive{0%,100%{transform:none}36%,60%{transform:translateY(44%) rotate(-54deg)}80%{transform:translateY(-3%) rotate(4deg)}}
 @keyframes leave{to{opacity:0;transform:translateX(-120px) translateY(25px)}}
@@ -308,7 +341,7 @@ mark{background:#ffde76;color:var(--ink)}
 @media(max-width:1000px){
   .wrap{width:calc(100% - 40px)}
   .overview{padding-inline:20px}
-  .summaryLine{grid-template-columns:16% 28% 16% 1fr 20px;gap:7px;padding-inline:3px}
+  .summaryLine{grid-template-columns:16% 30% 119px 1fr 20px;gap:7px;padding-inline:3px}
   .flock .duck{width:44px}
   .still .duck,.reunion .duck{width:90px}
   .comparison{gap:16px;grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
@@ -381,7 +414,8 @@ mark{background:#ffde76;color:var(--ink)}
   .overview .lily,.pool .lily{width:54px;bottom:4px}
   .summaryLine{grid-template-columns:minmax(0,1fr) auto 17px;gap:4px 6px;padding:10px 4px}
   .summaryLine .topic{grid-column:1}
-  .summaryLine strong{grid-column:1/3;grid-row:2;font-size:1.5rem}
+  .summaryLine strong{grid-column:1/3;grid-row:2;font-size:1.35rem}
+  .summaryLine strong.compact{font-size:1.08rem}
   .summaryLine .mark{grid-column:2;grid-row:1;justify-self:end;padding:4px 9px}
   .summaryLine .flock{grid-column:1/3;justify-content:flex-start}
   .summaryLine>svg{grid-column:3;grid-row:1/4}
@@ -397,6 +431,10 @@ mark{background:#ffde76;color:var(--ink)}
   .questionTitle{flex-wrap:wrap;gap:9px}
   .questionTitle h3{font-size:1.45rem}
   .comparison,.owner{display:block}
+  .rehearsal{display:flex;flex-direction:column;align-items:stretch}
+  .rehearsal .edits{order:-1;margin:0}
+  .rehearsal .edit ins{background:#cff1d9}
+  .rehearsal .edit del{background:#ffe3db}
   .lane{display:block;padding:12px 10px}
   .value{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center}
   .queue{margin-top:5px}
@@ -421,8 +459,7 @@ mark{background:#ffde76;color:var(--ink)}
   .logHead{gap:22px}
   .unplug .actions{margin:0}
   .call{grid-template-columns:1fr auto;gap:5px}
-  .call>div{grid-row:2;grid-column:1/3}
-  .call strong{grid-row:3;text-align:left;grid-column:1/3}
+  .call strong{grid-row:2;text-align:left;grid-column:1/3}
   .working{padding-top:22px}
   .working h1{font-size:2.14rem}
   .line{font-size:1.14rem}
@@ -440,7 +477,17 @@ mark{background:#ffde76;color:var(--ink)}
   .liveRow .small{flex-shrink:0;max-width:47%}
   .liveRow{padding:12px}
   .evidence{padding:22px}
-  .practice{padding:16px}
+  .practice{padding:12px}
+  .overview~.practice{font-size:.95rem}
+  .overview~.practice .primary{padding-inline:10px}
+  .practicePage .primary{width:100%}
+  .noteFields .options label{flex:1;padding:7px}
+  .noteFields fieldset{width:100%}
+  .note>small{font-size:.9rem}
+  .note input[type=radio]{flex:none}
+  .activity{font-size:.9rem}
+  .outliers span{flex-wrap:nowrap;max-width:100%}
+  .queue:not(.small) button{font-size:.92rem}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { Duck, Icon, Scenery } from './art'
 import { endpoint, fixes, mock, safeUrl, sessionKey, watch } from './api'
-import type { Check, Choices, Fix, Frequency, Question, Report, Row, Source } from './api'
+import type { Call, Check, Choices, Fix, Frequency, Question, Report, Row, Source } from './api'
 
 export function time(value?: string) {
   if (!value || isNaN(Date.parse(value))) return value
@@ -23,15 +23,36 @@ export function Copy({ value, label = 'Copy' }: { value: string; label?: string 
 
 export type Inspect = (source: Source, question?: Question) => void
 type View = { report: Report; inspect: Inspect }
-const statusText = { reading: 'Reading', read: 'Read', failed: 'Couldn’t read', cached: 'Cached copy', unused: 'Not used' }
-export function Evidence({ report, source, question, close }: { report: Report; source: Source; question?: Question; close: () => void }) {
+const statusText = { reading: 'Reading', read: 'Read', failed: 'Couldn’t read', cached: 'Older copy', unused: 'Not used' }
+function useModal() {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = dialog.current!
+    const trigger = document.activeElement
     el.showModal()
-    return () => el.close()
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return
+      const items = [...el.querySelectorAll<HTMLElement>('button:enabled,a[href],summary,iframe')].filter(item => item.getClientRects().length)
+      const end = e.shiftKey ? items[0] : items.at(-1)
+      if (document.activeElement === end) {
+        e.preventDefault()
+        const target = e.shiftKey ? items.at(-1) : items[0]
+        target?.focus()
+      }
+    }
+    el.addEventListener('keydown', trap)
+    return () => {
+      el.removeEventListener('keydown', trap)
+      el.close()
+      if (trigger instanceof HTMLElement) trigger.focus({preventScroll:true})
+    }
   }, [])
+  return dialog
+}
+export function Evidence({ report, source, question, close }: { report: Report; source: Source; question?: Question; close: () => void }) {
+  const dialog = useModal()
   const href = safeUrl(source.url)
+  const [editing, edit] = useState(false)
   const claims = report.claims.filter(c => c.sourceId === source.id)
   const groups = report.questions.filter(q => !question || question.id === q.id)
   const matches = groups.flatMap(q => claims.filter(c => q.rows.some(r => r.claimIds.includes(c.id))).map(c => ({ c, label: q.label })))
@@ -43,7 +64,9 @@ export function Evidence({ report, source, question, close }: { report: Report; 
       <h2 id="page-title">{source.title}</h2>
       <p class="muted">{statusText[source.status]}{source.readAt && ' · ' + time(source.readAt)}</p>
       {source.reason && <p>{source.reason}</p>}
-      {href && <a class="inline" target="_blank" rel="noopener noreferrer" href={href}>Open page <Icon name="external" size={16}/></a>}
+      {practice(source) ? <button class="link" onClick={() => edit(true)}>Open page</button> :
+        href && <a class="inline" target="_blank" rel="noopener noreferrer" href={href}>Open page <Icon name="external" size={16}/></a>}
+      {editing && <PracticePage source={source} back={() => edit(false)}/>}
       {!matches.length && !extra.length && source.status !== 'failed' && <p>{report.status === 'running' ? 'Quotes will appear here as they come in.' : 'No matching quotes on this page.'}</p>}
       {[...matches, ...extra].map(({ c, label }) => <section key={c.id}>
         <h3>{label}</h3><blockquote><mark>{c.quote}</mark></blockquote>
@@ -56,10 +79,13 @@ export function Evidence({ report, source, question, close }: { report: Report; 
   </dialog>
 }
 
-function sourceName(s: Source) {
+function shortName(s: Source) {
   if (s.url.includes('hack.produck.dev/quack')) return 'Event page'
   if (s.kind === 'slides' && /48-HOUR BUILD/i.test(s.title)) return 'Kickoff slides'
   return s.title
+}
+function sourceName(s: Source) {
+  return shortName(s) + (s.status === 'cached' ? ' (older copy)' : '')
 }
 
 export function Sources({ report, inspect, working = false }: View & { working?: boolean }) {
@@ -71,8 +97,9 @@ export function Sources({ report, inspect, working = false }: View & { working?:
     return () => clearTimeout(timer)
   }, [leaving.join(',')])
   return <div class={'sources' + (working ? ' swimming' : '')}>
-    {report.sources.filter(s => !gone.includes(s.id)).map(s => <button key={s.id} class={'bird ' + s.status} title={s.title} aria-label={s.title + ', ' + statusText[s.status]} disabled={s.status === 'unused'} onClick={() => inspect(s)}>
-      <span class="float"><Duck kind={s.kind} visitor={s.owner === 'third-party'}/></span><span>{working ? sourceName(s).replace(/^Discord announcement$/, 'Discord') : s.title}{s.reason && !working && <small>{s.reason}</small>}</span>
+    {report.sources.filter(s => !gone.includes(s.id)).map(s => <button key={s.id} class={'bird ' + s.status} title={sourceName(s)}
+      aria-label={working ? s.title + ', ' + statusText[s.status] : undefined} disabled={s.status === 'unused'} onClick={() => inspect(s)}>
+      <span class="float"><Duck kind={s.kind} visitor={s.owner === 'third-party'}/></span><span>{working ? shortName(s).replace(/^Discord announcement$/, 'Discord') : s.title}{s.reason && !working && <small>{s.reason}</small>}</span>
       <span class="status">{s.status === 'read' && <Icon name="check" size={16}/>}{statusText[s.status]}</span>
     </button>)}
   </div>
@@ -86,9 +113,9 @@ export function members(report: Report, rows: Row[]) {
 function Queue({ report, inspect, q, rows, small }: View & { q: Question; rows: Row[]; small?: boolean }) {
   const list = members(report, rows)
   return <div class={'queue' + (small ? ' small' : '')} role="group" aria-label={rows.map(r => r.display + ': ' + members(report, [r]).map(sourceName).join(', ')).join('. ')}>
-    {list.map(s => <button key={s.id} title={s.title} aria-label={'Read ' + sourceName(s) + ' on ' + q.label}
+    {list.map(s => <button key={s.id} title={sourceName(s)} aria-label={'Read ' + sourceName(s) + ' on ' + q.label}
       onClick={() => inspect(s, q)}>
-      <Duck kind={s.kind} visitor={s.owner === 'third-party'}/>{!small && <span>{sourceName(s)}{s.status === 'cached' && ' (cached)'}</span>}
+      <Duck kind={s.kind} visitor={s.owner === 'third-party'}/>{!small && <span>{sourceName(s)}</span>}
     </button>)}
   </div>
 }
@@ -135,9 +162,10 @@ function Summary({report, issues, joined}: {report:Report; issues:Question[]; jo
         const list = members(report, [pick || q.rows[0]].filter(Boolean)).filter(s => !alternatives.includes(s))
         const other = alternatives
         const all = q.rows.map(r => brief(r.display)).join(' or ')
-        const answer = pick ? brief(pick.display) : all.length <= 48 ? all : q.rows.length + ' different answers'
-        return <a key={q.id} class="summaryLine" href={'#question-' + encodeURIComponent(q.id)}>
-          <span class="topic">{topic(q)}</span><strong>{answer}</strong><Mark q={q}/>
+        const text = pick ? brief(pick.display) : all
+        const answer = text.length <= 32 ? text : q.rows.length + ' different answers'
+        return <a key={q.id} class="summaryLine" title={q.label + ' · ' + text} href={'#question-' + encodeURIComponent(q.id)}>
+          <span class="topic">{topic(q)}</span><strong class={answer.length > 20 ? 'compact' : ''}>{answer}</strong><Mark q={q}/>
           <Flock list={list} other={other}/><Icon name="down" size={20}/>
         </a>
       })}
@@ -158,7 +186,7 @@ function Pond({ report, inspect, q }: View & { q: Question }) {
     <div class="questionTitle"><h3>{q.label}</h3><Mark q={q}/></div>
     <div class="comparison">
       <div class="lanes">
-        {q.rows.map((row, i) => <div class={'lane' + (pick === row ? ' picked' : '')} key={i}>
+        {q.rows.map((row, i) => <div class={'lane' + (row.display.length > 35 ? ' long' : '') + (pick === row ? ' picked' : '')} key={i}>
           <div class="value">{pick === row && <strong><Icon name="crown" size={18}/>Go with</strong>}{brief(row.display)}</div>
           <Queue {...{report, inspect, q}} rows={[row]}/>
         </div>)}
@@ -191,11 +219,11 @@ function Answer({report, inspect, q}: View & {q:Question}) {
 }
 
 export function LiveRows({report, inspect}:View) {
-  const latest = report.questions.slice().reverse()
+  const latest = report.questions
   const known = new Set(latest.flatMap(q => q.rows.flatMap(r => r.claimIds)))
   const pending = report.claims.filter(c => !known.has(c.id)).slice(-3)
   return <section class="forming">
-    <h2 aria-live="polite">{latest.length ? latest.length + (latest.length === 1 ? ' question' : ' questions') + ' so far' : 'First answers'}</h2>
+    <h2 aria-live="polite">{latest.length ? latest.length + (latest.length === 1 ? ' question' : ' questions') + ' so far' : 'Answers so far'}</h2>
     {pending.map(c => <div class="partial" key={c.id}><Duck kind={report.sources.find(s => s.id === c.sourceId)?.kind}/>{c.display}</div>)}
     {latest.map(q => <div class="liveRow" key={q.id}><h3>{q.label}</h3>
       {q.rows.map((r,i) => <div key={i}>{r.display}<Queue small {...{report,inspect,q}} rows={[r]}/></div>)}
@@ -203,32 +231,56 @@ export function LiveRows({report, inspect}:View) {
   </section>
 }
 
-function Practice({report, run, issues}: Action & {issues: Question[]}) {
-  const pages = report.sources.filter(s => safeUrl(s.url) && new URL(s.url).pathname.startsWith('/practice/'))
-  if (!pages.length || !issues.length) return null
-  const wrong = new Set(issues.flatMap(q => members(report, q.rows.filter(row => row !== chosen(q)))).filter(s => pages.includes(s)))
-  return <section class="practice"><h2>Bring the ducks together</h2>
-    <ol><li>Open a page that differs. {Array.from(wrong.size ? wrong : pages).map(s => <a key={s.id} class="inline" href={s.url} target="_blank" rel="noopener noreferrer">{s.title} <Icon name="external" size={16}/></a>)}</li>
-    <li>Choose the matching answer on that page.</li>
-    <li>Come back here and <button class="link" onClick={() => run({id:report.id})}>Check again <Icon name="retry" size={17}/></button></li></ol>
-  </section>
+function practice(s:Source) {
+  const url = safeUrl(s.url)
+  return url && new URL(url).origin === location.origin && /^\/practice\/[\w-]{6,20}\/(event|listing|slides)$/.test(new URL(url).pathname)
 }
 
-export function Findings({ report, inspect, joined, unused, run }: View & Action & { joined: Record<string,string>; unused: Source[] }) {
+function PracticePage({source, edits, back}: {source:Source; edits?:Fix[]; back:(changed:boolean)=>void}) {
+  const dialog = useModal()
+  const changed = useRef(false)
+  const close = () => back(changed.current)
+  return <dialog class="practicePage" ref={dialog} aria-label={sourceName(source)} onCancel={close}>
+    <div class="practice">
+      <span>{edits?.length ? <>Choose <b>{edits.map(f => f.to).join(' · ')}</b> on this page.</> : sourceName(source)}</span>
+      <button class="primary" onClick={close}>Back to report</button>
+    </div>
+    <iframe title={sourceName(source)} src={new URL(source.url).pathname + (mock ? '?mock=1' : '')}
+      onLoad={e => {
+        const doc = e.currentTarget.contentDocument
+        doc?.addEventListener('change', () => { changed.current = true })
+        doc?.addEventListener('keydown', event => {
+          if (event.key === 'Escape') { event.preventDefault(); close() }
+          if (event.key !== 'Tab') return
+          const items = doc.querySelectorAll('a[href],button:enabled,select:enabled')
+          if (doc.activeElement === items[event.shiftKey ? 0 : items.length-1]) {
+            event.preventDefault()
+            dialog.current?.querySelector('button')?.focus()
+          }
+        })
+      }}/>
+  </dialog>
+}
+
+export function Findings({ report, inspect, joined, unused, review }: View & { joined: Record<string,string>; unused: Source[]; review:()=>void }) {
   const group = (state: Question['state']) => report.questions.filter(q => q.state === state)
   const issues = group('disagree')
   const agreed = group('agree')
   const single = group('single')
   return <>
     <Summary {...{report,issues,joined}}/>
-    <Practice {...{report,run,issues}}/>
+    {Array.from(new Set(report.notes)).map(note => <p class="reportNote" key={note}>{note}</p>)}
+    {report.sources.some(practice) && <div class="practice">
+      {issues.length ? <>See what to edit.<button class="primary" onClick={review}>I run this page <Icon name="arrow" size={18}/></button></> :
+        <>Ready to try another check?<a class="primary" href={mock ? '/?mock=1' : '/'}>New check</a></>}
+    </div>}
     {(issues.length > 0 || group('unclear').length > 0) && <div class="sectionTitle"><h2>Where pages differ</h2><span>Pick a duck to see the exact words.</span></div>}
-    {[...issues,...group('unclear')].map(q => <Pond key={q.id} {...{ report, inspect, q }}/>)}
+    {report.questions.filter(q => q.state === 'disagree' || q.state === 'unclear').map(q => <Pond key={q.id} {...{ report, inspect, q }}/>)}
     {agreed.length > 0 && <section class="agreements">
       <div class="sectionTitle"><h2>All in a row <span>({agreed.length})</span></h2><span>Open a question to compare the wording.</span></div>
       {agreed.map(q => <Answer key={q.id} {...{report, inspect, q}}/>)}
     </section>}
-    {single.length > 0 && <details class="fold"><summary>Only one page says this ({single.length}) <Icon name="down"/></summary>
+    {single.length > 0 && <details class="fold"><summary>Found on one page ({single.length}) <Icon name="down"/></summary>
       {single.map(q => <Answer key={q.id} {...{report, inspect, q}}/>)}
     </details>}
     <details class="fold"><summary>Sources checked ({report.sources.length}) <Icon name="down"/></summary><Sources report={report} inspect={inspect}/></details>
@@ -243,9 +295,30 @@ export function Findings({ report, inspect, joined, unused, run }: View & Action
 type Action = { report: Report; run: (body: Check) => void }
 export function Organiser({ report, run }: Action) {
   const issues = report.questions.filter(q => q.state === 'disagree')
-  const [choices, choose] = useState<Choices>(() => Object.fromEntries(issues.filter(q => chosen(q)).map(q => [q.id, q.pick!])))
+  const isPractice = report.sources.some(practice)
+  const [choices, choose] = useState<Choices>(() => {
+    const choices: Choices = {}
+    for (const q of issues) {
+      if (chosen(q)) choices[q.id] = q.pick!
+      else if (isPractice) {
+        const event = q.rows.findIndex(row => members(report,[row]).some(s => practice(s) && s.url.endsWith('/event')))
+        if (event >= 0) choices[q.id] = event
+      }
+    }
+    return choices
+  })
   const [list, setList] = useState<Fix[]>([])
   const [pageId, openPage] = useState<string>()
+  const [editing, edit] = useState(false)
+  const [visited, visit] = useState<string[]>([])
+  const action = useRef<HTMLButtonElement>(null)
+  const returning = useRef(false)
+  useEffect(() => {
+    if (!editing && returning.current) {
+      returning.current = false
+      action.current?.focus()
+    }
+  }, [editing])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => {
@@ -263,15 +336,15 @@ export function Organiser({ report, run }: Action) {
   const pages = report.sources.filter(s => list.some(f => f.sourceId === s.id))
   const selected = pages.find(s => s.id === pageId) || pages[0]
   if (!issues.length) return <h2>No conflicting answers to fix</h2>
-  return <section class="owner">
+  return <section class={'owner' + (isPractice ? ' rehearsal' : '')}>
     <div class="choices"><h2>Pick the right answers</h2>
-      <p>Start with the suggested answers. Choose any that are still open.</p>
+      <p>{isPractice ? 'Use the suggested answers or choose your own.' : 'Start with the suggested answers. Choose any that are still open.'}</p>
       {issues.map(q => <label key={q.id}>{topic(q)}
         <select value={choices[q.id] ?? ''} onChange={e => {
           const next = {...choices}
           if (e.currentTarget.value === '') delete next[q.id]
           else next[q.id] = Number(e.currentTarget.value)
-          setList([]); setError(''); setBusy(false); choose(next)
+          visit([]); setList([]); setError(''); setBusy(false); choose(next)
         }}>
           <option value="">Leave open</option>
           {q.rows.map((r,i) => <option value={i} key={i}>{r.display}</option>)}
@@ -280,7 +353,7 @@ export function Organiser({ report, run }: Action) {
     </div>
     <div class="edits">
       <h2>Edits by page</h2>
-      <p>Find the words on the left. Copy the replacement on the right.</p>
+      <p>{isPractice ? 'Replace the crossed-out words with the new wording.' : 'Find the words on the left. Copy the replacement on the right.'}</p>
       {busy && <p role="status">Preparing edits…</p>}
       {!error && !busy && !list.length && <p>No edits for these choices.</p>}
       {error && <p role="alert">{error} <button class="link" onClick={() => choose({...choices})}>Try again</button></p>}
@@ -291,12 +364,26 @@ export function Organiser({ report, run }: Action) {
         const changes = list.filter(f => f.sourceId === s.id)
         const url = safeUrl(s.url)
         return changes.length > 0 && <section key={s.id} class="pageEdits">
-          <div><h3>{url ? <a class="inline" href={url} target="_blank" rel="noopener noreferrer">{sourceName(s)} <Icon name="external" size={17}/></a> : s.title}</h3>
-            <button class="link" onClick={() => run({ id:report.id,sourceId:s.id })}><Icon name="retry" size={17}/>Check this page again</button></div>
+          <div><h3>{url && !practice(s) ? <a class="inline" href={url} target="_blank" rel="noopener noreferrer">{sourceName(s)} <Icon name="external" size={17}/></a> : sourceName(s)}</h3>
+            {!practice(s) && <button class="link" onClick={() => run({ id:report.id,sourceId:s.id })}><Icon name="retry" size={17}/>Check this page again</button>}</div>
           {new Set(changes.map(f => f.from)).size < changes.length && <p class="overlap">Some edits share a line. Combine those changes before you paste.</p>}
           {changes.map(f => <div key={f.claimId} class="edit">
             <del>{f.from}</del><Icon name="arrow" size={17}/><ins>{f.to}</ins><Copy value={f.to}/>
           </div>)}
+          {practice(s) && <div class="practice">
+            {visited.includes(s.id) ? <>Check your changes.<button ref={action} class="primary" onClick={() => run({id:report.id})}>Check again <Icon name="retry" size={17}/></button>
+              <button class="link" onClick={() => edit(true)}>Reopen page</button></> :
+              <>Choose the new wording.<button ref={action} class="primary" onClick={() => edit(true)}>Open page <Icon name="arrow" size={18}/></button></>}
+          </div>}
+          {editing && <PracticePage source={s} edits={changes} back={changed => {
+            returning.current = true
+            edit(false)
+            if (!changed) return
+            const seen = [...visited,s.id]
+            visit(seen)
+            const next = pages.find(page => !seen.includes(page.id))
+            if (next) openPage(next.id)
+          }}/>}
         </section>
       })}
     </div>
@@ -304,27 +391,27 @@ export function Organiser({ report, run }: Action) {
 }
 
 export function Watch({ report, save }: { report: Report; save: (r: Report) => void }) {
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<Frequency>()
   const [message, setMessage] = useState('')
   const calendar = endpoint('calendar', report.id)
   const feed = endpoint('feed', report.id)
   async function change(every: Frequency) {
-    setBusy(true)
+    setPending(every)
     setMessage('')
     try { save(await watch(report, every)); setMessage(mock ? 'Sample preference saved for this session.' : 'Schedule saved.') }
     catch (e) { setMessage((e as Error).message + ' Try selecting the schedule again.') }
-    finally { setBusy(false) }
+    finally { setPending(undefined) }
   }
   return <>
     <section class="sheet">
       <h2>Keep watch</h2>
-      <p>{mock ? 'Sample only. Live reports can schedule checks and publish feeds.' : 'Check for changes automatically and keep your calendar up to date.'}</p>
-      <fieldset disabled={busy}><legend>Check these sources</legend>
+      <p>{mock ? 'This sample shows how a schedule works. It won’t run live checks.' : 'Check for changes automatically and keep your calendar up to date.'}</p>
+      <fieldset disabled={!!pending}><legend>Check these sources</legend>
         <div class="options">{(['hour','day','off'] as const).map((v,i) => <label key={v}>
-          <input type="radio" name="frequency" checked={(report.watch?.every || 'off') === v} onChange={() => change(v)}/>{['Hourly','Daily','Off'][i]}</label>)}</div>
+          <input type="radio" name="frequency" checked={(pending ?? report.watch?.every ?? 'off') === v} onChange={() => change(v)}/>{['Hourly','Daily','Off'][i]}</label>)}</div>
       </fieldset>
-      <div role="status">{busy ? 'Saving…' : message}</div>
-      {report.watch?.nextAt && <p>Next check {time(report.watch.nextAt)}</p>}
+      <div role="status">{pending ? 'Saving…' : message}</div>
+      {report.watch?.nextAt && <p>Next check around {time(report.watch.nextAt)}</p>}
       {report.watch?.until && <p>Watching until {time(report.watch.until)}</p>}
       <div class="change"><div><h3>Calendar</h3><small>{calendar}</small></div>
         <div class="actions">{!mock && <a class="inline" href={calendar.replace(/^https?/, 'webcal')} rel="noopener noreferrer"><Icon name="calendar" size={18}/>Subscribe</a>}
@@ -337,7 +424,7 @@ export function Watch({ report, save }: { report: Report; save: (r: Report) => v
     <section class="sheet"><h2>What changed</h2>
       {!report.changes.length && <p>No changes recorded yet.</p>}
       {report.changes.slice().reverse().map((item,i) => <div class="change" key={i}>
-        <div><h3>{item.label}</h3><small>{report.sources.find(s => s.id === item.sourceId)?.title} · {time(item.at)}</small></div>
+        <div><h3>{item.label}</h3><small>{report.sources.filter(s => s.id === item.sourceId).map(sourceName)} · {time(item.at)}</small></div>
         <div><del>{item.from}</del> to <ins>{item.to}</ins></div></div>)}
     </section>
   </>
@@ -347,7 +434,7 @@ export function KeyField() {
   const [key, set] = useState(sessionKey())
   return <div class="keyField"><label>Use your own Produck key
     <input type="password" autoComplete="off" spellcheck={false} value={key} placeholder="Paste your key" onInput={e => set(sessionKey(e.currentTarget.value.trim()))}/>
-  </label><small>Sent with your check, never stored on our side.</small></div>
+  </label><small>Saved in this tab and sent with your check.</small></div>
 }
 
 function service(route: string) {
@@ -355,7 +442,48 @@ function service(route: string) {
   return name === 'direct' ? 'Direct read' : name.charAt(0).toUpperCase() + name.slice(1)
 }
 
+function issue(call: Call) {
+  if (call.status === 429) return 'Too many requests'
+  if (call.status === 402) return 'Out of credits'
+  if (call.status === 401) return 'Needs a login'
+  return call.note?.split(/, trying once more|\. (?:Skipped|Switched|Tried)/)[0] || 'Service unavailable'
+}
+
+function activity(call: Call) {
+  if (call.outcome !== 'ok') return issue(call) + ' · ' + ({
+    retried: 'trying again', switched: 'switching services', skipped: 'skipped', failed: 'failed'
+  })[call.outcome]
+  if (call.route === 'produck:search') return 'looked for a service'
+  if (/^(search the web|find other public pages)/i.test(call.why)) return 'searched the web'
+  if (call.route === 'direct') return '· ' + call.why.replace(/^Read /, '').replace(/^Open /, '')
+  return call.why.replace(/^Read /, 'read ').replace(/^Open /, 'opened ')
+}
+
+export function LiveCalls({calls}: {calls:Call[]}) {
+  return <div class="activity">
+    <b>Service calls{calls.some(c => c.route.includes(':')) && ' through Produck'}</b>
+    <div aria-live="polite">{calls.slice(-3).reverse().map(c => <div key={c.id}>
+      <span><strong>{service(c.route)}</strong> {activity(c)}</span> · {(c.ms/1000).toFixed(1)} s
+    </div>)}</div>
+  </div>
+}
+
+function outcome(calls: Call[], call: Call) {
+  if (call.outcome === 'ok') return 'Worked'
+  const next = calls.slice(calls.indexOf(call)+1).find(c => c.why === call.why && c.outcome !== 'skipped')
+  const move = next ? (service(next.route) === service(call.route) ? 'Tried again' :
+    next.route === 'direct' ? 'Tried reading the page directly' : 'Tried ' + service(next.route))
+    + (next.outcome === 'ok' ? ' and it worked' : '') : call.outcome === 'skipped' ? 'Skipped this call' : 'No result from this call'
+  return issue(call).replace(/\.$/,'') + '. ' + move + '.'
+}
+
 export function Log({ report, run }: Action) {
+  const groups = new Map<string, Call[]>()
+  for (const call of report.calls) {
+    const name = service(call.route)
+    if (!groups.has(name)) groups.set(name, [])
+    groups.get(name)!.push(call)
+  }
   const providers = Array.from(new Set(['firecrawl','tavily','exa', ...report.calls.filter(c => c.route.includes(':') && !c.route.startsWith('produck:')).map(c => c.route.split(':')[0])]))
   return <section class="log">
     <div class="logHead">
@@ -368,21 +496,16 @@ export function Log({ report, run }: Action) {
         <path d="M82 14Q62 47 42 29M21 21L8 17M19 31L6 27"/><path d="M24 12L42 18Q54 42 33 44L15 39Z" fill="#ffcd49"/>
       </svg></div>
       <div><h3>Pull the plug</h3><p>Run the same check with one service switched off.</p></div>
-      <div class="actions">{providers.map(name => <button class="secondary" key={name} onClick={() => run({ ...report.input, unplug: [name] })}>Unplug {service(name)}</button>)}</div>
+      <div class="actions">{providers.map(name => <button class="secondary" key={name} onClick={() => run({ from: report.id, unplug: [name] })}>Unplug {service(name)}</button>)}</div>
     </div>
     {!report.calls.length && <p>No calls recorded.</p>}
-    {report.calls.map((call,i) => {
-      const next = report.calls.slice(i+1).find(c => c.why === call.why && service(c.route) !== service(call.route))
-      const moved = call.outcome === 'switched' && next
-      const message = call.status === 402 || /out of credits|insufficient credits/i.test(call.note || '') ? 'Out of credits' : call.status === 429 ? 'Rate limit reached' : 'Service unavailable'
-      return <div class="call" key={call.id}>
-        <b title={call.route}>{service(call.route)}</b>
-        <div>{call.why}
-          {moved ? <small class="warning">{message}, moved to {service(next.route)}.</small> : call.note && <small>{call.note}</small>}
-        </div>
-        <span title={time(call.at)}>{call.ms} ms</span>
-        <strong class={call.outcome === 'ok' ? 'success' : 'warning'}>{call.status} · {call.outcome}</strong>
-      </div>
-    })}
+    {Array.from(groups, ([name, calls]) => <section class="service" key={name}>
+      <h3>{name}</h3>
+      {calls.map(call => <div class="call" key={call.id}>
+        <div title={call.route}>{call.why}{call.outcome === 'ok' && call.note && <small>{call.note}</small>}</div>
+        <strong class={call.outcome === 'ok' ? 'success' : 'warning'}>{outcome(report.calls,call)}</strong>
+        <span title={time(call.at)}>{call.status || 'No reply'} · {call.ms} ms</span>
+      </div>)}
+    </section>)}
   </section>
 }

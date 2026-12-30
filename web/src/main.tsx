@@ -5,8 +5,8 @@ import '@fontsource-variable/dm-sans'
 import './style.css'
 import { Duck, Icon, Parade, Scenery } from './art'
 import { getReport, mock, replay, safeUrl, ServiceError, stream, update } from './api'
-import type { Check, Input, Question, Report } from './api'
-import { Copy, Evidence, Findings, KeyField, LiveRows, Log, Organiser, Sources, time, Watch, members } from './report'
+import type { Announcement, Check, Input, Question, Report } from './api'
+import { Copy, Evidence, Findings, KeyField, LiveCalls, LiveRows, Log, Organiser, Sources, time, Watch, members } from './report'
 import { examples } from './examples'
 import type { Inspect } from './report'
 
@@ -19,17 +19,24 @@ function practiceUrl() {
 }
 function Home({ run }: { run: (input: Input) => void }) {
   const [url, setUrl] = useState('')
-  const [notes, setNotes] = useState<{ label: string; text: string }[]>([])
+  const [notes, setNotes] = useState<Announcement[]>([])
+  const add = useRef<HTMLButtonElement>(null)
+  const newest = useRef<HTMLTextAreaElement>(null)
+  const previousCount = useRef(0)
+  useEffect(() => {
+    if (notes.length > previousCount.current) newest.current?.focus()
+    previousCount.current = notes.length
+  }, [notes.length])
   const [error, setError] = useState('')
   function submit(e: Event) {
     e.preventDefault()
     const input = url.trim()
     const link = input ? safeUrl(/^[^:/\s]+\.[^:/\s]+/.test(input) ? 'https://' + input : input) : undefined
     if (input && !link) return setError('Use a web link starting with https:// or http://.')
-    if (!input && !notes.length) return setError('Enter a link or paste an announcement first.')
-    if (notes.some(n => !n.label.trim() || !n.text.trim())) return setError('Give each announcement a label and a message, or remove the empty one.')
+    if (!input && !notes.length) return setError('Enter a link or paste an announcement.')
+    if (notes.some(n => !n.text.trim())) return setError('Add a message or remove the empty announcement.')
     setError('')
-    run({ ...link && { url: link }, ...notes.length && { pasted: notes } })
+    run({ ...link && { url: link }, ...notes.length && { pasted: notes.map((n,i) => ({...n, label: n.label.trim() || 'Announcement ' + (i+1)})) } })
   }
   return <main><section class={'home' + (notes.length ? ' expanded' : '')}>
     <Scenery/>
@@ -47,16 +54,25 @@ function Home({ run }: { run: (input: Input) => void }) {
         {error && <p role="alert">{error}</p>}
         {notes.map((note, i) => <fieldset class="note" key={i}>
           <legend>Announcement {i+1}</legend>
-          <button type="button" class="icon close" aria-label={'Remove announcement ' + (i+1)} onClick={() => setNotes(notes.filter((_, index) => index !== i))}><Icon name="close"/></button>
-          <label>Label<input autoFocus required placeholder="e.g. Discord announcement" value={note.label} onInput={e => { note.label = e.currentTarget.value; setNotes([...notes]) }}/></label>
-          <label>Message<textarea required rows={3} placeholder="Paste the full text" value={note.text} onInput={e => { note.text = e.currentTarget.value; setNotes([...notes]) }}/></label>
+          <button type="button" class="icon close" aria-label={'Remove announcement ' + (i+1)} onClick={() => {
+            setNotes(notes.filter((_, index) => index !== i)); add.current?.focus()
+          }}><Icon name="close"/></button>
+          <label>Message<textarea ref={i === notes.length-1 ? newest : undefined} required rows={3} aria-describedby={'privacy-'+i} placeholder="Paste the full text" value={note.text} onInput={e => { note.text = e.currentTarget.value; setNotes([...notes]) }}/></label>
+          <small id={'privacy-'+i}>Quotes from it can appear in the report. Anyone with the link can read those.</small>
+          <div class="noteFields">
+            <label>Where did you get it? <small>(optional)</small><input placeholder="Discord" value={note.label} onInput={e => { note.label = e.currentTarget.value; setNotes([...notes]) }}/></label>
+            <fieldset><legend>Who wrote it?</legend><div class="options">
+              {(['organiser','someone'] as const).map(from => <label key={from}><input type="radio" name={'author-'+i} checked={note.from === from}
+                onChange={() => { note.from = from; setNotes([...notes]) }}/>{from === 'organiser' ? 'The organiser' : 'Someone else'}</label>)}
+            </div></fieldset>
+          </div>
         </fieldset>)}
-        <button type="button" class="add link" onClick={() => setNotes([...notes,{ label: 'Announcement ' + (notes.length+1), text: '' }])}><Icon name="plus" size={18}/>{notes.length ? 'Add another announcement' : 'Paste an announcement'}</button>
+        <button ref={add} type="button" class="add link" onClick={() => setNotes([...notes,{ label: '', text: '', from: 'organiser' }])}><Icon name="plus" size={18}/>{notes.length ? 'Add another announcement' : 'Paste an announcement'}</button>
         <p class="tip">Best with both a link and the message you got on Discord or WhatsApp.</p>
         {notes.length > 0 && <button class="primary bottom" type="submit">Check sources <Icon name="arrow"/></button>}
       </form>
       {!notes.length && <div class="examples">
-        {examples.map(({id,title,line}) => <a class="inline" key={id} title={title} href={'/r/' + encodeURIComponent(id)}><b>See a real one</b><span>{line}</span><Icon name="arrow" size={18}/></a>)}
+        {examples.map(({id,title,line}) => <a class="inline" key={id} title={title} href={reportPath(id)}><b>{mock ? 'See a sample' : 'See a real one'}</b><span>{line}</span><Icon name="arrow" size={18}/></a>)}
         <button class="link" onClick={() => run({url: practiceUrl()})}>Try the whole loop on a practice pond <Icon name="arrow" size={18}/></button>
       </div>}
     </div>
@@ -85,6 +101,7 @@ function Working({ report, inspect, line }: { report?: Report; inspect: Inspect;
     <h1>{report?.subject.title || 'Checking the link'}</h1>
     <div class="line" role="status">{line}</div>
     <div class="timer"><Icon name="clock" size={17}/>{seconds}s elapsed {report && ' · ' + report.sources.filter(s => ['read','cached'].includes(s.status)).length + ' read'}</div>
+    {report && <LiveCalls calls={report.calls}/>}
     <div class="pool">
       <Scenery/>
       {report?.sources.length ? <Sources working report={report} inspect={inspect}/> : <Parade/>}
@@ -125,10 +142,17 @@ function App() {
     window.scrollTo(0,0)
     return current.current.signal
   }
+  function display(value: Report) {
+    const path = reportPath(value.id)
+    if (location.pathname + location.search !== path) history.replaceState(null, '', path)
+    loadedPath.current = path
+    setReport(value)
+  }
   function finish(value: Report, previous?: Report) {
     if (value.status === 'failed') throw new Error(value.error || 'This check could not finish.')
     if (value.status === 'running') throw new Error('This check is still running. Try again in a moment.')
-    setReport(value)
+    display(value)
+    select(undefined)
     const arrivals: Record<string,string> = {}
     for (const q of value.questions.filter(q => q.state === 'agree')) {
       const old = previous?.questions.find(o => o.label === q.label) ?? previous?.questions.find(o => o.id === q.id)
@@ -149,7 +173,8 @@ function App() {
   }
   function problem(e: unknown) {
     setLimited(e instanceof ServiceError && e.status === 429)
-    fail(e instanceof TypeError ? 'Couldn’t reach the check service. Check your connection and try again.' :
+    fail(e instanceof ServiceError && e.status === 404 ? 'There’s no report at this address. Check the link or start a new check.' :
+      e instanceof TypeError ? 'Couldn’t reach the check service. Check your connection and try again.' :
       e instanceof SyntaxError ? 'The check service sent an unreadable response. Try again.' : (e as Error).message)
     show('error')
     select(undefined)
@@ -183,9 +208,6 @@ function App() {
         if (event.type === 'start') value = event.report
         if (event.type === 'done') {
           finish(event.report, 'id' in body ? previous : undefined)
-          const path = reportPath(event.report.id)
-          if (location.pathname + location.search !== path) history.pushState(null,'',path)
-          loadedPath.current = path
           return
         }
         if (value) { value = update(value,event); setReport(value) }
@@ -215,13 +237,14 @@ function App() {
   const source = report?.sources.find(s => s.id === selected?.sourceId)
   const read = report?.sources.filter(s => ['read','cached'].includes(s.status)).length
   const failed = report?.sources.filter(s => s.status === 'failed') || []
+  const active = current.current
   return <>
     {!online && <div class="offline" role="status">You’re offline. Reconnect to check live pages.</div>}
     {screen === 'home' ? <Home run={run}/> : <>
       <header><div class="wrap">
         <a class="brand" href={homePath}><Duck/>Ducks in a Row</a>
         {mock && <span class="sample">Sample</span>}
-        <a class="inline new" href="/"><Icon name="plus" size={18}/>New check</a>
+        <a class="inline new" href={homePath}><Icon name="plus" size={18}/>New check</a>
       </div></header>
       {screen === 'loading' && <main class="wrap working" role="status"><Parade/><h2>Opening report…</h2></main>}
       {screen === 'running' && <Working report={raw} {...{ line, inspect }}/>}
@@ -238,13 +261,19 @@ function App() {
           <button class="primary" onClick={() => run({id:report.id})}><Icon name="retry" size={18}/>Check again</button></div></div>
         {failed.length > 0 && <div class="failedList">Couldn’t read {failed.map((s,i) => <span key={s.id}>{i > 0 && ', '}<button class="link" onClick={() => inspect(s)}>{s.title}</button></span>)}</div>}
         <nav aria-label="Report views">{tabs.map((title,i) => <button key={title} aria-current={i === tab ? 'page' : undefined} onClick={() => switchTab(i)}>{title}</button>)}</nav>
-        {tab === 0 && <Findings {...{ report, inspect, joined, unused, run }}/>}
+        {tab === 0 && <Findings {...{ report, inspect, joined, unused }} review={() => {
+          switchTab(1)
+          document.querySelector<HTMLButtonElement>('nav button:nth-child(2)')?.focus()
+        }}/>}
         {tab === 1 && <Organiser {...{ report, run }}/>}
-        {tab === 2 && <Watch report={report} save={next => setReport(old => old === raw ? next : old)}/>}
+        {tab === 2 && <Watch report={report} save={next => { if (active === current.current) display(next) }}/>}
         {tab === 3 && <Log {...{ report, run }}/>}
       </main>}
       {source && report && <Evidence report={report} source={source} question={selected?.question} close={() => select(undefined)}/>}
     </>}
   </>
 }
-render(<App/>,document.getElementById('app')!)
+const root = document.getElementById('app')!
+if (mock && location.pathname.startsWith('/practice/')) {
+  import('./mock/editor').then(({Editor}) => render(<Editor/>, root))
+} else render(<App/>,root)

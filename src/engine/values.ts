@@ -2,12 +2,13 @@ import type { Bound, Value } from '../shared/types.js';
 
 /** Turning written values into comparable ones, and comparing them. No model in here. */
 
+/** Many write EST all year and mean New York time. Whoever writes EDT means just that. */
 const ZONES: Record<string, string> = {
   IST: 'Asia/Kolkata', UTC: 'UTC', GMT: 'UTC', Z: 'UTC',
-  ET: 'America/New_York', EST: 'America/New_York', EDT: 'America/New_York',
-  CT: 'America/Chicago', CST: 'America/Chicago', CDT: 'America/Chicago',
-  MT: 'America/Denver', MST: 'America/Denver', MDT: 'America/Denver',
-  PT: 'America/Los_Angeles', PST: 'America/Los_Angeles', PDT: 'America/Los_Angeles',
+  ET: 'America/New_York', EST: 'America/New_York', EDT: '-04:00',
+  CT: 'America/Chicago', CST: 'America/Chicago', CDT: '-05:00',
+  MT: 'America/Denver', MST: 'America/Denver', MDT: '-06:00',
+  PT: 'America/Los_Angeles', PST: 'America/Los_Angeles', PDT: '-07:00',
   BST: 'Europe/London', WET: 'Europe/Lisbon', WEST: 'Europe/Lisbon',
   CET: 'Europe/Paris', CEST: 'Europe/Paris', EET: 'Europe/Helsinki', EEST: 'Europe/Helsinki',
   SAST: 'Africa/Johannesburg', WAT: 'Africa/Lagos', EAT: 'Africa/Nairobi',
@@ -206,7 +207,8 @@ export function showInstant(value: Extract<Value, { kind: 'instant' }>, label?: 
   const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(local);
   const [h, m] = [local.getUTCHours(), local.getUTCMinutes()];
   const clock = `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
-  return `${day}, ${clock}${value.zoneAssumed ? '' : label ? ` ${label}` : ''}`;
+  const zone = label?.includes('/') ? `${label.split('/').at(-1)!.replace(/_/g, ' ')} time` : label;
+  return `${day}, ${clock}${value.zoneAssumed || !zone ? '' : ` ${zone}`}`;
 }
 
 export function showMoney(currency: string, min: number, max: number, bound?: Bound): string {

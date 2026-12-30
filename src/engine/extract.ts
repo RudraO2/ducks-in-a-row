@@ -249,6 +249,8 @@ function toClaim(given: RawAnswer, sourceId: string, text: string, today: string
       if (value) found = wider;
     }
   }
+  // A heading that only asks is no evidence for an answer.
+  if (found && value && /\?\s*$/.test(found.quote)) value = undefined;
   if (!found || !value) {
     if (process.env.DUCKS_DEBUG) console.log('DROP', sourceId, raw.kind, raw.type, raw.short, '|', JSON.stringify(raw.quote).slice(0, 140), found ? 'VALUE' : 'NOT FOUND');
     count.dropped++;
@@ -283,8 +285,10 @@ function saysTime(time: string, words: string): boolean {
   const [h = 0, m = 0] = time.split(':').map(Number);
   if (/\b(midnight|end of (the )?day|eod)\b/i.test(words) && (h % 24 === 0 || h === 23)) return true;
   if (/\bnoon\b/i.test(words) && h === 12) return true;
-  const clocks = [...words.matchAll(/(?<![\d:])(\d{1,2})(?:[:.](\d{2}))?\s*(?:hrs|h)?\s*([ap])?\.?\s?(?:m\b)?/gi)];
+  const clocks = [...words.matchAll(/(?<![\d:])(\d{1,2})(?:[:.](\d{2}))?\s*(?:hrs\b|h\b|o['’]clock)?\s*(?:([ap])\.?\s?m\b)?/gi)];
   return clocks.some((c) => {
+    // "February 02" is a day. A clock time has minutes, am or pm, or a word such as hrs.
+    if (!c[2] && !c[3] && !/(h|hrs|o['’]clock)$/i.test(c[0].trim())) return false;
     const [hour, minute, half] = [Number(c[1]), Number(c[2] ?? 0), c[3]?.toLowerCase()];
     if (minute !== m) return false;
     if (half) return (hour % 12) + (half === 'p' ? 12 : 0) === h % 24;

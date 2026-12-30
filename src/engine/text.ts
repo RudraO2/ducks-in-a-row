@@ -22,7 +22,10 @@ export function htmlToText(html: string): { text: string; title: string; links: 
   const title = decodeEntities(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '').trim();
   const body = html
     .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(script|style|noscript|template|svg|head)\b[\s\S]*?<\/\1>/gi, ' ');
+    .replace(/<(script|style|noscript|template|svg|head)\b[\s\S]*?<\/\1>/gi, ' ')
+    // Words that are struck through are no longer said. Organisers leave old dates on the page this way.
+    .replace(/<(del|s|strike)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<(\w+)\b[^>]*style\s*=\s*["'][^"']*line-through[^"']*["'][^>]*>[^<]*<\/\1>/gi, ' ');
   const links: PageLink[] = [];
   for (const m of body.matchAll(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
     links.push({ url: decodeEntities(m[1]!), text: tidy(decodeEntities(m[2]!.replace(/<[^>]+>/g, ' '))) });
@@ -40,6 +43,7 @@ export function markdownToText(markdown: string): { text: string; links: PageLin
   const links: PageLink[] = [];
   const text = markdown
     .replace(/\\\n/g, '\n')
+    .replace(/~~(?=\S)[^~\n]+~~/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[((?:[^[\]]|\[[^\]]*\])*)\]\((\S+?)(?:\s+"[^"]*")?\)/g, (_, label: string, url: string) => {
       const words = label.replace(/\\/g, '').trim();

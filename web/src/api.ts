@@ -1,8 +1,9 @@
 import type { Fix, Progress, Report } from '../../src/shared/types'
 export type { Call, Change, Claim, Fix, Progress, Question, Report, Row, Source, SourceKind } from '../../src/shared/types'
 
-export type Input = Report['input'] & { unplug?: string[] }
-export type Check = Input | { id: string; sourceId?: string }
+export type Announcement = { label: string; text: string; from?: 'organiser' | 'someone' }
+export type Input = { url?: string; pasted?: Announcement[]; unplug?: string[] }
+export type Check = Input | { id: string; sourceId?: string } | { from: string; unplug: string[] }
 export type Choices = Record<string, number>
 export type Frequency = 'hour' | 'day' | 'off'
 export const mock = new URLSearchParams(location.search).get('mock') === '1'
@@ -35,10 +36,20 @@ export function endpoint(route: string, id: string) {
   return location.origin + '/api/' + route + '?id=' + encodeURIComponent(id)
 }
 
-async function request(url: string, body?: unknown, signal?: AbortSignal) {
+function reportKey(id: string, key?: string) {
+  try {
+    const name = 'duck-key:' + id
+    if (key) localStorage.setItem(name, key)
+    return localStorage.getItem(name)
+  } catch { return null }
+}
+
+async function request(url: string, body?: unknown, signal?: AbortSignal, id?: string) {
   const key = url === '/api/check' || url === '/api/recheck' ? sessionKey() : ''
+  const owner = id && reportKey(id)
   const res = await fetch(url, { signal, ...(body ? {
-    method: 'POST', headers: { 'Content-Type': 'application/json', ...key && { 'x-produck-key': key } }, body: JSON.stringify(body)
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...key && { 'x-produck-key': key },
+      ...owner && { 'x-report-key': owner } }, body: JSON.stringify(body)
   } : {}) })
   if (!res.ok) {
     const details = await res.json().catch(() => null)
@@ -60,11 +71,13 @@ export async function fixes(report: Report, choices: Choices, signal: AbortSigna
 
 export async function watch(report: Report, every: Frequency): Promise<Report> {
   if (mock) return (await import('./mock')).schedule(report, every)
-  return (await request('/api/watch', { id: report.id, every })).json()
+  const result = await (await request('/api/watch', { id: report.id, every }, undefined, report.id)).json()
+  reportKey(result.report.id, result.key)
+  return result.report
 }
 
 export async function* stream(input: Check, signal: AbortSignal): AsyncGenerator<Progress> {
-  if (replay && !('id' in input) && !input.url && !input.pasted) {
+  if (replay && !Object.keys(input).length) {
     const recording = (await import('./mock/run.ndjson?raw')).default
     const start = performance.now()
     const speed = params.get('speed') === '1' ? 1 : 4
@@ -77,8 +90,14 @@ export async function* stream(input: Check, signal: AbortSignal): AsyncGenerator
         signal.addEventListener('abort', done, { once: true })
       })
       if (signal.aborted) return
-      // The recording predates the stable public report link.
-      if (e.type === 'done') e.report.id = 'quackathon'
+      // The recording predates the public link and short table headings.
+      if (e.type === 'done') {
+        e.report.id = 'quackathon'
+        const topics: Record<string,string> = {
+          q6:'Build time', q7:'Top prize', q9:'Second prize', q10:'Start time', q28:'Submit by', q30:'Prize pool'
+        }
+        for (const q of e.report.questions) q.topic ??= topics[q.id]
+      }
       yield e
     }
     return
@@ -87,7 +106,7 @@ export async function* stream(input: Check, signal: AbortSignal): AsyncGenerator
     yield* (await import('./mock')).replay(input, signal)
     return
   }
-  const response = await request('/api/' + ('id' in input ? 'recheck' : 'check'), input, signal)
+  const response = await request('/api/' + ('id' in input ? 'recheck' : 'check'), input, signal, 'id' in input ? input.id : undefined)
   if (!response.body) throw new Error('No check data arrived. Try again.')
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ''
@@ -100,8 +119,9 @@ export async function* stream(input: Check, signal: AbortSignal): AsyncGenerator
       const lines = buffer.split('\n')
       buffer = done ? '' : lines.pop()!
       for (const line of lines) if (line.trim()) {
-        const event: Progress = JSON.parse(line)
+        const event: Progress & { key?: string } = JSON.parse(line)
         if (event.type === 'start') started = event.report
+        if (event.type === 'done') reportKey(event.report.id, event.key)
         if (event.type === 'done' || event.type === 'error') ended = true
         yield event
       }

@@ -41,3 +41,8 @@ test('only public addresses are opened', async () => {
   assert.equal(isPublicAddress('8.8.8.8'), true);
   for (const url of ['http://127.0.0.1/', 'http://[::1]/', 'file:///etc/passwd', 'https://user:pw@example.com/', 'http://8.8.8.8:8080/', 'http://2130706433/']) await assert.rejects(assertPublic(url), url);
 });
+
+test('struck words are not read', () => {
+  assert.equal(htmlToText('<p>Closes <del>27 September</del> <s class="x">1 October</s> 5 October</p><p>Small <span style="text-decoration: line-through">$30</span> $20</p>').text.replace(/\s+/g, ' '), 'Closes 5 October Small $20');
+  assert.equal(markdownToText('Closes ~~27 September~~ 5 October, about ~5 days').text.replace(/\s+/g, ' '), 'Closes 5 October, about ~5 days');
+});
