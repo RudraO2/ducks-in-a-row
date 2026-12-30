@@ -46,9 +46,11 @@ export interface RouterOptions {
   paidLimit?: number;
   timeoutMs?: number;
   sleep?: (ms: number) => Promise<void>;
+  /** Where "out of credits" is remembered. A visitor's own key gets its own memory. */
+  resting?: Map<string, number>;
 }
 
-/** Providers that said "out of credits". Shared by all runs in this process for ten minutes. */
+/** Providers that said "out of credits" to our key. Remembered by all runs in this process for ten minutes. */
 const outOfCredits = new Map<string, number>();
 const REST_MS = 10 * 60_000;
 
@@ -83,6 +85,7 @@ export class Router {
   private readonly closed = new Map<string, Failure>();
   private readonly off: Set<string>;
   private paid = 0;
+  private readonly resting: Map<string, number>;
   private readonly sleep: (ms: number) => Promise<void>;
 
   constructor(
@@ -90,6 +93,7 @@ export class Router {
     private readonly options: RouterOptions = {},
   ) {
     this.off = new Set((options.unplug ?? []).map((p) => p.toLowerCase()));
+    this.resting = options.resting ?? outOfCredits;
     this.sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   }
 
@@ -143,7 +147,7 @@ export class Router {
   unusable(route: string): Failure | undefined {
     const provider = providerOf(route);
     if (this.off.has(provider)) return 'off';
-    const until = outOfCredits.get(provider);
+    const until = this.resting.get(provider);
     if (until && until > Date.now()) return 'credits';
     if (this.access.get(route) === 'connect_required') return 'login';
     return this.closed.get(route) ?? this.closed.get(provider);
@@ -212,17 +216,12 @@ export class Router {
         continue;
       }
 
-      if (failure === 'credits') outOfCredits.set(providerOf(route), Date.now() + REST_MS);
+      if (failure === 'credits') this.resting.set(providerOf(route), Date.now() + REST_MS);
       if (failure === 'login') this.closed.set(route, 'login');
       this.log({ route, why, status: reply.status, ms, outcome: move, note: SAYS[failure] });
       throw new RouteError(failure, reply.status, SAYS[failure]);
     }
   }
-}
-
-/** For tests. */
-export function forgetCredits(): void {
-  outOfCredits.clear();
 }
 
 function strings(values: Record<string, unknown>): Record<string, string> {

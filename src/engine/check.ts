@@ -61,7 +61,7 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
   const emit = options.emit ?? (() => undefined);
   const model = options.model ?? new Model();
   const produck = options.produck ?? new ProduckClient(process.env.PRODUCK_API_KEY ?? '');
-  const router = new Router(produck, { ...(input.unplug && { unplug: input.unplug }), onCall: (call: Call) => emit({ type: 'call', call }) });
+  const router = new Router(produck, { ...(options.produck && { resting: new Map<string, number>() }), ...(input.unplug && { unplug: input.unplug }), onCall: (call: Call) => emit({ type: 'call', call }) });
   const day = options.today ?? today();
   const show = (source: Source): void => {
     const i = report.sources.findIndex((s) => s.id === source.id);

@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { Value } from '../shared/types.js';
+import { nearestYear, toValue } from '../engine/extract.js';
+import { compare, numbersIn, readZone, showInstant, showMoney, toInstant } from '../engine/values.js';
+
+const at = (day: string, time: string, zone: string): Value => ({ kind: 'instant', iso: toInstant(day, time, zone)!.toISOString(), precision: 'minute', zone });
+const day = (iso: string): Value => ({ kind: 'instant', iso, precision: 'day' });
+const money = (min: number, max = min, bound?: 'limit' | 'about', currency = 'INR'): Value => ({ kind: 'money', currency, min, max, ...(bound && { bound }) });
+
+test('one moment in two time zones is the same', () => {
+  assert.equal(compare(at('2026-12-28', '13:30', 'America/New_York'), at('2026-12-29', '00:00', 'Asia/Kolkata')), 'same');
+  assert.equal(compare(at('2026-12-30', '20:00', 'Asia/Kolkata'), at('2027-01-01', '20:00', 'Asia/Kolkata')), 'different');
+});
+
+test('EST written in summer still means New York time', () => {
+  assert.equal(toInstant('2026-07-01', '12:00', readZone('EST')!)!.toISOString(), '2026-07-01T16:00:00.000Z');
+});
+
+test('a day and a time on that day fit together, and midnight fits both days', () => {
+  assert.equal(compare(day('2026-12-30'), at('2026-12-30', '20:00', 'Asia/Kolkata')), 'same');
+  assert.equal(compare(day('2026-12-29'), at('2026-12-30', '20:00', 'Asia/Kolkata')), 'different');
+  assert.equal(compare(day('2026-03-05'), at('2026-03-05', '24:00', 'UTC')), 'same');
+});
+
+test('a time without a zone does not prove a clash when a zone could explain it', () => {
+  const open: Value = { kind: 'instant', iso: '2026-03-01T18:00:00.000Z', precision: 'minute', zoneAssumed: true };
+  assert.equal(compare(open, at('2026-03-01', '23:59', 'America/New_York')), 'unknown');
+  assert.equal(compare(open, at('2026-03-04', '18:00', 'UTC')), 'different');
+});
+
+test('limits, amounts and lengths', () => {
+  assert.equal(compare(money(0, 20_000, 'limit'), money(25_000)), 'different');
+  assert.equal(compare(money(0, 20_000, 'limit'), money(0, 25_000, 'limit')), 'different');
+  assert.equal(compare(money(1000), money(1050, 1050, 'about')), 'same');
+  assert.equal(compare(money(10), money(10, 10, undefined, 'USD')), 'unknown');
+  assert.equal(compare({ kind: 'duration', minMinutes: 1440, maxMinutes: 1440 }, { kind: 'duration', minMinutes: 2880, maxMinutes: 2880 }), 'different');
+});
+
+test('numbers are found in digits, words and Indian notation', () => {
+  assert.ok(numbersIn('₹1,00,000 in prizes').has(100_000));
+  assert.ok(numbersIn('two lakh rupees').has(200_000));
+  assert.ok(numbersIn('₹25K').has(25_000));
+  assert.ok(numbersIn('twenty five teams').has(25));
+  assert.ok(!numbersIn('14 members').has(4));
+});
+
+const raw = { type: 'text', date: null, time: null, zone: null, min: null, max: null, unit: null, currency: null, bound: 'exact', short: 'x' } as const;
+
+test('a value whose number is not in the quote is refused', () => {
+  assert.equal(toValue({ ...raw, type: 'money', min: 25_000, max: 25_000, currency: 'INR' }, 'Up to ₹20,000 for 1st'), undefined);
+  assert.equal(toValue({ ...raw, type: 'date', date: '2027-01-02', time: '20:00', zone: 'IST' }, 'closes Jan 1, 8 pm IST'), undefined);
+  assert.deepEqual(toValue({ ...raw, type: 'money', min: 0, max: 0, currency: 'INR' }, 'Registering and submitting cost nothing'), { kind: 'money', currency: 'INR', min: 0, max: 0 });
+});
+
+test('a day without a year means the closest one', () => {
+  assert.equal(nearestYear('2026-01-01', 'Jan 1, 8:00 PM', '2026-12-31'), '2027-01-01');
+  assert.equal(nearestYear('2024-01-01', 'Jan 1, 2024', '2026-12-31'), '2024-01-01');
+  assert.equal(nearestYear('2027-03-14', '14 March', '2026-12-31'), '2027-03-14');
+});
+
+test('values are shown the way people write them', () => {
+  assert.equal(showMoney('INR', 0, 20_000, 'limit'), 'Up to ₹20,000');
+  assert.equal(showMoney('INR', 0, 0), 'Free');
+  const v = at('2027-01-01', '20:00', 'Asia/Kolkata');
+  assert.equal(v.kind === 'instant' && showInstant(v, 'IST'), '1 Jan 2027, 8:00 pm IST');
+});

@@ -26,7 +26,7 @@ export async function recheck(old: Report, texts: Texts, options: RecheckOptions
   const emit = options.emit ?? (() => undefined);
   const model = options.model ?? new Model();
   const produck = options.produck ?? new ProduckClient(process.env.PRODUCK_API_KEY ?? '');
-  const router = new Router(produck, { onCall: (call) => emit({ type: 'call', call }) });
+  const router = new Router(produck, { ...(options.produck && { resting: new Map<string, number>() }), onCall: (call) => emit({ type: 'call', call }) });
   const { error: _, ...rest } = old;
   const report: Report = { ...rest, status: 'running', sources: old.sources.map((s) => ({ ...s })), questions: [], claims: [], calls: [] };
   const next: Texts = { ...texts };
