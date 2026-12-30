@@ -1,5 +1,5 @@
 import type { Source, SourceKind } from '../shared/types.js';
-import { fetchPage } from './net.js';
+import { fetchPage, isOwnPractice } from './net.js';
 import { message, RouteError, type Router } from './router.js';
 import { hashOf, htmlToText, markdownToText, tidyLines, type PageLink } from './text.js';
 
@@ -212,6 +212,7 @@ export function kindOf(url: string): SourceKind {
 /** Which ways to read this address, best first. */
 export function readersFor(url: string): Reader[] {
   const { hostname, pathname } = new URL(url);
+  if (isOwnPractice(new URL(url))) return [direct];
   if (/(^|\.)docs\.google\.com$/.test(hostname) && /\/(presentation|document)\/d\/[\w-]+/.test(pathname)) return [googleText, firecrawl];
   if (/(^|\.)github\.com$/.test(hostname) && /^\/[^/]+\/[^/]+\/?$/.test(pathname)) return [github, firecrawl, direct];
   if (/(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|x\.com|twitter\.com|facebook\.com)$/.test(hostname)) return [post, firecrawl];

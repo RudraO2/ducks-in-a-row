@@ -96,3 +96,10 @@ test('an answer without a date is no calendar entry, even if a date stands besid
   assert.doesNotMatch(ics, /BEGIN:VEVENT/);
   assert.doesNotMatch(calendar(report([six('a')], [question('q1', [six('a')], { pick: 0 })]), 'https://ducks.example'), /DTEND/);
 });
+
+test('a closing time read once as registering and once as finishing is one question', () => {
+  const old = report([six('a')], [question('q4', [six('a')], { kind: 'register' })]);
+  const now = report([six('a')], [question('q1', [six('a')], { kind: 'finish' })]);
+  keepIds(old, now);
+  assert.equal(now.questions[0]?.id, 'q4');
+});

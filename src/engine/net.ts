@@ -20,6 +20,9 @@ export function isPublicAddress(ip: string): boolean {
   return /^[23][0-9a-f]{3}:/.test(v6) && !v6.startsWith('2001:db8') && !v6.startsWith('2002:');
 }
 
+/** On your own computer the practice pages have no public address, so they are allowed by name. */
+export const isOwnPractice = (url: URL): boolean => url.origin === process.env.DUCKS_LOCAL && url.pathname.startsWith('/practice/');
+
 export async function assertPublic(raw: string): Promise<URL> {
   let url: URL;
   try {
@@ -27,6 +30,7 @@ export async function assertPublic(raw: string): Promise<URL> {
   } catch {
     throw new Error('That is not a web address');
   }
+  if (isOwnPractice(url)) return url;
   if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('Only web addresses work here');
   if (url.username || url.password) throw new Error('Addresses with a login inside are not allowed');
   if (url.port && url.port !== '80' && url.port !== '443') throw new Error('Only normal web ports are allowed');

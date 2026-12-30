@@ -1,5 +1,7 @@
 import type { Change, Claim, Progress, Question, Report } from '../shared/types.js';
 import { analyse } from './check.js';
+import { familyOf } from './compare.js';
+import type { Kind } from './extract.js';
 import { Model } from './model.js';
 import { ProduckClient, type ProduckPort } from './produck.js';
 import { fetchPlain, readPage } from './reader.js';
@@ -106,7 +108,7 @@ function bestMatch(question: Question, claims: Map<string, Claim>, pool: Questio
   let best: { q: Question; score: number } | undefined;
   for (const q of pool) {
     // One sentence can answer two questions: "Opens 1 Jan and closes 5 Jan".
-    if (q.kind && question.kind && q.kind !== question.kind) continue;
+    if (familyOf(q.kind as Kind) !== familyOf(question.kind as Kind)) continue;
     if (ENDS.test(q.label) !== ENDS.test(question.label)) continue;
     const theirs = q.rows.flatMap((r) => r.claimIds).map((id) => poolClaims.get(id)!);
     const same = mine.filter((m) => theirs.some((t) => t.sourceId === m.sourceId && t.quote === m.quote)).length;

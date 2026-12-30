@@ -104,6 +104,9 @@ const GROUPS: { about: string; short: string; kinds: Kind[] }[] = [
   { about: 'terms: who, how many, where, what is needed and how it is judged', short: 'rules', kinds: ['size', 'who', 'hand_in', 'judging', 'place', 'other'] },
 ];
 
+/** Neighbouring kinds, such as "register" and "finish", can be read either way. */
+export const familyOf = (kind: Kind | undefined): number => GROUPS.findIndex((g) => kind && g.kinds.includes(kind));
+
 /** Facts that only one page gives are useful to read, but there can be very many. */
 const MOST_SINGLES = 12;
 
