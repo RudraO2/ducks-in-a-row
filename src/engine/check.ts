@@ -198,6 +198,7 @@ export async function analyse(
     sources: new Map(sources.map((s) => [s.id, s])),
     claims: new Map(facts.map((f) => [f.claim.id, f.claim])),
     newer: new Map([...notes].flatMap(([id, n]) => (n.newer ? [[id, n.newer] as const] : []))),
+    day: ctx.day,
   };
   const second = clashes.then((all) => {
     for (const f of all.flatMap((c) => c.sets.flat())) evidence.claims.set(f.claim.id, f.claim);

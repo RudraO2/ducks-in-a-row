@@ -77,3 +77,14 @@ test('query values are sent as text, as the router demands', async () => {
   await router.call({ route_id: 'github:get:/x', query: { per_page: 5 as never } }, 'test');
   assert.deepEqual((asked[0] as { query: unknown }).query, { per_page: '5' });
 });
+
+test('a refusal that Produck throws is told apart from a broken service', async () => {
+  const resting = new Map<string, number>();
+  const thrown = new Error('Streamable HTTP error: {"error":{"code":-32000,"message":"access denied, not authenticated"}}');
+  const { asked, router } = setup([thrown], { resting });
+  await assert.rejects(router.call({ route_id: 'jina:get:/{url}' }, 'test'), fails('login'));
+  assert.equal(asked.length, 1, 'a login problem is not tried twice');
+  const later = setup([], { resting });
+  assert.equal(later.router.unusable('jina:get:/{url}'), 'login');
+  assert.equal(later.router.unusable('jina:post:/read'), undefined);
+});

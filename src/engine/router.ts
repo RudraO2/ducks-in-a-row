@@ -46,11 +46,11 @@ export interface RouterOptions {
   paidLimit?: number;
   timeoutMs?: number;
   sleep?: (ms: number) => Promise<void>;
-  /** Where "out of credits" is remembered. A visitor's own key gets its own memory. */
+  /** Where such refusals are remembered. A visitor's own key gets its own memory. */
   resting?: Map<string, number>;
 }
 
-/** Providers that said "out of credits" to our key. Remembered by all runs in this process for ten minutes. */
+/** Providers that said "out of credits" to our key, and routes that want a login. Remembered by all runs in this process for ten minutes. */
 const outOfCredits = new Map<string, number>();
 const REST_MS = 10 * 60_000;
 
@@ -65,6 +65,16 @@ export function classify(status: number): Failure | undefined {
   if (status === 429) return 'busy';
   if (status >= 500 || status === 0) return 'down';
   return 'bad-request';
+}
+
+/** Produck throws some refusals instead of giving them a status. The words tell which kind it is. */
+export function statusOf(problem: string): number {
+  if (/tim(e|ed)[ -]?out/i.test(problem)) return 504;
+  if (/not authenticated|access denied|unauthori[sz]ed|connect_required|not connected/i.test(problem)) return 401;
+  if (/out[ _]of[ _]credits|insufficient[ _]credits/i.test(problem)) return 402;
+  if (/rate[ _]limit|too many requests/i.test(problem)) return 429;
+  if (/invalid .*arguments/i.test(problem)) return 400;
+  return 0;
 }
 
 const SAYS: Record<Failure, string> = {
@@ -82,7 +92,6 @@ const SAYS: Record<Failure, string> = {
 export class Router {
   readonly calls: Call[] = [];
   private readonly access = new Map<string, RouteHit['access']>();
-  private readonly closed = new Map<string, Failure>();
   private readonly off: Set<string>;
   private paid = 0;
   private readonly resting: Map<string, number>;
@@ -147,10 +156,9 @@ export class Router {
   unusable(route: string): Failure | undefined {
     const provider = providerOf(route);
     if (this.off.has(provider)) return 'off';
-    const until = this.resting.get(provider);
-    if (until && until > Date.now()) return 'credits';
-    if (this.access.get(route) === 'connect_required') return 'login';
-    return this.closed.get(route) ?? this.closed.get(provider);
+    const rests = (name: string): boolean => (this.resting.get(name) ?? 0) > Date.now();
+    if (rests(provider)) return 'credits';
+    return this.access.get(route) === 'connect_required' || rests(route) ? 'login' : undefined;
   }
 
   private isPaid(route: string): boolean {
@@ -198,8 +206,7 @@ export class Router {
       try {
         reply = await this.produck.call(clean, this.options.timeoutMs ?? 25_000);
       } catch (error) {
-        const slow = /tim(e|ed)[ -]?out/i.test(message(error));
-        reply = { status: slow ? 504 : 0, headers: {}, body: message(error) };
+        reply = { status: statusOf(message(error)), headers: {}, body: message(error) };
       }
       const ms = Date.now() - started;
       const failure = classify(reply.status);
@@ -217,7 +224,7 @@ export class Router {
       }
 
       if (failure === 'credits') this.resting.set(providerOf(route), Date.now() + REST_MS);
-      if (failure === 'login') this.closed.set(route, 'login');
+      if (failure === 'login') this.resting.set(route, Date.now() + REST_MS);
       this.log({ route, why, status: reply.status, ms, outcome: move, note: SAYS[failure] });
       throw new RouteError(failure, reply.status, SAYS[failure]);
     }

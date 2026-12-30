@@ -108,6 +108,7 @@ export function keepIds(old: Report, now: Report): void {
       free.splice(free.indexOf(match), 1);
       q.id = match.id;
       q.label = match.label;
+      if (match.topic) q.topic = match.topic;
       taken.add(q.id);
     } else fresh.push(q);
   }

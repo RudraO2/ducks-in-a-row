@@ -16,7 +16,7 @@ export interface Page {
   publishedAt?: string;
 }
 
-type Reader = { route: string; read: (url: string, router: Router, why: string, more: boolean, fresh: boolean) => Promise<Page> };
+type Reader = { route: string; read: (url: string, router: Router, why: string, more: boolean, fresh: boolean, plain?: Promise<Page | undefined>) => Promise<Page> };
 
 const page = (url: string, title: string, raw: { text: string; links: PageLink[] }, via: string, extra: Partial<Page> = {}): Page => ({
   url,
@@ -65,7 +65,7 @@ const onceOnly = (url: string): string => {
 
 const firecrawl: Reader = {
   route: 'firecrawl:post:/scrape',
-  async read(url, router, why, more, fresh) {
+  async read(url, router, why, more, fresh, plain) {
     const scrape = async (address: string, reason: string): Promise<Page & { stored: boolean }> => {
       const reply = await router.call({ route_id: this.route, body: { url: address, formats: ['markdown'], onlyMainContent: false, maxAge: 0 } }, reason, more);
       const data = (reply.body as Scraped).data;
@@ -79,6 +79,9 @@ const firecrawl: Reader = {
     }
     const first = await scrape(url, why);
     if (!first.stored) return first;
+    // The page's own HTML says the same: then we have the live words, and need not ask again.
+    const same = steadier({ ...first, cached: true }, await plain);
+    if (!same.cached) return same;
     const live = fresh ? undefined : await scrape(onceOnly(url), 'Got a stored copy, so ask for the live page').catch(() => undefined);
     // Some sites refuse an address they do not know. Then say that this is a stored copy.
     return live && !live.stored ? live : { ...first, cached: true };
@@ -237,7 +240,7 @@ export async function readPage(url: string, router: Router, why: string, fresh =
   for (const [i, reader] of known.entries()) {
     try {
       const witness = reader === firecrawl && known.includes(direct) ? fetchPlain(url) : undefined;
-      const got = steadier(await reader.read(url, router, why, i < known.length - 1, fresh), await witness);
+      const got = steadier(await reader.read(url, router, why, i < known.length - 1, fresh, witness), await witness);
       if (got.text.length >= 80 || (kindOf(url) === 'social' && got.text.length > 0) || (kindOf(url) === 'video' && got.text.length > 0)) return got;
       last = new Error('The page had no text we could read');
     } catch (error) {

@@ -9,6 +9,7 @@ const Ruling = z.object({
   questions: z.array(
     z.object({
       question: z.string().describe('The question as a reader would ask it. At most twelve words. Do not repeat the subject or any of the disputed values. Name the plan, city, prize place or round if it matters'),
+      topic: z.string().describe('The question in one to three words, for a small table: "Submit by", "Build time", "Kickoff", "First prize", "Team size", "Entry fee"'),
       answers: z
         .array(z.object({ says: z.string().describe('The answer, copied from its statements'), statements: z.array(z.number()).describe('Numbers of the statements that give this answer') }))
         .describe('Every different answer to this question'),
@@ -56,6 +57,7 @@ ${JUDGE_SYSTEM.slice(JUDGE_SYSTEM.indexOf('It is a contradiction when'))}`;
 
 export interface Draft {
   label: string;
+  topic?: string;
   kind: Kind;
   rows: Row[];
   state: Question['state'];
@@ -172,6 +174,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
   const found = questions
     .map((q) => ({
       label: q.question,
+      topic: q.topic as string | undefined,
       verdict: q.verdict as string,
       reason: q.reason ?? undefined,
       sets: q.answers.map((a) => a.statements.filter((n) => order[n - 1] && fits(a.says, order[n - 1]!) && left.delete(n)).map((n) => order[n - 1]!)).filter((set) => set.length > 0),
@@ -187,7 +190,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
     if (home && home.score >= 0.6) {
       home.q.sets.push([f]);
       if (home.q.verdict !== 'no-contradiction') home.q.verdict = 'contradiction';
-    } else found.push({ label: f.question, verdict: 'one-answer', reason: undefined, sets: [[f]] });
+    } else found.push({ label: f.question, topic: undefined, verdict: 'one-answer', reason: undefined, sets: [[f]] });
   }
 
   // Join what the second reader found, so that one question never appears twice.
@@ -210,7 +213,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
       const first = toDraft(q.label, q.sets, q.verdict, q.reason, pages);
       // Code can prove that two dates or numbers differ. Then one opinion is not enough to call them equal.
       const differ = first.rows.some((a, i) => first.rows.slice(i + 1).some((b) => compare(a.value, b.value) === 'different'));
-      done(first.state === 'disagree' || (first.state === 'agree' && differ) ? await secondLook(model, subject, q.label, q.sets, pages) : first);
+      done({ ...(first.state === 'disagree' || (first.state === 'agree' && differ) ? await secondLook(model, subject, q.label, q.sets, pages) : first), ...(q.topic && { topic: q.topic }) });
     }),
   );
 }
@@ -265,6 +268,10 @@ const commonest = <T>(list: T[]): T => list.reduce((a, b) => (list.filter((x) =>
 
 const plain = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
+/** The same answer in nearly the same words. "Up to 4 people" and "up to 5 people" are not. */
+const sameWords = (a: string, b: string): boolean =>
+  plain(a) === plain(b) || (likeness(a, b) >= 0.8 && (a.match(/\d+/g) ?? []).join() === (b.match(/\d+/g) ?? []).join());
+
 /**
  * Typed values are grouped by code. Words can only be grouped by the model, so its sets are
  * used for those, except that the same words are always the same answer.
@@ -274,7 +281,7 @@ function regroup(sets: Claim[][]): Row[] {
   if (claims.every((c) => c.value.kind !== 'text')) return toRows(claims);
   const rows: { row: Row; claims: Claim[] }[] = [];
   for (const set of sets) {
-    const twin = rows.find((r) => r.claims.some((x) => set.some((y) => plain(x.quote) === plain(y.quote) || plain(x.display) === plain(y.display))));
+    const twin = rows.find((r) => r.claims.some((x) => set.some((y) => plain(x.quote) === plain(y.quote) || sameWords(x.display, y.display))));
     if (twin) {
       twin.claims.push(...set);
       twin.row.claimIds.push(...set.map((c) => c.id));
@@ -283,7 +290,7 @@ function regroup(sets: Claim[][]): Row[] {
   // Typed values that code finds equal are one answer, even if words stood between them.
   const out: Row[] = [];
   for (const { row, claims: own } of rows) {
-    const home = own.every((c) => c.value.kind !== 'text') ? out.find((r) => r.value.kind !== 'text' && own.every((c) => compare(r.value, c.value) === 'same')) : out.find((r) => plain(r.display) === plain(row.display));
+    const home = own.every((c) => c.value.kind !== 'text') ? out.find((r) => r.value.kind !== 'text' && own.every((c) => compare(r.value, c.value) === 'same')) : out.find((r) => sameWords(r.display, row.display));
     if (!home) {
       const typed = own.find((c) => c.value.kind !== 'text' && !(c.value.kind === 'instant' && c.value.precision === 'day')) ?? own.find((c) => c.value.kind !== 'text') ?? own[0]!;
       out.push({ ...row, value: typed.value, display: typed.display });

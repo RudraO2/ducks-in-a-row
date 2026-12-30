@@ -93,13 +93,7 @@ function Queue({ report, inspect, q, rows, small }: View & { q: Question; rows: 
   </div>
 }
 
-const topics: [RegExp, string][] = [
-  [/^when do submissions close/i, 'Submit by'], [/^how long is the build/i, 'Build time'],
-  [/itself start, at kickoff/i, 'Kickoff'], [/^what does first place win/i, 'First place'],
-  [/^what does second place win/i, 'Second place'], [/^is there a cash prize pool total/i, 'Prize pool']
-]
-const topic = (q: Question) => topics.find(([pattern]) => pattern.test(q.label))?.[1] || q.label
-const order = (q: Question) => topic(q) === 'Submit by' ? 0 : topic(q) === 'Build time' ? 1 : topic(q) === 'Kickoff' ? 2 : 3
+const topic = (q: Question) => q.topic || q.label
 const chosen = (q: Question) => q.confidence === 'unsettled' || q.pick == null ? undefined : q.rows[q.pick]
 const brief = (s: string) => s.replace(/:00 (?=[ap]m)/gi, ' ')
 function Mark({q}: {q:Question}) {
@@ -140,7 +134,8 @@ function Summary({report, issues, joined}: {report:Report; issues:Question[]; jo
         const alternatives = members(report, q.rows.filter(r => r !== (pick || q.rows[0])))
         const list = members(report, [pick || q.rows[0]].filter(Boolean)).filter(s => !alternatives.includes(s))
         const other = alternatives
-        const answer = pick ? brief(pick.display) : q.rows.map(r => brief(r.display)).join(' or ')
+        const all = q.rows.map(r => brief(r.display)).join(' or ')
+        const answer = pick ? brief(pick.display) : all.length <= 48 ? all : q.rows.length + ' different answers'
         return <a key={q.id} class="summaryLine" href={'#question-' + encodeURIComponent(q.id)}>
           <span class="topic">{topic(q)}</span><strong>{answer}</strong><Mark q={q}/>
           <Flock list={list} other={other}/><Icon name="down" size={20}/>
@@ -221,7 +216,7 @@ function Practice({report, run, issues}: Action & {issues: Question[]}) {
 
 export function Findings({ report, inspect, joined, unused, run }: View & Action & { joined: Record<string,string>; unused: Source[] }) {
   const group = (state: Question['state']) => report.questions.filter(q => q.state === state)
-  const issues = group('disagree').sort((a,b) => order(a)-order(b))
+  const issues = group('disagree')
   const agreed = group('agree')
   const single = group('single')
   return <>
@@ -247,7 +242,7 @@ export function Findings({ report, inspect, joined, unused, run }: View & Action
 
 type Action = { report: Report; run: (body: Check) => void }
 export function Organiser({ report, run }: Action) {
-  const issues = report.questions.filter(q => q.state === 'disagree').sort((a,b) => order(a)-order(b))
+  const issues = report.questions.filter(q => q.state === 'disagree')
   const [choices, choose] = useState<Choices>(() => Object.fromEntries(issues.filter(q => chosen(q)).map(q => [q.id, q.pick!])))
   const [list, setList] = useState<Fix[]>([])
   const [pageId, openPage] = useState<string>()

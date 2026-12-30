@@ -1,12 +1,14 @@
 import type { Claim, Question, Row, Source, Value } from '../shared/types.js';
 import type { Draft } from './compare.js';
+import type { Kind } from './extract.js';
 
 /**
  * Which answer to go with. Plain rules, so that every pick can be explained.
  *
  * settled    the sources agree, or the organiser says in words that the value changed
  * likely     only one answer is backed by a page the organiser runs, or that page was
- *            clearly written after the others
+ *            clearly written after the others, or the organiser's own site differs
+ *            from a listing on somebody else's site
  * unsettled  organiser pages disagree and nothing shows which one came last
  */
 
@@ -15,6 +17,8 @@ export interface Evidence {
   claims: Map<string, Claim>;
   /** Exact words, per source, that show it was written after a change of plan. */
   newer: Map<string, string>;
+  /** The day of the check. Nobody can plan for a date that has passed. */
+  day?: string;
 }
 
 interface Weight {
@@ -22,11 +26,12 @@ interface Weight {
   organiser: Source[];
   announced?: Claim;
   newer?: Source;
+  home?: Source;
   dated?: string;
 }
 
 export function decide(draft: Draft, id: string, evidence: Evidence): Question {
-  const base = { id, label: draft.label, state: draft.state };
+  const base = { id, label: draft.label, ...(draft.topic && { topic: draft.topic }), kind: draft.kind, state: draft.state };
   if (draft.state !== 'disagree') {
     const reasons = draft.reason ? [draft.reason] : [];
     if (draft.state === 'unclear') return { ...base, rows: draft.rows, confidence: 'unsettled', reasons };
@@ -49,6 +54,9 @@ export function decide(draft: Draft, id: string, evidence: Evidence): Question {
   } else if (best.newer && !weights.slice(1).some((w) => w.newer)) {
     confidence = 'likely';
     reasons.push(`${best.newer.title} was written after a change of plan. It says “${clip(evidence.newer.get(best.newer.id)!)}”`);
+  } else if (best.home && !weights.slice(1).some((w) => w.home)) {
+    confidence = 'likely';
+    reasons.push(`${best.home.title} is the organiser’s own page. The other answer is on a listing, and listings are easily forgotten after a change.`);
   } else if (best.dated && next.dated && best.dated > next.dated) {
     confidence = 'likely';
     reasons.push(`It is on the page with the newer date, ${best.dated.slice(0, 10)}.`);
@@ -63,7 +71,7 @@ export function decide(draft: Draft, id: string, evidence: Evidence): Question {
     ...(confidence !== 'unsettled' && { pick: 0 }),
     confidence,
     reasons,
-    ...(confidence !== 'settled' && safeAdvice(draft, rows)),
+    ...(confidence !== 'settled' && safeAdvice(draft, rows, evidence.day)),
     ask: question(draft.label, rows, evidence),
   };
 }
@@ -74,15 +82,16 @@ function weigh(row: Row, evidence: Evidence): Weight {
   const organiser = sources.filter((s) => s.owner === 'organiser');
   const announced = claims.find((c) => c.supersedes && evidence.sources.get(c.sourceId)?.owner === 'organiser');
   const newer = organiser.find((s) => evidence.newer.has(s.id));
+  const home = organiser.find((s) => s.url && s.kind !== 'listing' && s.kind !== 'social');
   const dated = organiser.map((s) => s.statedAt).filter((d): d is string => !!d).sort().at(-1);
-  return { row, organiser, ...(announced && { announced }), ...(newer && { newer }), ...(dated && { dated }) };
+  return { row, organiser, ...(announced && { announced }), ...(newer && { newer }), ...(home && { home }), ...(dated && { dated }) };
 }
 
 const score = (w: Weight): number =>
-  (w.announced ? 1000 : 0) + (w.organiser.length > 0 ? 200 : 0) + (w.newer ? 100 : 0) + (w.dated ? Date.parse(w.dated) / 1e12 : 0) + w.organiser.length / 10;
+  (w.announced ? 1000 : 0) + (w.organiser.length > 0 ? 200 : 0) + (w.newer ? 100 : 0) + (w.home ? 50 : 0) + (w.dated ? Date.parse(w.dated) / 1e12 : 0) + w.organiser.length / 10;
 
 /** What a careful person does while the answer is open. */
-function safeAdvice(draft: Draft, rows: Row[]): { safe?: string } {
+function safeAdvice(draft: Draft, rows: Row[], day = ''): { safe?: string } {
   const pickBy = (n: (v: Value) => number | undefined): Row | undefined => {
     const known = rows.map((row) => ({ row, n: n(row.value) })).filter((x): x is { row: Row; n: number } => x.n !== undefined);
     if (known.length !== rows.length) return undefined;
@@ -93,7 +102,7 @@ function safeAdvice(draft: Draft, rows: Row[]): { safe?: string } {
 
   if (draft.kind === 'register' || draft.kind === 'start' || draft.kind === 'finish') {
     const row = pickBy(when);
-    if (row) return { safe: `Plan for ${row.display}. It is the earliest one.` };
+    if (row?.value.kind === 'instant' && row.value.iso >= day) return { safe: `Plan for ${row.display}. It is the earliest one.` };
   }
   if (draft.kind === 'length') {
     const row = pickBy((v) => (v.kind === 'duration' ? v.maxMinutes : undefined));
@@ -129,9 +138,11 @@ const clip = (s: string): string => {
 const list = (all: string[]): string => (all.length < 2 ? (all[0] ?? '') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`);
 const lower = (s: string): string => (/^[A-Z][a-z]/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s);
 
-/** Order for reading: problems first. */
+/** Order for reading: problems first, and in each part what people need soonest. */
+const KINDS: Kind[] = ['finish', 'register', 'length', 'start', 'cost', 'prize', 'size', 'results', 'who', 'place', 'hand_in', 'judging', 'other'];
 const RANK = { disagree: 0, unclear: 1, agree: 2, single: 3 } as const;
-export const byImportance = (a: Question, b: Question): number => RANK[a.state] - RANK[b.state];
+export const byImportance = (a: Question, b: Question): number =>
+  RANK[a.state] - RANK[b.state] || KINDS.indexOf(a.kind as Kind) - KINDS.indexOf(b.kind as Kind) || a.label.localeCompare(b.label);
 
 export function headline(questions: Question[], read: number): string {
   const bad = questions.filter((q) => q.state === 'disagree').length;

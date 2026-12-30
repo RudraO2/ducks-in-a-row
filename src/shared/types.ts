@@ -70,6 +70,10 @@ export interface Question {
   id: string;
   /** What a person would ask: "When do submissions close?" */
   label: string;
+  /** The same in two or three words, for a table: "Submit by". */
+  topic?: string;
+  /** What sort of question it is: start, finish, cost, prize, size and so on. */
+  kind?: string;
   /**
    * agree: two or more sources, one answer.
    * disagree: sources that are about the same thing give different answers.
