@@ -120,7 +120,7 @@ test('one price, with tax on one page and without it on the other, is a question
     { questions: [{ question: 'What does it cost?', answers: [{ says: '€84', statements: [1, 2] }], verdict: 'one-answer', reason: null }] },
     { outsiders: [], verdict: 'contradiction', because: 'they-contradict', reason: 'One includes VAT.' },
   );
-  const drafts = await run(model, [a, b], [source('a'), source('b')], oneOfEach([{ question: 'Is VAT included?', sets: [[a], [b]] }]));
+  const drafts = await run(model, [a, b], [source('a'), source('b')], oneOfEach(['x', 'w'].map((mark) => ({ question: 'Is VAT included?', sets: [a, b].map((f) => [{ ...f, claim: { ...f.claim, id: `${mark}${f.claim.id}` } }]) }))));
   assert.deepEqual(drafts.map((d) => [d.label, d.state]).sort(), [['Is VAT included?', 'disagree'], ['What does it cost?', 'agree']]);
 });
 
@@ -142,4 +142,15 @@ test('a clash about one item is not lost in the question about the whole box', a
   );
   const drafts = await run(model, [box, other], [source('a'), source('b')], [clash]);
   assert.equal(drafts.find((d) => d.state === 'disagree')?.label, 'How long is the charging cable?');
+});
+
+test('two full readings are not outvoted by a look that cannot tell', async () => {
+  const pair = (mark: string): Clash => ({ question: 'How long is the build?', sets: [[fact('a', hours(24), '24 hours', { id: `${mark}a` })], [fact('b', hours(48), '48 hours', { id: `${mark}b` })]] });
+  const look = { outsiders: [], verdict: 'cannot-tell', because: 'other', reason: 'Unsure.' };
+  const [once] = await run(scripted(look), [], [source('a'), source('b')], oneOfEach([pair('x')]));
+  assert.equal(once?.state, 'unclear');
+  const [both] = await run(scripted(look), [], [source('a'), source('b')], oneOfEach([pair('x'), pair('w')]));
+  assert.equal(both?.state, 'disagree');
+  const [no] = await run(scripted({ ...look, verdict: 'no-contradiction' }), [], [source('a'), source('b')], oneOfEach([pair('x'), pair('w')]));
+  assert.equal(no?.state, 'agree');
 });

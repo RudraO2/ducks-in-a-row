@@ -1,0 +1,11 @@
+{
+  "id":"60-goldrushbay","group":"trap","subject":"Goldrush Bay adult evening navigation course in May 2027",
+  "sources":[
+    {"file":"school.md","label":"Goldrush Bay school catalogue","kind":"site","owner":"organiser","url":"https://goldrushbay.example/adult/may"},
+    {"file":"club.md","label":"Keel Row club circular","kind":"social","owner":"third-party","url":"https://keelrow.example/members/lessons"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"What does an adult pay for the course?","why":"The club quotes the member price and the school quotes the public price.","anchors":[{"source":"school.md","text":"Non-member tuition is $160"},{"source":"club.md","text":"Keel Row member rate of $125"}]},
+    {"question":"How many people are in the class?","why":"The confirmed enrolment is inside the operating range.","anchors":[{"source":"school.md","text":"between 8 and 14 adults inclusive"},{"source":"club.md","text":"11 adults enrolled in total"}]}
+  ]}
+}

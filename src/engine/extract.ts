@@ -194,6 +194,8 @@ export interface Clash {
   sets: Fact[][];
   /** The numbers are equal and the words differ, so it cannot be joined to a question about the number. */
   alone?: boolean;
+  /** Both careful readings of all pages found it. */
+  twice?: boolean;
 }
 
 export interface Seen {

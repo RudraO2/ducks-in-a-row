@@ -1,0 +1,11 @@
+{
+  "id":"55-saffronrun","subject":"Saffron Run 2027 spring trail races","group":"correction",
+  "sources":[
+    {"file":"bulletin.md","label":"Saffron Run race director","kind":"social","owner":"organiser","url":"https://saffronrun.example/updates/dec29"},
+    {"file":"fixture.md","label":"Hill Bib fixtures","kind":"listing","owner":"third-party","url":"https://hillbib.example/2027/saffron"}
+  ],
+  "expect":{"disagree":[
+    {"question":"When does the 12 km race start?","pick":"09:40","answers":[{"value":"09:40","sources":["bulletin.md"],"anchor":"12 km start to 09:40"},{"value":"09:20","sources":["fixture.md"],"anchor":"12 km | 09:20"}]},
+    {"question":"Where do all runners collect numbers on race day?","pick":"Pump House","answers":[{"value":"Pump House","sources":["bulletin.md"],"anchor":"number collection has moved to the Pump House"},{"value":"Lime Barn","sources":["fixture.md"],"anchor":"collect race numbers at Lime Barn"}]}
+  ],"mustNotDisagree":[]}
+}

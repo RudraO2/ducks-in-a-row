@@ -1,0 +1,12 @@
+{
+  "id":"66-plumrail","group":"contradiction","subject":"Plum Rail costume library standard school hire, spring term 2027",
+  "sources":[
+    {"file":"wardrobe.md","label":"Plum Rail wardrobe guide","kind":"docs","owner":"organiser","url":"https://plumrail.example/schools/spring27"},
+    {"file":"rates.md","label":"Stage Latch hire directory","kind":"listing","owner":"third-party","url":"https://stagelatch.example/costume/plumrail"},
+    {"file":"tips.md","label":"Prompter Room school forum","kind":"social","owner":"third-party","url":"https://prompterroom.example/forum/rails"}
+  ],
+  "expect":{"disagree":[
+    {"question":"How many calendar days is the standard school hire including both endpoints?","pick":null,"answers":[{"value":"10","sources":["wardrobe.md"],"anchor":"ten calendar days counting both collection and return"},{"value":"14","sources":["rates.md"],"anchor":"14 calendar days including pickup and return"}]},
+    {"question":"Can a school shorten a hem with hand stitching?","pick":null,"answers":[{"value":"Allowed","sources":["wardrobe.md"],"anchor":"may shorten a hem with temporary hand stitches"},{"value":"Forbidden","sources":["tips.md"],"anchor":"forbids even temporary hand stitches to shorten a hem"}]}
+  ],"mustNotDisagree":[{"question":"How are hats packed?","why":"Both sources put hats in their own boxes.","anchors":[{"source":"rates.md","text":"separate box for each hat"},{"source":"tips.md","text":"each hat in a box of its own"}]}]}
+}

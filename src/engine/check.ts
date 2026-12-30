@@ -185,11 +185,6 @@ export async function analyse(
   const readings = await Promise.all(read.map((p) => ctx.begun?.get(p.source.id) ?? readFacts(ctx.model, name, p.source, p.text, ctx.day)));
   const facts = readings.flatMap((r) => r.facts);
   const notes = new Map(read.map((p, i) => [p.source.id, { ...readings[i]!.note }]));
-  // One page read alone can look like another subject. Before it is left out, ask the reader who saw all of them.
-  if (pages.length > 1 && [...notes.values()].some((n) => n.match !== 'same')) {
-    const all = await seen;
-    if (all.careful) for (const [id, note] of notes) if (note.match !== 'same' && !all.elsewhere.includes(id)) note.match = 'same';
-  }
   emit({ type: 'say', text: `Found ${facts.length} dates, prices, rules and other facts. Comparing them` });
 
   const sources: Source[] = [];
@@ -218,6 +213,16 @@ export async function analyse(
     day: ctx.day,
   };
   const second = seen.then((across) => {
+    // One page read alone can look like another subject. The reader who saw all of them knows better.
+    for (const page of report.sources) {
+      if (!across.careful || page.status !== 'unused' || across.elsewhere.includes(page.id) || !pages.some((p) => p.source.id === page.id)) continue;
+      if (!across.clashes.some((c) => c.sets.flat().some((f) => f.claim.sourceId === page.id))) continue;
+      const back: Source = { ...pages.find((p) => p.source.id === page.id)!.source, ...(page.statedAt && { statedAt: page.statedAt }) };
+      report.sources[report.sources.indexOf(page)] = back;
+      sources.push(back);
+      evidence.sources.set(back.id, back);
+      ctx.show?.(back);
+    }
     const all = oneOfEach([...across.clashes, ...readings.flatMap((r) => r.clashes)]);
     for (const f of all.flatMap((c) => c.sets.flat())) evidence.claims.set(f.claim.id, f.claim);
     return all;

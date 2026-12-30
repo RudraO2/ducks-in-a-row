@@ -1,0 +1,12 @@
+{
+  "id":"61-nacrepath","group":"contradiction","subject":"Nacre Path island tour, standard departure 6 May 2027",
+  "sources":[
+    {"file":"journal.md","label":"Nacre Path route journal","kind":"site","owner":"organiser","url":"https://nacrepath.example/may6/route"},
+    {"file":"agent.md","label":"Low Water Travel brochure","kind":"pdf","owner":"third-party","url":"https://lowwatertravel.example/trips/may6"},
+    {"file":"talk.md","label":"Roaming Easel trip preview","kind":"video","owner":"third-party","url":"https://roamingeasel.example/tv/nacre"}
+  ],
+  "expect":{"disagree":[
+    {"question":"Where does the group sleep on the second night?","pick":null,"answers":[{"value":"Dipper Inn","sources":["journal.md"],"anchor":"Night two | Dipper Inn"},{"value":"Lobster Hall","sources":["agent.md"],"anchor":"Night 2 — Lobster Hall"}]},
+    {"question":"Is the return ferry fare in the standard tour price?","pick":null,"answers":[{"value":"Included","sources":["agent.md"],"anchor":"return ferry fare to the mainland is included"},{"value":"Extra","sources":["talk.md"],"anchor":"pay the return ferry fare to the mainland separately"}]}
+  ],"mustNotDisagree":[{"question":"Does the group have a size limit?","why":"Both cap paying guests at twelve, apart from staff.","anchors":[{"source":"journal.md","text":"at most twelve guests"},{"source":"talk.md","text":"limit of 12 paying guests"}]}]}
+}

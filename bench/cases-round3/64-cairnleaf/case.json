@@ -1,0 +1,11 @@
+{
+  "id":"64-cairnleaf","group":"contradiction","subject":"Cairnleaf mobile glasses repair clinic at East Arcade, 20 March 2027",
+  "sources":[
+    {"file":"stop.md","label":"Cairnleaf van stops","kind":"site","owner":"organiser","url":"https://cairnleaf.example/van/east"},
+    {"file":"poster.md","label":"East Arcade noticeboard","kind":"pdf","owner":"third-party","url":"https://eastarcade.example/posters/repair"}
+  ],
+  "expect":{"disagree":[
+    {"question":"What is the charge for fitting a pair of standard nose pads including parts?","pick":null,"answers":[{"value":"£5","sources":["stop.md"],"anchor":"Standard nose pads, pair | £5"},{"value":"£8","sources":["poster.md"],"anchor":"pair of standard nose pads £8"}]},
+    {"question":"Can a visitor get a repair without booking?","pick":null,"answers":[{"value":"Yes","sources":["stop.md"],"anchor":"repair slots for walk-ins without a booking"},{"value":"No","sources":["poster.md"],"anchor":"Every repair requires an advance booking"}]}
+  ],"mustNotDisagree":[{"question":"On which floor is the clinic?","why":"The van parks on the roof in both descriptions.","anchors":[{"source":"stop.md","text":"roof car park"},{"source":"poster.md","text":"parking deck on the roof"}]}]}
+}

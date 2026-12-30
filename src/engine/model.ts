@@ -46,21 +46,22 @@ export class Model {
     schema: T,
     system: string,
     prompt: string,
-    options: { effort?: 'low' | 'medium' | 'high'; maxTokens?: number; think?: boolean } = {},
+    options: { effort?: 'low' | 'medium' | 'high'; maxTokens?: number; think?: boolean; slow?: number } = {},
   ): Promise<z.infer<T>> {
     let last = 'no answer';
     for (let attempt = 0; attempt < 2; attempt++) {
       const time = this.timeLeft();
       const began = Date.now();
       try {
-        const reply = await this.client.messages.parse({
+        const send = (signal: AbortSignal) => this.client.messages.parse({
           model: MODEL,
           max_tokens: options.maxTokens ?? 16_000,
           system,
           ...(options.think === false && { thinking: { type: 'disabled' as const } }),
           output_config: { effort: options.effort ?? 'low', format: zodOutputFormat(schema) },
           messages: [{ role: 'user', content: prompt }],
-        }, time);
+        }, { ...time, signal });
+        const reply = await firstOf(send, options.slow ?? 25_000);
         this.count(reply.usage);
         if (process.env.DUCKS_DEBUG) console.log(`MODEL ${Date.now() - began} ms, ${reply.usage.input_tokens} in, ${reply.usage.output_tokens} out: ${system.slice(0, 24)} ${/about: (.{0,24})/.exec(prompt)?.[1] ?? ''}`);
         if (reply.stop_reason === 'end_turn' && reply.parsed_output) return reply.parsed_output as z.infer<T>;
@@ -72,5 +73,27 @@ export class Model {
       }
     }
     throw new Error(`The model gave no usable answer: ${last}`);
+  }
+}
+
+/** Now and then one reply takes a minute while its neighbours take seconds. Then ask again, and take whichever comes first. */
+export async function firstOf<T>(send: (signal: AbortSignal) => Promise<T>, slow: number): Promise<T> {
+  const stop = new AbortController();
+  const runs = [send(stop.signal)];
+  let timer: NodeJS.Timeout | undefined;
+  const again = new Promise<T>((done, fail) => {
+    timer = setTimeout(() => {
+      runs.push(send(stop.signal));
+      Promise.any(runs).then(done, () => fail(new Error('Both tries failed')));
+    }, slow);
+  });
+  // An early failure is a real answer. It is not slowness.
+  const first = runs[0]!.catch((error: unknown) => (runs.length > 1 ? again : Promise.reject(error)));
+  try {
+    return await Promise.race([first, again]);
+  } finally {
+    clearTimeout(timer);
+    stop.abort();
+    again.catch(() => undefined);
   }
 }

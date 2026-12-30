@@ -1,0 +1,11 @@
+{
+  "id":"54-briardock","subject":"Briar Dock studio 4B twelve month lease starting March 2027","group":"contradiction",
+  "sources":[
+    {"file":"let.md","label":"Briar Dock leasing office","kind":"site","owner":"organiser","url":"https://briardock.example/4b"},
+    {"file":"search.md","label":"Room Scout listing","kind":"listing","owner":"third-party","url":"https://roomscout.example/homes/bd4b"}
+  ],
+  "expect":{"disagree":[
+    {"question":"Is water included in the monthly rent?","pick":null,"answers":[{"value":"Included","sources":["let.md"],"anchor":"£890 monthly rent includes water"},{"value":"Extra","sources":["search.md"],"anchor":"water is billed on top of the £890 monthly rent"}]},
+    {"question":"Which way does the only balcony face?","pick":null,"answers":[{"value":"East","sources":["let.md"],"anchor":"east-facing balcony"},{"value":"West","sources":["search.md"],"anchor":"balcony faces west"}]}
+  ],"mustNotDisagree":[{"question":"What is the length of the lease?","why":"One year and twelve months describe the same term.","anchors":[{"source":"let.md","text":"One year fixed term"},{"source":"search.md","text":"fixed for 12 months"}]}]}
+}

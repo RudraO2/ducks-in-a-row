@@ -1,0 +1,12 @@
+{
+  "id":"65-mallowpass","group":"correction","subject":"Mallow Pass student visa information fair, June 2027",
+  "sources":[
+    {"file":"update.md","label":"Mallow Pass international office","kind":"site","owner":"organiser","url":"https://mallowpass.example/fair/update"},
+    {"file":"calendar.md","label":"Study Porch calendar","kind":"listing","owner":"third-party","url":"https://studyporch.example/june/mallow"},
+    {"file":"post.md","label":"Window Seat society post","kind":"social","owner":"third-party","url":"https://windowseat.example/board/june-fair"}
+  ],
+  "expect":{"disagree":[
+    {"question":"Which room hosts the translation panel?","pick":"Birch Room","answers":[{"value":"Birch Room","sources":["update.md"],"anchor":"translation panel will now be in Birch Room"},{"value":"Ash Room","sources":["calendar.md"],"anchor":"Translation panel | Ash Room"}]},
+    {"question":"How many guests may each registered student bring?","pick":"Two","answers":[{"value":"Two","sources":["update.md"],"anchor":"maximum of two guests per registered student"},{"value":"One","sources":["post.md"],"anchor":"maximum of one guest per registered student"}]}
+  ],"mustNotDisagree":[]}
+}

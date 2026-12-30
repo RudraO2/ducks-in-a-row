@@ -1,0 +1,12 @@
+{
+  "id":"53-belltide","subject":"Belltide 2027 remote captioning conference","group":"trap",
+  "sources":[
+    {"file":"live.md","label":"Belltide live desk","kind":"site","owner":"organiser","url":"https://belltide.example/2027/live"},
+    {"file":"club.md","label":"Night Keys watch club","kind":"social","owner":"third-party","url":"https://nightkeys.example/club/belltide"},
+    {"file":"archive.md","label":"Text Stage archive","kind":"listing","owner":"third-party","url":"https://textstage.example/archive/belltide-26"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"When does the 2027 opening talk start?","why":"Adding five and a half hours rolls the start into the next day in India.","anchors":[{"source":"live.md","text":"8 January 2027 at 20:00 UTC"},{"source":"club.md","text":"9 January 2027 at 01:30 India time (UTC+05:30)"}]},
+    {"question":"How much does a full live pass cost?","why":"The archive price is for the prior edition.","anchors":[{"source":"archive.md","text":"2026 full live pass was £15"},{"source":"live.md","text":"2027 full live pass costs £19"}]}
+  ]}
+}

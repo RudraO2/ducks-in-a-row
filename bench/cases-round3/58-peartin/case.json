@@ -1,0 +1,11 @@
+{
+  "id":"58-peartin","group":"trap","subject":"Pear Tin city produce box home delivery charges",
+  "sources":[
+    {"file":"terms.md","label":"Pear Tin checkout help","kind":"docs","owner":"organiser","url":"https://peartin.example/help/city"},
+    {"file":"receipt.md","label":"Tin Street tenants bulletin","kind":"social","owner":"third-party","url":"https://tinstreet.example/posts/pear-box"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"Is city delivery £4 or £6?","why":"The price changes on 1 January and is determined by order date.","anchors":[{"source":"terms.md","text":"£6 for orders placed from 1 January 2027"},{"source":"receipt.md","text":"£4 delivery on my 28 December 2026 order"}]},
+    {"question":"Is the whole charge for a first delivery a fee?","why":"The extra £10 is a refundable crate deposit, included in the checkout total.","anchors":[{"source":"terms.md","text":"refundable deposit of £10"},{"source":"receipt.md","text":"£14 on top of the food for the first drop"}]}
+  ]}
+}

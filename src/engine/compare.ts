@@ -136,11 +136,15 @@ export async function settleAll(
     kept.push(draft);
     onDraft?.(draft);
   };
-  const second = clashes.then((all) =>
-    all
-      .map((c) => ({ question: c.question, sets: c.sets.map((set) => set.filter((f) => pages.has(f.claim.sourceId))).filter((set) => set.length > 0), used: false, ...(c.alone && { alone: true }) }))
-      .filter((c) => c.sets.length > 1 && regroup(c.sets.map((set) => set.map((f) => f.claim))).length > 1),
-  );
+  const second = clashes.then((all) => {
+    // Meanwhile a page may have been let in after all.
+    for (const s of sources) pages.set(s.id, s);
+    return all
+      .map((c) => ({ question: c.question, sets: c.sets.map((set) => set.filter((f) => pages.has(f.claim.sourceId))).filter((set) => set.length > 0), used: false, ...(c.alone && { alone: true }), ...(c.twice && { twice: true }) }))
+      // The same number in other words is mostly just that. It takes both readings to call it a mismatch.
+      .filter((c) => !c.alone || c.twice)
+      .filter((c) => c.sets.length > 1 && regroup(c.sets.map((set) => set.map((f) => f.claim))).length > 1);
+  });
   const problems: unknown[] = [];
   let groups = 0;
   await Promise.all(
@@ -159,7 +163,10 @@ export async function settleAll(
   // What only the second reader noticed.
   await Promise.all(
     (await second).filter((c) => !c.used).map(async (c) => {
-      const draft = await secondLook(model, subject, c.question, c.sets, pages).catch(() => undefined);
+      const draft = await secondLook(model, subject, c.question, c.sets, pages, c.twice).catch(() => undefined);
+      // One page against itself is a quick reading. A doubt that rests on it alone is not worth showing.
+      const quick = c.sets.flat().every((f) => f.claim.id.startsWith('y'));
+      if (quick && (draft?.state !== 'disagree' || c.sets.flat().every((f) => f.claim.value.kind === 'text'))) return;
       if (draft) done(draft, { facts: c.sets.flat(), backed: true });
     }),
   );
@@ -213,6 +220,9 @@ const newIn = (set: Fact[], known: Fact[]): Fact[] =>
     return !twin;
   });
 
+/** Which reading found it. The first letter of its ids says so. */
+const markOf = (clash: Clash): string => clash.sets[0]![0]!.claim.id[0]!;
+
 /** Two readings can find the same contradiction. Keep one, with the evidence of both. */
 export function oneOfEach(clashes: Clash[]): Clash[] {
   const out: Clash[] = [];
@@ -222,6 +232,7 @@ export function oneOfEach(clashes: Clash[]): Clash[] {
       out.push({ ...clash, sets: clash.sets.map((s) => [...s]) });
       continue;
     }
+    if (markOf(twin) !== markOf(clash) && [twin, clash].every((c) => 'wx'.includes(markOf(c)))) twin.twice = true;
     for (const set of clash.sets) {
       const fresh = newIn(set, twin.sets.flat());
       if (fresh.length > 0) twin.sets.push(fresh);
@@ -253,6 +264,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
       verdict: q.verdict as string,
       reason: q.reason ?? undefined,
       backed: false,
+      twice: false,
       sets: q.answers.map((a) => a.statements.filter((n) => order[n - 1] && fits(a.says, order[n - 1]!) && left.delete(n)).map((n) => order[n - 1]!)).filter((set) => set.length > 0),
     }))
     .filter((q) => q.sets.length > 0);
@@ -266,7 +278,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
     if (home && home.score >= 0.6) {
       home.q.sets.push([f]);
       if (home.q.verdict !== 'no-contradiction') home.q.verdict = 'contradiction';
-    } else found.push({ label: f.question, topic: undefined, verdict: 'one-answer', reason: undefined, backed: false, sets: [[f]] });
+    } else found.push({ label: f.question, topic: undefined, verdict: 'one-answer', reason: undefined, backed: false, twice: false, sets: [[f]] });
   }
 
   // Join what the second reader found, so that one question never appears twice.
@@ -289,6 +301,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
     }
     home.q.verdict = 'contradiction';
     home.q.backed = true;
+    if (clash.twice) home.q.twice = true;
   }
 
   await Promise.all(
@@ -296,7 +309,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
       const first = toDraft(q.label, q.sets, q.verdict, q.reason, pages);
       // Code can prove that two dates or numbers differ. Then one opinion is not enough to call them equal.
       const differ = first.rows.some((a, i) => first.rows.slice(i + 1).some((b) => compare(a.value, b.value) === 'different'));
-      done({ ...(first.state === 'disagree' || (first.state === 'agree' && differ) ? await secondLook(model, subject, q.label, q.sets, pages) : first), ...(q.topic && { topic: q.topic }) }, { facts: q.sets.flat(), backed: q.backed });
+      done({ ...(first.state === 'disagree' || (first.state === 'agree' && differ) ? await secondLook(model, subject, q.label, q.sets, pages, q.twice) : first), ...(q.topic && { topic: q.topic }) }, { facts: q.sets.flat(), backed: q.backed });
     }),
   );
 }
@@ -310,16 +323,18 @@ function fits(says: string, f: Fact): boolean {
 }
 
 /** Nothing is called a mismatch on one opinion. This one sees only the statements in question. */
-async function secondLook(model: Model, subject: string, label: string, sets: Fact[][], pages: Map<string, Source>): Promise<Draft> {
+async function secondLook(model: Model, subject: string, label: string, sets: Fact[][], pages: Map<string, Source>, twice = false): Promise<Draft> {
   const facts = sets.flat();
   const { outsiders, because, reason, ...said } = await model.ask(
     Second,
     SECOND_SYSTEM,
     `Subject: ${subject}\nQuestion: ${label}\n\n${facts.map((f, i) => inContext(f, i + 1, pages)).join('\n\n')}`,
-    { effort: 'medium', maxTokens: 10_000 },
+    { effort: 'medium', maxTokens: 10_000, slow: 13_000 },
   );
   // Which pages belong to the subject was settled before. "That is another event" is no reason to wave a clash through.
   const verdict = because === 'another-event' && said.verdict !== 'contradiction' && facts.every((f) => f.claim.scope.length === 0) ? 'contradiction' : said.verdict;
+  // Two readers saw the whole pages and both called it a mismatch. A look at the quotes alone may be unsure, and does not outvote them.
+  const sure = twice && verdict === 'cannot-tell' ? 'contradiction' : verdict;
   if (process.env.DUCKS_DEBUG) console.log('SECOND', label, verdict, because, outsiders.map((n) => facts[n - 1]?.claim.display), '|', facts.map((f) => f.claim.display).join(' / '), '|', reason);
   // It may not remove a statement that was read as an answer to this very question.
   const direct = (f: Fact): boolean => f.claim.scope.length === 0 && likeness(f.question, label) >= 0.75;
@@ -328,7 +343,7 @@ async function secondLook(model: Model, subject: string, label: string, sets: Fa
   // It wanted to leave out a direct answer and called the rest equal. Then the question is open, not settled.
   if (verdict === 'no-contradiction' && out.size < named.length) return toDraft(label, sets, 'cannot-tell', undefined, pages);
   const rest = sets.map((set) => set.filter((f) => !out.has(f))).filter((set) => set.length > 0);
-  return rest.length === 0 ? toDraft(label, sets, 'cannot-tell', reason, pages) : toDraft(label, rest, verdict, verdict === said.verdict ? reason : undefined, pages);
+  return rest.length === 0 ? toDraft(label, sets, 'cannot-tell', reason, pages) : toDraft(label, rest, sure, sure === said.verdict ? reason : undefined, pages);
 }
 
 /** The model proposes. Typed values are compared by code, and code has the last word on those. */

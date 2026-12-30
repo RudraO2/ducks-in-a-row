@@ -1,0 +1,11 @@
+{
+  "id":"63-brookpanel","group":"trap","subject":"Brook Panel 2027 community mural grant",
+  "sources":[
+    {"file":"budget.md","label":"Brook Panel budget sheet","kind":"pdf","owner":"organiser","url":"https://brookpanel.example/2027/budget"},
+    {"file":"column.md","label":"Underpass Arts column","kind":"other","owner":"third-party","url":"https://underpassarts.example/funding/brook"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"How much is the fund worth?","why":"The column rounds the total to the nearest thousand.","anchors":[{"source":"budget.md","text":"Total fund | $49,680"},{"source":"column.md","text":"roughly $50,000 in all"}]},
+    {"question":"How much can be spent on paint and tools?","why":"Materials are a component of the full award, not an additional payment.","anchors":[{"source":"budget.md","text":"$4,140 per wall including materials"},{"source":"column.md","text":"$900 for paint and tools within each award"}]}
+  ]}
+}

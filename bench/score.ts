@@ -19,7 +19,7 @@ export interface CaseJson {
 const root = fileURLToPath(new URL('.', import.meta.url));
 function originals(c: CaseJson) {
   if (!/^\d\d-[a-z0-9-]+$/.test(c.id)) throw new Error('Invalid case id');
-  const dir = ['cases-dev','cases-test'].map(split => join(root, split, c.id)).find(existsSync);
+  const dir = ['cases-dev','cases-test','cases-round2','cases-round3'].map(split => join(root, split, c.id)).find(existsSync);
   if (!dir) throw new Error('Missing benchmark case ' + c.id);
   return new Map(c.sources.map(({file}) => {
     if (!/^[\w.-]+\.md$/.test(file)) throw new Error('Invalid source filename');

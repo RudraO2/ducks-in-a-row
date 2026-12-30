@@ -1,0 +1,12 @@
+{
+  "id":"56-tuckbeam","subject":"Tuckbeam Lark S2 standard weaving loom kit, UK model","group":"contradiction",
+  "sources":[
+    {"file":"lesson.md","label":"Tuckbeam first cloth lesson","owner":"organiser","kind":"docs","url":"https://tuckbeam.example/uk/lark-s2/lesson"},
+    {"file":"shelf.md","label":"Hedgerow Fibre store","owner":"third-party","kind":"listing","url":"https://hedgerowfibre.example/shop/s2"},
+    {"file":"review.md","label":"Loop Bench review","owner":"third-party","kind":"video","url":"https://loopbench.example/watch/lark2"}
+  ],
+  "expect":{"disagree":[
+    {"question":"What is the maximum weaving width?","pick":null,"answers":[{"value":"40 cm","sources":["lesson.md"],"anchor":"maximum weaving width of 40 cm"},{"value":"45 cm","sources":["shelf.md"],"anchor":"Maximum weaving width | 45 cm"}]},
+    {"question":"How many wooden shuttles come in the standard UK kit?","pick":null,"answers":[{"value":"Two","sources":["lesson.md"],"anchor":"two wooden shuttles supplied in the standard UK kit"},{"value":"One","sources":["review.md"],"anchor":"exactly one wooden shuttle in the standard UK kit"}]}
+  ],"mustNotDisagree":[{"question":"Is a stand necessary?","why":"The loom can be used on a table in both accounts.","anchors":[{"source":"lesson.md","text":"work on a table without a stand"},{"source":"shelf.md","text":"no stand needed for table use"}]}]}
+}

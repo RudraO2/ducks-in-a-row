@@ -1,0 +1,16 @@
+{
+  "id":"52-harthill","group":"correction","subject":"Harthill winter 2027 oral history scholarship",
+  "sources":[
+    {"file":"change.md","label":"Harthill awards office notice","owner":"organiser","kind":"site","url":"https://harthill.example/news/winter-change"},
+    {"file":"guide.md","label":"Spoken Quarter application guide","owner":"third-party","kind":"docs","url":"https://spokenquarter.example/funding/harthill-winter"},
+    {"file":"news.md","label":"Recorder Circle news","owner":"third-party","kind":"listing","url":"https://recordercircle.example/news/bursaries"}
+  ],
+  "expect":{"disagree":[
+    {"question":"When do winter applications close?","pick":"12 February 2027","answers":[
+      {"value":"12 February 2027","sources":["change.md"],"anchor":"new closing date is 12 February 2027"},
+      {"value":"5 February 2027","sources":["guide.md"],"anchor":"Applications close on 5 February 2027"}]},
+    {"question":"How much is the equipment allowance per scholar?","pick":"€320","answers":[
+      {"value":"€320","sources":["change.md"],"anchor":"equipment allowance to €320 per scholar"},
+      {"value":"€230","sources":["news.md"],"anchor":"Equipment | €230"}]}
+  ],"mustNotDisagree":[]}
+}

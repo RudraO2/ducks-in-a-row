@@ -1,0 +1,12 @@
+{
+  "id":"57-vaneleigh","group":"correction","subject":"Vaneleigh House museum public visits in March 2027",
+  "sources":[
+    {"file":"notice.md","label":"Vaneleigh House visitor notice","kind":"site","owner":"organiser","url":"https://vaneleigh.example/visit/march"},
+    {"file":"walk.md","label":"By the Cut illustrated guide","kind":"other","owner":"third-party","url":"https://bythecut.example/walks/vaneleigh"},
+    {"file":"pass.md","label":"Vale visitor pass directory","kind":"listing","owner":"third-party","url":"https://valepass.example/houses/vaneleigh"}
+  ],
+  "expect":{"disagree":[
+    {"question":"When does the museum close on Sundays in March?","pick":"17:00","answers":[{"value":"17:00","sources":["notice.md"],"anchor":"Sunday closing time to 17:00"},{"value":"16:00","sources":["walk.md"],"anchor":"museum closes at 4 pm on Sundays"}]},
+    {"question":"Which entrance should all public visitors use in March?","pick":"Garden Gate","answers":[{"value":"Garden Gate","sources":["notice.md"],"anchor":"public entrance to Garden Gate"},{"value":"Court Gate","sources":["pass.md"],"anchor":"All public visitors enter at Court Gate"}]}
+  ],"mustNotDisagree":[]}
+}

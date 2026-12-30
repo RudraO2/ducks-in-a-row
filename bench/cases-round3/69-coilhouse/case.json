@@ -1,0 +1,11 @@
+{
+  "id":"69-coilhouse","subject":"Coil House shared pottery studio, monthly Bench membership for January 2027","group":"contradiction",
+  "sources":[
+    {"file":"join.md","label":"Coil House membership desk","owner":"organiser","kind":"site","url":"https://coilhouse.example/january/bench"},
+    {"file":"compare.md","label":"Studio Perch plan comparison","owner":"third-party","kind":"listing","url":"https://studioperch.example/coilhouse/bench"}
+  ],
+  "expect":{"disagree":[
+    {"question":"What clay weight is included per month on Bench?","pick":null,"answers":[{"value":"6 kg","sources":["join.md"],"anchor":"Bench | 6 kg"},{"value":"6 lb","sources":["compare.md"],"anchor":"Bench | 6 lb"}]},
+    {"question":"How far ahead can Bench members reserve a wheel?","pick":null,"answers":[{"value":"Seven days","sources":["join.md"],"anchor":"up to seven days ahead"},{"value":"Three days","sources":["compare.md"],"anchor":"at most three days in advance"}]}
+  ],"mustNotDisagree":[{"question":"Do Bench members get a private shelf?","why":"Both give one dedicated shelf per member.","anchors":[{"source":"join.md","text":"your own shelf"},{"source":"compare.md","text":"one private shelf per person"}]}]}
+}

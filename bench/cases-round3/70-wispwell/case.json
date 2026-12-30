@@ -1,0 +1,11 @@
+{
+  "id":"70-wispwell","group":"trap","subject":"Wispwell 2027 orchard share apple collection plans",
+  "sources":[
+    {"file":"farm.md","label":"Wispwell orchard share shop","kind":"site","owner":"organiser","url":"https://wispwell.example/shares/2027"},
+    {"file":"group.md","label":"Sedge Lane buying group","kind":"social","owner":"third-party","url":"https://sedgelane.example/fruit/shares"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"How often are apples collected?","why":"The weekly and fortnightly collections refer to different share sizes.","anchors":[{"source":"farm.md","text":"Full share holders collect every week"},{"source":"group.md","text":"Half share gives you a box every other week"}]},
+    {"question":"How many boxes does the group receive?","why":"Two households each take six boxes on alternate weeks from a single full share of twelve.","anchors":[{"source":"farm.md","text":"twelve boxes per Full share"},{"source":"group.md","text":"six boxes for each household in our pair"}]}
+  ]}
+}

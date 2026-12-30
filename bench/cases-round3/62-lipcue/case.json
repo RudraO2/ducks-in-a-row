@@ -1,0 +1,12 @@
+{
+  "id":"62-lipcue","group":"correction","subject":"Lipcue Desktop 4.1 final caption sheet importer",
+  "sources":[
+    {"file":"changes.md","label":"Lipcue release engineering","owner":"organiser","kind":"repo","url":"https://code.lipcue.example/releases/4.1"},
+    {"file":"handbook.md","label":"Soft Booth operator handbook","owner":"third-party","kind":"docs","url":"https://softbooth.example/desk/lipcue41"},
+    {"file":"thread.md","label":"Back Row operators forum","owner":"third-party","kind":"social","url":"https://backrow.example/topics/414"}
+  ],
+  "expect":{"disagree":[
+    {"question":"What unit does the importer use for bare numeric values in lead?","pick":"Milliseconds","answers":[{"value":"Milliseconds","sources":["changes.md"],"anchor":"bare numbers in lead now mean milliseconds"},{"value":"Frames","sources":["handbook.md"],"anchor":"lead | Frames to bring the cue forward"}]},
+    {"question":"What is the maximum number of data rows per sheet?","pick":"8000","answers":[{"value":"8000","sources":["changes.md"],"anchor":"raised the limit to 8,000 data rows per sheet"},{"value":"5000","sources":["thread.md"],"anchor":"cap of 5,000 data rows per sheet"}]}
+  ],"mustNotDisagree":[]}
+}

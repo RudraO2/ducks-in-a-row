@@ -1,0 +1,12 @@
+{
+  "id":"67-radiopike","subject":"Radio Pike 2027 summer audio residency for duos","group":"correction",
+  "sources":[
+    {"file":"call.md","label":"Radio Pike programme office","owner":"organiser","kind":"site","url":"https://radiopike.example/residency/duos"},
+    {"file":"interview.md","label":"Side Tone interview transcript","owner":"third-party","kind":"video","url":"https://sidetone.example/interviews/pike"},
+    {"file":"list.md","label":"Ear Desk opportunities","owner":"third-party","kind":"listing","url":"https://eardesk.example/summer/pike"}
+  ],
+  "expect":{"disagree":[
+    {"question":"How long can the single application sample be?","pick":"90 seconds","answers":[{"value":"90 seconds","sources":["call.md"],"anchor":"new maximum duration of 90 seconds"},{"value":"Two minutes","sources":["interview.md"],"anchor":"limit is two minutes for the one sample"}]},
+    {"question":"How many duos will be selected?","pick":"Six","answers":[{"value":"Six","sources":["call.md"],"anchor":"expanded the intake to six duos"},{"value":"Four","sources":["list.md"],"anchor":"will select four duos"}]}
+  ],"mustNotDisagree":[]}
+}

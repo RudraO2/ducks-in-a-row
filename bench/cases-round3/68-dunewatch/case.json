@@ -1,0 +1,11 @@
+{
+  "id":"68-dunewatch","group":"trap","subject":"Dune Watch volunteer shorebird survey week, April 2027",
+  "sources":[
+    {"file":"rota.md","label":"Dune Watch volunteer rota","owner":"organiser","kind":"site","url":"https://dunewatch.example/april/rota"},
+    {"file":"notes.md","label":"Hide Nine bird club notes","owner":"third-party","kind":"social","url":"https://hidenine.example/notes/survey-week"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"Does the survey run for six days or seven?","why":"The gap between the first and last mornings is six days. Counting both mornings gives seven sessions.","anchors":[{"source":"rota.md","text":"seven survey mornings, 12 to 18 April 2027 inclusive"},{"source":"notes.md","text":"last count is six days after the first"}]},
+    {"question":"Do volunteers need to attend every session?","why":"The continuous assignment is for sector leads only.","anchors":[{"source":"rota.md","text":"Sector leads must attend every morning"},{"source":"notes.md","text":"ordinary observers can do a single morning"}]}
+  ]}
+}

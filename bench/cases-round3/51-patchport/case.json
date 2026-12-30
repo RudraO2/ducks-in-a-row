@@ -1,0 +1,16 @@
+{
+  "id":"51-patchport","subject":"Patchport 2027 civic games hackathon, open division","group":"contradiction",
+  "sources":[
+    {"file":"fieldbook.md","label":"Patchport team fieldbook","kind":"docs","owner":"organiser","url":"https://patchport.example/open/fieldbook"},
+    {"file":"board.md","label":"Make North competition board","kind":"listing","owner":"third-party","url":"https://makenorth.example/competitions/patchport27"},
+    {"file":"dispatch.md","label":"Desk Six student dispatch","kind":"social","owner":"third-party","url":"https://desksix.example/posts/247"}
+  ],
+  "expect":{"disagree":[
+    {"question":"What is the cash award per team for second place in the open division?","pick":null,"answers":[
+      {"value":"£750","sources":["fieldbook.md"],"anchor":"Second | £750"},
+      {"value":"£700","sources":["board.md"],"anchor":"Runner-up £700"}]},
+    {"question":"Must open teams submit a gameplay video?","pick":null,"answers":[
+      {"value":"Optional","sources":["fieldbook.md"],"anchor":"A gameplay video is optional"},
+      {"value":"Required","sources":["dispatch.md"],"anchor":"a gameplay video is compulsory"}]}
+  ],"mustNotDisagree":[{"question":"How many people can be on an open team?","why":"Both limits include the captain.","anchors":[{"source":"fieldbook.md","text":"up to four people including the captain"},{"source":"board.md","text":"captain plus at most three teammates"}]}]}
+}

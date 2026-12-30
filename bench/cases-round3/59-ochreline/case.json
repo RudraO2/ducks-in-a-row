@@ -1,0 +1,11 @@
+{
+  "id":"59-ochreline","group":"contradiction","subject":"Ochre Line permanent junior sign painter vacancy OL17",
+  "sources":[
+    {"file":"careers.md","label":"Ochre Line careers","kind":"site","owner":"organiser","url":"https://ochreline.example/jobs/ol17"},
+    {"file":"bulletin.md","label":"Brush Work vacancies","kind":"listing","owner":"third-party","url":"https://brushwork.example/jobs/ol17"}
+  ],
+  "expect":{"disagree":[
+    {"question":"How many paid hours are guaranteed each week?","pick":null,"answers":[{"value":"32","sources":["careers.md"],"anchor":"32 guaranteed paid hours per week"},{"value":"36","sources":["bulletin.md"],"anchor":"guarantees 36 paid hours a week"}]},
+    {"question":"Is a driving licence required by the start date?","pick":null,"answers":[{"value":"No","sources":["careers.md"],"anchor":"can start without a driving licence"},{"value":"Yes","sources":["bulletin.md"],"anchor":"driving licence is required by the start date"}]}
+  ],"mustNotDisagree":[{"question":"Is the job permanent?","why":"The contract has no fixed end in either description.","anchors":[{"source":"careers.md","text":"Permanent junior sign painter"},{"source":"bulletin.md","text":"permanent post with no end date"}]}]}
+}
