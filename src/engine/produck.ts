@@ -61,8 +61,14 @@ export class ProduckClient implements ProduckPort {
   }
 
   private async run(tool: 'search' | 'execute', code: string, timeoutMs: number): Promise<unknown> {
-    const client = await this.connect();
-    const reply = await client.callTool({ name: tool, arguments: { code } }, undefined, { timeout: timeoutMs });
+    const ask = async (): Promise<Awaited<ReturnType<Client['callTool']>>> =>
+      (await this.connect()).callTool({ name: tool, arguments: { code } }, undefined, { timeout: timeoutMs });
+    const reply = await ask().catch((error: unknown) => {
+      // The router forgets a session after a while. Then nothing has run yet, so start a new one and ask again.
+      if (!/session (not found|expired|terminated|has ended)|(no|invalid|unknown) (valid )?session|not initialized/i.test(String(error))) throw error;
+      this.client = undefined;
+      return ask();
+    });
     let out = reply.structuredContent as ToolOutput | undefined;
     if (!out) {
       const first = (reply.content as { type: string; text?: string }[] | undefined)?.[0];

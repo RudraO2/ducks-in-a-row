@@ -109,8 +109,11 @@ function safeAdvice(draft: Draft, rows: Row[], day = ''): { safe?: string } {
     if (row) return { safe: `Plan for ${lower(row.display)}. If it turns out longer, you lose nothing.` };
   }
   if (draft.kind === 'size') {
-    const row = pickBy((v) => (v.kind === 'number' || v.kind === 'money' ? v.max : v.kind === 'duration' ? v.maxMinutes : undefined));
-    if (row) return { safe: `Stay within ${lower(row.display)}. That fits both.` };
+    const top = (v: Value): number | undefined => (v.kind === 'number' || v.kind === 'money' ? v.max : v.kind === 'duration' ? v.maxMinutes : undefined);
+    const low = (v: Value): number => (v.kind === 'number' || v.kind === 'money' ? v.min : v.kind === 'duration' ? v.minMinutes : 0);
+    const row = pickBy(top);
+    // "1 to 2" and "4 to 5" have nothing in common, so there is no size that fits both.
+    if (row && rows.every((r) => low(r.value) <= top(row.value)!)) return { safe: `Stay within ${lower(row.display)}. That fits both.` };
   }
   if (draft.kind === 'cost') {
     const row = pickBy((v) => (v.kind === 'money' ? -v.max : undefined));

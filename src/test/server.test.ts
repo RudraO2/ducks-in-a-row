@@ -43,11 +43,16 @@ test('a practice page can be changed, but only to the preset values', async () =
 test('the shipped sample opens, and watching it makes a copy', async () => {
   const sample = (await (await get('/api/report?id=quackathon')).json()) as { id: string; questions: unknown[] };
   assert.equal(sample.id, 'quackathon');
-  const watched = (await (await post('/api/watch', { id: 'quackathon', every: 'day' })).json()) as { id: string; watch?: unknown };
+  const { report: watched, key } = (await (await post('/api/watch', { id: 'quackathon', every: 'day' })).json()) as { report: { id: string; watch?: unknown }; key: string };
   assert.notEqual(watched.id, 'quackathon');
   assert.ok(watched.watch);
   assert.equal(((await (await get('/api/report?id=quackathon')).json()) as { watch?: unknown }).watch, undefined);
   assert.equal(((await (await get(`/api/report?id=${watched.id}`)).json()) as { questions: unknown[] }).questions.length, sample.questions.length);
+  const off = async (headers: Record<string, string>): Promise<{ id: string }> =>
+    ((await (await handle(new Request('https://ducks.example/api/watch', { method: 'POST', headers, body: JSON.stringify({ id: watched.id, every: 'off' }) }))).json()) as { report: { id: string } }).report;
+  assert.notEqual((await off({})).id, watched.id, 'a stranger gets a copy');
+  assert.ok(((await (await get(`/api/report?id=${watched.id}`)).json()) as { watch?: unknown }).watch, 'and cannot stop the watch');
+  assert.equal((await off({ 'x-report-key': key })).id, watched.id);
   assert.match(await (await get('/api/calendar?id=quackathon')).text(), /^BEGIN:VCALENDAR/);
   assert.match(await (await get('/api/feed?id=quackathon')).text(), /<feed/);
 });

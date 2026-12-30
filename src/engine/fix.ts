@@ -34,8 +34,13 @@ export async function fixes(report: Report, choices: Record<string, number>, mod
   return jobs.map(({ question, claim, truth }) => {
     const to = byId.get(claim.id);
     // A rewrite must bring in the true value and nothing else. If it does not, give the plain value.
-    const allowed = new Set([...numbersIn(claim.quote), ...numbersIn(truth), ...report.claims.filter((c) => question.rows[choices[question.id]!]!.claimIds.includes(c.id)).flatMap((c) => [...numbersIn(c.quote)])]);
-    const clean = to && to !== claim.quote && [...numbersIn(to)].every((n) => allowed.has(n) || n >= 2000);
+    const right = question.rows[choices[question.id]!]!;
+    const old = numbersIn(claim.quote);
+    const needed = [...numbersIn(truth)].filter((n) => n !== 0 && !old.has(n));
+    // A year may be added to a date, because a new date can fall in another one.
+    const year = (n: number): boolean => right.value.kind === 'instant' && n === Number(right.value.iso.slice(0, 4));
+    const allowed = new Set([...old, ...numbersIn(truth), ...report.claims.filter((c) => right.claimIds.includes(c.id)).flatMap((c) => [...numbersIn(c.quote)])]);
+    const clean = to && to !== claim.quote && [...numbersIn(to)].every((n) => allowed.has(n) || year(n)) && (needed.length === 0 || needed.some((n) => numbersIn(to).has(n)));
     return { sourceId: claim.sourceId, questionId: question.id, claimId: claim.id, from: claim.quote, to: clean ? to : truth };
   });
 }

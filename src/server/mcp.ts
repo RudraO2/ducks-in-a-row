@@ -5,17 +5,17 @@ import type { Report } from '../shared/types.js';
 import { loadReport } from './app.js';
 
 /** The same check for other agents: ask before you trust a date you found on one page. */
-export async function mcp(req: Request, home: string, run: (input: { url?: string; pasted?: { label: string; text: string }[] }) => Promise<Report>): Promise<Response> {
+export async function mcp(req: Request, home: string, run: (input: { url?: string; pasted?: { label: string; text: string; from?: 'organiser' | 'someone' }[] }) => Promise<Report>): Promise<Response> {
   const server = new McpServer({ name: 'ducks-in-a-row', version: '0.1.0' });
   server.registerTool(
     'check_link',
     {
       description:
         'Find out whether the official sources about an event, job, admission, course or product agree on dates, prices, limits and rules. Give a link, or an announcement as text, or both. Takes about a minute. Returns each question with the answers, exact quotes, links, and which answer to go with.',
-      inputSchema: { url: z.string().url().optional(), announcement: z.string().max(60_000).optional() },
+      inputSchema: { url: z.string().url().optional(), announcement: z.string().max(60_000).optional().describe('Text of a message about the subject'), from_organiser: z.boolean().optional().describe('False when somebody else wrote the announcement') },
     },
-    async ({ url, announcement }) => {
-      const report = await run({ ...(url && { url }), ...(announcement && { pasted: [{ label: 'Announcement', text: announcement }] }) });
+    async ({ url, announcement, from_organiser }) => {
+      const report = await run({ ...(url && { url }), ...(announcement && { pasted: [{ label: 'Announcement', text: announcement, from: from_organiser === false ? 'someone' as const : 'organiser' as const }] }) });
       return { content: [{ type: 'text', text: report.status === 'failed' ? report.error! : inWords(report, home) }], isError: report.status === 'failed' };
     },
   );
@@ -48,6 +48,7 @@ export function inWords(report: Report, home: string): string {
     if (q.safe) lines.push(`  until settled: ${q.safe}`);
   }
   const bad = report.sources.filter((s) => s.status === 'failed');
+  if (report.notes?.length) lines.push('', ...report.notes);
   if (bad.length) lines.push('', `Not read: ${bad.map((s) => `${s.title} (${s.reason})`).join('; ')}`);
   return lines.join('\n');
 }

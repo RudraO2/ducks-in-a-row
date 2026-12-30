@@ -23,6 +23,7 @@ export function readZone(raw: string | null | undefined): string | undefined {
   if (!raw) return undefined;
   const s = raw.trim();
   const offset = /^(?:UTC|GMT)?\s*([+\-−])\s*(\d{1,2})(?::?(\d{2}))?$/i.exec(s);
+  if (offset && (Number(offset[2]) > 14 || Number(offset[3] ?? 0) > 59)) return undefined;
   if (offset) return `${offset[1] === '+' ? '+' : '-'}${offset[2]!.padStart(2, '0')}:${offset[3] ?? '00'}`;
   const known = ZONES[s.toUpperCase()];
   if (known) return known;
@@ -57,12 +58,13 @@ export function isRealDay(day: string): boolean {
 
 /** Wall-clock time in a zone to a moment. "24:00" is midnight at the end of that day. */
 export function toInstant(day: string, time: string, zone: string): Date | undefined {
-  const t = /^(\d{1,2}):(\d{2})/.exec(time);
-  if (!isRealDay(day) || !t || Number(t[1]) > 24 || Number(t[2]) > 59) return undefined;
+  const t = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(time.trim());
+  if (!isRealDay(day) || !t || Number(t[2]) > 59 || Number(t[1]) * 60 + Number(t[2]) > 24 * 60) return undefined;
   const guess = Date.parse(`${day}T00:00:00Z`) + (Number(t[1]) * 60 + Number(t[2])) * 60_000;
   let at = new Date(guess - offsetMinutes(zone, new Date(guess)) * 60_000);
   at = new Date(guess - offsetMinutes(zone, at) * 60_000);
-  return at;
+  // On the night the clocks go forward an hour is missing. A time inside it does not exist.
+  return at.getTime() + offsetMinutes(zone, at) * 60_000 === guess ? at : undefined;
 }
 
 function wall(value: Extract<Value, { kind: 'instant' }>): Date {
@@ -122,9 +124,25 @@ export function compare(a: Value, b: Value): Relation {
     return compareRanges({ min: a.minMinutes, max: a.maxMinutes, bound: a.bound }, { min: b.minMinutes, max: b.maxMinutes, bound: b.bound });
   if (a.kind === 'money' && b.kind === 'money' && a.max === 0 && b.max === 0) return 'same';
   if (a.kind === 'money' && b.kind === 'money') return a.currency === b.currency ? compareRanges(a, b) : 'unknown';
-  if (a.kind === 'number' && b.kind === 'number') return compareRanges(a, b);
+  if (a.kind === 'number' && b.kind === 'number') {
+    const [x, y] = [measure(a.unit), measure(b.unit)];
+    if (x.name !== y.name) return 'unknown';
+    const scaled = (v: typeof a, by: number): typeof a => ({ ...v, min: v.min * by, max: v.max * by });
+    return compareRanges(scaled(a, x.size), scaled(b, y.size));
+  }
   if (a.kind === 'text' && b.kind === 'text') return a.text.trim().toLowerCase() === b.text.trim().toLowerCase() ? 'same' : 'unknown';
   return 'unknown';
+}
+
+/** Units that measure something cannot be mixed. "people" and "members" can, they only name what is counted. */
+const MEASURES: Record<string, [string, number]> = {
+  byte: ['byte', 1], kb: ['byte', 1e3], mb: ['byte', 1e6], gb: ['byte', 1e9], tb: ['byte', 1e12],
+  mm: ['metre', 1e-3], cm: ['metre', 1e-2], m: ['metre', 1], km: ['metre', 1e3], mile: ['metre', 1609.344],
+  g: ['gram', 1], kg: ['gram', 1e3], '%': ['percent', 1], percent: ['percent', 1], word: ['word', 1], page: ['page', 1], character: ['character', 1],
+};
+function measure(unit: string): { name: string; size: number } {
+  const known = MEASURES[unit.trim().toLowerCase().replace(/(?<=..)s$/, '')];
+  return known ? { name: known[0], size: known[1] } : { name: 'count', size: 1 };
 }
 
 const UNIT_MINUTES: Record<string, number> = { minute: 1, hour: 60, day: 1440, week: 10_080, month: 43_830, year: 525_960 };
@@ -151,8 +169,11 @@ export function numbersIn(s: string): Set<number> {
   for (const m of low.matchAll(/(\d[\d,.\u202f' ]*\d|\d)\s*([a-z]+)?/g)) {
     const raw = m[1]!;
     const scale = SCALE[m[2] ?? ''];
-    for (const part of [raw, ...raw.split(/[ ']/), ...raw.split(/[,.]/)]) {
-      for (const text of [part.replace(/[, '\u202f]/g, ''), part.replace(/[.' \u202f]/g, '').replace(',', '.')]) {
+    // "20,000" is one number. It does not also say 20 and 0.
+    const grouped = /^\d{1,3}(?:[,'\u202f]\d{2,3})*[,'\u202f]\d{3}(?:\.\d+)?$/.test(raw);
+    const parts = grouped ? [raw] : [raw, ...raw.split(/[ ']/), ...raw.split(/[,.]/)].filter((x) => x === raw || !/^0{2,}$/.test(x));
+    for (const part of parts) {
+      for (const text of [part.replace(/[, '\u202f]/g, ''), ...(grouped ? [] : [part.replace(/[.' \u202f]/g, '').replace(',', '.')])]) {
         const n = Number(text.replace(/\.$/, ''));
         if (text !== '' && Number.isFinite(n)) {
           out.add(n);

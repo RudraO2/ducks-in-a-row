@@ -21,11 +21,11 @@ test('a question keeps its id, and a changed page is noted with old and new word
   const now = report([six('a'), { ...six('b'), id: 'new' }], [{ ...question('q1', [six('a')], { state: 'agree' }), rows: [{ display: '6 pm', value: six('a').value, claimIds: ['a6', 'new'] }] }]);
   keepIds(old, now);
   assert.equal(now.questions[0]?.id, 'q4');
-  const changes = changesBetween(old, now, { a: 'closes 6 pm', b: 'closes 6 pm' });
+  const changes = changesBetween(old, now, { a: 'closes 6 pm', b: 'closes 9 pm' });
   assert.deepEqual(changes.map((c) => [c.sourceId, c.from, c.to]), [['b', '9 pm', '6 pm']]);
 });
 
-test('words that are still on the page are not a change', () => {
+test('words that were on the page before are not a change', () => {
   const old = report([six('a'), nine('b')], [question('q1', [six('a'), nine('b')])]);
   const now = report([six('a'), { ...six('b'), id: 'new' }], [question('q1', [six('a'), { ...six('b'), id: 'new' }])]);
   assert.deepEqual(changesBetween(old, now, { a: 'closes 6 pm', b: 'closes 9 pm. closes 6 pm' }), []);
@@ -38,9 +38,10 @@ test('when nothing can be read, the good report stays', async () => {
   const model = { usage: { modelCalls: 0, inputTokens: 0, outputTokens: 0, usd: 0 }, ask: () => assert.fail('the model is not needed') } as unknown as Model;
   const next = await recheck(old, texts, { produck: down, model });
   assert.equal(next.report.questions.length, 1);
+  assert.equal(next.report.checkedAt, old.createdAt, 'a check that read nothing is no check');
   assert.equal(next.report.headline, old.headline);
   assert.deepEqual(next.texts, texts);
-  assert.match(next.report.sources[0]?.reason ?? '', /Could not be read this time/);
+  assert.equal(next.report.sources[0]?.status, 'read');
 });
 
 test('the calendar shows the earliest date while the pages disagree, and is valid', () => {
@@ -55,4 +56,43 @@ test('the feed is escaped', () => {
   const r = report([], []);
   r.changes = [{ at: '2027-01-01T00:00:00.000Z', questionId: 'q1', label: 'Fee <now>?', sourceId: 'a', from: '₹1 & more', to: 'Free' }];
   assert.match(atom(r, 'https://ducks.example'), /Fee &lt;now&gt;\? ₹1 &amp; more is now Free/);
+});
+
+test('a page that cannot be read again is marked as older, and no change is claimed for it', async () => {
+  const old = report([six('a'), nine('b')], [question('q1', [six('a'), nine('b')])]);
+  const up: ProduckPort = {
+    search: async () => [],
+    call: async (spec) => (String((spec.body as { url?: string }).url).includes('a.example') ? { status: 200, headers: {}, body: { data: { markdown: 'closes 6 pm. '.repeat(12), metadata: { title: 'A', statusCode: 200 } } } } : { status: 503, headers: {}, body: {} }),
+    close: async () => undefined,
+  };
+  const model = { usage: { modelCalls: 0, inputTokens: 0, outputTokens: 0, usd: 0 }, ask: () => assert.fail('the model is not needed') } as unknown as Model;
+  const said: string[] = [];
+  const text = 'closes 6 pm. '.repeat(12).trim();
+  const next = await recheck(old, { a: text, b: 'closes 9 pm' }, { produck: up, model, emit: (e) => e.type === 'say' && said.push(e.text) });
+  assert.deepEqual(next.report.sources.map((s) => s.status), ['read', 'cached']);
+  assert.match(next.report.notes?.[0] ?? '', /1 of 2 pages could not be read/);
+  assert.match(said.at(-1)!, /the 1 page we could read/);
+});
+
+test('a correction counts even when the old words stay on the page', () => {
+  const old = report([six('a')], [question('q1', [six('a')])]);
+  const now = report([{ ...nine('a'), quote: 'closes 9 pm, previously closes 6 pm' }], [question('q1', [nine('a')])]);
+  assert.equal(changesBetween(old, now, { a: 'closes 6 pm' })[0]?.to, '9 pm');
+});
+
+test('opening and closing in one sentence stay two questions', () => {
+  const both = { ...six('a'), quote: 'opens 1 Jan and closes 5 Jan' };
+  const old = report([both], [question('q1', [both], { label: 'When does registration open?', kind: 'register' })]);
+  const now = report([both], [question('q9', [both], { label: 'When does registration close?', kind: 'register' })]);
+  keepIds(old, now);
+  assert.equal(now.questions[0]?.label, 'When does registration close?');
+  assert.notEqual(now.questions[0]?.id, 'q1');
+});
+
+test('an answer without a date is no calendar entry, even if a date stands beside it', () => {
+  const q = question('q1', [six('a')], { state: 'agree', pick: 0 });
+  q.rows.unshift({ display: 'Within 7 days', value: { kind: 'duration', minMinutes: 0, maxMinutes: 10_080 }, claimIds: [] });
+  const ics = calendar(report([six('a')], [q]), 'https://ducks.example');
+  assert.doesNotMatch(ics, /BEGIN:VEVENT/);
+  assert.doesNotMatch(calendar(report([six('a')], [question('q1', [six('a')], { pick: 0 })]), 'https://ducks.example'), /DTEND/);
 });

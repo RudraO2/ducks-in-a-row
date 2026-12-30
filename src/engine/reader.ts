@@ -63,6 +63,12 @@ const onceOnly = (url: string): string => {
   return once.href;
 };
 
+/** Some sites refuse an address they do not know. Any other trouble is the service's, and asking it again would cost credits. */
+const refusedAddress = (error: unknown): undefined => {
+  if (error instanceof RouteError && (error.failure === 'missing' || error.failure === 'bad-request')) return undefined;
+  throw error;
+};
+
 const firecrawl: Reader = {
   route: 'firecrawl:post:/scrape',
   async read(url, router, why, more, fresh, plain) {
@@ -74,7 +80,7 @@ const firecrawl: Reader = {
       return { ...page(url, text(data?.metadata?.['title']), markdownToText(data?.markdown ?? ''), this.route), stored: data?.metadata?.['cacheState'] === 'hit' };
     };
     if (fresh) {
-      const live = await scrape(onceOnly(url), why).catch(() => undefined);
+      const live = await scrape(onceOnly(url), why).catch(refusedAddress);
       if (live && !live.stored) return live;
     }
     const first = await scrape(url, why);
@@ -98,7 +104,7 @@ const jina: Reader = {
   },
 };
 
-async function fetchPlain(url: string): Promise<Page | undefined> {
+export async function fetchPlain(url: string): Promise<Page | undefined> {
   try {
     const res = await fetchPage(url, 8_000);
     if (res.status >= 400 || !/html/.test(res.type)) return undefined;
@@ -230,6 +236,13 @@ export function steadier(rendered: Page, plain: Page | undefined): Page {
   return { ...rendered, text: plain.text, hash: plain.hash, cached: false };
 }
 
+/** A login page or a robot check that answers "200 OK" in place of the page we asked for. */
+export function isDoor({ title, text }: Pick<Page, 'title' | 'text'>): boolean {
+  if (text.length > 2_500) return false;
+  if (/^\s*(sign ?in|log ?in|login|just a moment|attention required|access denied|verify you are human|are you a robot|please wait)\b/i.test(title)) return true;
+  return text.length < 900 && /\bpassword\b/i.test(text) && /\b(sign|log) ?in\b/i.test(text);
+}
+
 /** Read one page, moving down the list of readers until one of them works. */
 export async function readPage(url: string, router: Router, why: string, fresh = false): Promise<Page> {
   // Skip readers we already know we cannot use, without adding noise to the log.
@@ -241,14 +254,15 @@ export async function readPage(url: string, router: Router, why: string, fresh =
     try {
       const witness = reader === firecrawl && known.includes(direct) ? fetchPlain(url) : undefined;
       const got = steadier(await reader.read(url, router, why, i < known.length - 1, fresh, witness), await witness);
+      if (isDoor(got)) throw new RouteError('login', 200, 'The page asks for a login. Paste its text instead');
       if (got.text.length >= 80 || (kindOf(url) === 'social' && got.text.length > 0) || (kindOf(url) === 'video' && got.text.length > 0)) return got;
       last = new Error('The page had no text we could read');
     } catch (error) {
       last = error;
-      if (error instanceof RouteError && error.failure === 'missing' && error.status >= 400) gone ??= error;
+      if (error instanceof RouteError && ((error.failure === 'missing' && error.status >= 400) || (error.failure === 'login' && error.status === 200))) gone ??= error;
     }
   }
-  // The page itself saying 404 tells people more than "no stored copy".
+  // The page itself saying 404, or asking for a login, tells people more than "no stored copy".
   last = gone ?? last;
   throw last instanceof Error ? last : new Error('Could not be read');
 }

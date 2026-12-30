@@ -21,9 +21,14 @@ export interface ScoutEvents {
   source(source: Source): void;
   /** A page was read. Work on it can start at once. */
   page(source: Source, page: Page): void;
+  /** The search had to stop early. What was found so far still counts. */
+  trouble(): void;
 }
 
 const SELF_WRITTEN = /(^|\.)(unstop|devpost|devfolio|eventbrite|lu\.ma|luma|meetup|townscript|commudle|forms\.gle|docs\.google|notion|github|gitlab)(\.|$)/i;
+
+/** On these sites the organiser writes the text, so it counts as their own statement. */
+export const selfWritten = (url: string): boolean => URL.canParse(url) && SELF_WRITTEN.test(new URL(url).hostname);
 
 const LIMITS = { turns: 9, pages: 7, toolChars: 7_000, ms: 75_000 };
 
@@ -138,8 +143,7 @@ export async function scout(
     if (tried.some((t) => t && sameAddress(t, url))) return 'Already read.';
     if (pages.length >= LIMITS.pages) return 'Enough pages for one check. Finish now.';
     tried.push(url);
-    // On these sites the organiser writes the text, so it counts as their own statement.
-    if (SELF_WRITTEN.test(new URL(url).hostname)) input = { ...input, run_by: 'organiser' };
+    if (selfWritten(url)) input = { ...input, run_by: 'organiser' };
     const id = `s${++count}`;
     const kind: SourceKind = kindOf(url);
     events.source({ id, url, title: input.name, kind, owner: input.run_by, status: 'reading' });
@@ -183,7 +187,9 @@ export async function scout(
   };
 
   for (let turn = 0; turn < LIMITS.turns && Date.now() < deadline; turn++) {
-    const reply = await model.client.messages.create({
+    let reply: Anthropic.Message;
+    try {
+      reply = await model.client.messages.create({
       model: MODEL,
       max_tokens: 8_000,
       system: SYSTEM,
@@ -191,7 +197,11 @@ export async function scout(
       cache_control: { type: 'ephemeral' },
       output_config: { effort: 'low' },
       messages,
-    });
+    }, model.timeLeft());
+    } catch {
+      events.trouble();
+      break;
+    }
     model.count(reply.usage);
     if (reply.stop_reason !== 'tool_use') break;
     const uses = reply.content.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use');
@@ -215,7 +225,7 @@ export async function scout(
  * The first web search is not left to chance. Produck tells us which search routes exist
  * and can be used now, and we go down that list until one answers.
  */
-export async function searchWeb(router: Router, routes: RouteHit[], query: string): Promise<string> {
+export async function searchWeb(router: Router, routes: RouteHit[], query: string): Promise<string | undefined> {
   const known: Record<string, (q: string) => unknown> = {
     'exa:post:/search': (q) => ({ query: q, numResults: 8, contents: { text: { maxCharacters: 500 } } }),
     'tavily:post:/search': (q) => ({ query: q, max_results: 8 }),
@@ -232,7 +242,7 @@ export async function searchWeb(router: Router, routes: RouteHit[], query: strin
       // The reason is in the log. Try the next service.
     }
   }
-  return 'Web search is not available right now.';
+  return undefined;
 }
 
 /** Keep what helps to choose a page, and leave out the bulk. */

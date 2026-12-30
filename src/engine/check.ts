@@ -7,13 +7,14 @@ import { Model } from './model.js';
 import { ProduckClient, type ProduckPort } from './produck.js';
 import { kindOf, readPage, sameAddress, sourceFrom, type Page } from './reader.js';
 import { message, Router } from './router.js';
-import { scout, searchWeb } from './scout.js';
+import { scout, searchWeb, selfWritten } from './scout.js';
 import { hashOf, tidyLines } from './text.js';
 import { byImportance, decide, headline } from './verdict.js';
 
 export interface CheckInput {
   url?: string;
-  pasted?: { label: string; text: string }[];
+  /** from: who wrote it. A message by someone else proves nothing about what the organiser says. */
+  pasted?: { label: string; text: string; from?: 'organiser' | 'someone' }[];
   unplug?: string[];
 }
 
@@ -31,17 +32,19 @@ export const Subject = z.object({
   about: z.string().describe('What it is and who runs it, in one short sentence. No dates, lengths, prices, limits or other numbers, because those are what we are about to check'),
   organiser: z.string().nullable().describe('Name of the organisation behind it'),
   edition: z.string().nullable().describe('Year, round or season, if the page says so'),
-  names: z.array(z.object({ page: z.string().describe('Page id'), name: z.string().describe('What people would call this page, in one to three words: "Event page", "Kickoff slides", "Pricing page", "Rules". Without the subject') })).describe('A short name for every page'),
+  names: z.array(z.object({ page: z.string().describe('Page id'), run_by: z.enum(['organiser', 'third-party', 'unknown']).describe('Who wrote this page. organiser: the people behind the subject, on their own site or in their own listing. third-party: news, blogs, reviews, directories that rewrite'), name: z.string().describe('What people would call this page, in one to three words: "Event page", "Kickoff slides", "Pricing page", "Rules". Without the subject') })).describe('A short name for every page'),
 });
 
 export const newId = (): string => randomBytes(6).toString('base64url');
+/** The host stops us after five minutes. Keep one of them for saving and answering. */
+const TIME_LIMIT = 240_000;
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 export function emptyReport(input: CheckInput): Report {
   return {
     id: newId(),
     version: 1,
-    input: { ...(input.url && { url: input.url }), ...(input.pasted?.length && { pasted: input.pasted }) },
+    input: { ...(input.url && { url: input.url }), ...(input.pasted?.length && { pasted: input.pasted.map((p) => ({ ...p, text: '' })) }) },
     subject: { title: '', about: '' },
     status: 'running',
     createdAt: new Date().toISOString(),
@@ -63,6 +66,7 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
   const produck = options.produck ?? new ProduckClient(process.env.PRODUCK_API_KEY ?? '');
   const router = new Router(produck, { ...(options.produck && { resting: new Map<string, number>() }), ...(input.unplug && { unplug: input.unplug }), onCall: (call: Call) => emit({ type: 'call', call }) });
   const day = options.today ?? today();
+  model.deadline = started + TIME_LIMIT;
   const show = (source: Source): void => {
     const i = report.sources.findIndex((s) => s.id === source.id);
     if (i < 0) report.sources.push(source);
@@ -72,7 +76,7 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
 
   emit({ type: 'start', report });
   try {
-    const start: { source: Source; page: Page }[] = (input.pasted ?? []).map((p, i) => pastedPage(p, `p${i + 1}`));
+    const start: { source: Source; page: Page }[] = (input.pasted ?? []).map((p, i) => pastedPage({ ...p, owner: p.from === 'someone' ? 'unknown' : 'organiser' }, `p${i + 1}`));
     for (const s of start) show(s.source);
 
     // Links inside a pasted message are the organiser's own pointers. Read them with the page itself.
@@ -115,7 +119,9 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
     for (const [i, s] of start.entries()) {
       const short = (subject.names.find((n) => n.page === s.source.id) ?? (subject.names.length === start.length ? subject.names[i] : undefined))?.name.trim();
       // The label of a pasted message was chosen by the person. Leave it.
-      if (short && short.length <= 40 && s.source.kind !== 'pasted') show(Object.assign(s.source, { title: short }));
+      if (s.source.kind === 'pasted') continue;
+      const owner = selfWritten(s.source.url) ? 'organiser' : (subject.names.find((n) => n.page === s.source.id)?.run_by ?? s.source.owner);
+      show(Object.assign(s.source, { owner, ...(short && short.length <= 40 && { title: short }) }));
     }
     emit({ type: 'subject', subject: report.subject });
 
@@ -132,10 +138,12 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
     emit({ type: 'say', text: `Looking for other places that talk about ${subject.title}` });
     const [, searchers] = await ready;
     const leads = await searchWeb(router, searchers, [subject.title, subject.organiser, subject.edition].filter(Boolean).join(' '));
-    const more = await scout(model, router, start, report.subject, leads, day, {
+    if (!leads) note(report, 'No web search service answered this time, so some pages may be missing.');
+    const more = await scout(model, router, start, report.subject, leads ?? 'Web search is not available right now.', day, {
       say: (text) => emit({ type: 'say', text }),
       source: show,
       page: begin,
+      trouble: () => note(report, 'The search for more pages stopped early, so some pages may be missing.'),
     });
 
     const pages = [...start, ...more];
@@ -153,6 +161,10 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
   }
   emit(report.status === 'failed' ? { type: 'error', message: report.error! } : { type: 'done', report });
   return report;
+}
+
+function note(report: Report, words: string): void {
+  if (!report.notes?.includes(words)) (report.notes ??= []).push(words);
 }
 
 const nameOf = (s: Report['subject']): string => `${s.title}${s.edition ? ` (${s.edition})` : ''}. ${s.about}`;
@@ -214,7 +226,7 @@ export async function analyse(
       emit({ type: 'claims', sourceId: id, claims });
     }
     emit({ type: 'question', question });
-  });
+  }, (about) => note(report, `One part could not be compared this time: ${about}.`));
 
   report.questions.sort(byImportance);
   const used = new Set(report.questions.flatMap((q) => q.rows.flatMap((r) => r.claimIds)));
@@ -227,7 +239,7 @@ export function pastedPage(
   id: string,
 ): { source: Source; page: Page } {
   const text = tidyLines(p.text).slice(0, 200_000);
-  const links = [...new Set(text.match(/https?:\/\/[^\s<>"')\]]+/g) ?? [])].map((url) => ({ text: 'Link in this message', url: url.replace(/[.,;:!?]+$/, '') }));
+  const links = [...new Set(text.match(/https?:\/\/[^\s<>"')\]]+/g) ?? [])].map((url) => ({ text: 'Link in this message', url: url.replace(/[.,;:!?…]+$/, '') })).filter((l) => URL.canParse(l.url) && new URL(l.url).hostname.includes('.'));
   const page: Page = { url: p.url ?? '', title: p.label, text, links, via: 'pasted', hash: hashOf(text), readAt: new Date().toISOString() };
   return {
     page,

@@ -43,7 +43,9 @@ export function dates(report: Report): Entry[] {
       return v.kind === 'instant' ? Date.parse(v.precision === 'day' ? `${v.iso}T00:00:00Z` : v.iso) : 0;
     };
     const picked = question.pick !== undefined ? question.rows[question.pick] : undefined;
-    const row = picked?.value.kind === 'instant' ? picked : rows.reduce((a, _, i) => (when(i) < when(rows.indexOf(a)) ? rows[i]! : a), rows[0]!);
+    // "Within 7 days" is the answer, but it is no date. Another date beside it means something else.
+    if (picked && picked.value.kind !== 'instant') continue;
+    const row = picked ? picked : rows.reduce((a, _, i) => (when(i) < when(rows.indexOf(a)) ? rows[i]! : a), rows[0]!);
     if (row.value.kind !== 'instant') continue;
     out.push({ question, iso: row.value.iso, allDay: row.value.precision === 'day' || !!row.value.zoneAssumed, display: row.display });
   }
@@ -71,7 +73,7 @@ export function calendar(report: Report, home: string): string {
       `UID:${report.id}-${e.question.id}@ducks-in-a-row`,
       `DTSTAMP:${stamp(report.checkedAt ?? report.createdAt)}`,
       `SEQUENCE:${report.changes.filter((c) => c.questionId === e.question.id).length}`,
-      ...(e.allDay ? [`DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`] : [`DTSTART:${stamp(e.iso)}`, `DTEND:${stamp(e.iso)}`]),
+      ...(e.allDay ? [`DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`] : [`DTSTART:${stamp(e.iso)}`]),
       `SUMMARY:${esc(`${open ? 'Check: ' : ''}${report.subject.title}, ${e.question.label.replace(/\?$/, '')}`)}`,
       `DESCRIPTION:${esc(about.join('\n'))}`,
       `URL:${link}`,

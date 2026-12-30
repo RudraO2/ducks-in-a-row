@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ProduckPort } from '../engine/produck.js';
-import { readPage } from '../engine/reader.js';
+import { isDoor, readPage } from '../engine/reader.js';
 import { Router } from '../engine/router.js';
 
 // An address that does not exist, so that the plain fetch cannot help.
@@ -48,4 +48,18 @@ test('a second look goes straight for the live page', async () => {
 test('a page that answers 404 is reported as 404', async () => {
   const { router } = firecrawl(() => ({ status: 404 }));
   await assert.rejects(readPage(url, router, 'test'), /404/);
+});
+
+test('a service that is busy is not asked a second time under another address', async () => {
+  let asked = 0;
+  const port: ProduckPort = { search: async () => [], call: async (spec) => (spec.route_id.startsWith('firecrawl') ? (asked++, { status: 429, headers: {}, body: {} }) : { status: 500, headers: {}, body: {} }), close: async () => undefined };
+  await assert.rejects(readPage(url, new Router(port, { sleep: async () => undefined, resting: new Map() }), 'test', true));
+  assert.equal(asked, 1);
+});
+
+test('a login page is not taken for the page', async () => {
+  assert.ok(isDoor({ title: 'Sign in', text: 'Enter your email and password to go on. '.repeat(4) }));
+  assert.ok(!isDoor({ title: 'Rules', text: words }));
+  const { router } = firecrawl(() => ({ text: 'Sign in with your email and password to see this page. '.repeat(3) }));
+  await assert.rejects(readPage(url, router, 'test'), /asks for a login/);
 });

@@ -137,6 +137,8 @@ export interface Report {
   checkedAt?: string;
   /** One sentence that sums it up: "2 of 6 answers don't match." */
   headline: string;
+  /** Things that went less well than hoped, in plain words. */
+  notes?: string[];
   sources: Source[];
   claims: Claim[];
   questions: Question[];

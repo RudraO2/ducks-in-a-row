@@ -1,4 +1,5 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { waitUntil } from '@vercel/functions';
 import { z } from 'zod';
 import type { Progress, Report } from '../shared/types.js';
 import { check, newId } from '../engine/check.js';
@@ -25,8 +26,10 @@ class Problem extends Error {
 const Id = z.string().regex(/^[\w-]{6,24}$/);
 const CheckBody = z.object({
   url: z.string().trim().max(2_000).optional(),
-  pasted: z.array(z.object({ label: z.string().max(200), text: z.string().max(60_000) })).max(6).optional(),
+  pasted: z.array(z.object({ label: z.string().max(200), text: z.string().max(60_000), from: z.enum(['organiser', 'someone']).optional() })).max(6).optional(),
   unplug: z.array(z.string().max(40)).max(10).optional(),
+  /** Check the same link and messages as this report again, from the start. */
+  from: Id.optional(),
 });
 const RecheckBody = z.object({ id: Id, sourceId: z.string().max(20).optional() });
 const FixBody = z.object({ id: Id, choices: z.record(z.string(), z.number().int().min(0)) });
@@ -50,38 +53,55 @@ async function body<T extends z.ZodType>(req: Request, schema: T): Promise<z.inf
   return parsed.data;
 }
 
-export async function loadReport(id: string | null | undefined): Promise<Report> {
-  const report = Id.safeParse(id).success ? ((await store.read<Report>(`reports/${id}.json`)) ?? (await sample<Report>(id!))) : undefined;
+/** A report and the texts it was made from are one file, so that they always belong together. */
+interface Saved {
+  report: Report;
+  texts: Texts;
+}
+
+async function load(id: string | null | undefined): Promise<Saved & { shipped: boolean }> {
+  if (!Id.safeParse(id).success) throw new Problem(404, 'There is no report with that address');
+  const saved = await store.read<Saved>(`checks/${id}.json`);
+  if (saved) return { ...saved, shipped: false };
+  const report = await sample<Report>(id!);
   if (!report) throw new Problem(404, 'There is no report with that address');
-  return report;
+  return { report, texts: (await sample<Texts>(`${id}-texts`)) ?? {}, shipped: true };
 }
 
-/** A sample stays as it is. Whoever checks or watches it again gets a copy. */
-async function loadOwn(id: string): Promise<{ report: Report; texts: Texts }> {
-  const report = await loadReport(id);
-  const stored = await store.read<Texts>(`texts/${id}.json`);
-  if (stored || !(await sample(id))) return { report, texts: stored ?? {} };
-  return { report: { ...report, id: newId() }, texts: (await sample<Texts>(`${id}-texts`)) ?? {} };
+export const loadReport = async (id: string | null | undefined): Promise<Report> => (await load(id)).report;
+
+/** Whoever made a report gets a key to it. Nothing is stored: the key can be worked out again from the id. */
+const SECRET = process.env.CRON_SECRET ?? randomBytes(32).toString('hex');
+const keyTo = (id: string): string => createHmac('sha256', SECRET).update(`report:${id}`).digest('base64url').slice(0, 24);
+const same = (a: string, b: string): boolean => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/** Without the key, or for a shipped sample, people work on a copy. So nobody can change a report somebody else shared. */
+async function loadOwn(req: Request, id: string): Promise<Saved> {
+  const { report, texts, shipped } = await load(id);
+  if (!shipped && same(req.headers.get('x-report-key') ?? '', keyTo(id))) return { report, texts };
+  const copy: Report = { ...report, id: newId() };
+  delete copy.watch;
+  return { report: copy, texts };
 }
 
-export async function save(report: Report, texts?: Texts): Promise<void> {
-  await Promise.all([store.write(`reports/${report.id}.json`, report), texts ? store.write(`texts/${report.id}.json`, texts) : undefined]);
-}
+const save = (report: Report, texts: Texts): Promise<void> => store.write(`checks/${report.id}.json`, { report, texts } satisfies Saved);
 
 /** Checks cost credits, so there is a daily limit for visitors who use ours. */
 const DAILY = Number(process.env.DUCKS_DAILY_LIMIT ?? 60);
 const PER_VISITOR = Number(process.env.DUCKS_VISITOR_LIMIT ?? 8);
 
-async function spend(req: Request): Promise<void> {
+async function spend(req: Request, what: 'check' | 'fix' = 'check'): Promise<void> {
+  const [daily, each] = what === 'check' ? [DAILY, PER_VISITOR] : [DAILY * 5, PER_VISITOR * 5 + 5];
   const day = new Date().toISOString().slice(0, 10);
-  const who = createHash('sha256').update(`${day}|${req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'local'}`).digest('hex').slice(0, 12);
-  const key = `usage/${day}.json`;
-  const used = (await store.read<{ total: number; by: Record<string, number> }>(key)) ?? { total: 0, by: {} };
-  if (used.total >= DAILY || (used.by[who] ?? 0) >= PER_VISITOR)
+  const who = createHash('sha256').update(`${day}|${SECRET}|${req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'local'}`).digest('hex').slice(0, 12);
+  // Take a ticket first and count afterwards. Two checks at the same moment then both see each other.
+  const ticket = `usage/${day}-${what}/${who}-${newId()}.json`;
+  await store.write(ticket, 1);
+  const all = await store.keys(`usage/${day}-${what}/`);
+  if (all.length > daily || all.filter((k) => k.includes(`/${who}-`)).length > each) {
+    await store.remove(ticket);
     throw new Problem(429, 'Today’s shared checks are used up. Add your own Produck key, or open one of the saved reports');
-  used.total++;
-  used.by[who] = (used.by[who] ?? 0) + 1;
-  await store.write(key, used);
+  }
 }
 
 /** A visitor may bring a Produck key. It is used for this request and never stored. */
@@ -92,7 +112,7 @@ const ownKey = (req: Request): string | undefined => {
 
 export async function start(req: Request | undefined, input: z.infer<typeof CheckBody>, emit: (e: Progress) => void): Promise<Report> {
   const key = req && ownKey(req);
-  let texts: Texts | undefined;
+  let texts: Texts = {};
   const report = await check(input, {
     emit,
     keep: (t) => (texts = t),
@@ -102,7 +122,7 @@ export async function start(req: Request | undefined, input: z.infer<typeof Chec
   return report;
 }
 
-function stream(run: (emit: (e: Progress) => void) => Promise<unknown>): Response {
+function stream(run: (emit: (e: Progress & { key?: string }) => void) => Promise<unknown>): Response {
   const encoder = new TextEncoder();
   let closed = false;
   const lines = new ReadableStream<Uint8Array>({
@@ -130,48 +150,67 @@ function stream(run: (emit: (e: Progress) => void) => Promise<unknown>): Respons
 }
 
 /** Hold back the final event until the report is saved, so that its link works at once. */
-async function saved(emit: (e: Progress) => void, run: (inner: (e: Progress) => void) => Promise<Report | undefined>): Promise<void> {
+async function saved(emit: (e: Progress & { key?: string }) => void, run: (inner: (e: Progress) => void) => Promise<Report | undefined>): Promise<void> {
   let last: Progress | undefined;
   await run((e) => {
     if (e.type === 'done') last = e;
     else emit(e);
   });
-  if (last) emit(last);
+  if (last?.type === 'done') emit({ ...last, key: keyTo(last.report.id) });
 }
 
 const later = (every: 'hour' | 'day'): string => new Date(Date.now() + (every === 'hour' ? 3_600_000 : 86_400_000)).toISOString();
 const STALE_MS = 55 * 60_000;
 
 /** Read the pages again if it is time, and save what was found. */
-export async function refresh(report: Report): Promise<Report> {
-  const texts = (await store.read<Texts>(`texts/${report.id}.json`)) ?? {};
+async function refresh({ report, texts }: Saved): Promise<Report> {
   const next = await recheck(report, texts);
-  if (next.report.watch) next.report.watch.nextAt = later(next.report.watch.every);
+  // Somebody may have changed the schedule while the pages were read.
+  const watch = (await load(report.id)).report.watch;
+  if (watch) next.report.watch = { ...watch, nextAt: later(watch.every) };
+  else delete next.report.watch;
   await save(next.report, next.texts);
+  if (!watch) await store.remove(`watching/${report.id}.json`);
   return next.report;
 }
 
-const due = (r: Report): boolean => !!r.watch && Date.parse(r.watch.nextAt ?? '') <= Date.now() && (!r.watch.until || Date.parse(r.watch.until) > Date.now());
+const ended = (r: Report): boolean => !r.watch || (!!r.watch.until && Date.parse(r.watch.until) <= Date.now());
+const due = (r: Report): boolean => !ended(r) && Date.parse(r.watch!.nextAt ?? '') <= Date.now();
 
-async function tick(): Promise<{ checked: number; changed: number }> {
-  const ids = (await store.read<string[]>('watching.json')) ?? [];
-  let [checked, changed] = [0, 0];
-  for (const id of ids) {
-    if (checked >= 10) break;
-    const report = await store.read<Report>(`reports/${id}.json`);
-    if (!report || !due(report)) continue;
-    const next = await refresh(report);
-    checked++;
-    if (next.changes.length > report.changes.length) changed++;
+/** Check the watched reports whose time has come, the longest waiting first. */
+async function tick(most = 10): Promise<{ checked: number; changed: number }> {
+  const keys = await store.keys('watching/');
+  const all = await Promise.all(keys.map(async (key) => ({ key, saved: await store.read<Saved>(`checks/${key.slice('watching/'.length)}`) })));
+  await Promise.all(all.filter((x) => !x.saved || ended(x.saved.report)).map((x) => store.remove(x.key)));
+  const waiting = all
+    .flatMap((x) => (x.saved && due(x.saved.report) ? [x.saved] : []))
+    .sort((a, b) => (a.report.watch!.nextAt ?? '').localeCompare(b.report.watch!.nextAt ?? ''))
+    .slice(0, most);
+  let changed = 0;
+  // Three at a time, so that ten reports fit in one run.
+  for (let i = 0; i < waiting.length; i += 3) {
+    await Promise.all(
+      waiting.slice(i, i + 3).map(async (saved) => {
+        const next = await refresh(saved).catch((error: unknown) => console.error(error));
+        if (next && next.changes.length > saved.report.changes.length) changed++;
+      }),
+    );
   }
-  return { checked, changed };
+  return { checked: waiting.length, changed };
+}
+
+/** Visits help the clock: now and then one of them starts the checks that are due. */
+let lastTick = Date.now();
+function nudge(): void {
+  if (!process.env.VERCEL || Date.now() - lastTick < 10 * 60_000) return;
+  lastTick = Date.now();
+  waitUntil(tick(3).catch((error: unknown) => console.error(error)));
 }
 
 function allowed(req: Request): boolean {
   const secret = process.env.CRON_SECRET;
   const given = req.headers.get('authorization') ?? '';
-  const want = `Bearer ${secret}`;
-  return !!secret && given.length === want.length && timingSafeEqual(Buffer.from(given), Buffer.from(want));
+  return !!secret && same(given, `Bearer ${secret}`);
 }
 
 export async function handle(req: Request): Promise<Response> {
@@ -185,7 +224,12 @@ export async function handle(req: Request): Promise<Response> {
 
     switch (`${req.method} ${path}`) {
       case 'POST /api/check': {
-        const input = await body(req, CheckBody);
+        const { from, ...input } = await body(req, CheckBody);
+        if (from) {
+          const { report, texts } = await load(from);
+          if (report.input.url) input.url = report.input.url;
+          input.pasted = report.input.pasted?.map((p, i) => ({ ...p, text: texts[`p${i + 1}`] ?? '' }));
+        }
         if (input.url && !/^https?:\/\//i.test(input.url)) input.url = `https://${input.url}`;
         if (input.url && !URL.canParse(input.url)) throw new Problem(400, 'That does not look like a web address');
         if (input.pasted) input.pasted = input.pasted.filter((p) => p.text.trim());
@@ -194,10 +238,11 @@ export async function handle(req: Request): Promise<Response> {
         return stream((emit) => saved(emit, (inner) => start(req, input, inner)));
       }
       case 'GET /api/report':
+        nudge();
         return json(await loadReport(url.searchParams.get('id')));
       case 'POST /api/recheck': {
         const input = await body(req, RecheckBody);
-        const { report, texts } = await loadOwn(input.id);
+        const { report, texts } = await loadOwn(req, input.id);
         if (!ownKey(req)) await spend(req);
         const key = ownKey(req);
         return stream((emit) =>
@@ -210,28 +255,30 @@ export async function handle(req: Request): Promise<Response> {
       }
       case 'POST /api/fix': {
         const input = await body(req, FixBody);
+        await spend(req, 'fix');
         return json({ fixes: await fixes(await loadReport(input.id), input.choices, new Model()) });
       }
       case 'POST /api/watch': {
         const input = await body(req, WatchBody);
-        const { report, texts } = await loadOwn(input.id);
-        const ids = new Set((await store.read<string[]>('watching.json')) ?? []);
+        const { report, texts } = await loadOwn(req, input.id);
+        const mark = `watching/${report.id}.json`;
         if (input.every === 'off') {
           delete report.watch;
-          ids.delete(report.id);
+          await Promise.all([save(report, texts), store.remove(mark)]);
         } else {
-          if (!ids.has(report.id) && ids.size >= 40) throw new Problem(429, 'The pond is full. No more pages can be watched today');
+          const all = await store.keys('watching/');
+          if (!all.includes(mark) && all.length >= 40) throw new Problem(429, 'The pond is full. No more pages can be watched today');
           // Stop by itself after a month, so that nothing runs for ever.
           report.watch = { every: input.every, until: new Date(Date.now() + 30 * 86_400_000).toISOString(), nextAt: later(input.every) };
-          ids.add(report.id);
+          await Promise.all([save(report, texts), store.write(mark, 1)]);
         }
-        await Promise.all([save(report, texts), store.write('watching.json', [...ids])]);
-        return json(report);
+        return json({ report, key: keyTo(report.id) });
       }
       case 'GET /api/calendar': {
-        let report = await loadReport(url.searchParams.get('id'));
+        const saved = await load(url.searchParams.get('id'));
+        let report = saved.report;
         // Calendar apps ask by themselves. That request is the clock that keeps the dates right.
-        if (report.watch && due(report) && Date.now() - Date.parse(report.checkedAt ?? report.createdAt) > STALE_MS) report = await refresh(report).catch(() => report);
+        if (report.watch && due(report) && Date.now() - Date.parse(report.checkedAt ?? report.createdAt) > STALE_MS) report = await refresh(saved).catch(() => report);
         return new Response(calendar(report, home), {
           headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="ducks.ics"', 'cache-control': 'max-age=300' },
         });

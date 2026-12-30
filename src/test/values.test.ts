@@ -73,3 +73,37 @@ test('values are shown the way people write them', () => {
   const v = at('2027-01-01', '20:00', 'Asia/Kolkata');
   assert.equal(v.kind === 'instant' && showInstant(v, 'IST'), '1 Jan 2027, 8:00 pm IST');
 });
+
+test('a number with separators is one number', () => {
+  assert.deepEqual([...numbersIn('Fee: ₹20,000')], [20_000]);
+  assert.ok(numbersIn('30.12.2026').has(12));
+  assert.ok(numbersIn('1.500').has(1500));
+  assert.equal(toValue({ ...raw, type: 'money', min: 0, max: 0, currency: 'INR' }, 'Fee: ₹20,000'), undefined);
+  assert.equal(toValue({ ...raw, type: 'money', min: 0, max: 0, currency: 'INR' }, 'Fee: ₹0')?.kind, 'money');
+});
+
+test('month, clock and zone must be written on the page', () => {
+  const quote = 'Entries close 14 March 2027, 6 pm IST';
+  assert.equal(toValue({ ...raw, type: 'date', date: '2027-04-14', time: '18:00', zone: 'IST' }, quote), undefined);
+  assert.deepEqual(toValue({ ...raw, type: 'date', date: '2027-03-14', time: '21:00', zone: 'IST' }, quote), { kind: 'instant', iso: '2027-03-14', precision: 'day' });
+  const guessed = toValue({ ...raw, type: 'date', date: '2027-03-14', time: '18:00', zone: 'UTC' }, quote);
+  assert.ok(guessed?.kind === 'instant' && guessed.zoneAssumed);
+  const right = toValue({ ...raw, type: 'date', date: '2027-03-14', time: '18:00', zone: 'IST' }, quote);
+  assert.ok(right?.kind === 'instant' && right.iso === '2027-03-14T12:30:00.000Z');
+  assert.ok(toValue({ ...raw, type: 'date', date: '2027-03-14', time: '23:59', zone: null }, 'by 14 March, end of day')?.kind === 'instant');
+});
+
+test('times and zones that do not exist are refused', () => {
+  assert.equal(toInstant('2027-03-14', '24:30', 'UTC'), undefined);
+  assert.equal(toInstant('2027-03-14', '02:30', 'America/New_York'), undefined);
+  assert.equal(readZone('UTC+99:90'), undefined);
+  assert.equal(readZone('UTC+5:30'), '+05:30');
+});
+
+test('5 MB and 5 GB are not one limit, and 1 GB is 1000 MB', () => {
+  const size = (max: number, unit: string): Value => ({ kind: 'number', min: 0, max, unit, bound: 'limit' });
+  assert.equal(compare(size(5, 'MB'), size(5, 'GB')), 'different');
+  assert.equal(compare(size(1000, 'MB'), size(1, 'GB')), 'same');
+  assert.equal(compare(size(5, 'pages'), size(5, 'MB')), 'unknown');
+  assert.equal(compare(size(5, 'people'), size(5, 'members')), 'same');
+});

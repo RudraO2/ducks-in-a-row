@@ -97,11 +97,11 @@ export function toRows(claims: Claim[]): Row[] {
  * short lists are judged better than long ones. The softer kinds share a group, because two
  * pages can file one fact under neighbouring kinds ("degree required": who, or what to hand in).
  */
-const GROUPS: { about: string; kinds: Kind[] }[] = [
-  { about: 'when applying, registering, ordering or submitting opens and closes, and when it ends', kinds: ['register', 'finish'] },
-  ...(['start', 'length', 'results'] as const).map((k) => ({ about: kinds[k], kinds: [k] })),
-  { about: 'money', kinds: ['cost', 'prize'] },
-  { about: 'terms: who, how many, where, what is needed and how it is judged', kinds: ['size', 'who', 'hand_in', 'judging', 'place', 'other'] },
+const GROUPS: { about: string; short: string; kinds: Kind[] }[] = [
+  { about: 'when applying, registering, ordering or submitting opens and closes, and when it ends', short: 'closing dates', kinds: ['register', 'finish'] },
+  ...(['start', 'length', 'results'] as const).map((k) => ({ about: kinds[k], short: k === 'start' ? 'start dates' : k, kinds: [k] })),
+  { about: 'money', short: 'money', kinds: ['cost', 'prize'] },
+  { about: 'terms: who, how many, where, what is needed and how it is judged', short: 'rules', kinds: ['size', 'who', 'hand_in', 'judging', 'place', 'other'] },
 ];
 
 /** Facts that only one page gives are useful to read, but there can be very many. */
@@ -115,6 +115,7 @@ export async function settleAll(
   sources: Source[],
   clashes: Promise<Clash[]>,
   onDraft?: (draft: Draft) => void,
+  onTrouble?: (about: string) => void,
 ): Promise<Draft[]> {
   const pages = new Map(sources.map((s) => [s.id, s]));
   let singles = 0;
@@ -130,15 +131,27 @@ export async function settleAll(
       .map((c) => ({ question: c.question, sets: c.sets.map((set) => set.filter((f) => pages.has(f.claim.sourceId))).filter((set) => set.length > 0), used: false }))
       .filter((c) => c.sets.length > 1 && regroup(c.sets.map((set) => set.map((f) => f.claim))).length > 1),
   );
+  const problems: unknown[] = [];
+  let groups = 0;
   await Promise.all(
     GROUPS.map(async (group) => {
       const own = facts.filter((f) => group.kinds.includes(f.kind) && pages.has(f.claim.sourceId));
-      if (own.length > 0) await settle(model, subject, group, own, pages, second, done);
+      if (own.length === 0) return;
+      groups++;
+      // One part that fails must not take the others with it.
+      await settle(model, subject, group, own, pages, second, done).catch((error: unknown) => {
+        problems.push(error);
+        onTrouble?.(group.short);
+      });
     }),
   );
+  if (groups > 0 && problems.length === groups) throw problems[0];
   // What only the second reader noticed.
   await Promise.all(
-    (await second).filter((c) => !c.used).map(async (c) => done(await secondLook(model, subject, c.question, c.sets, pages))),
+    (await second).filter((c) => !c.used).map(async (c) => {
+      const draft = await secondLook(model, subject, c.question, c.sets, pages).catch(() => undefined);
+      if (draft) done(draft);
+    }),
   );
   return kept;
 }

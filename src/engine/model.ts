@@ -17,9 +17,11 @@ export interface Usage {
 export class Model {
   readonly usage: Usage = { modelCalls: 0, inputTokens: 0, outputTokens: 0, usd: 0 };
   readonly client: Anthropic;
+  /** Nothing is asked after this moment, so that there is always time left to save and answer. */
+  deadline = Infinity;
 
   constructor(client?: Anthropic) {
-    this.client = client ?? new Anthropic({ maxRetries: 3, timeout: 60_000 });
+    this.client = client ?? new Anthropic({ maxRetries: 2, timeout: 60_000 });
   }
 
   count(u: Anthropic.Usage): void {
@@ -32,6 +34,13 @@ export class Model {
       (u.input_tokens * PRICE.input + u.output_tokens * PRICE.output + read * PRICE.cacheRead + write * PRICE.cacheWrite) / 1e6;
   }
 
+  /** How long the next call may take. */
+  timeLeft(): { timeout: number } {
+    const left = this.deadline - Date.now();
+    if (left < 2_000) throw new Error('The check took too long');
+    return { timeout: Math.min(60_000, left) };
+  }
+
   /** One question, one typed answer. Tries again once when the answer cannot be used. */
   async ask<T extends z.ZodType>(
     schema: T,
@@ -41,6 +50,7 @@ export class Model {
   ): Promise<z.infer<T>> {
     let last = 'no answer';
     for (let attempt = 0; attempt < 2; attempt++) {
+      const time = this.timeLeft();
       const began = Date.now();
       try {
         const reply = await this.client.messages.parse({
@@ -50,7 +60,7 @@ export class Model {
           ...(options.think === false && { thinking: { type: 'disabled' as const } }),
           output_config: { effort: options.effort ?? 'low', format: zodOutputFormat(schema) },
           messages: [{ role: 'user', content: prompt }],
-        });
+        }, time);
         this.count(reply.usage);
         if (process.env.DUCKS_DEBUG) console.log(`MODEL ${Date.now() - began} ms, ${reply.usage.input_tokens} in, ${reply.usage.output_tokens} out: ${system.slice(0, 24)} ${/about: (.{0,24})/.exec(prompt)?.[1] ?? ''}`);
         if (reply.stop_reason === 'end_turn' && reply.parsed_output) return reply.parsed_output as z.infer<T>;

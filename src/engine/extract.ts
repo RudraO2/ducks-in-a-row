@@ -211,7 +211,7 @@ export async function findClashes(model: Model, subject: string, pages: { source
 }
 
 /** Keep only what can be shown word for word on the page it is said to come from. */
-const valueOf = (raw: RawFact, at: Located): Value | undefined => toValue(raw, at.quote, `${at.before.slice(-60)} ${at.after.slice(0, 60)}`);
+const valueOf = (raw: RawFact, at: Located, page: string): Value | undefined => toValue(raw, at.quote, `${at.before.slice(-60)} ${at.after.slice(0, 60)}`, page);
 
 /** "Jan 1" without a year, read as a day about a year away, is a slip. Take the year that is closest to today. */
 export function nearestYear(date: string | null, quote: string, today: string): string | null {
@@ -245,7 +245,7 @@ function toClaim(given: RawAnswer, sourceId: string, text: string, today: string
     // Tables and timelines put the label on one line and the value on the next.
     for (let lines = 0; !value && lines <= 3; lines++) {
       const wider = lines === 0 ? at : widen(text, at, lines);
-      value = valueOf(raw, wider);
+      value = valueOf(raw, wider, text);
       if (value) found = wider;
     }
   }
@@ -274,8 +274,26 @@ const CHANGE = /\b(extend|postpone|reschedul|delay|mov(e|ed|ing)|chang|updat|rev
 const TypedAnswer = z.object(Typed);
 type RawFact = z.infer<typeof TypedAnswer>;
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const monthsIn = (s: string): Set<number> =>
+  new Set([...s.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:[a-z]{0,2}\b|uary|ruary|ch|il|ust|tember|ober|ember)/gi)].map((m) => MONTHS.indexOf(m[1]!.toLowerCase()) + 1));
+
+/** Is this clock time written in the text? "20:00" may stand there as "8 pm", and "23:59" as "end of day". */
+function saysTime(time: string, words: string): boolean {
+  const [h = 0, m = 0] = time.split(':').map(Number);
+  if (/\b(midnight|end of (the )?day|eod)\b/i.test(words) && (h % 24 === 0 || h === 23)) return true;
+  if (/\bnoon\b/i.test(words) && h === 12) return true;
+  const clocks = [...words.matchAll(/(?<![\d:])(\d{1,2})(?:[:.](\d{2}))?\s*(?:hrs|h)?\s*([ap])?\.?\s?(?:m\b)?/gi)];
+  return clocks.some((c) => {
+    const [hour, minute, half] = [Number(c[1]), Number(c[2] ?? 0), c[3]?.toLowerCase()];
+    if (minute !== m) return false;
+    if (half) return (hour % 12) + (half === 'p' ? 12 : 0) === h % 24;
+    return hour % 24 === h % 24 || (hour <= 12 && hour % 12 === h % 12);
+  });
+}
+
 /** Build the value, and refuse it when its numbers are not in the quote. */
-export function toValue(fact: RawFact, quote: string, near = ''): Value | undefined {
+export function toValue(fact: RawFact, quote: string, near = '', page = `${quote} ${near}`): Value | undefined {
   const text: Value = { kind: 'text', text: fact.short };
   const stated = numbersIn(quote);
   const has = (n: number): boolean => [...stated].some((s) => Math.abs(s - n) < 1e-6 * Math.max(1, Math.abs(n)));
@@ -285,8 +303,12 @@ export function toValue(fact: RawFact, quote: string, near = ''): Value | undefi
     // "Friday, 8 pm" next to a heading "3 March": the day may stand just beside the quote.
     const day = Number(fact.date.slice(8));
     if (!has(day) && !numbersIn(near).has(day)) return undefined;
-    if (!fact.time) return { kind: 'instant', iso: fact.date, precision: 'day' };
-    const zone = readZone(fact.zone);
+    // A month in the quote must be the month of the value.
+    const months = monthsIn(quote);
+    if (months.size > 0 && !months.has(Number(fact.date.slice(5, 7)))) return undefined;
+    if (!fact.time || !saysTime(fact.time, `${quote} ${near}`)) return { kind: 'instant', iso: fact.date, precision: 'day' };
+    // A time zone that the page never names is a guess.
+    const zone = fact.zone && page.toLowerCase().includes(fact.zone.trim().toLowerCase()) ? readZone(fact.zone) : undefined;
     const at = toInstant(fact.date, fact.time, zone ?? 'UTC');
     if (!at) return { kind: 'instant', iso: fact.date, precision: 'day' };
     return { kind: 'instant', iso: at.toISOString(), precision: 'minute', ...(zone && { zone }), ...(!zone && { zoneAssumed: true }) };
@@ -299,6 +321,7 @@ export function toValue(fact: RawFact, quote: string, near = ''): Value | undefi
   if (max === 0 && fact.type === 'money' && /\b(free|nothing|no (fee|cost|charge)|without (cost|charge))\b/i.test(quote)) {
     return { kind: 'money', currency: (fact.currency ?? '').toUpperCase() || '?', min: 0, max: 0 };
   }
+  if (max === 0 && fact.type === 'money' && !/(?<![\d.,:])0(?:\.0+)?(?![\d:%]|[.,]\d)/.test(quote)) return undefined;
   // A cap often has no stated lower end, and "1,000+" has no upper end.
   if (!has(max) && !(fact.bound === 'least' && has(min))) return undefined;
   if (min !== max && !has(min) && !(fact.bound === 'limit' && min <= 1)) return undefined;

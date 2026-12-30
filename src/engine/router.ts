@@ -163,7 +163,7 @@ export class Router {
 
   private isPaid(route: string): boolean {
     const access = this.access.get(route);
-    if (access) return access === 'instant';
+    if (access && access !== 'unknown') return access === 'instant';
     return /^(firecrawl|tavily|exa|supadata|parallel|companyenrich):/.test(route);
   }
 

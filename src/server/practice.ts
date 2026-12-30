@@ -25,15 +25,23 @@ const START: State = {
 export const isPond = (id: string): boolean => /^[\w-]{6,20}$/.test(id);
 
 export async function load(id: string): Promise<State> {
-  return (await store.read<State>(`practice/${id}.json`)) ?? structuredClone(START);
+  const state = structuredClone(START);
+  // Every choice is a file of its own, so that two people changing two things do not undo each other.
+  await Promise.all(
+    PAGES.flatMap((page) =>
+      (Object.keys(FIELDS) as Field[]).map(async (field) => {
+        const value = await store.read<number>(`practice/${id}/${page}-${field}.json`);
+        if (value !== undefined) state[page][field] = value;
+      }),
+    ),
+  );
+  return state;
 }
 
 export async function change(id: string, page: string, field: string, value: number): Promise<boolean> {
-  if (!isPond(id) || !(PAGES as readonly string[]).includes(page) || !(field in FIELDS)) return false;
+  if (!isPond(id) || !(PAGES as readonly string[]).includes(page) || !Object.hasOwn(FIELDS, field)) return false;
   if (!Number.isInteger(value) || !(value in FIELDS[field as Field])) return false;
-  const state = await load(id);
-  state[page as PageName][field as Field] = value;
-  await store.write(`practice/${id}.json`, state);
+  await store.write(`practice/${id}/${page}-${field}.json`, value);
   return true;
 }
 
