@@ -62,14 +62,15 @@ export async function render(id: string, page: PageName): Promise<string> {
 <section><h2>Clock</h2><p>We start Saturday 13 March 2027, 10:00 am IST. Entries close ${v('closes')}. Results on 16 March 2027.</p></section>
 <p>${link('event', 'Event page')}</p>`,
   };
-  // The controls are added by script, so they are not part of the page that gets read.
+  // The choices appear after a click, so a reader of the page never takes them for facts.
   const controls = JSON.stringify({ id, page, now, fields: FIELDS }).replace(/</g, '\\u003c');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${TITLES[page]}</title>
-<style>body{font:18px/1.6 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:2rem 1.25rem 12rem;color:#123;background:${page === 'event' ? '#fff' : page === 'listing' ? '#f3f8f4' : '#eef4fb'}}h1{line-height:1.15}a{color:#0b5a8a}section{border:2px solid #cfdeea;border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;background:#fff}#edit{position:fixed;inset:auto 0 0;background:#123a55;color:#fff;padding:1rem 1.25rem;display:flex;gap:.75rem 1.5rem;flex-wrap:wrap;align-items:end}#edit label{display:grid;font-size:.95rem}#edit select{font:inherit;padding:.4rem;border-radius:6px;border:0}#edit p{margin:0;flex-basis:100%}</style></head>
+<style>body{font:18px/1.6 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:2rem 1.25rem 12rem;color:#123;background:${page === 'event' ? '#fff' : page === 'listing' ? '#f3f8f4' : '#eef4fb'}}h1{line-height:1.15}a{color:#0b5a8a}section{border:2px solid #cfdeea;border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;background:#fff}#edit{position:fixed;inset:auto 0 0;background:#123a55;color:#fff;padding:1rem 1.25rem;display:flex;gap:.75rem 1.5rem;flex-wrap:wrap;align-items:end}#edit label{display:grid;font-size:.95rem}#edit select{font:inherit;padding:.4rem;border-radius:6px;border:0}#edit p{margin:0;flex-basis:100%}#edit button{font:inherit;font-weight:600;padding:.6rem 1.2rem;border:0;border-radius:999px;background:#ffd23f;color:#123a55;cursor:pointer}</style></head>
 <body>${bodies[page]}<script>
-const c=${controls};const bar=document.createElement('div');bar.id='edit';const t=document.createElement('p');t.textContent='You run this page. Change it, then check again in Ducks in a Row.';bar.append(t);
+const c=${controls};const bar=document.createElement('div');bar.id='edit';const go=document.createElement('button');go.textContent='Change this page';
+const open=()=>{go.remove();sessionStorage.setItem('edit','1');const t=document.createElement('p');t.textContent='You run this page. Choose what it says, then go back to Ducks in a Row and check again.';bar.append(t);
 const names={closes:'Entries close',team:'Team size',fee:'Entry fee'};
 for(const f in c.fields){const l=document.createElement('label');l.textContent=names[f];const s=document.createElement('select');c.fields[f].forEach((x,i)=>{const o=new Option(x,i);o.selected=c.now[f]===i;s.add(o)});
 s.onchange=async()=>{s.disabled=true;await fetch('/api/practice',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:c.id,page:c.page,field:f,value:Number(s.value)})});location.reload()};l.append(s);bar.append(l)}
-document.body.append(bar);</script></body></html>`;
+};go.onclick=open;bar.append(go);document.body.append(bar);if(sessionStorage.getItem('edit'))open();</script></body></html>`;
 }
