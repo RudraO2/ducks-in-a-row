@@ -227,7 +227,8 @@ function widen(text: string, at: Located, lines: number): Located {
   const start = at.at;
   let end = start + at.quote.length;
   for (let i = 0; i < lines; i++) {
-    const next = /^\s*[^\n]{1,80}/.exec(text.slice(end));
+    // Never stop in the middle of a word.
+    const next = /^\s*[^\n]{1,80}(?![\p{L}\p{N}])/u.exec(text.slice(end));
     if (next) end += next[0].length;
   }
   return { quote: text.slice(start, end), before: text.slice(Math.max(0, start - 160), start), after: text.slice(end, end + 160), at: start };

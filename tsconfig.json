@@ -4,5 +4,6 @@
     "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true,
     "noEmit": true, "allowImportingTsExtensions": false, "types": ["node"], "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "include": ["src", "api", "bench/**/*.ts"]
+  "include": ["src", "api", "bench/**/*.ts"],
+  "exclude": ["bench/score.test.ts"]
 }

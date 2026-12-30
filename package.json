@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env.local src/server/local.ts",
     "check": "tsx --env-file=.env.local src/cli.ts",
-    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "test": "node --import tsx --test \"src/**/*.test.ts\" \"bench/*.test.ts\"",
     "types": "tsc --noEmit"
   },
   "dependencies": {

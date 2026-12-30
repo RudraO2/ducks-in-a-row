@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import type { Claim, Owner, Question, Report, SourceKind } from '../src/shared/types';
+import type { Claim, Owner, Question, Report, SourceKind } from '../src/shared/types.js';
 
 type Anchor = { source: string; text: string };
 type Answer = { value: string; sources: string[]; anchor: string };

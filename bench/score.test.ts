@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import type { Claim, Question, Report, Value } from '../src/shared/types';
-import { type CaseJson, scoreCase, summarise } from './score';
+import type { Claim, Question, Report, Value } from '../src/shared/types.js';
+import { type CaseJson, scoreCase, summarise } from './score.js';
 
 function fixture(id = '01-reedrelay') {
   const dir = new URL('./cases-dev/' + id + '/', import.meta.url);
