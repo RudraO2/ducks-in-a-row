@@ -25,7 +25,7 @@ function problem(where, e) {
   console.error(where + ' — ' + e.message);
   errors++;
 }
-async function validate(dir, id) {
+async function validate(dir, id, round2) {
   const c = JSON.parse(await readFile(join(dir, 'case.json'), 'utf8'));
   strings(c, ['id','subject','group']);
   check(!ids.has(c.id), 'Duplicate case id ' + c.id);
@@ -33,6 +33,7 @@ async function validate(dir, id) {
   ids.add(id);
   check(groups.includes(c.group), 'Unknown group');
   const files = new Map();
+  let hasLongPage = false;
   for (const s of list(c.sources, 'sources', 2, 5)) {
     strings(s, ['file','label','kind','owner','url']);
     check(/^[\w.-]+\.md$/.test(s.file) && !files.has(s.file), 'Bad or duplicate filename ' + s.file);
@@ -41,7 +42,8 @@ async function validate(dir, id) {
     check(url.protocol === 'https:' && url.hostname.endsWith('.example') && !url.username && !url.password, 'Invalid URL ' + s.url);
     const body = await readFile(join(dir, s.file), 'utf8');
     const n = body.split(/\s+/u).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
-    check(n >= 250 && n <= 900, s.file + ' contains ' + n + ' words');
+    check(n >= 250 && n <= (round2 ? 4000 : 900), s.file + ' contains ' + n + ' words');
+    if (n >= 1800) hasLongPage = true;
     for (const [link] of body.matchAll(/https?:\/\/[^\s)>\]]+/gi))
       check(new URL(link).hostname.endsWith('.example'), 'Non-example link in ' + s.file);
     files.set(s.file, body);
@@ -87,21 +89,25 @@ async function validate(dir, id) {
   }
   planted += positives.length;
   guards += negatives.length;
-  return c.group;
+  return { group: c.group, hasLongPage };
 }
 
-for (const [split, target] of [['cases-dev',[4,4,2]], ['cases-test',[8,8,4]]]) {
+for (const [split, target] of [['cases-dev',[4,4,2]], ['cases-test',[8,8,4]], ['cases-round2',[8,6,6]]]) {
   const dir = join(root, split);
   const counts = [0,0,0];
+  const round2 = split === 'cases-round2';
+  let longCases = 0;
   try {
     for (const id of await readdir(dir)) {
       try {
-        const group = await validate(join(dir,id), id);
+        const { group, hasLongPage } = await validate(join(dir,id), id, round2);
+        if (hasLongPage) longCases++;
         counts[groups.indexOf(group)]++;
       } catch (e) { problem(split + '/' + id,e); }
     }
     console.log(split + ' — ' + groups.map((g,i) => counts[i] + ' ' + g).join(', '));
     check(counts.every((n,i) => n === target[i]), 'Expected counts ' + target.join('/'));
+    if (round2) check(longCases >= 8, 'Expected at least 8 cases with a page of 1800 words or more, found ' + longCases);
   } catch (e) { problem(split,e); }
 }
 if (errors) {

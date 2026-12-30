@@ -1,0 +1,15 @@
+{
+  "id":"36-fallowbell","subject":"Fallowbell 2027 scholarship for apprentice clock repairers","group":"correction",
+  "sources":[
+    {"file":"guide.md","label":"Fallowbell applicant handbook","kind":"pdf","owner":"organiser","url":"https://fallowbell.example/awards/2027/guide"},
+    {"file":"board.md","label":"Trustees' December amendment","kind":"site","owner":"organiser","url":"https://fallowbell.example/news/december-vote"}
+  ],
+  "expect":{"disagree":[
+    {"question":"How much is the full scholarship per successful apprentice?","pick":"£3,600","answers":[
+      {"value":"£3,000","sources":["guide.md"],"anchor":"full scholarship is worth £3,000 per apprentice"},
+      {"value":"£3,600","sources":["board.md"],"anchor":"raised the full award to £3,600 for each successful apprentice"}]},
+    {"question":"How many references must accompany the application?","pick":"One","answers":[
+      {"value":"One","sources":["board.md"],"anchor":"now require just one reference"},
+      {"value":"Two","sources":["guide.md"],"anchor":"Two references are required"}]}
+  ],"mustNotDisagree":[]}
+}

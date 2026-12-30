@@ -1,0 +1,16 @@
+{
+  "id":"43-tinroofing","subject":"Tinroofing 2027 conference for independent radio producers, opening keynote","group":"correction",
+  "sources":[
+    {"file":"deck.md","label":"Delegate welcome slides","kind":"slides","owner":"organiser","url":"https://tinroofing.example/2027/welcome"},
+    {"file":"dispatch.md","label":"Conference programme dispatch","kind":"social","owner":"organiser","url":"https://news.tinroofing.example/p/92"},
+    {"file":"roundup.md","label":"Shortwave Cup diary","kind":"listing","owner":"third-party","url":"https://shortwavecup.example/events/tinroofing"}
+  ],
+  "expect":{"disagree":[
+    {"question":"Who is giving the sole opening keynote?","pick":"Jori Vennel","answers":[
+      {"value":"Jori Vennel","sources":["dispatch.md"],"anchor":"Jori Vennel will give the opening keynote instead"},
+      {"value":"Tavi Quillan","sources":["deck.md","roundup.md"],"anchor":"Opening keynote by Tavi Quillan"}]},
+    {"question":"Will the opening keynote be streamed live to online delegates?","pick":"No","answers":[
+      {"value":"Yes","sources":["deck.md"],"anchor":"Opening keynote | Live on channel one"},
+      {"value":"No","sources":["dispatch.md"],"anchor":"cancelled the live stream of the opening keynote"}]}
+  ],"mustNotDisagree":[]}
+}

@@ -1,0 +1,15 @@
+{
+  "id":"50-kelpforge","subject":"Kelpforge 2027 harbour data hackathon, open track final submission","group":"correction",
+  "sources":[
+    {"file":"brief.md","label":"Open track build brief","kind":"repo","owner":"organiser","url":"https://code.kelpforge.example/2027/open"},
+    {"file":"post.md","label":"Kelpforge organisers' submission update","kind":"social","owner":"organiser","url":"https://kelpforge.example/posts/submit-change"}
+  ],
+  "expect":{"disagree":[
+    {"question":"When does the open track final submission form close?","pick":"17:00 UTC on 7 March 2027","answers":[
+      {"value":"17:00 UTC on 7 March 2027","sources":["post.md"],"anchor":"extended final submissions to 17:00 UTC on 7 March 2027"},
+      {"value":"15:00 UTC on 7 March 2027","sources":["brief.md"],"anchor":"7 March 2027 at 15:00 UTC"}]},
+    {"question":"Is a recorded demo required with the final submission?","pick":"Optional","answers":[
+      {"value":"Optional","sources":["post.md"],"anchor":"recorded demo is now optional"},
+      {"value":"Required","sources":["brief.md"],"anchor":"A recorded demo is mandatory"}]}
+  ],"mustNotDisagree":[]}
+}

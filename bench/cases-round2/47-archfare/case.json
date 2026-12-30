@@ -1,0 +1,17 @@
+{
+  "id":"47-archfare","subject":"Archfare adult Seven Sun bus pass, January 2027 issue","group":"contradiction",
+  "sources":[
+    {"file":"ticket.md","label":"Archfare ticket shop","kind":"site","owner":"organiser","url":"https://archfare.example/shop/seven-sun"},
+    {"file":"driver.md","label":"Driver ticket recognition card","kind":"pdf","owner":"organiser","url":"https://archfare.example/public/driver-card/jan27"}
+  ],
+  "expect":{"disagree":[
+    {"question":"What activates a newly bought Seven Sun pass?","pick":null,"answers":[
+      {"value":"Purchase","sources":["ticket.md"],"anchor":"validity begins the instant you pay"},
+      {"value":"First tap on a bus","sources":["driver.md"],"anchor":"activated only by its first tap on a bus"}]},
+    {"question":"Does it cover the X8 airport express without a supplement?","pick":null,"answers":[
+      {"value":"Yes","sources":["driver.md"],"anchor":"X8 airport express | Accept without supplement"},
+      {"value":"No","sources":["ticket.md"],"anchor":"X8 airport express requires a supplement"}]}
+  ],"mustNotDisagree":[
+    {"question":"Can another person use the pass?","why":"Both restrict the pass to the named adult.","anchors":[{"source":"ticket.md","text":"Only the adult named on the pass can travel on it"},{"source":"driver.md","text":"nontransferable and valid for the named adult alone"}]}
+  ]}
+}

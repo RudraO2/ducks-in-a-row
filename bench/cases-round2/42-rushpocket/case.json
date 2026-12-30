@@ -1,0 +1,12 @@
+{
+  "id":"42-rushpocket","subject":"Rushpocket Fen 2 portable sound recorder, field kit","group":"trap",
+  "sources":[
+    {"file":"book.md","label":"Fen 2 field book","kind":"docs","owner":"organiser","url":"https://rushpocket.example/fen2/book"},
+    {"file":"review.md","label":"Reedbed Listener gear column","kind":"other","owner":"third-party","url":"https://reedbedlistener.example/kit/fen2"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"How heavy is the recorder?","why":"The reviewer weighs the loaded unit. The bare unit and cell pair add to the same figure.","anchors":[{"source":"book.md","text":"body alone weighs 138 g"},{"source":"book.md","text":"pair of supplied cells weighs 46 g"},{"source":"review.md","text":"184 grams with both supplied cells installed"}]},
+    {"question":"How many hours will a fresh pair of cells last?","why":"The field test is within the published range under the same settings.","anchors":[{"source":"book.md","text":"between 11 and 14 hours"},{"source":"review.md","text":"12 hours and 35 minutes"}]},
+    {"question":"How many microphones does the kit contain?","why":"The two built in microphones are joined by a separate external one in the field package.","anchors":[{"source":"review.md","text":"three microphones in the field kit"},{"source":"book.md","text":"two microphones built into the head"}]}
+  ]}
+}

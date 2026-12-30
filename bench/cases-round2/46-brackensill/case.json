@@ -1,0 +1,15 @@
+{
+  "id":"46-brackensill","subject":"Brackensill Neighbourhood Fund 2027 small grants for vacant shop windows","group":"correction",
+  "sources":[
+    {"file":"call.md","label":"Window grants call for proposals","kind":"site","owner":"organiser","url":"https://brackensill.example/windows/2027"},
+    {"file":"minutes.md","label":"Fund panel signed decision","kind":"pdf","owner":"organiser","url":"https://brackensill.example/decisions/26-12-18"}
+  ],
+  "expect":{"disagree":[
+    {"question":"What is the minimum cash match as a percentage of eligible project cost?","pick":"5%","answers":[
+      {"value":"5%","sources":["minutes.md"],"anchor":"minimum cash match falls to five per cent of eligible project cost"},
+      {"value":"15%","sources":["call.md"],"anchor":"Cash match | At least 15% of eligible project cost"}]},
+    {"question":"What is the last permissible installation date?","pick":"30 September 2027","answers":[
+      {"value":"31 July 2027","sources":["call.md"],"anchor":"install the display by 31 July 2027"},
+      {"value":"30 September 2027","sources":["minutes.md"],"anchor":"new last day for installation is 30 September 2027"}]}
+  ],"mustNotDisagree":[]}
+}

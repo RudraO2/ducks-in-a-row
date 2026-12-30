@@ -1,0 +1,21 @@
+{
+  "id":"31-inkbarrow","group":"contradiction","subject":"Inkbarrow School, spring 2027 evening course in relief printing",
+  "sources":[
+    {"file":"studio.md","label":"Inkbarrow studio handbook","kind":"docs","owner":"organiser","url":"https://inkbarrow.example/studio/spring"},
+    {"file":"enrol.md","label":"Evening enrolment desk","kind":"site","owner":"organiser","url":"https://inkbarrow.example/enrol/relief"}
+  ],
+  "expect":{
+    "disagree":[
+      {"question":"How many taught evenings are there?","pick":null,"answers":[
+        {"value":"8","sources":["studio.md"],"anchor":"Eight taught evenings"},
+        {"value":"9","sources":["enrol.md"],"anchor":"nine taught evenings"}]},
+      {"question":"Is the materials levy included in the £210 course price?","pick":null,"answers":[
+        {"value":"Included","sources":["enrol.md"],"anchor":"£210 includes the materials levy"},
+        {"value":"Extra","sources":["studio.md"],"anchor":"materials levy is payable on top of the £210"}]},
+      {"question":"Must a beginner submit a portfolio to enrol?","pick":null,"answers":[
+        {"value":"Required","sources":["studio.md"],"anchor":"A portfolio is compulsory for beginners"},
+        {"value":"Optional","sources":["enrol.md"],"anchor":"A beginner's portfolio is optional"}]}
+    ],
+    "mustNotDisagree":[{"question":"What is the minimum age?","why":"Both admit people from their eighteenth birthday.","anchors":[{"source":"studio.md","text":"aged 18 or over"},{"source":"enrol.md","text":"minimum age is eighteen"}]}]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id":"48-duskhollow","subject":"Duskhollow winter roost count at Long Pool, 23 January 2027","group":"trap",
+  "sources":[
+    {"file":"field.md","label":"Duskhollow field coordinator's handbook","kind":"docs","owner":"organiser","url":"https://duskhollow.example/count/field"},
+    {"file":"watch.md","label":"Family watch booking page","kind":"site","owner":"organiser","url":"https://duskhollow.example/count/watch"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"Must participants attend training?","why":"Training is mandatory for official counters and optional for family spectators who submit no data.","anchors":[{"source":"field.md","text":"briefing is compulsory for everyone submitting an official tally"},{"source":"watch.md","text":"training briefing is optional for spectators"}]},
+    {"question":"What is the age limit?","why":"Adults staff the count posts. Accompanied children may watch from the terrace.","anchors":[{"source":"watch.md","text":"children aged eight and up"},{"source":"field.md","text":"official counter must be at least eighteen"}]},
+    {"question":"When should people arrive?","why":"The counters check in first and the public comes later through a separate entrance.","anchors":[{"source":"field.md","text":"Counter check in opens at 14:00"},{"source":"watch.md","text":"family gate opens at 15:30"}]}
+  ]}
+}

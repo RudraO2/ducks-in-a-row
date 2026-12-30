@@ -1,0 +1,14 @@
+{
+  "id":"39-violetgantry","subject":"Violet Gantry Theatre vacancy VG17, deputy wardrobe keeper","group":"contradiction",
+  "sources":[
+    {"file":"jobs.md","label":"Backcloth jobs board","kind":"listing","owner":"third-party","url":"https://backcloth.example/job/vg17"},
+    {"file":"pack.md","label":"Violet Gantry recruitment pack","kind":"pdf","owner":"organiser","url":"https://violetgantry.example/work/vg17"}
+  ],
+  "expect":{"disagree":[{"question":"How many paid hours per week does the VG17 contract guarantee?","pick":null,"answers":[
+    {"value":"30","sources":["jobs.md"],"anchor":"30 guaranteed paid hours per week"},
+    {"value":"36","sources":["pack.md"],"anchor":"guarantees 36 paid hours every week"}]}],
+    "mustNotDisagree":[
+      {"question":"Is the job permanent?","why":"Both describe open ended employment.","anchors":[{"source":"pack.md","text":"permanent position"},{"source":"jobs.md","text":"no fixed end date"}]},
+      {"question":"What is the hourly rate?","why":"The pay rate is the same regardless of guaranteed hours.","anchors":[{"source":"jobs.md","text":"£16.50 an hour"},{"source":"pack.md","text":"hourly rate of £16.50"}]}
+    ]}
+}

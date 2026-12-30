@@ -1,0 +1,15 @@
+{
+  "id":"44-sorrelgate","subject":"Sorrelgate community orchard 2027 household plot licences","group":"contradiction",
+  "sources":[
+    {"file":"licence.md","label":"Orchard licence schedule","kind":"pdf","owner":"organiser","url":"https://sorrelgate.example/licence/2027"},
+    {"file":"join.md","label":"Sorrelgate join page","kind":"site","owner":"organiser","url":"https://sorrelgate.example/plots/2027"}
+  ],
+  "expect":{"disagree":[
+    {"question":"How many shared work hours are compulsory for each household per year?","pick":null,"answers":[
+      {"value":"6 hours","sources":["licence.md"],"anchor":"six hours of shared work per household per year"},
+      {"value":"10 hours","sources":["join.md"],"anchor":"ten hours of shared work a year per household"}]},
+    {"question":"May a household install its own rain barrel on the plot?","pick":null,"answers":[
+      {"value":"Yes","sources":["join.md"],"anchor":"You may install your own rain barrel on your plot"},
+      {"value":"No","sources":["licence.md"],"anchor":"Private rain barrels are forbidden on household plots"}]}
+  ],"mustNotDisagree":[{"question":"How much is the annual licence?","why":"The instalments sum to the quoted annual price.","anchors":[{"source":"join.md","text":"two equal payments of £24"},{"source":"licence.md","text":"annual licence charge is £48"}]}]}
+}

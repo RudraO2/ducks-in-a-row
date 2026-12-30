@@ -1,0 +1,19 @@
+{
+  "id":"37-mistledger","subject":"Mistledger hosted inventory export API v3.2, standard workspace","group":"contradiction",
+  "sources":[
+    {"file":"manual.md","label":"Mistledger developer manual","kind":"docs","owner":"organiser","url":"https://mistledger.example/manual/3.2/export"},
+    {"file":"release.md","label":"Export client release notes","kind":"repo","owner":"organiser","url":"https://code.mistledger.example/client/3.2"},
+    {"file":"tips.md","label":"Stockroom Bridge connector guide","kind":"docs","owner":"third-party","url":"https://stockroombridge.example/help/mistledger"}
+  ],
+  "expect":{"disagree":[
+    {"question":"How long after completion does the hosted service keep an export file?","pick":null,"answers":[
+      {"value":"48 hours","sources":["manual.md"],"anchor":"file is retained for 48 hours after completion"},
+      {"value":"24 hours","sources":["release.md"],"anchor":"hosted file expires 24 hours after completion"}]},
+    {"question":"What unit does the server use for the wait_hint field?","pick":null,"answers":[
+      {"value":"Milliseconds","sources":["tips.md"],"anchor":"wait_hint in milliseconds"},
+      {"value":"Seconds","sources":["manual.md"],"anchor":"wait_hint | Integer | Seconds until the next poll"}]},
+    {"question":"What is the maximum number of simultaneous active export jobs per standard workspace?","pick":null,"answers":[
+      {"value":"5","sources":["release.md"],"anchor":"five active export jobs per standard workspace"},
+      {"value":"3","sources":["manual.md"],"anchor":"three active export jobs per standard workspace"}]}
+  ],"mustNotDisagree":[{"question":"How does a client request the next page of job history?","why":"The cursor is opaque and is sent back without modification.","anchors":[{"source":"manual.md","text":"Return the cursor unchanged"},{"source":"tips.md","text":"pass the cursor back exactly as received"}]}]}
+}

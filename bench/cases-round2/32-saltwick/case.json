@@ -1,0 +1,15 @@
+{
+  "id":"32-saltwick","group":"correction","subject":"Saltwick Passage first public ferry out of Reed Steps on 2 January 2027",
+  "sources":[
+    {"file":"card.md","label":"Winter pocket timetable","kind":"pdf","owner":"organiser","url":"https://saltwick.example/winter/card"},
+    {"file":"notice.md","label":"Saltwick Passage service desk","kind":"social","owner":"organiser","url":"https://posts.saltwick.example/871"}
+  ],
+  "expect":{"disagree":[
+    {"question":"When does the first public ferry leave Reed Steps on 2 January?","pick":"07:45","answers":[
+      {"value":"07:15","sources":["card.md"],"anchor":"First public sailing | 07:15"},
+      {"value":"07:45","sources":["notice.md"],"anchor":"will now leave Reed Steps at a quarter to eight in the morning"}]},
+    {"question":"Which berth at Reed Steps will that ferry use?","pick":"Berth D","answers":[
+      {"value":"Berth B","sources":["card.md"],"anchor":"07:15 | B |"},
+      {"value":"Berth D","sources":["notice.md"],"anchor":"moved boarding to berth D"}]}
+  ],"mustNotDisagree":[]}
+}

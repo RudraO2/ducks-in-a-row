@@ -1,0 +1,11 @@
+{
+  "id":"38-ladlecart","subject":"Ladlecart home soup delivery, central route, winter 2026–27","group":"trap",
+  "sources":[
+    {"file":"terms.md","label":"Ladlecart delivery terms","kind":"site","owner":"organiser","url":"https://ladlecart.example/central"},
+    {"file":"receipt.md","label":"First basket walkthrough","kind":"docs","owner":"organiser","url":"https://ladlecart.example/help/first-basket"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"How much does delivery cost?","why":"The six pound checkout addition consists of a two pound fee and a four pound returnable jar deposit.","anchors":[{"source":"terms.md","text":"delivery fee is £2"},{"source":"receipt.md","text":"£6 more than the soup price"}]},
+    {"question":"When does the van arrive?","why":"The sample customer's individual slot falls entirely within the route window.","anchors":[{"source":"terms.md","text":"between 4 pm and 8 pm"},{"source":"receipt.md","text":"17:20 to 17:40"}]}
+  ]}
+}

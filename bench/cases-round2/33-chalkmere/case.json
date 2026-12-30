@@ -1,0 +1,12 @@
+{
+  "id":"33-chalkmere","group":"trap","subject":"Chalkmere Museum of Domestic Sound, winter visits in January 2027",
+  "sources":[
+    {"file":"visit.md","label":"Museum winter visitor guide","kind":"site","owner":"organiser","url":"https://chalkmere.example/visit/winter"},
+    {"file":"weekend.md","label":"The Bent Key weekend column","kind":"listing","owner":"third-party","url":"https://bentkey.example/indoors/chalkmere"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"When does the museum open on Saturdays?","why":"The first hour is reserved for members. General admission begins at eleven.","anchors":[{"source":"visit.md","text":"10 am on Saturdays for members only"},{"source":"weekend.md","text":"public opening time of 11 am"}]},
+    {"question":"Has the Saturday closing hour been reported differently?","why":"The earlier close begins on 16 January and the article covers the previous Saturday.","anchors":[{"source":"visit.md","text":"from 16 January inclusive we close at 4 pm on Saturdays"},{"source":"weekend.md","text":"closes at 5 pm on 9 January"}]},
+    {"question":"What does an adult pay to visit?","why":"The pass holder and general adult prices apply to distinct groups.","anchors":[{"source":"visit.md","text":"£6 for an adult with a Reed Ward pass"},{"source":"weekend.md","text":"£9 for an adult without a concession"}]}
+  ]}
+}

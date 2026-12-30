@@ -1,0 +1,15 @@
+{
+  "id":"34-millwisp","group":"contradiction","subject":"Unit 4, Millwisp Court, furnished tenancy starting March 2027",
+  "sources":[
+    {"file":"ad.md","label":"Roomdial property card","kind":"listing","owner":"third-party","url":"https://roomdial.example/4134"},
+    {"file":"sheet.md","label":"Millwisp Court letting particulars","kind":"pdf","owner":"organiser","url":"https://millwisp.example/unit4/particulars"}
+  ],
+  "expect":{"disagree":[
+    {"question":"What is the internal floor area excluding the balcony?","pick":null,"answers":[
+      {"value":"46 square metres","sources":["ad.md"],"anchor":"46 m² inside excluding balcony"},
+      {"value":"54 square metres","sources":["sheet.md"],"anchor":"Internal area excluding balcony | 54 square metres"}]},
+    {"question":"Can the tenant keep a pet cat in Unit 4?","pick":null,"answers":[
+      {"value":"One cat allowed","sources":["sheet.md"],"anchor":"A single pet cat is permitted"},
+      {"value":"No","sources":["ad.md"],"anchor":"Pet cats are prohibited"}]}
+  ],"mustNotDisagree":[{"question":"How long is the fixed term?","why":"One year and twelve months describe the same fixed term.","anchors":[{"source":"ad.md","text":"one year fixed"},{"source":"sheet.md","text":"fixed for twelve months"}]}]}
+}

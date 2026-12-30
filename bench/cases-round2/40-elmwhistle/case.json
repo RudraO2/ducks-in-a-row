@@ -1,0 +1,15 @@
+{
+  "id":"40-elmwhistle","subject":"Elmwhistle hearing aid repair clinic, 14 January 2027","group":"correction",
+  "sources":[
+    {"file":"diary.md","label":"Hearthfold neighbourhood diary","kind":"listing","owner":"third-party","url":"https://hearthfold.example/january/repairs"},
+    {"file":"update.md","label":"Elmwhistle clinic bulletin","kind":"site","owner":"organiser","url":"https://elmwhistle.example/updates/jan14"}
+  ],
+  "expect":{"disagree":[
+    {"question":"Where will the repair clinic be held?","pick":"Map Room","answers":[
+      {"value":"Map Room","sources":["update.md"],"anchor":"relocated the clinic to the Map Room"},
+      {"value":"Garden Room","sources":["diary.md"],"anchor":"Garden Room, Elmwhistle Hall"}]},
+    {"question":"Is advance booking required for a repair?","pick":"Required","answers":[
+      {"value":"Required","sources":["update.md"],"anchor":"advance booking is now compulsory for every repair"},
+      {"value":"Optional","sources":["diary.md"],"anchor":"Booking ahead for repairs is optional"}]}
+  ],"mustNotDisagree":[]}
+}

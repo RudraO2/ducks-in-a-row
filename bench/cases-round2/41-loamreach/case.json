@@ -1,0 +1,17 @@
+{
+  "id":"41-loamreach","subject":"Loamreach Inland Journeys, Clay Coast small group tour departing 6 May 2027","group":"contradiction",
+  "sources":[
+    {"file":"journey.md","label":"Loamreach day by day itinerary","kind":"site","owner":"organiser","url":"https://loamreach.example/clay-coast/06-may"},
+    {"file":"voucher.md","label":"Fernwheel Travel booking conditions","kind":"listing","owner":"third-party","url":"https://fernwheel.example/trips/lr65"}
+  ],
+  "expect":{"disagree":[
+    {"question":"How many paying guests can join this departure at most?","pick":null,"answers":[
+      {"value":"12 guests","sources":["journey.md"],"anchor":"at most twelve paying guests"},
+      {"value":"16 guests","sources":["voucher.md"],"anchor":"maximum of 16 paying guests"}]},
+    {"question":"Is the admission charge for the day three kiln yard included in the base fare?","pick":null,"answers":[
+      {"value":"Included","sources":["journey.md"],"anchor":"kiln yard admission is covered by the base fare"},
+      {"value":"Extra","sources":["voucher.md"],"anchor":"kiln yard admission on day three costs extra"}]}
+  ],"mustNotDisagree":[
+    {"question":"How many nights away are there?","why":"The itinerary runs for five days and the party goes home on the fifth, after four nights.","anchors":[{"source":"journey.md","text":"Day five · Home by the salt road"},{"source":"voucher.md","text":"four nights away"}]}
+  ]}
+}

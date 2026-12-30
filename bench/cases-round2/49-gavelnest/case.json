@@ -1,0 +1,12 @@
+{
+  "id":"49-gavelnest","subject":"Gavelnest online lost property auction L9, February 2027","group":"contradiction",
+  "sources":[
+    {"file":"catalogue.md","label":"Gavelnest L9 catalogue","kind":"site","owner":"organiser","url":"https://gavelnest.example/sales/l9"},
+    {"file":"bid.md","label":"Gavelnest bidder help for L9","kind":"docs","owner":"organiser","url":"https://gavelnest.example/buy/l9"}
+  ],
+  "expect":{"disagree":[
+    {"question":"What buyer's premium before tax is added to the hammer price for an online bid in L9?","pick":null,"answers":[
+      {"value":"12%","sources":["catalogue.md"],"anchor":"premium of 12% of the hammer price before tax"},
+      {"value":"18%","sources":["bid.md"],"anchor":"premium is eighteen per cent of the hammer price before tax"}]}
+  ],"mustNotDisagree":[{"question":"How much time is allowed for collection?","why":"The two pages give exactly the same interval from invoice issue in different units.","anchors":[{"source":"catalogue.md","text":"72 hours from invoice issue"},{"source":"bid.md","text":"three periods of 24 hours from the moment we issue the invoice"}]}]}
+}

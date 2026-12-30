@@ -1,0 +1,11 @@
+{
+  "id":"45-velvetloop","subject":"Velvetloop Cinema winter serial pass for February 2027","group":"trap",
+  "sources":[
+    {"file":"pass.md","label":"Velvetloop box office","kind":"site","owner":"organiser","url":"https://velvetloop.example/pass/winter"},
+    {"file":"notes.md","label":"Seat Seven film circle","kind":"social","owner":"third-party","url":"https://seatseven.example/posts/serial"}
+  ],
+  "expect":{"disagree":[],"mustNotDisagree":[
+    {"question":"How long does the pass run?","why":"An end date ten days after the first date gives eleven calendar dates when both endpoints count.","anchors":[{"source":"pass.md","text":"eleven calendar days including both screening dates"},{"source":"notes.md","text":"ends ten days after it begins"}]},
+    {"question":"How many chapters can the pass holder see?","why":"The six screenings each show a double bill of two different chapters.","anchors":[{"source":"pass.md","text":"six screenings"},{"source":"notes.md","text":"all twelve chapters"}]}
+  ]}
+}
