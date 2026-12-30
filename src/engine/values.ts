@@ -87,6 +87,9 @@ function compareRanges(a: { min: number; max: number; bound?: Bound }, b: { min:
     const [m, n] = [(a.min + a.max) / 2, (b.min + b.max) / 2];
     return Math.abs(m - n) <= 0.15 * Math.max(m, n) ? 'same' : 'different';
   }
+  // "1 to 4 people" and "1 to 5 people" overlap, but they are two rules.
+  const spans = (v: typeof a): boolean => v.min < v.max && v.bound !== 'least';
+  if (spans(a) && spans(b) && !near(a.max, b.max) && (near(a.min, b.min) || (a.min <= 1 && b.min <= 1))) return 'different';
   // "at least 16" and "at least 18" are two rules, although 20 satisfies both.
   if (x === 'least' && y === 'least') return 'different';
   // Anything that can be true at once is not a contradiction.
@@ -117,6 +120,7 @@ export function compare(a: Value, b: Value): Relation {
   }
   if (a.kind === 'duration' && b.kind === 'duration')
     return compareRanges({ min: a.minMinutes, max: a.maxMinutes, bound: a.bound }, { min: b.minMinutes, max: b.maxMinutes, bound: b.bound });
+  if (a.kind === 'money' && b.kind === 'money' && a.max === 0 && b.max === 0) return 'same';
   if (a.kind === 'money' && b.kind === 'money') return a.currency === b.currency ? compareRanges(a, b) : 'unknown';
   if (a.kind === 'number' && b.kind === 'number') return compareRanges(a, b);
   if (a.kind === 'text' && b.kind === 'text') return a.text.trim().toLowerCase() === b.text.trim().toLowerCase() ? 'same' : 'unknown';

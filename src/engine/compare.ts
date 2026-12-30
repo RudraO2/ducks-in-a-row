@@ -276,7 +276,7 @@ function regroup(sets: Claim[][]): Row[] {
   // Typed values that code finds equal are one answer, even if words stood between them.
   const out: Row[] = [];
   for (const { row, claims: own } of rows) {
-    const home = own.every((c) => c.value.kind !== 'text') ? out.find((r) => r.value.kind !== 'text' && own.every((c) => compare(r.value, c.value) === 'same')) : undefined;
+    const home = own.every((c) => c.value.kind !== 'text') ? out.find((r) => r.value.kind !== 'text' && own.every((c) => compare(r.value, c.value) === 'same')) : out.find((r) => plain(r.display) === plain(row.display));
     if (!home) {
       const typed = own.find((c) => c.value.kind !== 'text' && !(c.value.kind === 'instant' && c.value.precision === 'day')) ?? own.find((c) => c.value.kind !== 'text') ?? own[0]!;
       out.push({ ...row, value: typed.value, display: typed.display });

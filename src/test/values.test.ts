@@ -37,6 +37,14 @@ test('limits, amounts and lengths', () => {
   assert.equal(compare({ kind: 'duration', minMinutes: 1440, maxMinutes: 1440 }, { kind: 'duration', minMinutes: 2880, maxMinutes: 2880 }), 'different');
 });
 
+test('two spans with another upper end are two rules, and free is free in any currency', () => {
+  const people = (min: number, max: number, bound?: 'range' | 'limit'): Value => ({ kind: 'number', min, max, unit: 'people', ...(bound && { bound }) });
+  assert.equal(compare(people(1, 4, 'limit'), people(1, 5, 'range')), 'different');
+  assert.equal(compare(people(1, 4, 'range'), people(0, 4, 'limit')), 'same');
+  assert.equal(compare(people(3, 5, 'range'), people(4, 4)), 'same');
+  assert.equal(compare(money(0), money(0, 0, undefined, '?')), 'same');
+});
+
 test('numbers are found in digits, words and Indian notation', () => {
   assert.ok(numbersIn('₹1,00,000 in prizes').has(100_000));
   assert.ok(numbersIn('two lakh rupees').has(200_000));
