@@ -74,7 +74,7 @@ test('one vote goes to every channel, is counted together, and the winner become
   let v = await vote(ctx);
   assert.deepEqual([v.id, v.options, v.places.map((p) => [p.channelId, p.state])], [voteId, ['1:30 pm', '2 pm'], [['dc', 'done'], ['tg', 'done'], ['mail', 'hand'], ['public', 'done']]]);
   const asked = s.calls.find((c) => c.body?.poll)!;
-  assert.deepEqual([asked.body.poll.duration, asked.body.poll.answers.length, asked.body.enforce_nonce], [2, 2, true]);
+  assert.deepEqual([asked.body.poll.duration, asked.body.poll.answers.length, asked.body.enforce_nonce], [1, 2, true]);
   assert.match(v.places[2]!.text!, /ducks\.example\/e\/[\w-]+#vote/);
 
   s.votes = [3, 2];

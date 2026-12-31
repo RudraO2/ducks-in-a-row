@@ -124,8 +124,8 @@ export async function poll(wire: Wire, channel: Channel, vote: { question: strin
   const id = address(channel);
   const what = `Ask for a vote in ${channel.name}`;
   if (channel.kind === 'discord') {
-    // One hour more than needed, because we end it ourselves.
-    const duration = Math.min(768, Math.ceil((Date.parse(vote.closes) - Date.now()) / 3_600_000) + 1);
+    // Discord counts in whole hours. A vote that is shorter is ended by us.
+    const duration = Math.min(768, Math.ceil((Date.parse(vote.closes) - Date.now()) / 3_600_000));
     const m = o(
       await wire.ask({
         service: 'discord', what, method: 'POST', path: '/channels/{channel_id}/messages', params: { channel_id: id }, repeatable: true,
