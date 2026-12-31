@@ -59,9 +59,9 @@ test('rewrites must parse to the chosen currency, range, duration and moment', (
 });
 
 test('a sentence stays a sentence when only its value changed', () => {
-  const old = { quote: 'Entries close Sunday 14 March 2027, 9:00 pm IST', display: '14 Mar 2027, 9:00 pm IST' };
+  const quote = 'Entries close Sunday 14 March 2027, 9:00 pm IST';
   const truth = '14 Mar 2027, 6:00 pm IST';
-  const fits = (line: string) => sameSentence(line, old, truth, six('a').value);
+  const fits = (line: string) => sameSentence(line, quote, [{ old: '14 Mar 2027, 9:00 pm IST', truth, value: six('a').value }]);
   assert.ok(fits('Entries close Sunday 14 March 2027, 6:00 pm IST'));
   assert.ok(!fits('Entries close Sunday 14 March 2027, 6:00 am IST'), 'morning');
   assert.ok(!fits('Entries close Sunday 14 March 2027, 6:00 pm UTC'), 'another zone');
@@ -69,9 +69,23 @@ test('a sentence stays a sentence when only its value changed', () => {
   assert.ok(!fits('Entries close Monday 14 March 2027, 6:00 pm IST'), 'the wrong weekday');
   assert.ok(!fits('Entries close Sunday 15 March 2027, 6:00 pm IST'), 'the wrong day');
   const size = { kind: 'number', min: 1, max: 4, unit: 'people', bound: 'range' } as const;
-  const team = { quote: 'Bring a team of 1 to 5 people.', display: '1 to 5 people' };
-  assert.ok(sameSentence('Bring a team of 1 to 4 people.', team, '1 to 4 people', size));
-  assert.ok(!sameSentence('Bring a team of 1 to 5 people.', team, '1 to 4 people', size));
+  const team = (line: string) => sameSentence(line, 'Bring a team of 1 to 5 people.', [{ old: '1 to 5 people', truth: '1 to 4 people', value: size }]);
+  assert.ok(team('Bring a team of 1 to 4 people.'));
+  assert.ok(!team('Bring a team of 1 to 5 people.'));
+});
+
+test('one line with two wrong dates is corrected once, and a day stays a day', () => {
+  const day = (iso: string) => ({ kind: 'instant', iso, precision: 'minute', zone: 'UTC' }) as const;
+  const both = [
+    { old: '18 Mar 2027', truth: '15 Mar 2027, 6:00 pm UTC', value: day('2027-03-15T18:00:00.000Z') },
+    { old: '2 Apr 2027', truth: '30 Mar 2027, 6:00 pm UTC', value: day('2027-03-30T18:00:00.000Z') },
+  ];
+  const quote = 'from March 18th to April 2nd';
+  assert.ok(sameSentence('from March 15th to March 30th', quote, both));
+  assert.ok(!sameSentence('from March 15th to April 2nd', quote, both));
+  assert.ok(!sameSentence('from March 15th to April 30th', quote, both));
+  assert.ok(!sameSentence('from March 18th to March 30th', quote, both));
+  assert.ok(sameSentence('from March 15th to April 2nd', quote, both.slice(0, 1)));
 });
 
 test('words that were on the page before are not a change', () => {
