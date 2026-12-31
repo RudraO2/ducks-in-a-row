@@ -426,9 +426,20 @@ export async function dropPlan(ctx: Context, planId: string): Promise<void> {
     const plan = planOf(room, planId);
     if (plan.state !== 'draft') throw new Refusal('This plan has already been sent');
     plan.state = 'dropped';
+    settleOrders(room, planId, 'skipped');
     for (const c of room.cards) if (c.state === 'open' && c.planId === planId) Object.assign(c, { state: 'dismissed', doneAt: now(), by: ctx.by });
   });
   await store.remove(pendingKey(ctx.id, planId));
+}
+
+/** The plan was sent or put away from its own card. The sentence it came from must not offer it a second time. */
+function settleOrders(room: Room, planId: string, to: 'done' | 'skipped'): void {
+  for (const order of room.orders ?? []) {
+    const mine = order.state === 'ready' ? order.parts.filter((p) => p.planId === planId && p.state === 'ready') : [];
+    if (!mine.length) continue;
+    for (const p of mine) p.state = to;
+    if (order.parts.every((p) => p.state !== 'ready')) order.state = order.parts.some((p) => p.state === 'done') ? 'done' : 'dropped';
+  }
 }
 
 /** The organiser said yes. From here the new values are true. */
@@ -440,6 +451,7 @@ export async function approvePlan(ctx: Context, planId: string): Promise<void> {
     if (plan.state !== 'draft') throw new Refusal(plan.state === 'running' ? 'This is already being sent' : 'This plan has already been sent');
     plan.state = 'running';
     plan.by = ctx.by;
+    settleOrders(room, planId, 'done');
     const doc = room.docs?.find((d) => d.id === plan.docId);
     for (const [id, told] of Object.entries(pending?.told ?? {})) {
       const fact = apply(room, id, told, ctx.by);

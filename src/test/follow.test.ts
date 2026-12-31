@@ -210,6 +210,22 @@ test('a question to the desk is answered from the room, and an invented number i
   await assert.rejects(practice(model({})).then((c) => go(c, { do: 'tell', text: 'hello' })), /Nothing was changed/);
 });
 
+test('a plan sent or put away from its own card is not offered again by the sentence it came from', async () => {
+  const ctx = await practice(model({ tell: heardAs([part('fact', { id: 'closes', text: '1 hour later' })]) }));
+  const say = async () => {
+    const { orderId } = await go(ctx, { do: 'tell', text: 'one hour more' });
+    return (await room(ctx)).orders!.find((o) => o.id === orderId)!;
+  };
+  const first = await say();
+  await go(ctx, { do: 'approve-plan', planId: first.parts[0]!.planId! });
+  const sent = (await room(ctx)).orders!.find((o) => o.id === first.id)!;
+  assert.deepEqual([sent.state, sent.parts[0]!.state], ['done', 'done']);
+  await assert.rejects(go(ctx, { do: 'order', orderId: first.id, to: 'go' }), Refusal);
+  const second = await say();
+  await go(ctx, { do: 'drop-plan', planId: second.parts[0]!.planId! });
+  assert.ok(!(await room(ctx)).orders!.some((o) => o.id === second.id), 'nothing is left of it');
+});
+
 test('dropping an order leaves everything as it was', async () => {
   const ctx = await practice(model({ tell: heardAs([part('fact', { id: 'closes', text: '1 hour later' }), part('note', { title: 'Dogs?', text: 'Dogs are welcome.' })]) }));
   const before = await room(ctx);
