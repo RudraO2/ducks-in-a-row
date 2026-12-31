@@ -195,3 +195,21 @@ test('a start and a deadline in one group are taken apart', async () => {
   const drafts = await run(model, facts, ['a', 'b', 'c'].map((id) => source(id)));
   assert.deepEqual(drafts.map((d) => [d.label, d.state]), [['When do entries close?', 'agree'], ['When does it start?', 'single']]);
 });
+
+test('first and second prize are two mismatches, although the questions sound alike', async () => {
+  const cash = (n: number): Value => ({ kind: 'money', currency: 'INR', min: n, max: n });
+  const prize = (id: string, n: number, place: string): Fact => fact(id, cash(n), `₹${n}`, { id: `${id}-${n}`, quote: `₹${n} for ${place} place` }, 'prize', `What does the ${place} place win in the Quackathon hackathon?`);
+  const facts = [prize('a', 20000, 'first'), prize('b', 25000, 'first'), prize('a', 10000, 'second'), prize('b', 15000, 'second')];
+  const question = (place: string, one: [string, number], two: [string, number]) => ({ question: `What does the ${place} place win in the Quackathon hackathon?`, answers: [one, two].map(([says, s]) => ({ says, statements: [s] })), verdict: 'contradiction', reason: 'They differ.' });
+  const look = { outsiders: [], verdict: 'contradiction', because: 'they-contradict', reason: 'Two amounts.' };
+  const drafts = await run(scripted({ questions: [question('first', ['₹20000', 1], ['₹25000', 2]), question('second', ['₹10000', 3], ['₹15000', 4])] }, look, look), facts, [source('a'), source('b')]);
+  assert.equal(drafts.filter((d) => d.state === 'disagree').length, 2);
+});
+
+test('the second look cannot drop an answer that a reader of all pages also gave', async () => {
+  const facts = [fact('a', hours(24), '24 hours', {}, 'length', 'What does the day look like?'), fact('b', hours(48), '48 hours', {}, 'length', 'What is on the slide?')];
+  const clash: Clash = { question: 'How long is the build?', sets: [[fact('a', hours(24), '24 hours')], [fact('b', hours(48), '48 hours')]] };
+  const model = scripted(first([{ says: '24 hours', statements: [1] }, { says: '48 hours', statements: [2] }], 'contradiction'), { outsiders: [2], verdict: 'contradiction', because: 'they-contradict', reason: 'Two lengths.' });
+  const [draft] = await run(model, facts, [source('a'), source('b')], [clash]);
+  assert.equal(draft?.rows.length, 2);
+});

@@ -145,7 +145,7 @@ export async function settleAll(
       if (texts) return void audits.push(audit(draft, seen));
     }
     if (draft.state === 'single' && ++singles > MOST_SINGLES) return;
-    if (draft.state === 'disagree' && kept.some((k) => k.state === 'disagree' && !opposite(k.label, draft.label) && likeness(k.label, draft.label) >= 0.75 && sameSides(k, draft))) return;
+    if (draft.state === 'disagree' && kept.some((k) => k.state === 'disagree' && !opposite(k.label, draft.label) && likeness(k.label, draft.label) >= 0.75 && sameSides(k, draft) && sameAnswers(k, draft))) return;
     kept.push(draft);
     onDraft?.(draft);
   };
@@ -245,6 +245,8 @@ interface Group {
   backed: boolean;
   twice: boolean;
   sets: Fact[][];
+  /** Statements that a reader of all pages also gave as an answer to this question. */
+  vouched?: Set<Fact>;
 }
 
 /** The judge sometimes files "starts 13 March" and "closes 14 March" under one question. They are two. */
@@ -296,6 +298,10 @@ const sameSides = (a: Draft, b: Draft): boolean => {
   const pagesOf = (d: Draft): string => [...new Set(d.rows.flatMap((r) => r.claimIds).map((id) => id.replace(/^[w-z]/, '').split('-')[0]))].sort().join();
   return pagesOf(a) === pagesOf(b);
 };
+
+/** "What does first place win?" and "What does second place win?" look alike and stand on the same pages. Only the same answers make it one question. */
+export const sameAnswers = (a: Pick<Draft, 'rows'>, b: Pick<Draft, 'rows'>): boolean =>
+  b.rows.filter((row) => a.rows.some((r) => compare(r.value, row.value) === 'same' || sameWords(r.display, row.display) || (r.value.kind === 'text' && row.value.kind === 'text' && likeness(r.display, row.display) >= 0.5))).length > 1;
 
 /** Does this mismatch hold when the whole pages are read? */
 async function holds(model: Model, subject: string, draft: Draft, facts: Fact[], pages: Map<string, Source>, texts: Map<string, string>): Promise<boolean> {
@@ -364,7 +370,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
       sets: q.answers.map((a) => a.statements.filter((n) => order[n - 1] && fits(a.says, order[n - 1]!) && left.delete(n)).map((n) => order[n - 1]!)).filter((set) => set.length > 0),
     }))
     .filter((q) => q.sets.length > 0)
-    .flatMap(apartInTime);
+    .flatMap<Group>(apartInTime);
 
   // The model sometimes forgets a statement. That is how a mismatch gets lost, so put it back.
   for (const n of left) {
@@ -392,6 +398,8 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
     const merged = [...home.q.sets, ...clash.sets.map((set) => set.filter((f) => !home.q.sets.flat().some((x) => sameSpot(x, f)))).filter((set) => set.length > 0)];
     if (regroup(merged.map((set) => set.map((f) => f.claim))).length < 2) continue;
     clash.used = true;
+    home.q.vouched ??= new Set();
+    for (const f of home.q.sets.flat()) if (theirs.some((x) => sameAnswer(x, f))) home.q.vouched.add(f);
     for (const set of clash.sets) {
       const fresh = newIn(set, home.q.sets.flat());
       if (fresh.length > 0) home.q.sets.push(fresh);
@@ -409,7 +417,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
       const first = toDraft(q.label, q.sets, q.verdict, q.reason, pages);
       // Code can prove that two dates or numbers differ. Then one opinion is not enough to call them equal.
       const differ = first.rows.some((a, i) => first.rows.slice(i + 1).some((b) => compare(a.value, b.value) === 'different'));
-      const draft = { ...(first.state === 'disagree' || (first.state === 'agree' && differ) ? await secondLook(model, subject, q.label, q.sets, pages, q.twice) : first), ...(q.topic && { topic: q.topic }) };
+      const draft = { ...(first.state === 'disagree' || (first.state === 'agree' && differ) ? await secondLook(model, subject, q.label, q.sets, pages, q.twice, q.vouched) : first), ...(q.topic && { topic: q.topic }) };
       done(draft, { facts: q.sets.flat(), backed: q.backed, twice: q.twice });
     }),
   );
@@ -424,7 +432,7 @@ function fits(says: string, f: Fact): boolean {
 }
 
 /** Nothing is called a mismatch on one opinion. This one sees only the statements in question. */
-async function secondLook(model: Model, subject: string, label: string, sets: Fact[][], pages: Map<string, Source>, twice = false): Promise<Draft> {
+async function secondLook(model: Model, subject: string, label: string, sets: Fact[][], pages: Map<string, Source>, twice = false, vouched?: Set<Fact>): Promise<Draft> {
   const facts = sets.flat();
   const { outsiders, because, reason, ...said } = await model.ask(
     Second,
@@ -440,8 +448,8 @@ async function secondLook(model: Model, subject: string, label: string, sets: Fa
   const dissolved = verdict === 'no-contradiction' && apart(facts) && !apart(facts.filter((_, i) => !outsiders.includes(i + 1)));
   const sure = twice && (verdict === 'cannot-tell' || dissolved) ? 'contradiction' : verdict;
   if (process.env.DUCKS_DEBUG) console.log('SECOND', label, verdict, because, outsiders.map((n) => facts[n - 1]?.claim.display), '|', facts.map((f) => f.claim.display).join(' / '), '|', reason);
-  // It may not remove a statement that was read as an answer to this very question.
-  const direct = (f: Fact): boolean => f.claim.scope.length === 0 && likeness(f.question, label) >= 0.75;
+  // It may not remove a statement that was read as an answer to this very question, or that two readers gave as one.
+  const direct = (f: Fact): boolean => (f.claim.scope.length === 0 && likeness(f.question, label) >= 0.75) || (said.verdict === 'contradiction' && !!vouched?.has(f));
   const named = outsiders.map((n) => facts[n - 1]).filter((f) => !!f);
   const out = new Set(twice && dissolved ? [] : named.filter((f) => !direct(f)));
   // It wanted to leave out a direct answer and called the rest equal. Then the question is open, not settled.
