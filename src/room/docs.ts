@@ -180,7 +180,7 @@ async function followEdit(ctx: Context, doc: Doc, text: string, before: string):
   if (!found.length) return {};
   const planId = await draft(ctx, Object.fromEntries(found.map((f) => [f.factId, f.told])), { doc, quotes: Object.fromEntries(found.map((f) => [f.factId, f.quote])) });
   const topics = found.map((f) => f.told.topic).join(', ');
-  const card: Card = { id: newKey(), kind: 'page', title: `${topics} changed in ${doc.title}`, why: `${found.map((f) => `It says “${f.quote.slice(0, 160)}”`).join('. ')}. The corrections for every channel are ready`, state: 'open', at: now(), messages: [], planId };
+  const card: Card = { id: newKey(), kind: 'page', title: `“${doc.title}” has a new answer for “${topics}”`, why: `${found.map((f) => `It now says “${f.quote.replace(/[.\s]+$/, '').slice(0, 160)}”`).join('. ')}. The corrections for every channel are ready`, state: 'open', at: now(), messages: [], planId };
   await ctx.save(({ room }) => {
     for (const c of room.cards) if (c.state === 'open' && c.planId === planId) c.state = 'dismissed';
     room.cards.push(card);

@@ -113,13 +113,13 @@ export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { 
   const id = open?.id ?? newKey();
   const plan: Plan = {
     id,
-    title: changes.map((c) => c.topic).join(', ') + (changes.length > 1 ? ' change' : ' changes'),
+    title: changes.map((c) => `“${c.topic}”`).join(', ') + (changes.length > 1 ? ' change' : ' changes'),
     changes,
     text: words,
     mentions: changes.filter((c) => words.includes(c.to)).map((c) => ({ factId: c.factId, quote: c.to })),
     steps: [...found.steps, ...postSteps(room, words)],
     state: 'draft',
-    notes: [...(from ? [`${from.doc.title} says this now`] : []), ...warnings(room, told, found.notes)],
+    notes: [...(from ? [`“${from.doc.title}” says this now`] : []), ...warnings(room, told, found.notes)],
     createdAt: open?.createdAt ?? now(),
     by: ctx.by,
     ...(from && { docId: from.doc.id }),
