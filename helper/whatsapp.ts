@@ -211,9 +211,11 @@ async function connect(): Promise<void> {
       state = 'off';
       return say('Another copy of this program took over. This one stops here');
     }
+    // Nobody scanned in time. That is no failure: the next code comes right away.
+    const unscanned = state === 'qr' && code !== DisconnectReason.restartRequired;
     state = 'starting';
-    const wait = code === DisconnectReason.restartRequired || code === DisconnectReason.loggedOut ? 500 : Math.min(60_000, 2_000 * 2 ** tries++);
-    if (wait > 500) say(`Connection lost, trying again in ${Math.round(wait / 1000)} s`);
+    const wait = unscanned ? 1_000 : code === DisconnectReason.restartRequired || code === DisconnectReason.loggedOut ? 500 : Math.min(60_000, 2_000 * 2 ** tries++);
+    if (wait > 1_000) say(`Connection lost, trying again in ${Math.round(wait / 1000)} s`);
     setTimeout(() => void connect().catch((e: unknown) => say(`Could not connect: ${(e as Error).message}`)), wait);
   });
 }
