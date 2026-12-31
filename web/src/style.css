@@ -91,7 +91,7 @@ button,a,summary{min-height:44px}
 a{display:inline-flex;align-items:center}
 button,.icon{min-width:44px}
 button:active{transform:translateY(1px)}
-.home{padding:45px 22px max(142px,18svh)}
+.home{padding:40px 22px max(170px,23svh)}
 .hero h1{font-size:clamp(3rem,7vw,5.8rem)}
 .intro{margin:10px auto 26px}
 .tip{margin:0 auto;font-size:1rem;color:#315970;text-wrap:balance}
