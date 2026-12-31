@@ -239,6 +239,8 @@ export interface Room {
   notes: Note[];
   channels: Channel[];
   posts: Post[];
+  /** Practice rooms only: everything people said in the made-up channels. What we said is in `posts`. */
+  chat?: Message[];
   cards: Card[];
   plans: Plan[];
   tasks: Task[];
