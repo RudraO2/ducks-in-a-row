@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { allowed, canEdit, fingerprint, gap, nameOf, PER_HOUR, readCode, withoutNumbers } from '../../helper/rules.ts';
+import { allowed, canEdit, fingerprint, gap, nameOf, PER_HOUR, readLink, withoutNumbers } from '../../helper/rules.ts';
 
 test('phone numbers stay on the computer, dates and prizes do not get lost', () => {
   assert.equal(withoutNumbers('@919876543210 can you help?'), '@someone can you help?');
@@ -19,9 +19,9 @@ test('the helper writes slowly and stops at its limit', () => {
   assert.deepEqual([canEdit(at - 14 * 60_000, at), canEdit(at - 15 * 60_000, at)], [true, false]);
 });
 
-test('a code is found in whatever was pasted', () => {
-  const code = `abcdEF12.gh-jk_34.${'x'.repeat(24)}`;
-  assert.deepEqual(readCode(`npm start -- https://ducks.example/desk ${code}`), { site: 'https://ducks.example', code });
-  assert.deepEqual(readCode(` ${code} `), { code });
-  assert.equal(readCode('DUCK-123456'), undefined);
+test('the link of a desk is only accepted when nobody on the way can read its key', () => {
+  const key = `abcdEF12.whatsapp.${'x'.repeat(24)}`;
+  assert.deepEqual(readLink('https://ducks.example/desk/abc', key), { site: 'https://ducks.example', key });
+  assert.deepEqual(readLink('http://localhost:8787', key), { site: 'http://localhost:8787', key });
+  for (const [desk, k] of [['http://ducks.example', key], ['http://localhost.evil.example', key], ['file:///c:/x', key], ['ducks', key], ['https://ducks.example', 'abc']] as const) assert.equal(readLink(desk, k), undefined, desk);
 });

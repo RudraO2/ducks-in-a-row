@@ -45,10 +45,10 @@ export function allowed(sentAt: number[], at = Date.now()): boolean {
 /** WhatsApp takes corrections for fifteen minutes. */
 export const canEdit = (sentAt: number, at = Date.now()): boolean => at - sentAt < 14.5 * 60_000;
 
-/** "https://ducks.example/ abc.def.ghi" in any order, also with quotes around it. */
-export function readCode(input: string): { site?: string; code: string } | undefined {
-  const words = input.trim().split(/[\s"']+/);
-  const code = words.find((w) => /^[\w-]{6,}\.[\w-]{6,}\.[\w-]{24}$/.test(w));
-  const site = words.find((w) => /^https?:\/\/[^/]+/.test(w));
-  return code ? { code, ...(site && { site: new URL(site).origin }) } : undefined;
+/** The address of a desk and its key, as they stand in the link of the desk. */
+export function readLink(desk: string, key: string): { site: string; key: string } | undefined {
+  if (!/^[\w-]{6,}\.[\w-]{6,}\.[\w-]{24}$/.test(key) || !URL.canParse(desk)) return undefined;
+  const { protocol, hostname, origin } = new URL(desk);
+  // The key travels with every request, so only encrypted, or to this computer.
+  return protocol === 'https:' || (protocol === 'http:' && hostname === 'localhost') ? { site: origin, key } : undefined;
 }

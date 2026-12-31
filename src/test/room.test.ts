@@ -23,8 +23,8 @@ const { findLeads } = await import('../room/leads.js');
 const { ring } = await import('../room/clock.js');
 const { store } = await import('../server/store.js');
 const { eventPage, eventCalendar, join: joinEvent } = await import('../room/event.js');
-const { fromTelegram, fromHelper } = await import('../room/connect.js');
-const { openedBy, Poll, visit, ask: helperAsk } = await import('../room/helper.js');
+const { fromTelegram, fromHelper, switchGroup } = await import('../room/connect.js');
+const { isDesk, openedBy, Poll, Switch, visit, ask: helperAsk } = await import('../room/helper.js');
 
 type Say = (system: string, prompt: string) => unknown;
 /** A model that answers from a function, and fails like the real one when the function throws. */
@@ -285,12 +285,23 @@ test('a WhatsApp group works through the helper, and nothing is said there witho
     return sorts(system, prompt);
   });
   const { ctx } = await begin({ title: 'Real' }, (id) => context(id, m, { sleep: async () => new Promise((r) => setTimeout(r, 5)) }), '', far);
-  await act(ctx, { do: 'connect', kind: 'whatsapp', live: true }, me, '', far);
+  // One link for the whole WhatsApp. It names no group, and opening it connects none.
+  const { link } = (await act(ctx, { do: 'connect', kind: 'whatsapp', live: true }, me, '', far)) as { link: string };
+  const key = new URLSearchParams(new URL(link).hash.slice(1)).get('key')!;
+  assert.ok(isDesk(openedBy(key)!));
+  assert.equal(openedBy(key.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A'))), undefined);
+  assert.equal((await room(ctx)).channels.length, 0);
+  const flip = (more: object) => switchGroup(ctx.id, Switch.parse(more), (id) => context(id, m));
+  const hackers = { name: 'Hackers', id: 'abcdefgh1234' };
+  assert.deepEqual(await flip({}), { title: 'Real', groups: [] });
+  await flip({ group: { name: 'Family', id: 'family123456' }, on: false });
+  assert.equal((await room(ctx)).channels.length, 0, 'a group that was never on leaves no trace at the desk');
+
+  const { groups } = await flip({ group: hackers, on: true });
   const channel = (await room(ctx)).channels[0]!;
-  assert.deepEqual([channel.state, channel.ask], ['pairing', true]);
-  const place = openedBy(channel.code!)!;
+  assert.deepEqual([channel.state, channel.name, channel.ask], ['on', 'Hackers', true]);
+  const place = openedBy(groups[0]!.code)!;
   assert.deepEqual(place, { roomId: ctx.id, channelId: channel.id });
-  assert.equal(openedBy(channel.code!.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A'))), undefined);
 
   const work: Promise<unknown>[] = [];
   const program = async (more: object = {}): Promise<{ jobs: { id: string; do: string; text?: string; target?: string }[] }> => {
@@ -299,8 +310,15 @@ test('a WhatsApp group works through the helper, and nothing is said there witho
     return got;
   };
   await assert.rejects(act(ctx, { do: 'check-channel', channelId: channel.id }, me, '', far), /not running/);
-  await program({ group: { name: 'Hackers', id: 'abcdefgh1234' } });
-  assert.deepEqual([(await room(ctx)).channels[0]!.state, (await room(ctx)).channels[0]!.name], ['on', 'Hackers']);
+  await program({ group: hackers });
+
+  // Off is off: nothing is taken in and nothing is planned there. On again is the same channel, with its history.
+  await flip({ group: hackers, on: false });
+  await assert.rejects(program({ heard: [{ id: 'W0', who: 'Zoe', text: 'when is the end?', at: new Date().toISOString() }] }), /turned off/);
+  assert.equal((await room(ctx)).cards.length, 0);
+  assert.equal((await flip({ group: hackers, on: true, auto: true })).groups[0]!.auto, true);
+  assert.equal((await flip({ group: hackers, auto: false })).groups[0]!.auto, false);
+  assert.deepEqual((await room(ctx)).channels.map((c) => [c.id, c.state, c.note]), [[channel.id, 'on', undefined]]);
 
   const at = new Date().toISOString();
   await program({ heard: [{ id: 'W1', who: 'Zoe', text: 'when is the end?', at }] });
@@ -310,8 +328,11 @@ test('a WhatsApp group works through the helper, and nothing is said there witho
   // The organiser says yes. The program picks the job up, sends it, and brings the id back.
   const answering = act(ctx, { do: 'answer', cardId: card.id, text: 'Sunday, 6 pm', keep: false }, me, '', far);
   let jobs: Awaited<ReturnType<typeof program>>['jobs'] = [];
-  while (!jobs.length) ({ jobs } = await program());
-  assert.deepEqual([jobs[0]!.do, jobs[0]!.text, jobs[0]!.target], ['post', 'Sunday, 6 pm', 'W1']);
+  for (let i = 0; i < 200 && !jobs.length; i++) {
+    await new Promise((r) => setTimeout(r, 5));
+    ({ jobs } = await program());
+  }
+  assert.deepEqual([jobs[0]?.do, jobs[0]?.text, jobs[0]?.target], ['post', 'Sunday, 6 pm', 'W1']);
   assert.equal((await program()).jobs.length, 0, 'a job is handed out once');
   await program({ results: [{ id: jobs[0]!.id, ok: true, remoteId: 'OUT1' }] });
   await answering;
@@ -331,11 +352,23 @@ test('a WhatsApp group works through the helper, and nothing is said there witho
   const { planId } = await act(ctx, { do: 'set-fact', factId: after.facts[1]!.id, value: '10 Jan 2027, 9:00 pm IST' }, me, '', far);
   const steps = (await room(ctx)).plans.find((p) => p.id === planId)!.steps;
   assert.deepEqual(steps.map((s) => [s.kind, s.state]).sort(), [['edit', 'skipped'], ['post', 'ready']]);
+
+  // The group is turned off while the plan waits. That plan and the next one write nothing there, also not a fresh correction.
+  await visit(channel.id, []);
+  await flip({ group: hackers, on: false });
+  assert.ok((await room(ctx)).plans.find((p) => p.id === planId)!.steps.every((s) => s.state === 'skipped'));
+  await assert.rejects(ctx.send(await room(ctx), (await room(ctx)).channels[0]!, 'Hi', { once: 'x' }), /This group is off/);
+  await ctx.save(({ room }) => {
+    room.posts.push({ id: 'fresh', channelId: channel.id, at: new Date().toISOString(), text: 'We close 10 Jan 2027, 6:00 pm IST', kind: 'announcement', state: 'sent', remoteId: 'OUT5', mentions: [{ factId: room.facts[1]!.id, quote: '10 Jan 2027, 6:00 pm IST' }] });
+  });
+  const next = await act(ctx, { do: 'set-fact', factId: after.facts[1]!.id, value: '10 Jan 2027, 10:00 pm IST' }, me, '', far);
+  const ready = (await room(ctx)).plans.filter((p) => p.state === 'draft' && (!next.planId || p.id === next.planId)).flatMap((p) => p.steps.filter((s) => s.channelId === channel.id && s.state === 'ready'));
+  assert.deepEqual(ready, []);
 });
 
 test('without the helper nothing is queued, and a job nobody picked up is taken back', async () => {
   const { ctx } = await begin({ title: 'Real' }, (id) => context(id, down, { sleep: async () => new Promise((r) => setTimeout(r, 5)) }), '', far);
-  await act(ctx, { do: 'connect', kind: 'whatsapp', live: true }, me, '', far);
+  await switchGroup(ctx.id, { group: { name: 'Hackers', id: 'abcdefgh1234' }, on: true }, (id) => context(id, down));
   const channel = (await room(ctx)).channels[0]!;
   const wire = new Wire({ sleep: async () => new Promise((r) => setTimeout(r, 5)), deadline: Date.now() + 5_200 });
   await assert.rejects(helperAsk(wire, channel, 'Post', { id: 'j1', do: 'post', text: 'Hi' }), (e: InstanceType<typeof WireError>) => e.trouble === 'down' && /not running/.test(e.message));

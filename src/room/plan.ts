@@ -232,6 +232,10 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   const correct = (channelId: string, before: string, words: string, post?: Post, factId?: string): void => {
     const after = withNewSource(ctx, room, words, post?.source);
     const channel = room.channels.find((c) => c.id === channelId);
+    if (channel?.kind === 'whatsapp' && channel.mode === 'live' && channel.state === 'pairing') {
+      steps.push({ id: newKey(), channelId, kind: 'edit', ...(post && { postId: post.id }), before, after, state: 'skipped', note: 'This group is off, so nothing is written there' });
+      return;
+    }
     if (channel?.kind === 'whatsapp' && channel.mode === 'live' && post && Date.now() - Date.parse(post.at) > WHATSAPP_EDITS_MS) {
       // Too late to correct it there. The news goes to the same group and says what changed.
       steps.push({ id: newKey(), channelId, kind: 'edit', postId: post.id, before, after, state: 'skipped', note: 'WhatsApp allows corrections for 15 minutes only. The new message tells the group' });

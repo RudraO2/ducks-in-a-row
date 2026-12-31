@@ -81,7 +81,7 @@ export function Welcome(){
           <div class="between"><b>WhatsApp</b><span>Waiting for you to paste</span></div>
           <p>Entries close at 9 pm.</p></div>
       </div>
-      <div class="closing"><p>WhatsApp has no door for a tool like this. You get the words to paste, and it remembers that you still have to.</p>{doors(true)}</div>
+      <div class="closing"><p>Some places have no door for a tool like this. You get the words to paste, and it remembers that you still have to.</p>{doors(true)}</div>
     </section>
   </main>
 }

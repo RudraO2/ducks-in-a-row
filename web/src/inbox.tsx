@@ -106,7 +106,7 @@ export function Chat(){
       {pending?.id===active.id&&!messages.some(m=>'who' in m&&m.who==='You'&&m.text===pending.text)&&<div class="bubble"><b>You</b><p>{pending.text}</p></div>}
     </div>
     {active.mode==='hand'?<div class="stack handChat">
-      <p>We cannot read WhatsApp. Paste a question into Ask for someone.</p>
+      <p>You run this group by hand, so we cannot read it. Paste a question into Ask for someone.</p>
       <button class="dark" onClick={()=>go('Inbox','forward')}>Ask for someone <Icon name="arrow" size={17}/></button>
     </div>:<Form submit={()=>speak(text)}>
       <div class="suggestions">{questions.map(q=><button key={q} type="button" disabled={busy('say')} class="suggest" onClick={()=>speak(q)}>{q}</button>)}</div>

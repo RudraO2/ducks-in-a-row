@@ -4,9 +4,9 @@ import { z } from 'zod';
 import type { Action, Card, Room, RoomEvent } from '../shared/room.js';
 import { act } from '../room/act.js';
 import { ring } from '../room/clock.js';
-import { clockKey, fromHelper, fromTelegram, sync } from '../room/connect.js';
+import { clockKey, fromHelper, switchGroup, fromTelegram, sync } from '../room/connect.js';
 import { Context, Refusal } from '../room/context.js';
-import { openedBy, Poll } from '../room/helper.js';
+import { isDesk, openedBy, Poll, Switch } from '../room/helper.js';
 import { interact, signed } from '../room/discord.js';
 import { readDocs } from '../room/docs.js';
 import { eventCalendar, eventPage, join } from '../room/event.js';
@@ -236,12 +236,14 @@ export async function roomRoutes(req: Request, url: URL, path: string, home: str
     }
     case 'POST /api/helper': {
       const place = openedBy(req.headers.get('x-helper-key') ?? '');
-      if (!place) throw new Problem(403, 'This code does not open a group. Copy it again from your desk');
+      if (!place) throw new Problem(403, 'This link does not open a desk. Press "Open my WhatsApp groups" at your desk again');
+      const refused = (error: unknown): never => {
+        throw error instanceof Refusal ? new Problem(410, error.message) : error;
+      };
+      if (isDesk(place)) return json(await switchGroup(place.roomId, await body(req, Switch), (id) => new Context(id, 'WhatsApp window')).catch(refused));
       const poll = await body(req, Poll);
       return json(
-        await fromHelper(place, poll, (id) => quietly(id, home, deadline), waitUntil).catch((error: unknown) => {
-          throw error instanceof Refusal ? new Problem(410, error.message) : error;
-        }),
+        await fromHelper(place, poll, (id) => quietly(id, home, deadline), waitUntil).catch(refused),
       );
     }
     case 'POST /api/discord': {

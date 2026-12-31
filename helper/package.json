@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Connects one WhatsApp group to a Ducks in a Row desk. Runs on your own computer.",
+  "description": "Connects your WhatsApp groups to a Ducks in a Row desk. Runs on your own computer.",
   "engines": { "node": ">=22.18" },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning whatsapp.ts",

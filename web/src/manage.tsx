@@ -2,6 +2,7 @@ import {useState} from 'preact/hooks'
 import type {ChannelKind,Guest,Lead} from '../../src/shared/room'
 import {useRoom,nameOf} from './context'
 import {CopyText,date,Form,Out,Roll,val} from './ui'
+import {Icon} from './art'
 import {path} from './room-api'
 import {safeUrl} from './api'
 
@@ -90,48 +91,63 @@ export function People(){
   </>
 }
 const GET_HELPER='git clone https://github.com/RudraO2/ducks-in-a-row && cd ducks-in-a-row/helper && npm install'
+/** One link for the whole WhatsApp. Which groups count is decided by the switches in the window it opens. */
+function WhatsApp(){
+  const {run,busy,r}=useRoom()
+  const [link,set]=useState('')
+  if(r.practice)return <p>Practice events have made-up groups. Connect your WhatsApp from your own event.</p>
+  return <div class="stack">
+    <p>You scan one QR code. Then you see all your groups, each with its own switch. Everything starts off, and only the groups you turn on are read.</p>
+    <ol class="pairingSteps">
+      <li><strong>Get the program once</strong><p>It runs on your computer and keeps your login there. You need Node 22 or newer.</p><div class="actions"><code>{GET_HELPER}</code><CopyText text={GET_HELPER}/></div></li>
+      <li><strong>Start it and leave it open</strong><div class="actions"><code>npm start</code><CopyText text="npm start"/></div></li>
+      <li><strong>Choose your groups</strong><div class="actions"><button type="button" class="cta" disabled={busy('connect')} onClick={async()=>{
+        const done=await run({do:'connect',kind:'whatsapp',live:true})
+        if(!done?.link)return
+        set(done.link);window.open(done.link,'_blank','noopener')
+      }}>Open my WhatsApp groups <Icon name="external" size={18}/></button>{link&&<a href={link} target="_blank" rel="noopener noreferrer">Open it again</a>}</div></li>
+    </ol>
+    <small>It speaks with your own number. In each group you choose if proven answers go out by themselves, or if every answer waits for your yes.</small>
+  </div>
+}
 export function Channels(){
   const {r,run,busy,go}=useRoom()
   const [place,choose]=useState<ChannelKind|'whatsapp-hand'>(r.practice?'page':'discord')
   const kind=place==='whatsapp-hand'?'whatsapp':place, helper=place==='whatsapp'
+  const places=<><option value="discord">Discord</option><option value="telegram">Telegram</option><option value="slack">Slack</option><option value="whatsapp">WhatsApp</option><option value="whatsapp-hand">WhatsApp by hand</option><option value="page">Page by hand</option></>
   const [recent,set]=useState('')
   const channels=r.channels.slice().sort((a,b)=>Number(b.id===recent)-Number(a.id===recent)||Number(b.state==='pairing')-Number(a.state==='pairing'))
   return <>
     <details class="panel"><summary>Connect a place</summary>
-      <Form submit={async(d,form)=>{
-        const done=await run({do:'connect',kind,live:helper||undefined,name:val(d,'name')||undefined,address:val(d,'address')||undefined})
+      {helper&&<label>Place<select value={place} onChange={e=>choose(e.currentTarget.value as typeof place)}>{places}</select></label>}
+      {helper?<WhatsApp/>:<Form submit={async(d,form)=>{
+        const done=await run({do:'connect',kind,name:val(d,'name')||undefined,address:val(d,'address')||undefined})
         const added=done?.room.channels.find(c=>c.kind===kind&&!r.channels.some(prev=>prev.id===c.id))
         if(!added)return
         if(done?.link&&safeUrl(done.link))sessionStorage.setItem('pair:'+r.id+':'+added.id,done.link)
         set(added.id)
         form.closest('details')!.open=false
       }}>
-        <label>Place<select value={place} onChange={e=>choose(e.currentTarget.value as typeof place)}>
-          <option value="discord">Discord</option><option value="telegram">Telegram</option><option value="slack">Slack</option><option value="whatsapp">WhatsApp</option><option value="whatsapp-hand">WhatsApp by hand</option><option value="page">Page by hand</option>
-        </select></label>
+        <label>Place<select value={place} onChange={e=>choose(e.currentTarget.value as typeof place)}>{places}</select></label>
         <label>Name<input name="name" placeholder="Announcements"/></label>
-        {helper&&<small>WhatsApp has no bots for groups. A small program on your computer links to it like WhatsApp Web, and speaks with your number. Your login stays with you.</small>}
-        {kind!=='telegram'&&!helper&&<label>{kind==='page'||kind==='whatsapp'?'Link':'Channel link or ID'}<input name="address" type={kind==='page'?'url':'text'} required={kind!=='whatsapp'}/></label>}
+        {kind!=='telegram'&&<label>{kind==='page'||kind==='whatsapp'?'Link':'Channel link or ID'}<input name="address" type={kind==='page'?'url':'text'} required={kind!=='whatsapp'}/></label>}
         <button class="cta" disabled={busy('connect')}>Connect</button>
         {r.practice&&<small>Practice events can add pages. Connect real chats from your own event.</small>}
-      </Form>
+      </Form>}
     </details>
     {channels.map(c=>{
       const link=sessionStorage.getItem('pair:'+r.id+':'+c.id)
-      const check=c.mode==='live'&&c.kind!=='telegram'
-      const start=c.kind==='whatsapp'&&c.code&&`npm start -- ${location.origin} ${c.code}`
+      const check=c.mode==='live'&&c.kind!=='telegram'&&c.kind!=='whatsapp'
+      const off=c.kind==='whatsapp'&&c.mode==='live'&&c.state==='pairing'
       return <article key={c.id} class={'ruled stack channel '+c.state}>
         <div class="between"><h3><Out url={c.url}>{c.name}</Out></h3>
-          <b role="status">{c.mode==='hand'?'By hand':c.state==='on'?'Connected':c.state==='pairing'?'Pairing':'Needs attention'}</b>
+          <b role="status">{c.mode==='hand'?'By hand':c.state==='on'?'Connected':off?'Off':c.state==='pairing'?'Pairing':'Needs attention'}</b>
         </div>
-        {c.state==='pairing'?<ol class="pairingSteps">
-          {start&&<><li><strong>Get the helper once</strong><p>You need Node 22 or newer.</p><div class="actions"><code>{GET_HELPER}</code><CopyText text={GET_HELPER}/></div></li>
-            <li><strong>Start it with your code</strong><div class="actions"><code>{start}</code><CopyText text={start}/></div></li>
-            <li>It opens a page on your computer. Scan the QR there, then choose the group.</li></>}
+        {c.state==='pairing'&&!off?<ol class="pairingSteps">
           {link&&<li><div class="actions"><Out url={link}>Invite the bot</Out><CopyText text={link} label="Copy invite"/></div></li>}
-          {c.code&&!start&&<li><strong>{c.kind==='telegram'?'If the bot is already there, post this code':'Post this code in '+c.name}</strong>
+          {c.code&&<li><strong>{c.kind==='telegram'?'If the bot is already there, post this code':'Post this code in '+c.name}</strong>
             <div class="actions"><code>{c.code}</code><CopyText text={c.code} label="Copy code"/></div></li>}
-          {c.note&&!start&&<li>{c.note}</li>}
+          {c.note&&<li>{c.note}</li>}
         </ol>:c.note&&<p>{c.note}</p>}
         {c.mode==='live'&&c.state!=='pairing'&&<label><input type="checkbox" checked={!!c.ask} disabled={busy('channel',c.id)} onChange={()=>run({do:'channel',channelId:c.id,ask:!c.ask})}/>Ask me before each answer here</label>}
         <div class="between">{check&&<button class="sub" disabled={busy('check-channel',c.id)} onClick={()=>run({do:'check-channel',channelId:c.id})}>Check connection</button>}

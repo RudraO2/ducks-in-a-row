@@ -123,9 +123,9 @@ To host it, import the repo into Vercel, connect a Blob store and set the variab
 
 ## Limits
 
-- Telegram has run in a real group: answers, news, and corrections of old posts. Discord and Slack are only tested against stand-ins so far.
+- Telegram has run in a real group: answers, news, and corrections of old posts. Discord has run in a real server: questions, `/ask`, and a question nobody has decided yet. Slack is only tested against a stand-in so far.
 - A document can only be followed if anyone with the link can read it. Google Docs and Slides are read every few minutes, other pages every three hours or when you press the button.
-- WhatsApp has no bot for groups. You get the text and a button that opens WhatsApp. People's questions come in when you share them to the app from your phone.
+- WhatsApp has no bots for groups. A small program in [`helper/`](helper) links to your own WhatsApp, the way WhatsApp Web does. You scan one code and switch on the groups it may read. This is not an official WhatsApp interface, so use it with care: it writes slowly, and a new group waits for your yes before each answer. Without it, you get the text to paste.
 - Event pages and listings are changed by you. It writes the words and checks afterwards.
 - Reminders depend on that schedule, and GitHub can be some minutes late. An open desk rings on time.
 - Rooms have no accounts. The invite link is the key, so treat it like one.

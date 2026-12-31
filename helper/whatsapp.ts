@@ -3,38 +3,45 @@ import { createServer } from 'node:http';
 import { join } from 'node:path';
 import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, jidNormalizedUser, makeCacheableSignalKeyStore, normalizeMessageContent, useMultiFileAuthState, type WAMessage, type WAMessageKey, type WASocket } from 'baileys';
 import QRCode from 'qrcode';
-import { allowed, canEdit, fingerprint, gap, nameOf, readCode, withoutNumbers, type Heard, type Job, type Result } from './rules.ts';
+import { allowed, canEdit, fingerprint, gap, nameOf, readLink, withoutNumbers, type Heard, type Job, type Result } from './rules.ts';
 import { page } from './page.ts';
 
 /**
- * Connects WhatsApp groups to a Ducks in a Row desk.
- *   npm start -- https://ducks-in-a-row-five.vercel.app CODE-FROM-YOUR-DESK
+ * Connects WhatsApp groups to a Ducks in a Row desk. Run `npm start`, then press "Open my WhatsApp
+ * groups" at the desk.
  *
- * It is linked like WhatsApp Web. The login stays in ./.data on this computer. Only the groups you
- * choose are read. Other groups and private chats never leave this process.
+ * It is linked like WhatsApp Web. The login stays in ./.data on this computer. Every group starts
+ * switched off. Only the groups you switch on are read. Other groups and private chats never leave
+ * this process, not even their names.
  */
 
-const HOME = join(import.meta.dirname, '.data');
+const HOME = process.env.DUCKS_HELPER_DATA ?? join(import.meta.dirname, '.data');
 const LOGIN = join(HOME, 'login');
 const PORT = Number(process.env.PORT ?? 8799);
-const SITE = 'https://ducks-in-a-row-five.vercel.app';
 /** For a test with one phone: treat what you type yourself like the message of a member. */
 const TEST = process.argv.includes('--test');
 
-interface Link {
+/** The desk that this program works for. Its key can turn groups on and off there, and nothing else. */
+interface Desk {
   site: string;
+  key: string;
+  title: string;
+}
+/** A group that is switched on. */
+interface Link {
   code: string;
-  /** The group, once you chose it. */
-  jid?: string;
-  name?: string;
-  /** Days of older messages to read once. */
-  back?: number;
+  jid: string;
+  name: string;
+  /** Answers go out without asking first. */
+  auto: boolean;
   /** Everything up to here was handed to the desk. */
-  upTo?: number;
-  trouble?: string;
+  upTo: number;
 }
 interface Kept {
-  links: Link[];
+  desk?: Desk;
+  on: Link[];
+  /** The main switch: groups are still read, but nothing is written in any of them. */
+  paused: boolean;
   /** Messages we sent, by job: never the same job twice. */
   sent: { job: string; id: string; at: number; jid: string; text: string }[];
 }
@@ -43,9 +50,9 @@ mkdirSync(HOME, { recursive: true });
 const file = join(HOME, 'state.json');
 const kept: Kept = (() => {
   try {
-    return JSON.parse(readFileSync(file, 'utf8')) as Kept;
+    return { on: [], paused: false, sent: [], ...(JSON.parse(readFileSync(file, 'utf8')) as Partial<Kept>) };
   } catch {
-    return { links: [], sent: [] };
+    return { on: [], paused: false, sent: [] };
   }
 })();
 function keep(): void {
@@ -70,7 +77,7 @@ let qr = '';
 let tries = 0;
 const groups = new Map<string, { name: string; size: number }>();
 const names = new Map<string, string>();
-/** Texts of all groups from the last days, only in memory, until you choose a group. */
+/** Texts of all groups from the last days, only in memory, until you switch a group on. */
 const recent = new Map<string, Heard[]>();
 /** Needed to answer under a message or to remove one. */
 const originals = new Map<string, WAMessage>();
@@ -111,7 +118,15 @@ function receive(m: WAMessage): void {
   recent.set(got.jid, [...list, got.heard].slice(-1_500));
   originals.set(got.heard.id, m);
   if (originals.size > 6_000) originals.delete(originals.keys().next().value!);
-  for (const link of kept.links) if (link.jid === got.jid && Date.parse(got.heard.at) >= (link.upTo ?? Infinity)) waiting.set(link, [...(waiting.get(link) ?? []), got.heard]);
+  for (const link of kept.on) if (link.jid === got.jid && Date.parse(got.heard.at) >= link.upTo) waiting.set(link, [...(waiting.get(link) ?? []), got.heard]);
+}
+
+async function list(): Promise<void> {
+  if (!sock || state !== 'on') return;
+  const all = Object.values(await sock.groupFetchAllParticipating());
+  groups.clear();
+  // A community has a parent entry that nobody writes in.
+  for (const g of all) if (!g.isCommunity) groups.set(g.id, { name: g.subject, size: g.participants.length });
 }
 
 async function connect(): Promise<void> {
@@ -151,16 +166,15 @@ async function connect(): Promise<void> {
       tries = 0;
       qr = '';
       say('WhatsApp is connected');
-      void s.groupFetchAllParticipating().then(
-        (all) => Object.values(all).forEach((g) => groups.set(g.id, { name: g.subject, size: g.participants.length })),
-        () => say('WhatsApp did not give us the list of groups. Restart to try again'),
-      );
+      void list().catch(() => say('WhatsApp did not give us the list of groups. Press Refresh'));
     }
     if (u.connection !== 'close') return;
     const code = (u.lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)?.output?.statusCode;
     sock = undefined;
     if (code === DisconnectReason.loggedOut) {
       rmSync(LOGIN, { recursive: true, force: true });
+      groups.clear();
+      recent.clear();
       say('This computer was unlinked on the phone. Scan the new code to link it again');
       tries = 0;
     }
@@ -183,8 +197,10 @@ async function work(link: Link, job: Job): Promise<Result> {
   const no = (error: string): Result => ({ id, ok: false, error });
   const before = kept.sent.find((s) => s.job === id);
   if (before && job.do === 'post') return { id, ok: true, remoteId: before.id };
+  if (!kept.on.includes(link)) return no('This group was just switched off');
+  if (kept.paused) return no('Writing is paused in the WhatsApp window on your computer');
   if (!sock || state !== 'on') return no('WhatsApp is not connected on the helper computer');
-  const jid = link.jid!;
+  const { jid } = link;
   const target = kept.sent.find((s) => s.id === job.target);
   try {
     if (job.do === 'remove') {
@@ -224,26 +240,25 @@ async function work(link: Link, job: Job): Promise<Result> {
 
 // The desk
 
-type Ask = { group?: { name: string; id: string }; heard?: Heard[]; old?: boolean; results?: Result[] };
-async function visit(link: Link, ask: Ask): Promise<Job[]> {
-  const res = await fetch(`${link.site}/api/helper`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-helper-key': link.code }, body: JSON.stringify(ask), signal: AbortSignal.timeout(ask.old ? 280_000 : 30_000) });
-  const body = (await res.json().catch(() => ({}))) as { jobs?: Job[]; error?: string };
-  if (res.status === 403 || res.status === 410) {
-    link.trouble = body.error ?? 'The desk does not know this group any more';
-    keep();
-    say(link.trouble);
-  }
-  if (!res.ok) throw new Error(body.error ?? `The desk answered ${res.status}`);
-  return body.jobs ?? [];
+async function call<T>(site: string, key: string, ask: unknown, ms = 30_000): Promise<T> {
+  const res = await fetch(`${site}/api/helper`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-helper-key': key }, body: JSON.stringify(ask), signal: AbortSignal.timeout(ms) });
+  const body = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (!res.ok) throw Object.assign(new Error(body.error ?? `The desk answered ${res.status}`), { gone: res.status === 403 || res.status === 410 });
+  return body;
+}
+interface Known {
+  title: string;
+  groups: { id: string; name: string; auto: boolean; code: string }[];
 }
 
+/** One loop for each group that is on. It ends when the group is switched off, here or at the desk. */
 async function serve(link: Link): Promise<void> {
   let results: Result[] = [];
   let hello = true;
   let active = Date.now();
   let failures = 0;
-  while (kept.links.includes(link) && !link.trouble) {
-    if (!link.jid || state !== 'on') {
+  while (kept.on.includes(link) && kept.desk) {
+    if (state !== 'on') {
       hello = true;
       await pause(1_000);
       continue;
@@ -253,19 +268,29 @@ async function serve(link: Link): Promise<void> {
     const old = heard.length > 0 && Date.now() - Date.parse(heard[0]!.at) > 10 * 60_000;
     const bringing = results;
     try {
-      const jobs = await visit(link, { ...(hello && { group: { name: link.name ?? 'WhatsApp group', id: fingerprint(link.jid) } }), ...(heard.length && { heard, old }), ...(bringing.length && { results: bringing }) });
+      const ask = { ...(hello && { group: { name: link.name, id: fingerprint(link.jid) } }), ...(heard.length && { heard, old }), ...(bringing.length && { results: bringing }) };
+      const { jobs = [] } = await call<{ jobs?: Job[] }>(kept.desk.site, link.code, ask, old ? 280_000 : 30_000);
       hello = false;
       failures = 0;
       results = results.slice(bringing.length);
       waiting.set(link, (waiting.get(link) ?? []).slice(heard.length));
       if (heard.length) {
-        link.upTo = Math.max(link.upTo ?? 0, Date.parse(heard.at(-1)!.at));
+        link.upTo = Math.max(link.upTo, Date.parse(heard.at(-1)!.at));
         keep();
         say(`Gave ${heard.length} ${heard.length === 1 ? 'message' : 'messages'} of ${link.name} to the desk`);
       }
       if (heard.length || jobs.length) active = Date.now();
-      for (const job of jobs) line = line.then(async () => void results.push(await work(link, job)));
+      for (const job of jobs)
+        line = line.then(async () => {
+          const result = await work(link, job);
+          // The list may have been replaced while this was typing, so it is looked up only now.
+          results.push(result);
+        });
     } catch (error) {
+      if ((error as { gone?: boolean }).gone) {
+        off(link);
+        return say(`${link.name} is off now. ${(error as Error).message}`);
+      }
       if (failures++ % 10 === 0) say(`The desk did not answer: ${(error as Error).message}. Nothing is lost, trying again`);
     }
     const wait = failures ? Math.min(30_000, 2_000 * failures) : Date.now() - active < 120_000 ? 2_500 : 8_000;
@@ -273,33 +298,82 @@ async function serve(link: Link): Promise<void> {
   }
 }
 
-function choose(link: Link, jid: string, back: number): void {
-  const since = Date.now() - back * 864e5;
-  Object.assign(link, { jid, name: groups.get(jid)?.name ?? 'WhatsApp group', back, upTo: since });
-  const list = (recent.get(jid) ?? []).filter((h) => Date.parse(h.at) >= since).sort((a, b) => a.at.localeCompare(b.at));
-  waiting.set(link, back ? list : []);
-  if (!back) link.upTo = Date.now();
+function off(link: Link): void {
+  kept.on = kept.on.filter((l) => l !== link);
+  waiting.delete(link);
   keep();
-  say(`Reading ${link.name}${back ? ` and ${list.length} older messages` : ''}`);
 }
 
-function add(input: string): string | undefined {
-  const got = readCode(input);
-  if (!got) return 'That is not a code from your desk';
-  if (kept.links.some((l) => l.code === got.code && !l.trouble)) return undefined;
-  const link: Link = { site: got.site ?? SITE, code: got.code };
-  kept.links = [...kept.links.filter((l) => l.code !== got.code), link];
+/** `back`: days of older messages to read once. */
+async function turn(jid: string, on: boolean, back: number): Promise<void> {
+  const desk = kept.desk;
+  if (!desk) throw new Error('Open this window from your desk first');
+  const group = { id: fingerprint(jid), name: (groups.get(jid)?.name || 'WhatsApp group').slice(0, 120) };
+  const now = kept.on.find((l) => l.jid === jid);
+  if (!on) {
+    // Off here means off, also when the desk cannot be reached.
+    if (now) off(now);
+    say(`${group.name} is off`);
+    return void (await call(desk.site, desk.key, { group, on: false }));
+  }
+  if (now) return;
+  const known = await call<Known>(desk.site, desk.key, { group, on: true });
+  const mine = known.groups.find((g) => g.id === group.id);
+  if (!mine) throw new Error('The desk did not take the group. Try again');
+  const since = back ? Date.now() - back * 864e5 : Date.now();
+  const older = back ? (recent.get(jid) ?? []).filter((h) => Date.parse(h.at) >= since).sort((a, b) => a.at.localeCompare(b.at)) : [];
+  const link: Link = { jid, name: group.name, code: mine.code, auto: mine.auto, upTo: since };
+  waiting.set(link, older);
+  kept.on.push(link);
   keep();
+  say(`${group.name} is on${older.length ? `, with ${older.length} older messages` : ''}`);
   void serve(link);
-  return undefined;
+}
+
+async function mode(jid: string, auto: boolean): Promise<void> {
+  const link = kept.on.find((l) => l.jid === jid);
+  if (!link || !kept.desk) throw new Error('Switch the group on first');
+  await call(kept.desk.site, kept.desk.key, { group: { id: fingerprint(jid), name: link.name }, auto });
+  link.auto = auto;
+  keep();
+  say(auto ? `${link.name}: proven answers go out by themselves` : `${link.name}: every answer waits for your yes`);
+}
+
+/** Somebody may have changed something at the desk. */
+async function compare(): Promise<void> {
+  const desk = kept.desk;
+  if (!desk) return;
+  const known = await call<Known>(desk.site, desk.key, {});
+  desk.title = known.title;
+  for (const link of [...kept.on]) {
+    const there = known.groups.find((g) => g.id === fingerprint(link.jid));
+    if (there) link.auto = there.auto;
+    else off(link);
+  }
+  keep();
+}
+
+async function open(site: string, key: string): Promise<void> {
+  const known = await call<Known>(site, key, {});
+  // Another desk never inherits what was switched on for this one.
+  if (kept.desk?.key !== key || kept.desk.site !== site) for (const link of [...kept.on]) off(link);
+  kept.desk = { site, key, title: known.title };
+  keep();
+  say(`Working for ${known.title}`);
 }
 
 // The page on this computer
 
 const view = (): unknown => ({
-  state, qr,
-  links: kept.links.map((l) => ({ code: l.code.slice(0, 8), site: l.site, name: l.name, chosen: !!l.jid, trouble: l.trouble, waiting: waiting.get(l)?.length ?? 0 })),
-  groups: [...groups].map(([jid, g]) => ({ id: fingerprint(jid), ...g, recent: recent.get(jid)?.length ?? 0 })).sort((a, b) => a.name.localeCompare(b.name)),
+  state, qr, paused: kept.paused,
+  me: sock?.user?.name,
+  desk: kept.desk && { title: kept.desk.title, site: kept.desk.site },
+  groups: [...groups]
+    .map(([jid, g]) => {
+      const link = kept.on.find((l) => l.jid === jid);
+      return { id: fingerprint(jid), ...g, on: !!link, auto: !!link?.auto };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name)),
   lines: lines.slice(0, 12),
 });
 
@@ -313,36 +387,51 @@ createServer(async (req, res) => {
   if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json') return reply(404, { error: 'Nothing here' });
   let text = '';
   for await (const part of req) text += part;
-  const input = JSON.parse(text || '{}') as { code?: string; link?: string; group?: string; back?: number };
-  if (req.url === '/add') {
-    const wrong = add(input.code ?? '');
-    return wrong ? reply(400, { error: wrong }) : reply(200, {});
-  }
-  const link = kept.links.find((l) => l.code.startsWith(input.link ?? '-'));
-  if (!link) return reply(404, { error: 'That group is not here any more' });
-  if (req.url === '/choose') {
-    const jid = [...groups.keys()].find((g) => fingerprint(g) === input.group);
-    if (!jid) return reply(400, { error: 'Choose a group from the list' });
-    choose(link, jid, Math.min(7, Math.max(0, Number(input.back) || 0)));
-    return reply(200, {});
-  }
-  if (req.url === '/stop') {
-    kept.links = kept.links.filter((l) => l !== link);
-    waiting.delete(link);
-    keep();
-    say(`Stopped reading ${link.name ?? 'the group'}`);
-    return reply(200, {});
+  const input = JSON.parse(text || '{}') as { desk?: string; key?: string; group?: string; on?: boolean; auto?: boolean; back?: number; paused?: boolean };
+  try {
+    switch (req.url) {
+      // A website could open this window with its own desk in the address. So the page shows the name first, and you press the button.
+      case '/look':
+      case '/desk': {
+        const got = readLink(input.desk ?? '', input.key ?? '');
+        if (!got) return reply(400, { error: 'This link is damaged. Press the button at your desk again' });
+        const same = kept.desk?.key === got.key && kept.desk.site === got.site;
+        if (req.url === '/look') return reply(200, { same, site: got.site, title: (await call<Known>(got.site, got.key, {})).title });
+        await open(got.site, got.key);
+        return reply(200, {});
+      }
+      case '/leave':
+        for (const link of [...kept.on]) await turn(link.jid, false, 0).catch(() => undefined);
+        delete kept.desk;
+        keep();
+        return reply(200, {});
+      case '/pause':
+        kept.paused = !!input.paused;
+        keep();
+        say(kept.paused ? 'Paused. Groups are read, nothing is written' : 'Writing again in the groups that are on');
+        return reply(200, {});
+      case '/refresh':
+        await Promise.all([list(), compare()]);
+        return reply(200, {});
+      case '/unlink':
+        await sock?.logout().catch(() => undefined);
+        return reply(200, {});
+      case '/group': {
+        const jid = [...groups.keys()].find((g) => fingerprint(g) === input.group);
+        if (!jid) return reply(400, { error: 'This group is not in your WhatsApp any more' });
+        if (input.on !== undefined) await turn(jid, input.on, Math.min(7, Math.max(0, Number(input.back) || 0)));
+        if (input.auto !== undefined) await mode(jid, input.auto);
+        return reply(200, {});
+      }
+    }
+  } catch (error) {
+    return reply(502, { error: (error as Error).message });
   }
   return reply(404, { error: 'Nothing here' });
 }).listen(PORT, '127.0.0.1', () => {
-  console.log(`\nOpen http://${host} to link WhatsApp and choose the group.\nThis program has to stay open. Ctrl+C stops it.\n`);
+  console.log(`\nOpen http://${host} to link WhatsApp and switch your groups on.\nThis program has to stay open. Ctrl+C stops it.\n`);
 });
 
 process.on('unhandledRejection', (error) => say(`Something went wrong: ${error instanceof Error ? error.message : String(error)}`));
-const given = process.argv.slice(2).filter((a) => !a.startsWith('--')).join(' ');
-if (given) {
-  const wrong = add(given);
-  if (wrong) say(wrong);
-}
-for (const link of kept.links) if (!link.trouble && link.code !== readCode(given)?.code) void serve(link);
+for (const link of kept.on) void serve(link);
 await connect();

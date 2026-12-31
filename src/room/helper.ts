@@ -34,6 +34,14 @@ export interface Mailbox {
 const box = (channelId: string): string => `helper/${channelId}.json`;
 const sign = (roomId: string, channelId: string): string => createHmac('sha256', SECRET).update(`helper:${roomId}:${channelId}`).digest('base64url').slice(0, 24);
 
+/**
+ * One key links the program to the whole desk. With it, the program can say which groups the organiser
+ * switched on, and gets the key of each of those groups. Then every group has its own mailbox.
+ */
+const DESK = 'whatsapp';
+export const deskKey = (roomId: string): string => helperKey(roomId, DESK);
+export const isDesk = (place: { channelId: string }): boolean => place.channelId === DESK;
+
 /** Opens one group of one room, and nothing else. */
 export const helperKey = (roomId: string, channelId: string): string => `${roomId}.${channelId}.${sign(roomId, channelId)}`;
 export function openedBy(key: string): { roomId: string; channelId: string } | undefined {
@@ -42,9 +50,15 @@ export function openedBy(key: string): { roomId: string; channelId: string } | u
   return given.length === want.length && timingSafeEqual(Buffer.from(given), Buffer.from(want)) ? { roomId, channelId } : undefined;
 }
 
+/** A name and a short id. Never a phone number. */
+const Group = z.object({ name: z.string().trim().min(1).max(120), id: z.string().regex(/^[\w-]{8,64}$/) });
+
+/** Without `group`: only tell me what is on. */
+export const Switch = z.object({ group: Group.optional(), on: z.boolean().optional(), auto: z.boolean().optional() });
+export type Switch = z.infer<typeof Switch>;
+
 export const Poll = z.object({
-  /** The name of the group and a short id for it. Never a phone number. */
-  group: z.object({ name: z.string().trim().min(1).max(120), id: z.string().regex(/^[\w-]{8,64}$/) }).optional(),
+  group: Group.optional(),
   heard: z
     .array(
       z.object({
@@ -109,6 +123,10 @@ export async function visit(channelId: string, results: Poll['results']): Promis
 export async function ask(wire: Wire, channel: Channel, what: string, job: Omit<Job, 'id'> & { id?: string }): Promise<Sent> {
   const began = Date.now();
   const log = (status: number, outcome: 'ok' | 'failed', note?: string): void => wire.note({ via: 'helper', service: 'WhatsApp', what, status, ms: Date.now() - began, outcome, ...(note && { note }) });
+  if (channel.state === 'pairing') {
+    log(403, 'failed', 'The group is off');
+    throw new WireError('refused', 'This group is off. Turn it on in the WhatsApp window first');
+  }
   if (!awake(await mailbox(channel.id))) {
     log(503, 'failed', 'The helper is not running');
     throw new WireError('down', 'The WhatsApp helper is not running. Start it on your computer, then try again');

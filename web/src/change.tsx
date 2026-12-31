@@ -105,7 +105,8 @@ export function Pond(){
   const pending=plans.filter(p=>p.state!=='done')
   const dateFact=deadline(r)
   const different=(name:string)=>r.facts.find(f=>f.state==='open'&&f.options?.some(o=>o.from.toLowerCase()===name.toLowerCase()))
-  const birds=r.channels.map(c=>{
+  // A WhatsApp group that was switched off is not one of the places any more.
+  const birds=r.channels.filter(c=>!(c.kind==='whatsapp'&&c.mode==='live'&&c.state==='pairing')).map(c=>{
     const diff=different(c.name),failed=c.state==='broken'
     return {...c,failed,away:away.has(c.id)||!!diff,label:failed?'Check connection':c.state==='pairing'?'Pairing':away.has(c.id)?'Needs a hand':diff?diff.topic:'In row'}
   })

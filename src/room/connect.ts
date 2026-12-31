@@ -4,7 +4,7 @@ import { store } from '../server/store.js';
 import * as channels from './channels.js';
 import { Context, Refusal } from './context.js';
 import { discordPlace } from './discord.js';
-import { awake, closeMailbox, heardFrom, helperKey, type Job, mailbox, type Poll, visit } from './helper.js';
+import { awake, closeMailbox, deskKey, heardFrom, helperKey, type Job, mailbox, type Poll, type Switch, visit } from './helper.js';
 import { take } from './inbox.js';
 import { loadRoom, newKey, now } from './state.js';
 import { connected, WireError } from './wire.js';
@@ -22,6 +22,8 @@ const pairing = (code: string): string => `pairing/${code}.json`;
 const group = (chatId: string): string => `telegram/${chatId.replace('-', 'n')}.json`;
 export const clockKey = (roomId: string): string => `clock/${roomId}.json`;
 
+/** Where the WhatsApp program shows its window, on the organiser's own computer. */
+const HELPER = 'http://localhost:8799';
 const NAMES: Record<ChannelKind, string> = { discord: 'Discord', telegram: 'Telegram group', slack: 'Slack', whatsapp: 'WhatsApp group', email: 'Mailing list', page: 'Page' };
 
 /** View, send, manage messages, read history. Nothing else. */
@@ -45,12 +47,8 @@ export async function connect(ctx: Context, a: { kind: ChannelKind; name?: strin
   const name = a.name?.trim().slice(0, 60);
   if (room.practice && a.kind !== 'page') throw new Refusal('This is the practice event. Start your own event to connect real channels');
   if (room.channels.length >= 30) throw new Refusal('That is a lot of channels. Remove one first');
-  if (a.kind === 'whatsapp' && a.live) {
-    // It speaks with the organiser's own number, so nothing is said there without a yes until they decide otherwise.
-    const channel: Channel = { id, kind: 'whatsapp', name: name || NAMES.whatsapp, mode: 'live', state: 'pairing', ask: true, code: helperKey(room.id, id), note: 'Start the helper on your computer with this code. Scan its QR with WhatsApp, then choose the group' };
-    await ctx.save(({ room }) => void room.channels.push(channel));
-    return {};
-  }
+  // The program on their computer shows all groups, each with its own switch. Nothing is connected until one is turned on there.
+  if (a.kind === 'whatsapp' && a.live) return { link: `${HELPER}/#desk=${encodeURIComponent(ctx.home || 'http://localhost:8787')}&key=${deskKey(room.id)}` };
   if (a.kind === 'whatsapp' || a.kind === 'email' || a.kind === 'page') {
     const url = a.address?.trim();
     if (url && !/^https?:\/\//i.test(url)) throw new Refusal('Paste the whole link, with https://');
@@ -95,7 +93,7 @@ export async function checkChannel(ctx: Context, channelId: string): Promise<voi
   if (channel.mode !== 'live') return;
   if (channel.kind === 'whatsapp') {
     if (!awake(await mailbox(channelId))) throw new Refusal('The WhatsApp helper is not running. Start it on your computer');
-    if (channel.state === 'pairing') throw new Refusal('The helper is running. Choose the group in its window');
+    if (channel.state === 'pairing') throw new Refusal('This group is off. Turn it on in the WhatsApp window');
     return;
   }
   if (channel.kind === 'telegram') {
@@ -195,13 +193,57 @@ export async function broken(ctx: Context, channel: Channel, why: string): Promi
   ctx.emit({ type: 'card', card });
 }
 
+export interface GroupState {
+  id: string;
+  name: string;
+  /** Answers go out without asking first. */
+  auto: boolean;
+  code: string;
+}
+/** The organiser turned a group on or off in the WhatsApp window. Groups that were never turned on are not mentioned here at all. */
+export async function switchGroup(roomId: string, input: Switch, make: (roomId: string) => Context): Promise<{ title: string; groups: GroupState[] }> {
+  const { group: g, on: wanted, auto } = input;
+  const live = (c: Channel): boolean => c.kind === 'whatsapp' && c.mode === 'live' && !!c.address;
+  if (g) {
+    if (wanted) await store.write(clockKey(roomId), 1);
+    let closed: string | undefined;
+    await make(roomId).save(({ room }) => {
+      let c = room.channels.find((c) => live(c) && c.address === g.id);
+      if (!c && wanted) {
+        if (room.practice) throw new Refusal('This is the practice event. Start your own event to connect real groups');
+        if (room.channels.length >= 30) throw new Refusal('That is a lot of channels. Remove one at the desk first');
+        // It speaks with the organiser's own number, so nothing is said there without a yes until they decide otherwise.
+        c = { id: newKey(), kind: 'whatsapp', name: g.name, mode: 'live', state: 'on', address: g.id, ask: true };
+        room.channels.push(c);
+      }
+      if (!c) return;
+      if (wanted) on(c, { name: g.name });
+      if (wanted === false) {
+        const id = c.id;
+        Object.assign(c, { state: 'pairing', note: OFF });
+        closed = id;
+        for (const p of room.plans) if (p.state === 'draft') for (const s of p.steps) if (s.channelId === id && s.state === 'ready') Object.assign(s, { state: 'skipped', note: 'This group is off, so nothing is written there' });
+      }
+      if (auto === true) delete c.ask;
+      if (auto === false) c.ask = true;
+    });
+    // Whatever still waited to be written there is gone with it.
+    if (closed) await closeMailbox(closed);
+  }
+  const saved = await loadRoom(roomId);
+  if (!saved) throw new Refusal('This desk does not exist any more');
+  const { room } = saved;
+  return { title: room.title, groups: room.channels.filter((c) => live(c) && c.state !== 'pairing').map((c) => ({ id: c.address!, name: c.name, auto: !c.ask, code: helperKey(room.id, c.id) })) };
+}
+const OFF = 'Turn it on again in the WhatsApp window on your computer';
+
 /** The program on the organiser's computer comes by every few seconds. */
 export async function fromHelper(place: Place, poll: Poll, make: (roomId: string) => Context, later: (work: Promise<unknown>) => void): Promise<{ jobs: Job[]; name?: string }> {
   const back = poll.group || !awake(await mailbox(place.channelId));
   let name: string | undefined;
   if (back || poll.heard.length) {
-    const channel = (await loadRoom(place.roomId))?.room.channels.find((c) => c.id === place.channelId && c.mode === 'live');
-    if (!channel) throw new Refusal('This group was removed from the desk. Connect it again there');
+    const channel = (await loadRoom(place.roomId))?.room.channels.find((c) => c.id === place.channelId && c.mode === 'live' && c.state !== 'pairing');
+    if (!channel) throw new Refusal('This group was turned off or removed at the desk');
     name = channel.name;
     const ctx = make(place.roomId);
     if (poll.group || channel.state === 'broken') {

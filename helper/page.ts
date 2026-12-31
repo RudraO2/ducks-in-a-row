@@ -16,35 +16,81 @@ ol{margin:0;padding-left:22px;flex:1;min-width:230px}li{margin-bottom:8px}
 .pill{display:inline-block;background:var(--mint);color:var(--green);border-radius:99px;padding:3px 13px;font-weight:700}.pill.bad{background:#fde6dc;color:var(--rust)}
 .row{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
 ul{list-style:none;margin:0;padding:0}ul li{border-bottom:1px solid var(--rule);padding:7px 0;margin:0;overflow-wrap:anywhere}time{color:#4e6e6a;margin-right:10px;font-variant-numeric:tabular-nums}
-.wrong{color:var(--rust);font-weight:700}
+.wrong{color:var(--rust);font-weight:700}.wrong:empty{display:none}
+[hidden]{display:none!important}
+.switch{position:relative;flex:none;width:58px;min-height:34px;height:34px;padding:0;border-radius:99px;background:#dfe6df;box-shadow:none;transition:background .18s}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:23px;height:23px;border-radius:50%;background:#fffefa;border:1.5px solid var(--ink);transition:transform .18s cubic-bezier(.2,.9,.3,1.3)}
+.switch[aria-checked=true]{background:#3fb489}.switch[aria-checked=true]::after{transform:translateX(24px)}.switch:active{transform:none}.switch:disabled{opacity:.5}
+.main{border:1.5px solid var(--ink);border-radius:18px;padding:16px 18px;background:var(--mint);margin-top:18px}.main.paused{background:#fdf0c9}.main p{margin:0}
+.main b,.group b{display:block;overflow-wrap:anywhere}.grow{flex:1;min-width:0}
+.tools{display:flex;gap:10px;margin:22px 0 4px}.tools input{flex:1;min-width:0}
+.group{display:flex;align-items:center;gap:14px;padding:13px 2px}.group small{color:#4e6e6a}
+.modes{display:flex;flex:none;border:1.5px solid var(--rule);border-radius:11px;padding:2px}.modes button{min-height:32px;border:0;box-shadow:none;background:none;padding:2px 11px;border-radius:8px;font-size:15px;font-weight:500}.modes button[aria-pressed=true]{background:var(--ink);color:#fffefa}
+.ask{border:1.5px solid var(--ink);border-radius:18px;padding:20px;background:#fdf0c9;margin-top:18px}
+@media(max-width:520px){.group{flex-wrap:wrap}.group .grow{flex-basis:calc(100% - 75px)}.modes{order:3}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<main><div class="row"><h1>WhatsApp helper</h1><span id="state" class="pill" role="status"></span></div>
-<p>This window connects your group to your desk. It has to stay open. Your WhatsApp login stays on this computer.</p>
-<section id="link" hidden><h2>Link your WhatsApp</h2><div class="qr"><img id="qr" alt="QR code to scan with WhatsApp"><ol><li>Open WhatsApp on your phone.</li><li>Go to Settings, then Linked devices.</li><li>Tap Link a device and scan this.</li></ol></div></section>
-<div id="links"></div>
-<section><h2>Add a group</h2><form id="add"><label>Code from your desk<input name="code" required autocomplete="off" placeholder="Desk, Channels, Connect a place, WhatsApp"></label><button>Add</button><p class="wrong" role="alert"></p></form></section>
-<section><h2>What happened</h2><ul id="lines"></ul></section></main>
+<main><div class="row"><h1>WhatsApp</h1><span id="state" class="pill" role="status"></span></div>
+<p id="desk"></p>
+<div id="ask" class="ask" hidden><h2 id="askTitle"></h2><p id="askText"></p><button id="yes">Yes, use this desk</button> <button id="no" class="plain">No</button></div>
+<p id="wrong" class="wrong" role="alert"></p>
+<section id="link" hidden><h2>Link your WhatsApp</h2><div class="qr"><img id="qr" alt="QR code to scan with WhatsApp"><ol><li>Open WhatsApp on your phone.</li><li>Go to Settings, then Linked devices.</li><li>Tap Link a device and scan this.</li><li>Your groups appear here, all switched off.</li></ol></div></section>
+<div id="on" hidden>
+<div id="main" class="main row"><div class="grow"><b id="mainTitle"></b><p id="mainText"></p></div><button id="paused" class="switch" role="switch" aria-label="Write in the groups that are on"></button></div>
+<div class="tools"><input id="find" type="search" placeholder="Find a group" aria-label="Find a group"><button id="refresh">Refresh</button></div>
+<div class="row"><p id="count"></p><label style="margin:0;font-weight:400">When I switch one on, read <select id="back" style="display:inline-block;width:auto;margin:0"><option value="0">only new messages</option><option value="1">the last day too</option><option value="2">the last two days too</option><option value="7">the last week too</option></select></label></div>
+<ul id="groups"></ul>
+</div>
+<section style="margin-top:26px"><h2>What happened</h2><ul id="lines"></ul></section>
+<section class="row"><p class="grow">Your login stays on this computer. Groups that are off are not read by the desk, and private chats never are. This window can be closed, the program has to stay open.</p>
+<button id="leave" class="plain" hidden>Disconnect the desk</button><button id="unlink" class="plain" hidden>Unlink WhatsApp</button></section></main>
 <script>
 const $=id=>document.getElementById(id),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e}
-const post=async(url,body)=>{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error((await r.json()).error)}
-$('add').onsubmit=async e=>{e.preventDefault();const w=e.target.querySelector('.wrong');w.textContent='';try{await post('/add',{code:e.target.code.value});e.target.reset();draw()}catch(x){w.textContent=x.message}}
-let shown=''
-async function draw(){
-  let s;try{s=await(await fetch('/state')).json()}catch{$('state').textContent='The program was closed';$('state').className='pill bad';return}
+const post=async(url,body={})=>{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const b=await r.json();if(!r.ok)throw new Error(b.error);return b}
+// One thing at a time for each button. What went wrong stays on the page until the next try.
+const act=async(button,url,body)=>{$('wrong').textContent='';button.disabled=true;try{await post(url,body);await draw(true)}catch(x){$('wrong').textContent=x.message}finally{button.disabled=false}}
+let s,shown='',from
+async function draw(force){
+  try{s=await(await fetch('/state')).json()}catch{$('state').textContent='The program was closed';$('state').className='pill bad';return}
   $('state').textContent={on:'Connected',qr:'Waiting for your phone',starting:'Connecting',off:'Stopped'}[s.state];$('state').className='pill'+(s.state==='off'?' bad':'')
+  $('desk').textContent=s.desk?'Works for '+s.desk.title+' at '+new URL(s.desk.site).host+'.':'Not connected to a desk yet. At your desk, open Channels, choose WhatsApp and press “Open my WhatsApp groups”.'
   $('link').hidden=s.state!=='qr'||!s.qr;if(s.qr)$('qr').src=s.qr
-  const key=JSON.stringify([s.links,s.state,s.groups.map(g=>[g.id,g.name])])
-  if(key!==shown&&!$('links').contains(document.activeElement)){shown=key;$('links').replaceChildren(...s.links.map(l=>{
-    const box=el('section'),wrong=el('p',{className:'wrong'});wrong.setAttribute('role','alert')
-    const stop=el('button',{className:'plain',textContent:'Stop reading',onclick:async()=>{await post('/stop',{link:l.code});draw()}})
-    if(l.trouble){box.append(el('h2',{textContent:l.name||'A group'}),el('p',{className:'wrong',textContent:l.trouble}),stop);return box}
-    if(l.chosen){box.append(el('div',{className:'row'},el('h2',{textContent:l.name}),el('span',{className:'pill',textContent:s.state==='on'?'Connected to your desk':'Waiting'})),el('p',{textContent:'Only this group is read. Answers wait for your yes on the desk.'}),stop);return box}
-    if(s.state!=='on'){box.append(el('h2',{textContent:'Your code is saved'}),el('p',{textContent:'Link WhatsApp first. Then choose the group here.'}));return box}
-    const group=el('select',{},...s.groups.map(g=>el('option',{value:g.id,textContent:g.name+' ('+g.size+')'})))
-    const back=el('select',{},...[['0','Only new messages'],['1','The last day as well'],['2','The last two days as well'],['7','The last week as well']].map(([value,textContent])=>el('option',{value,textContent})))
-    box.append(el('h2',{textContent:'Choose the group'}),el('label',{},'Group',group),el('label',{},'What to read',back),el('button',{textContent:'Read this group',onclick:async()=>{try{await post('/choose',{link:l.code,group:group.value,back:+back.value});shown='';group.blur();back.blur();document.activeElement.blur();draw()}catch(x){wrong.textContent=x.message}}}),wrong)
-    return box}))}
+  $('on').hidden=s.state!=='on';$('leave').hidden=!s.desk;$('unlink').hidden=s.state!=='on'
+  $('paused').setAttribute('aria-checked',String(!s.paused));$('main').className='main row'+(s.paused?' paused':'')
+  $('mainTitle').textContent=s.paused?'Paused':'Ready to write'
+  $('mainText').textContent=s.paused?'Groups that are on are read. Nothing is written in any of them.':'Only in groups that are on. With Approve, every answer waits for your yes.'
+  const on=s.groups.filter(g=>g.on);$('count').textContent=on.length+' of '+s.groups.length+' groups on'
+  rows(force)
   $('lines').replaceChildren(...(s.lines.length?s.lines.map(l=>el('li',{},el('time',{textContent:new Date(l.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}),l.text)):[el('li',{textContent:'Nothing yet.'})]))
 }
-draw();setInterval(draw,1500)
+function rows(force){
+  const find=$('find').value.trim().toLowerCase(),key=JSON.stringify([s.groups,find,!!s.desk])
+  if(key===shown&&!force)return
+  shown=key
+  const held=document.activeElement?.dataset?.key
+  const list=s.groups.filter(g=>g.name.toLowerCase().includes(find)).sort((a,b)=>Number(b.on)-Number(a.on))
+  $('groups').replaceChildren(...(list.length?list.map(g=>{
+    const sw=el('button',{className:'switch',disabled:!s.desk});sw.setAttribute('role','switch');sw.setAttribute('aria-checked',String(g.on));sw.setAttribute('aria-label',g.name);sw.dataset.key=g.id
+    sw.onclick=()=>act(sw,'/group',{group:g.id,on:!g.on,back:$('back').value})
+    const mode=(auto,text,title)=>{const b=el('button',{textContent:text,title});b.setAttribute('aria-pressed',String(g.auto===auto));b.dataset.key=g.id+text;b.onclick=()=>g.auto!==auto&&act(b,'/group',{group:g.id,auto});return b}
+    const modes=el('div',{className:'modes'},mode(true,'Auto','Answers that your facts prove go out by themselves'),mode(false,'Approve','Every answer waits for your yes'));modes.setAttribute('role','group');modes.setAttribute('aria-label','Answers in '+g.name)
+    return el('li',{className:'group'},el('div',{className:'grow'},el('b',{textContent:g.name}),el('small',{textContent:g.size+(g.size===1?' member':' members')})),...(g.on?[modes]:[]),sw)
+  }):[el('li',{textContent:s.groups.length?'No group with that name.':'Loading your groups.'})]))
+  if(held)document.querySelector('[data-key="'+CSS.escape(held)+'"]')?.focus()
+}
+$('find').oninput=()=>rows()
+$('refresh').onclick=e=>act(e.target,'/refresh')
+$('paused').onclick=e=>act(e.target,'/pause',{paused:!s.paused})
+$('leave').onclick=e=>confirm('Switch all groups off and disconnect this desk?')&&act(e.target,'/leave')
+$('unlink').onclick=e=>confirm('Unlink WhatsApp from this computer? You would have to scan a new code.')&&act(e.target,'/unlink')
+$('yes').onclick=async e=>{await act(e.target,'/desk',from);$('ask').hidden=true}
+$('no').onclick=()=>{$('ask').hidden=true}
+async function arrive(){
+  const h=new URLSearchParams(location.hash.slice(1));if(!h.get('key'))return
+  from={desk:h.get('desk'),key:h.get('key')};history.replaceState(null,'','/')
+  try{const d=await post('/look',from);if(d.same)return
+    $('askTitle').textContent='Use WhatsApp for '+d.title+'?';$('askText').textContent='This desk is at '+new URL(d.site).host+'. Say yes only if you just came from there. All groups start switched off.';$('ask').hidden=false;$('yes').focus()
+  }catch(x){$('wrong').textContent=x.message}
+}
+addEventListener('hashchange',arrive);arrive();draw().then(()=>s?.state==='on'&&post('/refresh').then(()=>draw(true)).catch(()=>{}));setInterval(draw,1500)
 </script></html>`;
