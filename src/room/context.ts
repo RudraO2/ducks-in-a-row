@@ -18,11 +18,16 @@ export class Context {
     readonly id: string,
     readonly by: string,
     readonly emit: (e: RoomEvent) => void = () => undefined,
-    readonly options: { model?: Model; wire?: Omit<WireOptions, 'onLine'>; deadline?: number; pause?: (ms: number) => Promise<void> } = {},
+    readonly options: { model?: Model; wire?: Omit<WireOptions, 'onLine'>; deadline?: number; home?: string; pause?: (ms: number) => Promise<void> } = {},
   ) {
     this.model = options.model ?? new Model();
     if (options.deadline) this.model.deadline = Math.min(this.model.deadline, options.deadline);
     this.wire = new Wire({ ...options.wire, ...(options.deadline && { deadline: options.deadline }), onLine: (l) => this.line(l) });
+  }
+
+  /** The address of this app, for links in messages. */
+  get home(): string | undefined {
+    return this.options.home ?? process.env.PUBLIC_URL;
   }
 
   line(line: Omit<Line, 'id' | 'at'>): void {

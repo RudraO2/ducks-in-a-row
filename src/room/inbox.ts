@@ -5,7 +5,9 @@ import type { Model } from '../engine/model.js';
 import type { Heard } from './channels.js';
 import { Context, Refusal } from './context.js';
 import { findMentions, left, momentOf, named, onlyKnownNumbers } from './facts.js';
+import { mayMatter } from './genuine.js';
 import { shield } from './shield.js';
+import { sourceLine } from './source.js';
 import { factOf, newKey, now } from './state.js';
 import { WireError } from './wire.js';
 
@@ -19,19 +21,25 @@ const Sorted = z.object({
   groups: z.array(
     z.object({
       messages: z.array(z.string()).describe('Ids of the messages that ask or say the same thing'),
-      kind: z.enum(['question', 'care', 'scam', 'chatter']).describe('question: something an organiser can answer about the event. care: somebody is stuck, upset, unwell or in conflict. scam: tricks people into paying, giving a password or opening a bad link. chatter: everything else, also questions between participants and questions that do not concern the event'),
+      kind: z.enum(['question', 'care', 'scam', 'chatter']).describe('question: something an organiser can answer about the event. care: somebody is stuck, upset, unwell or in conflict. scam: the message itself tries to make people pay, give a password or open a bad link. Telling somebody to ask the organisers, or chatting about a shop offer, is not a scam. chatter: everything else, also questions between participants and questions that do not concern the event'),
       card: z.string().nullable().describe('Id of an open card that is about the same question, if there is one'),
       title: z.string().describe('One short line. For a question: the question as one person would ask it. For care: what is wrong'),
       why: z.string().describe('For care or scam: why a person should look, at most 14 words. Else empty'),
       grounds: z.array(z.object({ id: z.string().describe('Id of a fact or a note'), quote: z.string().describe('Exact words copied from it that answer the question') })).describe('Empty when no fact or note fully answers the question'),
-      answer: z.string().nullable().describe('The answer, only from the grounds. null when the grounds do not fully answer it. For care: a kind draft for the organiser that promises nothing'),
+      answer: z.string().nullable().describe('The answer, only from the grounds. null when the grounds do not fully answer it. For care: a kind draft for the organiser. It promises nothing and never says that somebody is looking into it already'),
     }),
   ),
 });
 
 const RULES = `You sort the messages of an event community for its organiser, and answer only what the organiser has already decided.
 - Every message belongs to exactly one group. Messages that ask the same thing in the same language share a group, also when they come from different channels. The same question in another language is a group of its own. Titles are always in English.
-- An answer has to follow from the facts and notes alone. "Submit by 8 pm" does not answer "can I submit late?". If you would have to guess, infer a policy or say "probably", the answer is null and the grounds are empty.
+- Read what people need, not only their words. "Is the theme out?", "I didn't get the theme" and "where is the theme?" are all answered by saying what the theme is.
+- A question about the tools, accounts, credits or data that people use at this event is a question for the organiser, never chatter.
+- A message that asks two things gets an answer to both, with grounds for both. It shares a group only with messages that ask the same two things. If one of them can not be answered, the answer is null.
+- An answer has to follow from the facts and notes alone. "Submit by 8 pm" does not answer "can I submit late?". If you would have to guess, infer a policy or say "probably", the answer is null and the grounds are empty. Somebody who describes a special case, or asks for an exception from a rule they know, needs a decision, so the answer is null, also when the rule looks clear.
+- When a note disagrees with a fact, the fact is right.
+- Something that "will be" posted or shared is not there yet. Say it that way.
+- A joke, a tease or a rhetorical question is chatter, also when it has a question mark.
 - A fact without a value has not been decided. It never answers anything.
 - Answers sound like a friendly organiser: one or two short sentences, plain words, no greeting. Copy values exactly. Answer in the language and script of the question, and in that language only.
 - Somebody who says they are ill, unsafe, harassed, or thinking of hurting themselves is always care.
@@ -153,7 +161,7 @@ function prove(room: Room, g: Pick<Group, 'answer' | 'grounds'>, asked: string):
     } else if (note) {
       const at = locate(note.text, quote);
       if (!at) return undefined;
-      basis.push({ label: note.title, quote: at.quote, noteId: note.id });
+      basis.push({ label: note.title, quote: at.quote, noteId: note.id, ...(note.url && { url: note.url }) });
       words.push(note.text, note.title);
     } else return undefined;
   }
@@ -167,9 +175,13 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
     return { message: { id: m.id, channelId: m.channelId, who: m.who, text: safe.text, at: m.at, remoteId: m.remoteId, ...(m.url && { url: m.url }) } satisfies Message, safe, bot: m.bot };
   });
   // Take the messages first. Two readers at the same moment then never answer the same one.
-  const fresh = await ctx.save(({ own }) => {
+  const said = new Map(heard.map((m) => [m.id, m]));
+  // People talking to each other cost nothing. Only what could be for the organiser is read by the model.
+  const quiet = new Set(clean.filter((c) => !c.bot && !c.safe.key && !c.safe.scam && !said.get(c.message.id)?.mine && !mayMatter(c.message.text)).map((c) => c.message.id));
+  const fresh = await ctx.save(({ room, own }) => {
     const seen = new Set(own.seen);
     const mine = clean.filter((c) => !seen.has(c.message.id));
+    room.counts.quiet = (room.counts.quiet ?? 0) + mine.filter((c) => quiet.has(c.message.id)).length;
     own.seen.push(...mine.map((c) => c.message.id));
     return mine.filter((c) => !c.bot).map((c) => c.message.id);
   });
@@ -184,9 +196,8 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
     cards.push(card);
   }
 
-  const said = new Map(heard.map((m) => [m.id, m]));
   await settledByHand(ctx, mine.flatMap((c) => (said.get(c.message.id)?.mine ? [{ ...c.message, under: said.get(c.message.id)!.under }] : [])));
-  const rest = mine.filter((c) => !c.safe.key && !c.safe.scam && !said.get(c.message.id)?.mine).map((c) => c.message);
+  const rest = mine.filter((c) => !c.safe.key && !c.safe.scam && !said.get(c.message.id)?.mine && !quiet.has(c.message.id)).map((c) => c.message);
   const replies: Replies = new Map();
   for (const m of rest) {
     const under = heard.filter((h) => h.under === m.remoteId && h.channelId === m.channelId && h.who !== m.who).map((h) => shield(h.text).text.slice(0, 300));
@@ -223,7 +234,7 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
       // An old question gets no sudden answer. Neither does a channel where the organiser wants to say yes first.
       const wait = s.messages.some((m) => said.get(m.id)?.old || room.channels.find((c) => c.id === m.channelId)?.ask);
       if (s.answer && room.settings.auto && !byHand && !wait) {
-        const failed = await reply(ctx, card, s.answer, 'Ducks');
+        const failed = await reply(ctx, card, s.answer, sourceLine(ctx, room, s.basis));
         if (!failed) {
           alone += s.messages.length;
           Object.assign(card, { state: 'done', doneAt: now(), by: 'Ducks', why: 'Answered at once, from your facts' });
@@ -257,7 +268,7 @@ async function settledByHand(ctx: Context, list: (Message & { under?: string | u
 }
 
 /** One answer per channel, under the first person who asked, with the others named. Returns the trouble in plain words, if any. */
-async function reply(ctx: Context, card: Pick<Card, 'id' | 'messages' | 'basis'>, text: string, _by: string): Promise<string | undefined> {
+async function reply(ctx: Context, card: Pick<Card, 'id' | 'messages' | 'basis'>, text: string, source?: string): Promise<string | undefined> {
   const { room } = await ctx.read();
   const groups = new Map<string, Message[]>();
   for (const m of card.messages) groups.set(m.channelId, [...(groups.get(m.channelId) ?? []), m]);
@@ -278,7 +289,8 @@ async function reply(ctx: Context, card: Pick<Card, 'id' | 'messages' | 'basis'>
       let words = others.length ? `${text}\n(Also for ${others.length > 4 ? `${others.slice(0, 4).join(', ')} and ${others.length - 4} more` : others.join(', ')})` : text;
       // Asked with a command, so there is no message to answer under. Say whose question it was.
       if (!messages[0]!.remoteId && channel.mode !== 'hand') words = `${messages[0]!.who} asked: ${messages[0]!.text.slice(0, 200)}\n${words}`;
-      const post: Post = { id: `${card.id}-${channelId}`, channelId, at: now(), text: words, mentions, kind: 'answer', state: 'sent', replyTo: messages[0]!.id };
+      if (source) words = `${words}\n${source}`;
+      const post: Post = { id: `${card.id}-${channelId}`, channelId, at: now(), text: words, mentions, kind: 'answer', state: 'sent', replyTo: messages[0]!.id, ...(source && { source }) };
       if (channel.mode === 'hand') post.state = 'by-hand';
       else {
         try {
@@ -303,7 +315,8 @@ export async function answer(ctx: Context, a: { cardId: string; text: string; ke
   if (card.state === 'done') throw new Refusal(`${card.by ?? 'Somebody'} has already answered this`);
   const text = a.text.trim();
   if (!text) throw new Refusal('Write an answer first');
-  const trouble = await reply(ctx, card, text, ctx.by);
+  // Words that somebody wrote or changed by hand rest on that person, not on the page.
+  const trouble = await reply(ctx, card, text, text === card.answer?.trim() ? sourceLine(ctx, room, card.basis) : undefined);
   await ctx.save(({ room }) => {
     const c = room.cards.find((c) => c.id === a.cardId);
     if (!c) return;

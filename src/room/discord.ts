@@ -1,6 +1,7 @@
 import { createPublicKey, verify } from 'node:crypto';
 import type { Context } from './context.js';
 import { ask } from './inbox.js';
+import { sourceLine } from './source.js';
 import { loadRoom } from './state.js';
 import { store } from '../server/store.js';
 
@@ -58,7 +59,7 @@ async function work(i: Interaction, make: (roomId: string) => Context, home: str
       const channel = saved.room.channels.find((c) => c.address === i.channel_id);
       const got = await ask(ctx, question, who, channel?.id);
       await ctx.finish();
-      content = `> ${question.replace(/\n/g, ' ')}\n${got.answer ?? 'The organisers have not answered this yet. I passed it on to them.'}`.slice(0, 1_900);
+      content = `> ${question.replace(/\n/g, ' ')}\n${got.answer ?? 'The organisers have not answered this yet. I passed it on to them.'}${got.answer ? (sourceLine(ctx, saved.room, got.basis) ?? '').replace(/https:\S+/g, '<$&>').replace(/^(?=.)/, '\n') : ''}`.slice(0, 1_900);
     }
   } catch (error) {
     console.error(error);

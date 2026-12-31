@@ -11,7 +11,7 @@ export function eventPage(room: Room): EventPage {
     facts: facts.map((f) => ({ id: f.id, topic: f.topic, question: f.question, value: f.state === 'open' ? '' : f.value, ...(f.typed && f.state === 'set' && { typed: f.typed }), state: f.state, updatedAt: f.updatedAt })),
     changes: facts.flatMap((f) => f.history.filter((h) => h.from && h.to).map((h) => ({ at: h.at, topic: f.topic, from: h.from, to: h.to }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20),
     channels: room.channels.flatMap((c) => (c.url && c.state !== 'pairing' ? [{ kind: c.kind, name: c.name, url: c.url }] : [])),
-    answers: room.notes.map((n) => ({ title: n.title, text: n.text })).slice(-30),
+    answers: room.notes.filter((n) => !n.docId).map((n) => ({ title: n.title, text: n.text })).slice(-30),
     join: { open: room.settings.join, ...(room.settings.seats !== undefined && { seats: room.settings.seats }), taken },
   };
 }

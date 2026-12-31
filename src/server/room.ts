@@ -8,6 +8,7 @@ import { clockKey, fromHelper, fromTelegram, sync } from '../room/connect.js';
 import { Context, Refusal } from '../room/context.js';
 import { openedBy, Poll } from '../room/helper.js';
 import { interact, signed } from '../room/discord.js';
+import { readDocs } from '../room/docs.js';
 import { eventCalendar, eventPage, join } from '../room/event.js';
 import { ask } from '../room/inbox.js';
 import { resume } from '../room/plan.js';
@@ -58,8 +59,11 @@ const Actions = z.discriminatedUnion('do', [
   z.object({ do: z.literal('lead'), leadId: Id, state: z.enum(['new', 'drafted', 'contacted', 'yes', 'no']).optional(), remove: z.boolean().optional() }),
   z.object({ do: z.literal('add-note'), title: Line, text: z.string().trim().min(1).max(12_000) }),
   z.object({ do: z.literal('remove-note'), noteId: Id }),
+  z.object({ do: z.literal('add-doc'), url: z.string().trim().min(4).max(2_000) }),
+  z.object({ do: z.literal('read-docs') }),
+  z.object({ do: z.literal('remove-doc'), docId: Id }),
   z.object({ do: z.literal('guest'), guestId: Id, state: z.enum(['in', 'waiting', 'left']) }),
-  z.object({ do: z.literal('settings'), auto: z.boolean().optional(), seats: z.number().int().min(1).max(100_000).nullable().optional(), join: z.boolean().optional(), title: z.string().max(120).optional(), about: z.string().max(500).optional() }),
+  z.object({ do: z.literal('settings'), auto: z.boolean().optional(), links: z.boolean().optional(), seats: z.number().int().min(1).max(100_000).nullable().optional(), join: z.boolean().optional(), title: z.string().max(120).optional(), about: z.string().max(500).optional() }),
   z.object({ do: z.literal('add-crew'), name: z.string().trim().min(1).max(40) }),
 ]);
 
@@ -75,7 +79,7 @@ const Subscribe = z.object({ id: RoomId, subscription: z.object({ endpoint: z.ur
 
 /** Actions that ask the model or a paid service. The rest is only saved. */
 const THINKS = new Set<Action['do']>(['set-fact', 'announce', 'edit-plan', 'say', 'ask-for', 'suggest-tasks', 'draft-mail', 'answer', 'sync']);
-const PAID = new Set<Action['do']>(['check-pages', 'find-leads']);
+const PAID = new Set<Action['do']>(['check-pages', 'find-leads', 'add-doc', 'read-docs']);
 
 const WORK_MS = 270_000;
 
@@ -107,7 +111,7 @@ async function tell(ctx: Context, cards: Card[], home: string): Promise<void> {
 /** A context for work nobody is watching: a webhook, the clock, a slash command. */
 export function quietly(id: string, home: string, deadline: number): Context {
   const cards: Card[] = [];
-  const ctx: Context = new Context(id, 'Ducks', (e) => e.type === 'card' && cards.push(e.card), { deadline });
+  const ctx: Context = new Context(id, 'Ducks', (e) => e.type === 'card' && cards.push(e.card), { deadline, home });
   const finish = ctx.finish.bind(ctx);
   ctx.finish = async () => {
     const room = await finish();
@@ -146,7 +150,7 @@ export async function roomRoutes(req: Request, url: URL, path: string, home: str
       await spend(req, input.link || input.pasted?.length ? 'check' : 'open');
       return stream<RoomEvent>(async (emit) => {
         try {
-          const { ctx, key } = await begin(input, (id) => new Context(id, 'Organiser', emit, { deadline }), home, deadline - 15_000);
+          const { ctx, key } = await begin(input, (id) => new Context(id, 'Organiser', emit, { deadline, home }), home, deadline - 15_000);
           emit({ type: 'done', room: await ctx.finish(), key });
         } catch (error) {
           emit({ type: 'error', message: plain(error) });
@@ -171,7 +175,7 @@ export async function roomRoutes(req: Request, url: URL, path: string, home: str
         const ctx = new Context(raw.id, me.name, (e) => {
           if (e.type === 'card') cards.push(e.card);
           emit(e);
-        }, { deadline });
+        }, { deadline, home });
         try {
           const extra = await act(ctx, action, me, home, deadline - 15_000);
           const after = await ctx.finish();
@@ -259,13 +263,14 @@ export async function tickRooms(home: string, deadline: number): Promise<{ rooms
       keys.slice(i, i + 4).map(async (key) => {
         const id = key.slice(key.lastIndexOf('/') + 1, -5);
         const saved = await loadRoom(id);
-        const alive = saved && (saved.room.channels.some((c) => c.mode === 'live') || saved.room.reminders.some((r) => r.state === 'waiting') || saved.room.plans.some((p) => p.state === 'running'));
+        const alive = saved && (saved.room.channels.some((c) => c.mode === 'live') || saved.room.reminders.some((r) => r.state === 'waiting') || saved.room.plans.some((p) => p.state === 'running') || !!saved.room.docs?.length);
         if (!alive) return void (await store.remove(key));
         const ctx = quietly(id, home, deadline);
         try {
           totals.reminders += await ring(ctx);
           await sync(ctx);
           await resume(ctx);
+          await readDocs(ctx, deadline);
           totals.rooms++;
         } catch (error) {
           console.error(id, error);

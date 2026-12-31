@@ -32,6 +32,8 @@ const str = (x: unknown): string => (typeof x === 'string' || typeof x === 'numb
 
 /** Nobody is pinged by what people typed, whatever is in it. */
 const QUIET = { parse: [] as string[], replied_user: false };
+/** A source link is for those who want it. No big picture under each answer. */
+const NO_PREVIEW = 4;
 
 export async function send(wire: Wire, channel: Channel, text: string, how: Once): Promise<Sent> {
   const id = address(channel);
@@ -40,7 +42,7 @@ export async function send(wire: Wire, channel: Channel, text: string, how: Once
     const m = o(
       await wire.ask({
         service: 'discord', what, method: 'POST', path: '/channels/{channel_id}/messages', params: { channel_id: id }, repeatable: true,
-        body: { content: text.slice(0, 2_000), nonce: how.once.slice(0, 25), enforce_nonce: true, allowed_mentions: QUIET, ...(how.replyTo && { message_reference: { message_id: how.replyTo, fail_if_not_exists: false } }) },
+        body: { content: text.slice(0, 2_000), nonce: how.once.slice(0, 25), enforce_nonce: true, allowed_mentions: QUIET, flags: NO_PREVIEW, ...(how.replyTo && { message_reference: { message_id: how.replyTo, fail_if_not_exists: false } }) },
       }),
     );
     return { remoteId: str(m.id), text: str(m.content), ...link(channel, str(m.id)) };
@@ -66,7 +68,7 @@ export async function edit(wire: Wire, channel: Channel, remoteId: string, text:
   const id = address(channel);
   const what = `Correct a post in ${channel.name}`;
   if (channel.kind === 'discord') {
-    const m = o(await wire.ask({ service: 'discord', what, method: 'PATCH', path: '/channels/{channel_id}/messages/{message_id}', params: { channel_id: id, message_id: remoteId }, repeatable: true, body: { content: text.slice(0, 2_000), allowed_mentions: QUIET } }));
+    const m = o(await wire.ask({ service: 'discord', what, method: 'PATCH', path: '/channels/{channel_id}/messages/{message_id}', params: { channel_id: id, message_id: remoteId }, repeatable: true, body: { content: text.slice(0, 2_000), allowed_mentions: QUIET, flags: NO_PREVIEW } }));
     return { remoteId, text: str(m.content), ...link(channel, remoteId) };
   }
   if (channel.kind === 'telegram') {

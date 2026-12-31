@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Channel, Fact, Plan, Post, Room, Step } from '../shared/room.js';
+import type { Channel, Doc, Fact, Plan, Post, Room, Step } from '../shared/room.js';
 import type { Claim, Question, Report, Row, Value } from '../shared/types.js';
 import { emptyReport } from '../engine/check.js';
 import { fixes, replacement } from '../engine/fix.js';
@@ -7,6 +7,7 @@ import { numbersIn } from '../engine/values.js';
 import { sample, store } from '../server/store.js';
 import { Context, Refusal } from './context.js';
 import { findMentions, momentOf, onlyKnownNumbers, readFact, retime, sameValue, type Told } from './facts.js';
+import { withNewSource } from './source.js';
 import { factOf, newKey, now, type SavedRoom } from './state.js';
 import { WireError } from './wire.js';
 
@@ -22,6 +23,8 @@ export const chats = (room: Room): Channel[] => room.channels.filter((c) => CHAT
 interface Pending {
   told: Record<string, Told>;
   notes: Record<string, string>;
+  /** The lines of a living document that started it. */
+  quotes?: Record<string, string>;
 }
 const pendingKey = (roomId: string, planId: string): string => `room-plans/${roomId}-${planId}.json`;
 
@@ -92,17 +95,17 @@ function apply(room: Room, id: string, told: Told, by: string): Fact | undefined
 }
 
 /** The newest draft takes the change in, so that three changes at once are one announcement. */
-async function draft(ctx: Context, fresh: Record<string, Told>): Promise<string> {
+export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { doc: Doc; quotes: Record<string, string> }): Promise<string> {
   const saved = await ctx.read();
   const { room } = saved;
-  const open = room.plans.findLast((p) => p.state === 'draft' && p.changes.length > 0);
+  const open = room.plans.findLast((p) => p.state === 'draft' && p.changes.length > 0 && p.docId === from?.doc.id);
   const before = open ? await store.read<Pending>(pendingKey(room.id, open.id)) : undefined;
   const told: Record<string, Told> = { ...before?.told, ...fresh };
   const changes = Object.entries(told).flatMap(([factId, t]) => {
     const f = factOf(room, factId);
     // A fact that was set directly has its old value in its history.
-    const from = f && f.value === t.value ? (f.history.at(-1)?.from ?? '') : f?.value;
-    return f ? [{ factId, topic: t.topic, from: from ?? '', to: t.value }] : [];
+    const was = f && f.value === t.value ? (f.history.at(-1)?.from ?? '') : f?.value;
+    return f ? [{ factId, topic: t.topic, from: was ?? '', to: t.value }] : [];
   });
 
   ctx.emit({ type: 'say', text: 'Looking for every place that says the old thing' });
@@ -116,11 +119,12 @@ async function draft(ctx: Context, fresh: Record<string, Told>): Promise<string>
     mentions: changes.filter((c) => words.includes(c.to)).map((c) => ({ factId: c.factId, quote: c.to })),
     steps: [...found.steps, ...postSteps(room, words)],
     state: 'draft',
-    notes: warnings(room, told, found.notes),
+    notes: [...(from ? [`${from.doc.title} says this now`] : []), ...warnings(room, told, found.notes)],
     createdAt: open?.createdAt ?? now(),
     by: ctx.by,
+    ...(from && { docId: from.doc.id }),
   };
-  await store.write(pendingKey(room.id, id), { told, notes: found.notes } satisfies Pending);
+  await store.write(pendingKey(room.id, id), { told, notes: found.notes, ...(from && { quotes: { ...before?.quotes, ...from.quotes } }) } satisfies Pending);
   await ctx.save(({ room }) => {
     const at = room.plans.findIndex((p) => p.id === id);
     if (at < 0) room.plans.push(plan);
@@ -184,10 +188,17 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     if (hits.length) texts.set(post.id, { text: post.text, post });
   }
   const changed = room.facts.filter((f) => told[f.id]).map((f) => ({ ...f, value: f.value === told[f.id]!.value ? (f.history.at(-1)?.from ?? '') : f.value }));
+  const swappedNotes: Record<string, string> = {};
   if (room.notes.length) {
     const inNotes = await findMentions(ctx.model, changed, room.notes);
     for (const note of room.notes) {
-      for (const m of inNotes.get(note.id) ?? []) {
+      const hits = inNotes.get(note.id) ?? [];
+      // The value stands there as it is in the list, so code can swap it.
+      if (hits.length && hits.every((m) => m.quote === before(m.factId) && !note.text.includes(told[m.factId]!.value))) {
+        swappedNotes[note.id] = hits.reduce((text, m) => text.replaceAll(m.quote, () => told[m.factId]!.value), note.text);
+        continue;
+      }
+      for (const m of hits) {
         wrong(m.factId, claimOf(note.id, sentence(note.text, m.quote), m.quote, factOf(room, m.factId)?.typed ?? { kind: 'text', text: m.quote }, note.text));
         texts.set(note.id, { text: note.text, noteId: note.id });
       }
@@ -211,14 +222,15 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   }
   report.questions = [...questions.values()];
   const total = texts.size + swapped.size;
-  if (!total) return { steps: [], notes: {} };
+  if (!total) return { steps: [], notes: swappedNotes };
 
   ctx.emit({ type: 'say', text: `Writing ${total} ${total === 1 ? 'correction' : 'corrections'}` });
   // Without the model the plain value still gets there.
   const made = !texts.size ? [] : await fixes(report, Object.fromEntries(report.questions.map((q) => [q.id, 0])), ctx.model).catch(() => []);
   const steps: Step[] = [];
-  const notes: Record<string, string> = {};
-  const correct = (channelId: string, before: string, after: string, post?: Post, factId?: string): void => {
+  const notes: Record<string, string> = swappedNotes;
+  const correct = (channelId: string, before: string, words: string, post?: Post, factId?: string): void => {
+    const after = withNewSource(ctx, room, words, post?.source);
     const channel = room.channels.find((c) => c.id === channelId);
     if (channel?.kind === 'whatsapp' && channel.mode === 'live' && post && Date.now() - Date.parse(post.at) > WHATSAPP_EDITS_MS) {
       // Too late to correct it there. The news goes to the same group and says what changed.
@@ -383,6 +395,7 @@ export async function dropPlan(ctx: Context, planId: string): Promise<void> {
     const plan = planOf(room, planId);
     if (plan.state !== 'draft') throw new Refusal('This plan has already been sent');
     plan.state = 'dropped';
+    for (const c of room.cards) if (c.state === 'open' && c.planId === planId) Object.assign(c, { state: 'dismissed', doneAt: now(), by: ctx.by });
   });
   await store.remove(pendingKey(ctx.id, planId));
 }
@@ -396,10 +409,24 @@ export async function approvePlan(ctx: Context, planId: string): Promise<void> {
     if (plan.state !== 'draft') throw new Refusal(plan.state === 'running' ? 'This is already being sent' : 'This plan has already been sent');
     plan.state = 'running';
     plan.by = ctx.by;
-    for (const [id, told] of Object.entries(pending?.told ?? {})) apply(room, id, told, ctx.by);
+    const doc = room.docs?.find((d) => d.id === plan.docId);
+    for (const [id, told] of Object.entries(pending?.told ?? {})) {
+      const fact = apply(room, id, told, ctx.by);
+      if (fact && doc) fact.source = { label: doc.title, url: doc.url, ...(pending?.quotes?.[id] && { quote: pending.quotes[id] }) };
+    }
+    for (const c of room.cards) if (c.state === 'open' && c.planId === planId) Object.assign(c, { state: 'done', doneAt: now(), by: ctx.by });
     for (const [id, text] of Object.entries(pending?.notes ?? {})) {
       const note = room.notes.find((n) => n.id === id);
-      if (note) Object.assign(note, { text, at: now() });
+      if (!note) continue;
+      const theirs = room.docs?.find((d) => d.id === note.docId);
+      // Our copy is right now. The document itself belongs to the crew, so a person has to correct it.
+      if (theirs && theirs.id !== plan.docId) {
+        const [was, is] = [note.text.split('\n'), text.split('\n')];
+        const [from, to] = [was.filter((l) => !is.includes(l)).join('\n'), is.filter((l) => l && !was.includes(l)).join('\n')];
+        const change = plan.changes.find((c) => to.includes(c.to)) ?? plan.changes[0];
+        if (from && change) room.cards.push({ id: newKey(), kind: 'page', title: `${theirs.title} still says the old thing`, why: `You decided ${change.topic}: ${change.to}. Correct the line in the document`, state: 'open', at: now(), messages: [], fix: { channelId: `doc-${theirs.id}`, page: theirs.title, url: theirs.url, factId: change.factId, from, to: to || change.to } });
+      }
+      Object.assign(note, { text, at: now() });
     }
   });
   const { room } = await ctx.read();
@@ -491,6 +518,11 @@ function record(room: Room, plan: Plan, step: Step, state: Post['state'], sent: 
     (post.before ??= []).push({ at: now(), text: post.text });
     post.text = step.after;
     post.mentions = mentions(step.after, post.mentions);
+    if (post.source && !step.after.includes(post.source)) {
+      const line = /^Source: \S.*$/m.exec(step.after)?.[0];
+      if (line) post.source = line;
+      else delete post.source;
+    }
     room.counts.corrected++;
     return;
   }

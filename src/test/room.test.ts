@@ -109,7 +109,7 @@ test('an answer goes out alone only when a decided fact proves it', async () => 
     { messages: ['d'], grounds: [{ id: 'nothing', quote: 'x' }], answer: 'Yes.' },
   ]));
   const ctx = await practice(m);
-  const { cards, alone } = await take(ctx, [heard('a', 'cost?'), heard('b', 'team?'), heard('c', 'when?'), heard('d', 'ok?')]);
+  const { cards, alone } = await take(ctx, [heard('a', 'cost?'), heard('b', 'team?'), heard('c', 'when?'), heard('d', 'is that ok?')]);
   assert.equal(alone, 1);
   assert.deepEqual(cards.map((c) => c.state), ['done', 'open', 'open', 'open']);
   assert.ok(cards.slice(1).every((c) => c.answer === undefined));

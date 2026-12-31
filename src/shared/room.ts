@@ -61,6 +61,27 @@ export interface Note {
   title: string;
   text: string;
   at: string;
+  /** It is a part of a living document. The next reading of the document replaces it. */
+  docId?: string;
+  /** Where people can read it themselves. */
+  url?: string;
+}
+
+/**
+ * A page the crew keeps up to date where they already write: a Google Doc, a Notion page, a README.
+ * It is read again and again. Its text answers questions, and a changed line becomes a plan.
+ */
+export interface Doc {
+  id: string;
+  url: string;
+  title: string;
+  state: 'on' | 'broken';
+  /** Plain words: "The file is not shared with everyone". */
+  note?: string;
+  readAt: string;
+  /** When its words were last different. */
+  changedAt: string;
+  hash: string;
 }
 
 /** The words in a post that state a fact. */
@@ -87,6 +108,8 @@ export interface Post {
   before?: { at: string; text: string }[];
   /** The message this answers. */
   replyTo?: string;
+  /** The line under an answer that says where it comes from. */
+  source?: string;
 }
 
 /** A message from somebody in a channel that matters to the organiser. Chatter is not kept. */
@@ -124,6 +147,8 @@ export interface Card {
   basis?: { label: string; quote: string; url?: string; factId?: string; noteId?: string }[];
   /** kind page: the words to replace. */
   fix?: { channelId: string; page: string; url?: string; factId: string; from: string; to: string };
+  /** A plan that waits for a yes and settles this card. */
+  planId?: string;
   /** kind shield. */
   danger?: 'key' | 'scam';
 }
@@ -159,6 +184,8 @@ export interface Plan {
   notes: string[];
   createdAt: string;
   by: string;
+  /** A living document changed, and this plan follows it. */
+  docId?: string;
 }
 
 /** Hangs on a fact, so it moves when the fact moves. */
@@ -243,6 +270,7 @@ export interface Room {
   updatedAt: string;
   facts: Fact[];
   notes: Note[];
+  docs?: Doc[];
   channels: Channel[];
   posts: Post[];
   /** Practice rooms only: everything people said in the made-up channels. What we said is in `posts`. */
@@ -259,13 +287,15 @@ export interface Room {
   settings: {
     /** Answer at once when a fact or note settles it. Otherwise every answer waits for an OK. */
     auto: boolean;
+    /** Put the link to the source under each answer. On when it is missing. */
+    links?: boolean;
     /** Seats before the waiting list starts. */
     seats?: number;
     join: boolean;
   };
   crew: { id: string; name: string; role: 'owner' | 'crew' }[];
   /** For the "what did it save me" line. Counted, never estimated. */
-  counts: { answered: number; alone: number; corrected: number; stopped: number };
+  counts: { answered: number; alone: number; corrected: number; stopped: number; quiet?: number };
 }
 
 /** What anybody can see at /e/:id. */
@@ -326,8 +356,12 @@ export type Action =
   | { do: 'lead'; leadId: string; state?: Lead['state']; remove?: boolean }
   | { do: 'add-note'; title: string; text: string }
   | { do: 'remove-note'; noteId: string }
+  /** Follow a document the crew edits somewhere else. */
+  | { do: 'add-doc'; url: string }
+  | { do: 'read-docs' }
+  | { do: 'remove-doc'; docId: string }
   | { do: 'guest'; guestId: string; state: Guest['state'] }
-  | { do: 'settings'; auto?: boolean; seats?: number | null; join?: boolean; title?: string; about?: string }
+  | { do: 'settings'; auto?: boolean; links?: boolean; seats?: number | null; join?: boolean; title?: string; about?: string }
   | { do: 'add-crew'; name: string };
 
 /** One JSON object per line, for every action and for making a room. The last one is `done` or `error`. */

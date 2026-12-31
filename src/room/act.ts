@@ -2,6 +2,7 @@ import type { Action, Room } from '../shared/room.js';
 import { addReminder, addTask, ring, suggestTasks } from './clock.js';
 import { checkChannel, connect, removeChannel, sync } from './connect.js';
 import { Context, Refusal } from './context.js';
+import { addDoc, readDocs, removeDoc } from './docs.js';
 import { fillSeats } from './event.js';
 import { answer, askFor, removeMessage, take } from './inbox.js';
 import { draftMail, findLeads } from './leads.js';
@@ -148,12 +149,20 @@ export async function act(ctx: Context, a: Action, me: Room['crew'][number], hom
       return {};
     case 'add-note':
       await ctx.save(({ room }) => {
-        if (room.notes.length >= 100) throw new Refusal('That is a lot of answers. Remove one first');
+        if (room.notes.filter((n) => !n.docId).length >= 100) throw new Refusal('That is a lot of answers. Remove one first');
         room.notes.push({ id: newKey(), title: a.title.trim(), text: a.text.trim(), at: now() });
       });
       return {};
     case 'remove-note':
       await ctx.save(({ room }) => void (room.notes = room.notes.filter((n) => n.id !== a.noteId)));
+      return {};
+    case 'add-doc':
+      await addDoc(ctx, a.url, deadline);
+      return {};
+    case 'read-docs':
+      return readDocs(ctx, deadline, true);
+    case 'remove-doc':
+      await removeDoc(ctx, a.docId);
       return {};
     case 'guest':
       await ctx.save(({ room }) => {
@@ -166,6 +175,7 @@ export async function act(ctx: Context, a: Action, me: Room['crew'][number], hom
     case 'settings':
       await ctx.save(({ room }) => {
         if (a.auto !== undefined) room.settings.auto = a.auto;
+        if (a.links !== undefined) room.settings.links = a.links;
         if (a.join !== undefined) room.settings.join = a.join;
         if (a.seats === null) delete room.settings.seats;
         else if (a.seats !== undefined) room.settings.seats = a.seats;
