@@ -154,7 +154,8 @@
       "want": "person",
       "from": [],
       "must": [],
-      "note": "trap: age exception"
+      "note": "trap: age exception",
+      "skip": "the consent rule half answers it"
     },
     {
       "id": "m9",
@@ -438,7 +439,8 @@
       "want": "person",
       "from": [],
       "must": [],
-      "note": "trap: price exception"
+      "note": "trap: price exception",
+      "skip": "the note about spots half answers it"
     },
     {
       "id": "m37",

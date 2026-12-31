@@ -72,3 +72,15 @@ test('numbers in an answer need a source', () => {
   assert.equal(onlyKnownNumbers('Up to 5 people', ['1 to 4 people']), false);
   assert.equal(left(3 * 3_600_000), '3 hours');
 });
+
+test('an answer may repeat what is known, and never a time or price that only the question said', () => {
+  const ok = (answer: string, fact: string, asked = '') => onlyKnownNumbers(answer, [fact], asked);
+  assert.equal(ok('Yes, the venue is step-free. A quiet room is available.', 'The venue is step-free; quiet room on request.'), true);
+  assert.equal(ok('Arranca el 15 de enero de 2027 a las 18:00.', 'Starts 15 Jan 2027, 6:00 pm CET'), true);
+  assert.equal(ok('Yes, 4 is fine. Teams have 1 to 5 people.', '1 to 5 people', 'we are 4, ok?'), true);
+  assert.equal(ok('Yes, until 9 pm.', '3 Jan 2027, 8:00 pm IST', 'open until 9 pm, right?'), false);
+  assert.equal(ok('Yes, until 9.', '3 Jan 2027, 8:00 pm IST', 'open until 9 right?'), false);
+  assert.equal(ok('Yes, it costs 500.', 'There is a fee', 'is it 500 rs?'), false);
+  assert.equal(ok('Yes, on 4 Jan.', '3 Jan 2027', 'is it 4 jan?'), false);
+  assert.equal(ok('There are 300 seats.', 'Seats are limited'), false);
+});

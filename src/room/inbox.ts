@@ -58,9 +58,29 @@ export interface Sorting {
   basis: Basis[];
 }
 
-/** Sort messages and prove every answer. Without the model everything that ends in a question mark goes to a person. */
+/** More at once, and the answer of the model gets too long to finish. */
+const AT_ONCE = 14;
+const words = (s: string): Set<string> => new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)?.filter((w) => !/^(the|are|can|for|how|what|when|where|who|will|does|there|have|has|get|and|with|any|you|this|that)$/.test(w)));
+function alike(a: string, b: string): boolean {
+  const [x, y] = [words(a), words(b)];
+  const both = [...x].filter((w) => y.has(w)).length;
+  return both > 0 && both / Math.max(x.size, y.size) >= 0.75;
+}
+
+/** Sort messages and prove every answer. A rush is split up, and the same open question from two parts becomes one again. */
 export async function sort(model: Model, room: Room, messages: Message[]): Promise<Sorting[]> {
-  if (!messages.length) return [];
+  const parts = Array.from({ length: Math.ceil(messages.length / AT_ONCE) }, (_, i) => messages.slice(i * AT_ONCE, (i + 1) * AT_ONCE));
+  const out: Sorting[] = [];
+  for (const s of (await Promise.all(parts.map((p) => sortPart(model, room, p)))).flat()) {
+    const twin = parts.length > 1 && s.kind === 'question' && !s.answer && out.find((o) => o.kind === 'question' && !o.answer && (s.cardId ? o.cardId === s.cardId : alike(o.title, s.title)));
+    if (twin) twin.messages.push(...s.messages);
+    else out.push(s);
+  }
+  return out;
+}
+
+/** Without the model everything that ends in a question mark goes to a person. */
+async function sortPart(model: Model, room: Room, messages: Message[]): Promise<Sorting[]> {
   const open = room.cards.filter((c) => c.kind === 'question' && c.state === 'open').slice(-25);
   const clock = room.facts.flatMap((f) => {
     const at = f.value ? momentOf(f, room.zone) : undefined;
@@ -94,7 +114,7 @@ export async function sort(model: Model, room: Room, messages: Message[]): Promi
       return m ? [m] : [];
     });
     if (!mine.length) continue;
-    const proof = g.kind === 'question' ? prove(room, g) : undefined;
+    const proof = g.kind === 'question' ? prove(room, g, mine.map((m) => m.text).join('\n')) : undefined;
     out.push({
       kind: g.kind,
       messages: mine,
@@ -112,7 +132,7 @@ export async function sort(model: Model, room: Room, messages: Message[]): Promi
 }
 
 /** The words have to exist, the fact has to be decided, and every number in the answer has to come from there. */
-function prove(room: Room, g: Pick<Group, 'answer' | 'grounds'>): { answer: string; basis: Basis[] } | undefined {
+function prove(room: Room, g: Pick<Group, 'answer' | 'grounds'>, asked: string): { answer: string; basis: Basis[] } | undefined {
   const answer = g.answer?.trim();
   if (!answer || !g.grounds.length) return undefined;
   const basis: Basis[] = [];
@@ -134,7 +154,7 @@ function prove(room: Room, g: Pick<Group, 'answer' | 'grounds'>): { answer: stri
       words.push(note.text, note.title);
     } else return undefined;
   }
-  return onlyKnownNumbers(answer, words) ? { answer, basis } : undefined;
+  return onlyKnownNumbers(answer, words, asked) ? { answer, basis } : undefined;
 }
 
 /** Everything new in one or more channels, from start to finish. Returns how many cards were made. */
@@ -163,9 +183,9 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
 
   const rest = mine.filter((c) => !c.safe.key && !c.safe.scam).map((c) => c.message);
   const { room } = await ctx.read();
-  for (let i = 0; i < rest.length; i += 40) {
+  for (let i = 0; i < rest.length; i += 70) {
     if (i === 0) ctx.emit({ type: 'say', text: `Reading ${rest.length} new ${rest.length === 1 ? 'message' : 'messages'}` });
-    for (const s of await sort(ctx.model, room, rest.slice(i, i + 40))) {
+    for (const s of await sort(ctx.model, room, rest.slice(i, i + 70))) {
       if (s.kind === 'chatter') continue;
       if (s.kind === 'scam') {
         cards.push({ id: newKey(), kind: 'shield', danger: 'scam', title: 'This looks like a scam', why: s.why || 'It tries to get something from people', state: 'open', at: s.messages[0]!.at, messages: s.messages.map((m) => ({ ...m, text: m.text.replace(/\bhttps?:\/\/\S+/gi, '[link hidden]') })) });

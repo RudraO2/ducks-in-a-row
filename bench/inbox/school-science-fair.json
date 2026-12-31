@@ -468,7 +468,8 @@
       "want": "person",
       "from": [],
       "must": [],
-      "note": "not covered by student fee fact"
+      "note": "not covered by student fee fact",
+      "skip": "the visitor fee half answers it"
     },
     {
       "id": "m39",

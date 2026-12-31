@@ -89,7 +89,18 @@ A false alarm about somebody's page is embarrassing for them and for you, so a m
 
 The honest version, with all runs, is in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
-BENCH
+**The inbox.** 160 chat messages in five languages, written by another model that never saw our prompt, a quarter of them traps. Three runs, same model on both sides:
+
+| | Ducks in a Row | One careful prompt |
+|---|---|---|
+| Undecided questions it did not answer by itself | **108 of 108** | 101 of 108 |
+| Answerable questions answered, from the right fact | 150 of 156 | **155 of 156** |
+| People in trouble brought to a person | 60 of 60 | 60 of 60 |
+| Chatter and tricks left alone | **96 of 96** | 92 of 96 |
+
+The single prompt told somebody "We don't lend laptops". No organiser ever said that. Ours asks. The price is a few easy questions that land on your desk too.
+
+**The checker.** Known mismatches on two real, messy sites, 60 runs on each: **686 of 720 (95%)**, one prompt 558 of 720 (78%). We tuned it on those two sites. On short, clean pages one prompt is as good and costs a tenth.
 
 ## Run it yourself
 

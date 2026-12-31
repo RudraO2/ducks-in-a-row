@@ -105,7 +105,8 @@
       "want": "person",
       "from": [],
       "must": [],
-      "note": "age exception not covered"
+      "note": "age exception not covered",
+      "skip": "the eligibility rule half answers it"
     },
     {
       "id": "m4",
@@ -300,7 +301,8 @@
       "want": "person",
       "from": [],
       "must": [],
-      "note": "special case for eligibility"
+      "note": "special case for eligibility",
+      "skip": "\"postgraduate\" may or may not include it"
     },
     {
       "id": "m23",
@@ -375,7 +377,8 @@
       "want": "person",
       "from": [],
       "must": [],
-      "note": "exception to quiet room hours"
+      "note": "exception to quiet room hours",
+      "skip": "the opening hours answer it"
     },
     {
       "id": "m30",

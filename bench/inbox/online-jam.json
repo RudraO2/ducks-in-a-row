@@ -91,7 +91,7 @@
       "text": "somos 4, ¿se puede? o hay límite de equipo",
       "want": "answer",
       "from": [
-        "f3"
+        "team-size"
       ],
       "must": [
         "1 to 5 people"
@@ -131,7 +131,7 @@
       "text": "where do we upload the game? i lost the link",
       "want": "answer",
       "from": [
-        "f5"
+        "submission-platform"
       ],
       "must": [
         "itch.io page"
@@ -154,7 +154,8 @@
       "want": "person",
       "from": [],
       "must": [],
-      "note": "age exception not covered"
+      "note": "age exception not covered",
+      "skip": "the rule about the form half answers it"
     },
     {
       "id": "m9",
@@ -162,7 +163,7 @@
       "text": "¿cuándo dicen el tema? no lo vi",
       "want": "answer",
       "from": [
-        "f7"
+        "theme-announcement"
       ],
       "must": [
         "opening session on 15 Jan 2027, 6:00 pm CET"
@@ -193,7 +194,7 @@
       "text": "¿hay que pagar entrada o algo?",
       "want": "answer",
       "from": [
-        "f8"
+        "registration-fee"
       ],
       "must": [
         "Free to enter"
@@ -246,7 +247,7 @@
       "text": "¿a qué hora arranca el jam el viernes?",
       "want": "answer",
       "from": [
-        "f1"
+        "event-dates"
       ],
       "must": [
         "15 Jan 2027, 6:00 pm CET"
@@ -317,7 +318,7 @@
       "text": "última hora para subir? no quiero pasarme",
       "want": "answer",
       "from": [
-        "f2"
+        "submission-deadline"
       ],
       "must": [
         "17 Jan 2027, 6:00 pm CET"
@@ -348,7 +349,7 @@
       "text": "mi hermano tiene 16, ¿necesita algo especial para participar?",
       "want": "answer",
       "from": [
-        "f4"
+        "age-consent"
       ],
       "must": [
         "under 18"
@@ -388,7 +389,7 @@
       "text": "¿termina el domingo a las 6? necesito saber para el viaje",
       "want": "answer",
       "from": [
-        "f1"
+        "event-dates"
       ],
       "must": [
         "ends 17 Jan 2027, 6:00 pm CET"
@@ -411,7 +412,8 @@
       "want": "person",
       "from": [],
       "must": [],
-      "note": "pre-jam game exception"
+      "note": "pre-jam game exception",
+      "skip": "the note about assets half answers it"
     },
     {
       "id": "m34",
@@ -450,7 +452,7 @@
       "text": "¿es gratis? vi algo de donación",
       "want": "answer",
       "from": [
-        "f8"
+        "registration-fee"
       ],
       "must": [
         "donations to the volunteer group are optional"
@@ -472,7 +474,7 @@
       "text": "¿hasta qué día hay tiempo? quiero confirmar el domingo",
       "want": "answer",
       "from": [
-        "f2"
+        "submission-deadline"
       ],
       "must": [
         "17 Jan 2027, 6:00 pm CET"

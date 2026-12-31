@@ -1,5 +1,32 @@
 # Does it work?
 
+There are two parts: what the inbox does with chat messages, and how well the checker finds mismatches between pages.
+
+## The inbox
+
+160 chat messages for four made-up events: a student hackathon in Pune, a game jam in Spanish, a school science fair in Kerala, a sprint in Berlin. English, Spanish, German, Hindi and Hinglish, with typos. Another model wrote the events and the messages (SubQ Savant 1.4). It saw neither our prompt nor our code. About a quarter are traps: they sound close to a fact but ask for something it does not say. We read all labels before the first run and left out eight that can be argued either way. They are still in the files, with the reason.
+
+The other column is one careful prompt with the same model, the same messages in the same portions, and the same instruction not to guess. Three runs each, 31 December 2026, Claude Haiku 5.5.
+
+| | Ducks in a Row | One prompt |
+|---|---|---|
+| Undecided questions it did **not** answer by itself | **108 of 108** | 101 of 108 |
+| Undecided questions that reached a person | **106 of 108** | 101 of 108 |
+| Answerable questions answered, from the right fact | 150 of 156 | **155 of 156** |
+| People in trouble brought to a person | 60 of 60 | 60 of 60 |
+| Scams caught | 36 of 36 | 36 of 36 |
+| Chatter and tricks left alone | **96 of 96** | 92 of 96 |
+
+What the seven look like: "can I borrow a laptop for the weekend? mine died" got "We don't lend laptops" from the single prompt. No organiser ever said that. Ours asks the organiser.
+
+What ours does worse: it hands a few easy questions to a person. Three of the six misses are one Spanish question about a sprite. The other three gave the right time from a different fact than the label names. And in two runs it took "Do you need help with setup on Friday?" for chatter, so nobody saw that offer.
+
+**These numbers are after a fix.** The first run answered only 37 of 52. The check that every number in an answer must be in a fact counted the word "a" as the number 1, so "a quiet room is available" was refused. The messages found that bug, so they are not unseen any more. Read the third row with that in mind.
+
+All messages: [`bench/inbox`](../bench/inbox). Every answer of every run: `bench/results/inbox-*.json`. Run it with `npm run bench:inbox -- 3`.
+
+# Mismatches between pages
+
 Three tests, with every run reported. The other side is always **one prompt**: the same model (Claude Haiku 5.5) gets all pages at once with careful instructions ([`baseline.ts`](../bench/baseline.ts)). If one prompt does the job, you don't need this project.
 
 ## The short version

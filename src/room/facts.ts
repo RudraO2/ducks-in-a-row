@@ -182,10 +182,21 @@ export function retime(room: Room, at = new Date().toISOString()): { tasks: Task
   return moved;
 }
 
-/** Every number in an answer has to come from what it rests on. */
-export function onlyKnownNumbers(answer: string, grounds: string[]): boolean {
-  const known = new Set(grounds.flatMap((g) => [...numbersIn(g)]));
-  return [...numbersIn(answer)].every((n) => known.has(n));
+/** "A room" and "step-free" are not numbers, "2 rooms" is. */
+const counted = (s: string): Set<number> => numbersIn(s.replace(/\b(?:an?|one|una?|uno|ein|eine)\b|\p{L}+-free\b/giu, ' '));
+/** 6:00 pm is also 18:00. */
+const clocks = (s: string): number[] => [...s.matchAll(/\b(\d{1,2})(?::\d\d)?\s*([ap])\.?\s?m\b/gi)].map((m) => (Number(m[1]) % 12) + (m[2]!.toLowerCase() === 'p' ? 12 : 0));
+
+/**
+ * Every number in an answer has to come from what it rests on. A head count from the question may
+ * be said again ("yes, 4 is fine"), but never a time, a date or a price: "until 9 pm, right?" must
+ * not turn into "yes, 9 pm".
+ */
+export function onlyKnownNumbers(answer: string, grounds: string[], asked = ''): boolean {
+  const known = new Set(grounds.flatMap((g) => [...numbersIn(g), ...clocks(g)]));
+  const said = asked.replace(/[$€£₹]\s?\d[\d.,]*|\d[\d.,:]*\s*(?:[ap]\.?\s?m\b|[$€£₹%]|(?:rs|inr|usd|eur|h|hrs?|hours?|baje|uhr|st|nd|rd|th|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)|(?:rs\.?|inr|usd|eur|at|by|until|till|um|bis|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d[\d.,:]*|\d+[:/.]\d+/gi, ' ');
+  for (const [n] of said.matchAll(/\b\d{1,2}\b/g)) known.add(Number(n));
+  return [...counted(answer)].every((n) => known.has(n));
 }
 
 export function left(ms: number): string {
