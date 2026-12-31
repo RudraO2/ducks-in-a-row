@@ -238,6 +238,18 @@ test('one failed channel does not stop the others, and a retry sends only what i
   assert.equal(r.posts.length, 2);
 });
 
+test('a pasted announcement is read, and the room is kept when that fails', async () => {
+  await assert.rejects(begin({ pasted: [{ label: 'Post', text: '  ' }] }, (id) => context(id, down), '', far), /name, or paste/);
+  const said: string[] = [];
+  // No time left: the reader gives up at once and needs no model.
+  const { ctx } = await begin({ pasted: [{ label: 'Post', text: 'Entries close on 10 January 2027 at 6 pm IST' }] }, (id) => new Context(id, 'Organiser', (e) => void (e.type === 'say' && said.push(e.text)), { model: down, pause: quick }), '', Date.now() - 1);
+  const r = await room(ctx);
+  assert.equal(r.notes[0]!.text, 'Entries close on 10 January 2027 at 6 pm IST');
+  assert.equal(r.link, undefined);
+  assert.ok(r.facts.length > 0, 'the usual questions are there to fill in');
+  assert.equal(r.cards[0]?.title, 'We could not read your post');
+});
+
 test('a Telegram group connects only with the code, and then its questions arrive', async () => {
   const wire = { token, produckId: () => undefined, sleep: quick, fetch: async () => reply(200, { ok: true, result: { username: 'duck_bot', message_id: 5, text: 'x' } }) };
   const m = model(sorted([{ messages: [], kind: 'chatter' }]));

@@ -26,7 +26,7 @@ export function Welcome(){
     {id:'w',kind:'whatsapp',name:'WhatsApp',label:changed?'9 pm':'8 pm',away:!changed}]
   const doors=(end=false)=><div class="doors">
     <button class="cta" disabled={!!status} onClick={()=>{if(end)window.scrollTo(0,0);start({practice:true})}}>Try it on a practice event <Icon name="arrow"/></button>
-    <button class="sub" disabled={!!status} onClick={()=>{show(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.invitation input')?.focus())}}><Icon name="link" size={19}/>Start from my event’s link</button>
+    <button class="sub" disabled={!!status} onClick={()=>{show(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.invitation input')?.focus())}}><Icon name="link" size={19}/>Start with my own event</button>
   </div>
   return <main class="landing">
     <header class="mast"><Brand/><div class="actions">
@@ -39,13 +39,14 @@ export function Welcome(){
         {shared&&<p>Open a room to answer the shared message.</p>}
         {status?<div class="stack" role="status"><strong>{status}</strong>{facts.map(f=><span key={f}>{f}</span>)}</div>:form?
         <Form submit={data=>{
-          const link=safeUrl(val(data,'link').replace(/^(?!https?:\/\/)/i,'https://'))
-          if(!link)return fail('Enter the full web address of your event.')
-          const text=val(data,'pasted')
-          start({link,title:val(data,'title')||undefined,pasted:text?[{label:'Event post',text}]:undefined})
+          const typed=val(data,'link'),text=val(data,'pasted')
+          const link=typed?safeUrl(typed.replace(/^(?!https?:\/\/)/i,'https://')):undefined
+          if(typed&&!link)return fail('That does not look like a web address.')
+          if(!link&&!text)return fail('Add the link of your event, or paste its announcement.')
+          start({link,pasted:text?[{label:'Event post',text}]:undefined})
         }}>
-          <label>Event link<input name="link" inputMode="url" required placeholder="https://…"/></label>
-          <details><summary>Add a title or paste a post</summary><label>Event title<input name="title"/></label><label>Post<textarea name="pasted"/></label></details>
+          <label>Event link<input name="link" inputMode="url" placeholder="https://…"/></label>
+          <label>No page yet? Paste the announcement<textarea name="pasted" rows={4}/></label>
           {mock&&<small>Sample mode uses a made-up event.</small>}
           <div class="actions"><button class="cta">Start my room <Icon name="arrow"/></button><button type="button" onClick={()=>{show(false);fail('')}}>Back</button></div>
         </Form>:doors()}

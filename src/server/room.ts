@@ -141,7 +141,7 @@ export async function roomRoutes(req: Request, url: URL, path: string, home: str
         if (!/^https?:\/\//i.test(input.link)) input.link = `https://${input.link}`;
         if (!URL.canParse(input.link)) throw new Problem(400, 'That does not look like a web address');
       }
-      await spend(req, input.link ? 'check' : 'open');
+      await spend(req, input.link || input.pasted?.length ? 'check' : 'open');
       return stream<RoomEvent>(async (emit) => {
         try {
           const { ctx, key } = await begin(input, (id) => new Context(id, 'Organiser', emit, { deadline }), home, deadline - 15_000);

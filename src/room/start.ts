@@ -11,7 +11,7 @@ import { factFrom, pageChannels, readPages, summary } from './pages.js';
 import { shield } from './shield.js';
 import { createRoom, keyFor, newKey, now, type SavedRoom } from './state.js';
 
-/** Three ways to begin: the practice event, the link of a real event, or an empty list. */
+/** Four ways to begin: the practice event, the link of a real event, a pasted announcement, or an empty list. */
 
 const ZONE = 'Asia/Kolkata';
 
@@ -57,25 +57,31 @@ export async function begin(input: Begin, make: (id: string) => Context, home: s
   }
 
   for (const p of input.pasted ?? []) if (p.text.trim()) saved.room.notes.push({ id: newKey(), title: p.label.trim() || 'Pasted text', text: p.text.trim().slice(0, 12_000), at: now() });
-  if (!input.link) {
-    if (!input.title?.trim() && !saved.room.notes.length) throw new Refusal('Give your event a name, or paste its link');
+  const pasted = (input.pasted ?? []).filter((p) => p.text.trim());
+  if (!input.link && !pasted.length) {
+    if (!input.title?.trim()) throw new Refusal('Give your event a name, or paste its link');
     saved.room.facts = EMPTY.map(([topic, question]) => ({ id: newKey(), topic, question, value: '', state: 'open', source: { label: 'Not decided yet' }, updatedAt: now(), history: [], shown: true }));
     await createRoom(saved);
     return { ctx, key };
   }
-  saved.room.link = input.link;
+  if (input.link) saved.room.link = input.link;
   // Save first. When reading fails, the room is still there and nothing typed is lost.
   await createRoom(saved);
-  const report = await readPages(ctx, input.link, undefined, deadline, input.pasted);
+  // Whatever goes wrong while reading, the organiser gets the key of the room.
+  const report = await readPages(ctx, input.link, undefined, deadline, pasted).catch((error: unknown): Report => {
+    console.error(error);
+    return { ...emptyReport({}), id, status: 'failed' };
+  });
   if (report.status !== 'done') {
     await ctx.save(({ room }) => {
-      room.title = input.title?.trim() || new URL(input.link!).hostname;
+      room.title = input.title?.trim() || (input.link ? new URL(input.link).hostname : 'My event');
       room.facts = EMPTY.map(([topic, question]) => ({ id: newKey(), topic, question, value: '', state: 'open', source: { label: 'Not decided yet' }, updatedAt: now(), history: [], shown: true }));
-      room.cards.push({ id: newKey(), kind: 'broken', title: 'We could not read your page', why: `${report.error ?? 'It did not answer'}. Type the facts yourself, or check the pages again later`, state: 'open', at: now(), messages: [] });
+      room.cards.push({ id: newKey(), kind: 'broken', title: input.link ? 'We could not read your page' : 'We could not read your post', why: `${report.error ?? 'It did not answer'}. Type the facts yourself, or check the pages again later`, state: 'open', at: now(), messages: [] });
     });
     return { ctx, key };
   }
-  ctx.emit({ type: 'say', text: `Found ${report.questions.length} facts on ${pageChannels(report).length} pages` });
+  const pages = pageChannels(report).length;
+  ctx.emit({ type: 'say', text: `Found ${report.questions.length} facts ${pages ? `on ${pages} pages` : 'in your post'}` });
   await ctx.save(({ room, own }) => {
     room.title = input.title?.trim() || report.subject.title;
     room.about = report.subject.about;

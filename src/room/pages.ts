@@ -22,13 +22,13 @@ function relay(ctx: Context): (e: Progress) => void {
 }
 
 /** Read every page of a link. The report is saved, so that it can be opened and shared as well. */
-export async function readPages(ctx: Context, link: string, before: string | undefined, deadline: number, pasted?: { label: string; text: string }[]): Promise<Report> {
+export async function readPages(ctx: Context, link: string | undefined, before: string | undefined, deadline: number, pasted?: { label: string; text: string }[]): Promise<Report> {
   const emit = relay(ctx);
   const old = before ? await store.read<{ report: Report; texts: Texts }>(`checks/${before}.json`) : undefined;
   let texts: Texts = {};
   let report: Report;
   if (old) ({ report, texts } = await recheck(old.report, old.texts, { deadline, emit }));
-  else report = await check({ url: link, ...(pasted?.length && { pasted }) }, { deadline, emit, keep: (t) => (texts = t) });
+  else report = await check({ ...(link && { url: link }), ...(pasted?.length && { pasted }) }, { deadline, emit, keep: (t) => (texts = t) });
   if (report.status === 'done') await store.write(`checks/${report.id}.json`, { report, texts });
   return report;
 }
