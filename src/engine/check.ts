@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import type { Call, Progress, Report, Source, SourceKind, Owner } from '../shared/types.js';
+import type { Call, Claim, Progress, Question, Report, Source, SourceKind, Owner } from '../shared/types.js';
 import { oneOfEach, settleAll } from './compare.js';
 import { findClashes, PAGE_LIMIT, readFacts, type Reading, type Seen } from './extract.js';
 import { Model } from './model.js';
@@ -9,6 +9,7 @@ import { kindOf, readPage, sameAddress, sourceFrom, type Page } from './reader.j
 import { message, Router } from './router.js';
 import { scout, searchWeb, selfWritten } from './scout.js';
 import { hashOf, tidyLines } from './text.js';
+import { compare } from './values.js';
 import { byImportance, decide, headline } from './verdict.js';
 
 export interface CheckInput {
@@ -239,10 +240,26 @@ export async function analyse(
     emit({ type: 'question', question });
   }, (about) => note(report, `One part could not be compared this time: ${about}.`));
 
-  report.questions.sort(byImportance);
+  report.questions = withoutEchoes(report.questions, evidence.claims).sort(byImportance);
   const used = new Set(report.questions.flatMap((q) => q.rows.flatMap((r) => r.claimIds)));
   report.claims = [...evidence.claims.values()].filter((c) => used.has(c.id));
   report.headline = headline(report.questions, sources.length);
+}
+
+/**
+ * "All pages say 18 January" must not stand below "18 or 22 January?". When most quotes of an
+ * agreement are also one side of a mismatch, it is the same question in other words.
+ */
+export function withoutEchoes(questions: Question[], claims: Map<string, Claim>): Question[] {
+  const of = (ids: string[]): Claim[] => ids.map((id) => claims.get(id)!).filter(Boolean);
+  const plain = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const sameWords = (a: Claim, b: Claim): boolean => a.sourceId === b.sourceId && a.value.kind === b.value.kind && compare(a.value, b.value) === 'same' && (plain(a.quote).includes(plain(b.quote)) || plain(b.quote).includes(plain(a.quote)));
+  const sides = questions.filter((q) => q.state === 'disagree').flatMap((q) => q.rows.map((r) => of(r.claimIds)));
+  return questions.filter((q) => {
+    if (q.state === 'disagree' || q.rows.length !== 1) return true;
+    const own = of(q.rows[0]!.claimIds);
+    return !sides.some((side) => own.filter((c) => side.some((x) => sameWords(x, c))).length > own.length / 2);
+  });
 }
 
 /** How long to wait for the second careful reading, and how long for any at all before the quick one is used. */

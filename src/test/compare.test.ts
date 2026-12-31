@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Claim, Source, Value } from '../shared/types.js';
+import { withoutEchoes } from '../engine/check.js';
 import { oneOfEach, settleAll, type Draft } from '../engine/compare.js';
 import type { Clash, Fact, Kind } from '../engine/extract.js';
 import type { Model } from '../engine/model.js';
@@ -162,4 +163,14 @@ test('opening and closing stay two questions, even when one sentence gives both'
   const clash = (mark: string, question: string): Clash => ({ question, sets: [[window(`${mark}1`, 'a', '15 to 30 March')], [window(`${mark}2`, 'b', '18 March to 2 April')]] });
   assert.equal(oneOfEach([clash('x', 'When do applications open?'), clash('w', 'When do applications close?')]).length, 2);
   assert.equal(oneOfEach([clash('x', 'When do applications open?'), clash('w', 'When can people apply?')]).length, 1);
+});
+
+test('an agreement that is one side of a mismatch is not shown again', () => {
+  const jan = (id: string, day: string, sourceId = 'a'): Claim => fact(sourceId, { kind: 'instant', iso: `2027-01-${day}`, precision: 'day' }, `${day} Jan`, { id, quote: `open January ${day}` }).claim;
+  const all = [jan('1', '18'), jan('2', '22', 'b'), jan('3', '18'), jan('4', '18', 'c')];
+  const q = (label: string, state: 'agree' | 'disagree', rows: string[][]) => ({ id: label, label, kind: 'register', state, confidence: 'settled', reasons: [], rows: rows.map((claimIds) => ({ display: '', value: { kind: 'text', text: '' }, claimIds })) }) as never;
+  const claims = new Map(all.map((c) => [c.id, c]));
+  const left = (more: string[]) => withoutEchoes([q('mismatch', 'disagree', [['1'], ['2']]), q('echo', 'agree', [more])], claims).length;
+  assert.equal(left(['3']), 1);
+  assert.equal(left(['4']), 2);
 });

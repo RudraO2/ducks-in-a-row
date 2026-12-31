@@ -200,13 +200,16 @@ function sameNumber(clash: Clash): Clash {
 
 const weekdays = (s: string): string[] => (s.toLowerCase().match(/\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/g) ?? []);
 
+/** "Applications open" is filed under either of these. */
+const OPENING = new Set<Kind>(['register', 'start']);
+
 /** Both readers point at the same statement: the same words, or the same value of the same kind on the same page. */
 const sameSpot = (a: Fact, b: Fact): boolean => {
   if (a.claim.sourceId !== b.claim.sourceId) return false;
   const words = a.claim.value.kind === 'text' || b.claim.value.kind === 'text';
   if (!words && compare(a.claim.value, b.claim.value) !== 'same') return false;
   const [x, y] = [plain(a.claim.quote), plain(b.claim.quote)];
-  return x.includes(y) || y.includes(x) || (!words && a.kind === b.kind);
+  return x.includes(y) || y.includes(x) || (!words && (a.kind === b.kind || (OPENING.has(a.kind) && OPENING.has(b.kind))));
 };
 
 /** "Keynote by Tavi at ten" holds a name and a time. Those answer two questions, even from the same words. */
@@ -233,7 +236,11 @@ const markOf = (clash: Clash): string => clash.sets[0]![0]!.claim.id[0]!;
 export function oneOfEach(clashes: Clash[]): Clash[] {
   const out: Clash[] = [];
   for (const clash of clashes) {
-    const twin = out.find((c) => !opposite(c.question, clash.question) && clash.sets.filter((set) => set.some((f) => c.sets.flat().some((x) => sameSpot(x, f)))).length > 1);
+    const twin = out.find((c) => {
+      if (opposite(c.question, clash.question)) return false;
+      const sides = (same: typeof sameSpot): number => clash.sets.filter((set) => set.some((f) => c.sets.flat().some((x) => same(x, f)))).length;
+      return sides(sameSpot) > 1 || (sides(sameAnswer) === 1 && likeness(c.question, clash.question) >= 0.6);
+    });
     if (!twin) {
       out.push({ ...clash, sets: clash.sets.map((s) => [...s]) });
       continue;
@@ -361,7 +368,7 @@ async function secondLook(model: Model, subject: string, label: string, sets: Fa
 /** The model proposes. Typed values are compared by code, and code has the last word on those. */
 function toDraft(label: string, sets: Fact[][], verdict: string, reason: string | undefined, pages: Map<string, Source>): Draft {
   const facts = sets.flat();
-  const rows = regroup(sets.map((set) => set.map((f) => f.claim)));
+  const rows = withoutVague(regroup(sets.map((set) => set.map((f) => f.claim))));
   // The judge is told not to use statement numbers, and sometimes does.
   if (reason && /statement|\bid\b/i.test(reason)) reason = undefined;
   const base = { label, kind: commonest(facts.map((f) => f.kind)), rows };
@@ -375,6 +382,16 @@ function toDraft(label: string, sets: Fact[][], verdict: string, reason: string 
   const live = rows.filter((row) => row.claimIds.some((id) => pages.get(claims.get(id)!.sourceId)?.status === 'read'));
   if (live.length > 1) return { ...base, state: 'disagree', ...why };
   return { ...base, state: 'unclear', reason: 'One of these comes from an older stored copy of the page.' };
+}
+
+/** "May" adds nothing next to "1 May". It is no answer of its own. */
+function withoutVague(rows: Row[]): Row[] {
+  if (rows.length < 3) return rows;
+  const month = (row: Row): string | undefined => /^(?:in )?(january|february|march|april|may|june|july|august|september|october|november|december)(?: \d{4})?$/i.exec(row.display.trim())?.[1]?.slice(0, 3).toLowerCase();
+  return rows.filter((row) => {
+    const m = row.value.kind === 'text' ? month(row) : undefined;
+    return !m || !rows.some((r) => r !== row && r.display.toLowerCase().includes(m));
+  });
 }
 
 const commonest = <T>(list: T[]): T => list.reduce((a, b) => (list.filter((x) => x === b).length > list.filter((x) => x === a).length ? b : a));

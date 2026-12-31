@@ -181,6 +181,7 @@ const CLASH_SYSTEM = `You compare public pages and messages about one subject an
 
 Look at everything a person acts on: opening and closing dates and times, start, end, results, lengths, prices, fees, prizes, team and group limits, ages, eligibility, what must be handed in, what is required or optional, how something is judged.
 Go through every page completely, including tables, FAQs, small print and short repeated lines such as "24 hour build". List each contradiction once, with each answer and a quote from every page that gives it.
+A period is two questions, when it opens and when it closes. If "15 to 30 March" stands against "18 March to 2 April", list both the opening day and the closing day.
 In timelines and tables a date can stand before or after its label. Look at how the first and the last entry of that list are written, and read the whole list the same way.
 
 These are not contradictions, because both can be true: other editions, plans, audiences, places, stages or periods; the same moment in two time zones or clock styles; rounding; a price before and after a stated date; a total and its part; a length and the start and end that add up to it.
@@ -312,7 +313,7 @@ function toClaim(given: RawAnswer, sourceId: string, text: string, today: string
 }
 
 /** A page only counts as announcing a change if it uses a word for change. */
-const CHANGE = /\b(extend|postpone|reschedul|delay|mov(e|ed|ing)|chang|updat|revis|correct|lower|rais|reduc|increas|push(ed)? (back|forward|out)|now (close|end|start|open|due|cost|is|are)|instead of|no longer|replac|supersed|new (date|deadline|time|price|venue|fee|limit)|cancel|withdr[ae]w|relocat|revoke|void|amend|swap|substitut|earlier (said|announced)|brought forward|prepone)/i;
+const CHANGE = /\b(extend|postpone|reschedul|delay|mov(e|ed|ing)|chang|updat|revis|correct|lower|rais|reduc|increas|push(ed)? (back|forward|out)|now (close|end|start|open|due|cost|is|are)|instead|no longer|replac|supersed|new (date|deadline|time|price|venue|fee|limit)|cancel|withdr[ae]w|relocat|revoke|void|amend|swap|substitut|earlier (said|announced)|brought forward|prepone)/i;
 
 const TypedAnswer = z.object(Typed);
 type RawFact = z.infer<typeof TypedAnswer>;

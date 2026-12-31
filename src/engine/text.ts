@@ -142,7 +142,7 @@ function fold(s: string): { text: string; map: number[] } {
 }
 
 const LITTLE = new Set(['the', 'what', 'when', 'how', 'does', 'are', 'for', 'and', 'you', 'can', 'must', 'many', 'much', 'who', 'which', 'where', 'will', 'there', 'any']);
-const wordsOf = (s: string): Set<string> => new Set((s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter((w) => !LITTLE.has(w)).map((w) => w.replace(/(ing|ed|es|s)$/, '')));
+const wordsOf = (s: string): Set<string> => new Set((s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []).filter((w) => !LITTLE.has(w)).map((w) => w.replace(/is(ation|e|ing|ed|es|ations)$/, 'iz$1').replace(/(ing|ed|es|s)$/, '')));
 
 /** How many words two short texts share, from 0 to 1. */
 export function likeness(a: string, b: string): number {
