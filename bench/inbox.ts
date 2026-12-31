@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Model } from '../src/engine/model.js';
 import type { Message, Room } from '../src/shared/room.js';
 import { sort } from '../src/room/inbox.js';
+import { mayMatter } from '../src/room/genuine.js';
 import { shield } from '../src/room/shield.js';
 
 /**
@@ -38,6 +39,7 @@ async function ours(c: Case, model: Model): Promise<Map<string, Got>> {
   for (const m of c.messages) {
     const safe = shield(m.text);
     if (safe.key || safe.scam) got.set(m.id, { did: 'scam' });
+    else if (!mayMatter(safe.text)) got.set(m.id, { did: 'quiet' });
     else rest.push({ id: m.id, channelId: 'help', who: m.who, text: safe.text, at });
   }
   for (const s of await sort(model, roomOf(c), rest))
