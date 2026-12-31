@@ -19,6 +19,7 @@ Each page is a duck. Pages with the same answer swim in the same row, so you can
 - The exact quote behind every answer, with a link to the page.
 - What to do until it is settled, such as planning for the earlier deadline.
 - A message to the organiser, ready to copy.
+- A reply for the group chat where somebody asked, with the quote and the link. The link itself shows the answer in Discord and WhatsApp, before anyone opens it.
 - A calendar you subscribe to once. When the date moves on a watched page, it moves in your calendar.
 
 **If you run the page**

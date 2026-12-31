@@ -7,6 +7,7 @@ import { fixes } from '../engine/fix.js';
 import { Model } from '../engine/model.js';
 import { ProduckClient } from '../engine/produck.js';
 import { recheck, type Texts } from '../engine/recheck.js';
+import { card, preview } from './card.js';
 import { atom, calendar } from './feeds.js';
 import { mcp } from './mcp.js';
 import { change, isPond, PAGES, render } from './practice.js';
@@ -119,19 +120,26 @@ export async function saveRecheck(next: Saved, version: string | undefined, back
 const DAILY = Number(process.env.DUCKS_DAILY_LIMIT ?? 60);
 const PER_VISITOR = Number(process.env.DUCKS_VISITOR_LIMIT ?? 8);
 
-export async function spend(req: Request, what: 'check' | 'fix' | 'own' = ownKey(req) ? 'own' : 'check'): Promise<void> {
+type Kind = 'check' | 'practice' | 'fix' | 'own';
+const isPractice = (url: string | undefined): boolean => !!url && URL.canParse(url) && /^\/practice\/[\w-]+\/\w+$/.test(new URL(url).pathname);
+/** Playing with the practice pages must not use up somebody's real checks. */
+const kindOf = (req: Request, url?: string): Kind => (ownKey(req) ? 'own' : isPractice(url) && new URL(url!).origin === (process.env.PUBLIC_URL ?? new URL(req.url).origin) ? 'practice' : 'check');
+
+export async function spend(req: Request, what: Kind = kindOf(req)): Promise<void> {
   const [daily, each] = what === 'own' ? [Number(process.env.DUCKS_OWN_LIMIT ?? 150), 25]
-    : what === 'check' ? [DAILY, PER_VISITOR] : [DAILY * 5, PER_VISITOR * 5 + 5];
+    : what === 'check' ? [DAILY, PER_VISITOR] : what === 'practice' ? [DAILY * 2, PER_VISITOR * 2] : [DAILY * 5, PER_VISITOR * 5 + 5];
   const day = new Date().toISOString().slice(0, 10);
   const who = createHash('sha256').update(`${day}|${SECRET}|${req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'local'}`).digest('hex').slice(0, 12);
   // Take a ticket first and count afterwards. Two checks at the same moment then both see each other.
   const ticket = `usage/${day}-${what}/${who}-${newId()}.json`;
   await store.write(ticket, 1);
   const all = await store.keys(`usage/${day}-${what}/`);
-  if (all.length > daily || all.filter((k) => k.includes(`/${who}-`)).length > each) {
+  const mine = all.filter((k) => k.includes(`/${who}-`)).length > each;
+  if (mine || all.length > daily) {
     await store.remove(ticket);
     if (what === 'own') throw new Problem(429, "Today's checks are used up. Please come back tomorrow");
-    throw new Problem(429, 'Today’s shared checks are used up. Add your own Produck key, or open one of the saved reports');
+    const why = mine ? `You have used your ${each} free checks for today` : 'Today’s shared checks are used up';
+    throw new Problem(429, `${why}. Add your own Produck key, or open one of the saved reports`);
   }
 }
 
@@ -276,6 +284,11 @@ export async function handle(req: Request): Promise<Response> {
     if (practice && isPond(practice[1]!) && (PAGES as readonly string[]).includes(practice[2]!))
       return new Response(await render(practice[1]!, practice[2] as (typeof PAGES)[number]), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 
+    // Chat apps ask for the page of a report to show a preview. People get the app itself, see vercel.json.
+    const shared = /^\/r\/([^/]+)$/.exec(path);
+    if (shared && req.method === 'GET')
+      return new Response(preview(await loadReport(shared[1]).catch(() => undefined), home), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+
     switch (`${req.method} ${path}`) {
       case 'POST /api/check': {
         const { from, ...input } = await body(req, CheckBody);
@@ -288,7 +301,7 @@ export async function handle(req: Request): Promise<Response> {
         if (input.url && !URL.canParse(input.url)) throw new Problem(400, 'That does not look like a web address');
         if (input.pasted) input.pasted = input.pasted.filter((p) => p.text.trim());
         if (!input.url && !input.pasted?.length) throw new Problem(400, 'Paste a link or an announcement first');
-        await spend(req);
+        await spend(req, kindOf(req, input.url));
         return stream((emit) => saved(emit, (inner) => start(req, input, inner, deadline)));
       }
       case 'GET /api/report':
@@ -300,7 +313,7 @@ export async function handle(req: Request): Promise<Response> {
         if (!report.sources.some((s) => s.url && s.status !== 'unused' && (!input.sourceId || input.sourceId === s.id))) {
           throw new Problem(400, 'A pasted message cannot be read again. Paste the new text and start a new check');
         }
-        await spend(req);
+        await spend(req, kindOf(req, report.input.url));
         const key = ownKey(req);
         return stream((emit) =>
           saved(emit, async (inner) => {
@@ -340,6 +353,8 @@ export async function handle(req: Request): Promise<Response> {
           headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="ducks.ics"', 'cache-control': 'max-age=300' },
         });
       }
+      case 'GET /api/card':
+        return card(await loadReport(url.searchParams.get('id')));
       case 'GET /api/feed':
         return new Response(atom(await loadReport(url.searchParams.get('id')), home), { headers: { 'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'max-age=300' } });
       case 'POST /api/practice': {
@@ -352,7 +367,7 @@ export async function handle(req: Request): Promise<Response> {
         return json(await tick());
       case 'POST /api/mcp':
         return await mcp(req, home, async (input) => {
-          await spend(req);
+          await spend(req, kindOf(req, input.url));
           return start(req, input, () => undefined, deadline);
         });
       default:

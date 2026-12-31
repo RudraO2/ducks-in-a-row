@@ -11,6 +11,7 @@ Bodies are JSON. The types are in [`src/shared/types.ts`](../src/shared/types.ts
 | `POST /api/watch` | `{ id, every: "hour" \| "day" \| "off" }` | `{ report, key }`. A watch ends by itself after 30 days |
 | `GET /api/calendar?id=` | | iCalendar feed. When a watched date moves, the event moves |
 | `GET /api/feed?id=` | | Atom feed of changes |
+| `GET /api/card?id=` | | The answer as a picture, 1200 by 630. Chat apps show it for a shared `/r/<id>` link |
 | `POST /api/practice` | `{ id, page, field, value }` | Changes a practice page |
 | `GET /practice/<id>/<page>` | | The practice pages `event`, `listing` and `slides` |
 | `GET /api/tick` | | Runs the watched checks that are due. Needs `Authorization: Bearer <CRON_SECRET>` |

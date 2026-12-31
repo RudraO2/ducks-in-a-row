@@ -85,7 +85,7 @@ export function calendar(report: Report, home: string): string {
   return `${lines.map(fold).join('\r\n')}\r\n`;
 }
 
-const xml = (s: string): string =>
+export const xml = (s: string): string =>
   s.replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function atom(report: Report, home: string): string {

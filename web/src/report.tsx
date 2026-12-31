@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { Duck, Icon, Scenery } from './art'
 import { endpoint, fixes, mock, safeUrl, sessionKey, watch } from './api'
+import { reply } from '../../src/shared/reply'
 import type { Call, Check, Choices, Fix, Frequency, Question, Report, Row, Source } from './api'
 
 export function time(value?: string) {
@@ -178,6 +179,8 @@ function Summary({report, issues, joined}: {report:Report; issues:Question[]; jo
   </section>
 }
 
+const answerFor = (report: Report, q: Question) => reply(report, q, location.origin + '/r/' + report.id, sourceName)
+
 function Pond({ report, inspect, q }: View & { q: Question }) {
   const pick = chosen(q)
   const reason = (s: string) => report.sources.reduce((line, page) => page.title ? line.replaceAll(page.title, sourceName(page)) : line, s)
@@ -197,6 +200,9 @@ function Pond({ report, inspect, q }: View & { q: Question }) {
         {q.state === 'unclear' && <p>These answers may cover different things.</p>}
         {q.reasons.length > 1 && <details><summary>Why <Icon name="down" size={17}/></summary>
           {q.reasons.slice(1).map((r,i) => <p key={i}>{reason(r)}</p>)}</details>}
+        {q.state === 'disagree' && <details class="ask"><summary>Answer the chat <Icon name="down" size={17}/></summary>
+          <p>{answerFor(report, q)}</p><Copy label="Copy answer" value={answerFor(report, q)}/>
+        </details>}
         {q.ask && <details class="ask"><summary>Ask the organiser <Icon name="down" size={17}/></summary>
           <p>{q.ask}</p><Copy label="Copy message" value={q.ask}/>
         </details>}
