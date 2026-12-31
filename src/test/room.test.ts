@@ -24,7 +24,7 @@ const { ring } = await import('../room/clock.js');
 const { store } = await import('../server/store.js');
 const { eventPage, eventCalendar, join: joinEvent } = await import('../room/event.js');
 const { fromTelegram, fromHelper, switchGroup } = await import('../room/connect.js');
-const { awake, isDesk, mailbox, openedBy, Poll, Switch, visit, ask: helperAsk } = await import('../room/helper.js');
+const { awake, closeMailbox, isDesk, mailbox, openedBy, Poll, Switch, visit, ask: helperAsk } = await import('../room/helper.js');
 
 type Say = (system: string, prompt: string) => unknown;
 /** A model that answers from a function, and fails like the real one when the function throws. */
@@ -320,6 +320,8 @@ test('a WhatsApp group works through the helper, and nothing is said there witho
   const place = openedBy(groups[0]!.code)!;
   assert.deepEqual(place, { roomId: ctx.id, channelId: channel.id });
   assert.equal(awake(await mailbox(channel.id)), true, 'the switch came from the program, so it is running');
+  // From here on as if the program was stopped.
+  await closeMailbox(channel.id);
 
   const work: Promise<unknown>[] = [];
   const program = async (more: object = {}): Promise<{ jobs: { id: string; do: string; text?: string; target?: string }[] }> => {
@@ -388,6 +390,7 @@ test('without the helper nothing is queued, and a job nobody picked up is taken 
   const { ctx } = await begin({ title: 'Real' }, (id) => context(id, down, { sleep: async () => new Promise((r) => setTimeout(r, 5)) }), '', far);
   await switchGroup(ctx.id, { group: { name: 'Hackers', id: 'abcdefgh1234' }, on: true }, (id) => context(id, down));
   const channel = (await room(ctx)).channels[0]!;
+  await closeMailbox(channel.id);
   const wire = new Wire({ sleep: async () => new Promise((r) => setTimeout(r, 5)), deadline: Date.now() + 5_200 });
   await assert.rejects(helperAsk(wire, channel, 'Post', { id: 'j1', do: 'post', text: 'Hi' }), (e: InstanceType<typeof WireError>) => e.trouble === 'down' && /not running/.test(e.message));
   await visit(channel.id, []);
