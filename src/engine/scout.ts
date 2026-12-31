@@ -1,6 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import type { Owner, Source, SourceKind } from '../shared/types.js';
-import { MODEL, type Model } from './model.js';
+import { MODEL, type Model, patient } from './model.js';
 import { kindOf, readPage, sameAddress, sourceFrom, type Page } from './reader.js';
 import type { RouteHit } from './produck.js';
 import { message, type Router } from './router.js';
@@ -189,15 +189,15 @@ export async function scout(
   for (let turn = 0; turn < LIMITS.turns && Date.now() < deadline; turn++) {
     let reply: Anthropic.Message;
     try {
-      reply = await model.client.messages.create({
-      model: MODEL,
-      max_tokens: 8_000,
-      system: SYSTEM,
-      tools: TOOLS,
-      cache_control: { type: 'ephemeral' },
-      output_config: { effort: 'low' },
-      messages,
-    }, model.timeLeft());
+      reply = await patient(() => model.client.messages.create({
+        model: MODEL,
+        max_tokens: 8_000,
+        system: SYSTEM,
+        tools: TOOLS,
+        cache_control: { type: 'ephemeral' },
+        output_config: { effort: 'low' },
+        messages,
+      }, model.timeLeft()), deadline);
     } catch {
       events.trouble();
       break;

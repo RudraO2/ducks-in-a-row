@@ -61,18 +61,32 @@ export class Model {
           output_config: { effort: options.effort ?? 'low', format: zodOutputFormat(schema) },
           messages: [{ role: 'user', content: prompt }],
         }, { ...time, signal });
-        const reply = await firstOf(send, options.slow ?? 25_000);
+        const reply = await patient(() => firstOf(send, options.slow ?? 25_000), this.deadline);
         this.count(reply.usage);
         if (process.env.DUCKS_DEBUG) console.log(`MODEL ${Date.now() - began} ms, ${reply.usage.input_tokens} in, ${reply.usage.output_tokens} out: ${system.slice(0, 24)} ${/about: (.{0,24})/.exec(prompt)?.[1] ?? ''}`);
         if (reply.stop_reason === 'end_turn' && reply.parsed_output) return reply.parsed_output as z.infer<T>;
         last = `stopped with ${reply.stop_reason}`;
       } catch (error) {
-        // The SDK has already retried network trouble and rate limits.
+        // Network trouble and a full house were retried before this.
         if (error instanceof Anthropic.APIError && !(error instanceof Anthropic.APIConnectionError)) throw error;
         last = error instanceof Error ? error.message : String(error);
       }
     }
     throw new Error(`The model gave no usable answer: ${last}`);
+  }
+}
+
+/** Many checks at once can fill the account's share of the model. That passes in seconds, so wait for a place. */
+export async function patient<T>(run: () => Promise<T>, deadline = Infinity, wait = 1_500): Promise<T> {
+  for (let tries = 0; ; tries++) {
+    try {
+      return await run();
+    } catch (error) {
+      const busy = error instanceof Anthropic.APIError && (error.status === 429 || error.status === 529);
+      const pause = wait * (tries + 1) * (0.7 + Math.random() * 0.6);
+      if (!busy || tries >= 6 || Date.now() + pause + 5_000 > deadline) throw error;
+      await new Promise((done) => setTimeout(done, pause));
+    }
   }
 }
 
