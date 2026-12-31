@@ -436,12 +436,12 @@ test('/facts and /ask answer in Discord, and nobody can be pinged through them',
   const replies: { url: string; body: any }[] = [];
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
     replies.push({ url, body: JSON.parse(String(init.body)) });
-    return new Response('{}');
+    return new Response('{"id":"777"}');
   });
-  const run = async (channel: string, data: unknown): Promise<string> => {
+  const run = async (channel: string, data: { name: string; options?: unknown }): Promise<string> => {
     let work: Promise<unknown> = Promise.resolve();
     const first = interact(JSON.stringify({ type: 2, token: 'tok', application_id: '9', channel_id: channel, data, member: { nick: 'Kim' } }), (id) => context(id, down), 'https://ducks.example', (p) => void (work = p));
-    assert.deepEqual(first, { type: 5 });
+    assert.deepEqual(first, data.name === 'facts' ? { type: 5, data: { flags: 64 } } : { type: 5 });
     await work;
     return replies.at(-1)!.body.content;
   };
@@ -450,6 +450,29 @@ test('/facts and /ask answer in Discord, and nobody can be pinged through them',
   assert.match(await run('123456789012345678', { name: 'ask', options: [{ name: 'question', value: '@everyone can my brother come?' }] }), /passed it on to them/);
   assert.match(await run('999', { name: 'facts' }), /not connected/);
   assert.ok(replies.every((r) => r.body.allowed_mentions.parse.length === 0 && r.url.endsWith('/webhooks/9/tok/messages/@original')));
+});
+
+test('an answer to /ask that everybody can read is corrected when the fact changes', async (t) => {
+  const start = await practice();
+  const close = (await room(start)).facts.find((f) => f.topic === 'Entries close')!;
+  const channel = (await room(start)).channels.find((c) => c.kind === 'discord')!;
+  await change(start.id, ({ room }) => void (room.channels.find((c) => c.id === channel.id)!.address = '223456789012345678'));
+  await store.write(discordPlace('223456789012345678'), { roomId: start.id });
+  const smart = model((system, prompt) => {
+    if (!system.startsWith('You sort the messages')) throw new Error('down');
+    const id = /"id":"([\w-]+)"[^\n]*until when/.exec(prompt)![1]!;
+    return { groups: [{ messages: [id], kind: 'question', card: null, title: 'When do entries close?', why: '', grounds: [{ id: close.id, quote: close.value }], answer: `Entries close on ${close.value}.` }] };
+  });
+  t.mock.method(globalThis, 'fetch', async () => new Response('{"id":"4242"}'));
+  let work: Promise<unknown> = Promise.resolve();
+  interact(JSON.stringify({ type: 2, token: 'tok', application_id: '9', channel_id: '223456789012345678', data: { name: 'ask', options: [{ name: 'question', value: 'until when can we send it?' }] }, member: { nick: 'Kim' } }), (id) => context(id, smart), 'https://ducks.example', (p) => void (work = p));
+  await work;
+  const post = (await room(start)).posts.find((p) => p.remoteId === '4242')!;
+  assert.deepEqual([post.channelId, post.kind, post.mentions], [channel.id, 'answer', [{ factId: close.id, quote: close.value }]]);
+  const { planId } = await act(start, { do: 'set-fact', factId: close.id, value: '3 Jan 2027, 8 pm' }, me, 'http://localhost', far);
+  const step = (await room(start)).plans.find((p) => p.id === planId)!.steps.find((s) => s.postId === post.id)!;
+  assert.equal(step.kind, 'edit');
+  assert.match(step.after, /8:00 pm/);
 });
 
 test('only Discord can call the command route', () => {

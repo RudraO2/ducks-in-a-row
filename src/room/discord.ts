@@ -1,8 +1,9 @@
 import { createPublicKey, verify } from 'node:crypto';
 import type { Context } from './context.js';
+import { findMentions } from './facts.js';
 import { ask } from './inbox.js';
 import { sourceLine } from './source.js';
-import { loadRoom } from './state.js';
+import { loadRoom, newKey, now } from './state.js';
 import { store } from '../server/store.js';
 
 /** The /ask and /facts commands. Discord calls us, so an answer takes seconds, and nobody has to poll. */
@@ -39,11 +40,13 @@ export function interact(raw: string, make: (roomId: string) => Context, home: s
   if (i.type === 1) return { type: 1 };
   if (i.type !== 2 || !i.channel_id) return { type: 4, data: { content: 'That does not work here.', flags: 64 } };
   later(work(i, make, home));
-  // "Thinking…" Discord wants a first answer in three seconds.
-  return { type: 5 };
+  // "Thinking…" Discord wants a first answer in three seconds. The list of facts is only for the person who asked,
+  // so it can not get old in the channel.
+  return { type: 5, ...(i.data?.name === 'facts' && { data: { flags: 64 } }) };
 }
 
 async function work(i: Interaction, make: (roomId: string) => Context, home: string): Promise<void> {
+  let said: ((messageId: string) => Promise<void>) | undefined;
   let content = 'Something broke on our side. Please ask the organisers directly.';
   try {
     const place = await store.read<{ roomId: string }>(discordPlace(i.channel_id!)) ?? (i.channel?.parent_id ? await store.read<{ roomId: string }>(discordPlace(i.channel.parent_id)) : undefined);
@@ -58,8 +61,15 @@ async function work(i: Interaction, make: (roomId: string) => Context, home: str
       const ctx = make(place!.roomId);
       const channel = saved.room.channels.find((c) => c.address === i.channel_id);
       const got = await ask(ctx, question, who, channel?.id);
-      await ctx.finish();
       content = `> ${question.replace(/\n/g, ' ')}\n${got.answer ?? 'The organisers have not answered this yet. I passed it on to them.'}${got.answer ? (sourceLine(ctx, saved.room, got.basis) ?? '').replace(/https:\S+/g, '<$&>').replace(/^(?=.)/, '\n') : ''}`.slice(0, 1_900);
+      // Everybody can read this answer, so it is corrected like any other post when a fact changes.
+      const text = content;
+      if (got.answer && got.basis?.length && channel) said = async (messageId) => {
+        const about = saved.room.facts.filter((f) => got.basis!.some((b) => b.factId === f.id));
+        const mentions = about.length ? ((await findMentions(ctx.model, about, [{ id: 'a', text }])).get('a') ?? []) : [];
+        await ctx.save(({ room }) => void room.posts.push({ id: newKey(), channelId: channel.id, at: now(), text, mentions, kind: 'answer', state: 'sent', remoteId: messageId, ...(channel.url && { url: `${channel.url}/${messageId}` }) }));
+      };
+      await ctx.finish();
     }
   } catch (error) {
     console.error(error);
@@ -67,7 +77,12 @@ async function work(i: Interaction, make: (roomId: string) => Context, home: str
   // The token of the command is the permission. It works for fifteen minutes.
   for (let tries = 0; tries < 3; tries++) {
     const reply = await fetch(`https://discord.com/api/v10/webhooks/${i.application_id}/${i.token}/messages/@original`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content, ...quiet }), signal: AbortSignal.timeout(8_000) }).catch(() => undefined);
-    if (reply?.ok || (reply && reply.status < 500 && reply.status !== 429)) return;
+    if (reply?.ok) {
+      const { id } = (await reply.json().catch(() => ({}))) as { id?: string };
+      if (id) await said?.(id).catch((error: unknown) => console.error(error));
+      return;
+    }
+    if (reply && reply.status < 500 && reply.status !== 429) return;
     await new Promise((r) => setTimeout(r, 700 * (tries + 1)));
   }
 }

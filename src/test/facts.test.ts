@@ -34,10 +34,15 @@ test('a time alone keeps the day of the old value, also when the model picks ano
 });
 
 test('a time that was not typed is refused', async () => {
-  const told = await read('4 Jan 9 pm', says({ date: '2027-01-04', time: '22:00' }));
+  const told = await read('moved to 4 Jan 9 pm', says({ date: '2027-01-04', time: '22:00' }));
   assert.equal(told.typed, undefined);
-  const good = await read('4 Jan 9 pm', says({ date: '2027-01-04', time: '21:00' }));
+  const good = await read('moved to 4 Jan 9 pm', says({ date: '2027-01-04', time: '21:00' }));
   assert.equal(good.value, '4 Jan 2027, 9:00 pm IST');
+});
+
+test('a date in plain sight is read without the model, and an impossible one is not', async () => {
+  for (const [typed, value] of [['4 Jan 2027, 8 pm', '4 Jan 2027, 8:00 pm IST'], ['January 5th at 21:30 IST', '5 Jan 2027, 9:30 pm IST'], ['4 Jan 12 am', '4 Jan 2027, 12:00 am IST']] as const) assert.equal((await read(typed, none)).value, value);
+  for (const typed of ['31 Feb, 9 pm', '32 Jan', '4 Jan, 13 pm', '4 Jan 5 people']) assert.equal((await read(typed, none)).typed, undefined);
 });
 
 test('without the model the words stay as typed', async () => {

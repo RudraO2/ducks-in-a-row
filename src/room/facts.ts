@@ -34,6 +34,9 @@ export async function readFact(model: Model, room: Pick<Room, 'title' | 'zone'>,
   const words = given.value.trim();
   const moved = given.topic && given.question && given.oldTyped?.kind === 'instant' ? shifted(words, given.oldTyped) : undefined;
   if (moved) return { topic: given.topic!, question: given.question!, value: show(moved), typed: moved };
+  const read = given.topic && given.question && given.oldTyped?.kind === 'instant' ? plainDate(words, today) : undefined;
+  const sure = read && check(read, words, room.zone, today, given.oldTyped);
+  if (sure) return { topic: given.topic!, question: given.question!, value: show(sure), typed: sure };
   const local = new Intl.DateTimeFormat('en-GB', { timeZone: room.zone, dateStyle: 'full', timeStyle: 'short' }).format(today);
   const reply = await model
     .ask(
@@ -48,6 +51,31 @@ export async function readFact(model: Model, room: Pick<Room, 'title' | 'zone'>,
   if (!reply) return { topic, question, value: words };
   const typed = check(reply.value, words, room.zone, today, given.oldTyped);
   return { topic, question, value: typed ? show(typed) || words : words, ...(typed && { typed }) };
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** "3 Jan, 9 pm", "January 3 2027 at 21:00 IST". A date in plain sight needs no model, so it also works when none answers. */
+export function plainDate(words: string, today: Date): z.infer<typeof Typed> | undefined {
+  const month = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
+  const day = '(\\d{1,2})(?:st|nd|rd|th)?';
+  const rest = '(?:,?\\s+(20\\d\\d))?(?:,?\\s*(?:at\\s+)?(\\d{1,2})(?:[:.](\\d\\d))?\\s*([ap])\\.?m\\.?|,?\\s*(?:at\\s+)?(\\d{1,2}):(\\d\\d))?(?:\\s*([A-Z]{2,5}))?';
+  const a = new RegExp(`^${day}\\s+${month}${rest}$`, 'i').exec(words);
+  const b = a ? undefined : new RegExp(`^${month}\\s+${day}${rest}$`, 'i').exec(words);
+  const m = a ?? b;
+  if (!m) return undefined;
+  const [d, name] = a ? [m[1]!, m[2]!] : [m[2]!, m[1]!];
+  const [, , , year, h12, min12, half, h24, min24, zone] = m;
+  const on = (y: number): string => `${y}-${String(MONTHS.indexOf(name.toLowerCase()) + 1).padStart(2, '0')}-${d.padStart(2, '0')}`;
+  // No year means the next time this day comes.
+  let y = Number(year ?? today.getUTCFullYear());
+  if (!year && Date.parse(on(y)) < today.getTime() - 30 * 864e5) y++;
+  const date = on(y);
+  const real = Date.parse(`${date}T00:00:00Z`);
+  if (Number.isNaN(real) || new Date(real).toISOString().slice(0, 10) !== date) return undefined;
+  const hour = h12 ? (Number(h12) % 12) + (half!.toLowerCase() === 'p' ? 12 : 0) : h24 ? Number(h24) : undefined;
+  if ((h12 && (Number(h12) > 12 || !Number(h12))) || (hour ?? 0) > 23 || Number(min12 ?? min24 ?? 0) > 59) return undefined;
+  const time = hour === undefined ? null : `${String(hour).padStart(2, '0')}:${min12 ?? min24 ?? '00'}`;
+  return { type: 'date', date, time, zone: zone ?? null, min: null, max: null, unit: null, currency: null, bound: 'exact', short: words };
 }
 
 /** Relative words name no day, so the usual proof cannot work for them. A person sees the full date before anything is sent. */
