@@ -17,4 +17,5 @@ jobs:
     steps:
       - name: Run the checks that are due
         if: env.CRON_SECRET != '' && env.SITE != ''
-        run: curl --fail-with-body --silent --show-error --max-time 300 -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/tick"
+        run: >-
+          curl --fail-with-body --silent --show-error --max-time 300 -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/tick"
