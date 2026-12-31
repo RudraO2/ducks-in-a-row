@@ -32,7 +32,7 @@ No event at hand? The [practice pond](https://ducks-in-a-row-five.vercel.app) ha
 
 ## How it uses Produck
 
-The agent gets no list of tools. It asks the [Produck](https://agentic.tryproduck.com) MCP router with `search` what can do the job, then runs what it finds with `execute`.
+Every outside service is reached through the [Produck](https://agentic.tryproduck.com) MCP router. The agent has four tools of its own: find a tool, use a tool, read a page, finish. The first is Produck's `search`, the second is `execute`. So it can look up a service nobody wired in. As a head start, it is told a few routes that are known to work.
 
 ```mermaid
 flowchart LR
