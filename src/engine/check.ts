@@ -238,7 +238,7 @@ export async function analyse(
       emit({ type: 'claims', sourceId: id, claims });
     }
     emit({ type: 'question', question });
-  }, (about) => note(report, `One part could not be compared this time: ${about}.`));
+  }, (about) => note(report, `One part could not be compared this time: ${about}.`), new Map(read.map((p) => [p.source.id, p.text])));
 
   report.questions = withoutEchoes(report.questions, evidence.claims).sort(byImportance);
   const used = new Set(report.questions.flatMap((q) => q.rows.flatMap((r) => r.claimIds)));
