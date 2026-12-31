@@ -1,0 +1,17 @@
+{
+ "id":"86-foldhaven","subject":"Foldhaven 2027 conference on accessible maps, in-person programme on 11 March","group":"correction",
+ "sources":[
+  {"file":"programme.md","label":"Foldhaven printed conference programme","kind":"pdf","owner":"organiser","url":"https://foldhaven.example/2027/programme/print"},
+  {"file":"news.md","label":"Foldhaven delegate update","kind":"site","owner":"organiser","url":"https://foldhaven.example/2027/changes/dec30"},
+  {"file":"calendar.md","label":"Route Readers Association calendar","kind":"listing","owner":"third-party","url":"https://routereaders.example/calendar/foldhaven"},
+  {"file":"venue.md","label":"Quince Exchange visitor notes","kind":"site","owner":"third-party","url":"https://quinceexchange.example/visits/foldhaven"}
+ ],
+ "expect":{"disagree":[
+  {"question":"What time does the raised crossings workshop start?","pick":"14:15","answers":[
+   {"value":"14:15","sources":["news.md"],"anchor":"Raised crossings will now start at 14:15"},
+   {"value":"13:45","sources":["programme.md"],"anchor":"13:45 | Raised crossings"}]},
+  {"question":"Where will the closing map exchange take place?","pick":"Orchard Room","answers":[
+   {"value":"Orchard Room","sources":["news.md"],"anchor":"closing map exchange has moved to the Orchard Room"},
+   {"value":"Lantern Gallery","sources":["calendar.md"],"anchor":"closing map exchange in the Lantern Gallery"}]}
+ ],"mustNotDisagree":[]}
+}

@@ -1,0 +1,22 @@
+{
+ "id":"87-darnbyte","subject":"Darnbyte repair hackathon 2027, in-person pattern tools track","group":"contradiction",
+ "sources":[
+  {"file":"brief.md","label":"Darnbyte pattern tools challenge brief","kind":"docs","owner":"organiser","url":"https://darnbyte.example/2027/patterns/brief"},
+  {"file":"entry.md","label":"Make Nest hackathon board","kind":"listing","owner":"third-party","url":"https://makenest.example/weekends/darnbyte"},
+  {"file":"slides.md","label":"Darnbyte team clinic slides","kind":"slides","owner":"organiser","url":"https://darnbyte.example/2027/clinic/patterns"},
+  {"file":"diary.md","label":"Pin Tin repair circle field notes","kind":"social","owner":"third-party","url":"https://pintin.example/diary/darnbyte-2027"}
+ ],
+ "expect":{"disagree":[
+  {"question":"What is the maximum team size in the in-person pattern tools track?","pick":null,"answers":[
+   {"value":"4 people","sources":["brief.md"],"anchor":"at most four people on a team"},
+   {"value":"5 people","sources":["entry.md"],"anchor":"team size limit is five people"}]},
+  {"question":"How large may the submitted sample pattern PDF be?","pick":null,"answers":[
+   {"value":"12 MB","sources":["brief.md"],"anchor":"Sample pattern | PDF | 12 MB"},
+   {"value":"20 MB","sources":["slides.md"],"anchor":"Sample pattern PDF — 20 MB maximum"}]}
+ ],"mustNotDisagree":[
+  {"question":"Must teams bring a sewing machine?","why":"Both say machines are provided and bringing one is unnecessary.","anchors":[
+   {"source":"brief.md","text":"You can leave your sewing machine at home"},{"source":"slides.md","text":"No need to bring a machine"}]},
+  {"question":"Can the demonstration run without internet access?","why":"Both require an offline demonstration.","anchors":[
+   {"source":"brief.md","text":"Your demonstration must run offline"},{"source":"entry.md","text":"Every team must demonstrate without an internet connection"}]}
+ ]}
+}

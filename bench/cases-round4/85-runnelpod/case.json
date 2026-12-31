@@ -1,0 +1,15 @@
+{
+ "id":"85-runnelpod","subject":"Runnelpod RP25 courtyard rain tank with standard outlet","group":"trap",
+ "sources":[
+  {"file":"drawing.md","label":"Runnelpod installation drawing notes","kind":"pdf","owner":"organiser","url":"https://runnelpod.example/rp25/drawing"},
+  {"file":"yard.md","label":"Spade Ferry garden yard catalogue","kind":"listing","owner":"third-party","url":"https://spadeferry.example/water/rp25"}
+ ],
+ "expect":{"disagree":[],"mustNotDisagree":[
+  {"question":"What is the full volume to the overflow?","why":"The measured 2470 litres equal 2.47 cubic metres, which rounds to 2.5 at the catalogue precision.","anchors":[
+   {"source":"drawing.md","text":"Volume to overflow | 2,470 litres"},
+   {"source":"yard.md","text":"about 2.5 cubic metres to the overflow"}]},
+  {"question":"Can the whole tank be drawn off through the standard outlet?","why":"The accessible 2350 litres exclude the 120 litres below the outlet, which the full volume includes.","anchors":[
+   {"source":"yard.md","text":"2,350 litres through the standard outlet"},
+   {"source":"drawing.md","text":"Water below standard outlet | 120 litres"}]}
+ ]}
+}

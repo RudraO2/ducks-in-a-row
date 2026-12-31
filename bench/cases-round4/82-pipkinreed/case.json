@@ -1,0 +1,17 @@
+{
+ "id":"82-pipkinreed","subject":"Pipkin Reed summer school in making wooden whistles, July 2027 residential week","group":"trap",
+ "sources":[
+  {"file":"week.md","label":"Pipkin Reed student handbook","kind":"docs","owner":"organiser","url":"https://pipkinreed.example/summer/wood"},
+  {"file":"stay.md","label":"Gorse Apron House accommodation sheet","kind":"pdf","owner":"third-party","url":"https://gorseapron.example/groups/pipkin-july"},
+  {"file":"letter.md","label":"Hollow Tune learners forum","kind":"social","owner":"third-party","url":"https://hollowtune.example/forum/summer-whistles"}
+ ],
+ "expect":{"disagree":[],"mustNotDisagree":[
+  {"question":"How long is the residential booking?","why":"The six teaching dates count both endpoints. Five nights bridge those dates, with departure on the last teaching day.","anchors":[
+   {"source":"week.md","text":"six teaching days from 12 to 17 July 2027 inclusive"},
+   {"source":"stay.md","text":"five nights, checking in on 12 July and checking out on 17 July 2027"}]},
+  {"question":"Which course price applies?","why":"Residents pay for tuition and lodging together. The commuter price covers the same tuition without the room.","anchors":[
+   {"source":"letter.md","text":"£420 for the commuter place"},
+   {"source":"week.md","text":"residential place costs £670 including tuition and lodging"},
+   {"source":"stay.md","text":"£250 lodging component of your school bill"}]}
+ ]}
+}

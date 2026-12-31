@@ -1,0 +1,15 @@
+{
+ "id":"88-stonebobbin","subject":"Stonebobbin Button Museum public and school hours on 18 February 2027","group":"trap",
+ "sources":[
+  {"file":"door.md","label":"Stonebobbin visitor information","kind":"site","owner":"organiser","url":"https://stonebobbin.example/february/visit"},
+  {"file":"school.md","label":"Little Loop School family circular","kind":"pdf","owner":"third-party","url":"https://littleloop.example/trips/buttons"}
+ ],
+ "expect":{"disagree":[],"mustNotDisagree":[
+  {"question":"Can visitors enter at 09:00 or only from 10:30?","why":"The class has a reserved school visit before general admission begins.","anchors":[
+   {"source":"school.md","text":"our booked class enters the museum at 09:00"},
+   {"source":"door.md","text":"General admission begins at 10:30"}]},
+  {"question":"Is 16:15 the time everyone must leave?","why":"The last entry precedes gallery closing by 45 minutes. Both pages distinguish the two.","anchors":[
+   {"source":"door.md","text":"Last entry at 16:15"},
+   {"source":"school.md","text":"already inside can stay until the galleries close at 17:00"}]}
+ ]}
+}

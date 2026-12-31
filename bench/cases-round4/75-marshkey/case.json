@@ -1,0 +1,15 @@
+{
+ "id":"75-marshkey","subject":"Marshkey Lock canoe locker hire for the 2027 spring weekend","group":"trap",
+ "sources":[
+  {"file":"hire.md","label":"Marshkey locker tariff","kind":"site","owner":"organiser","url":"https://marshkey.example/lock/spring"},
+  {"file":"club.md","label":"Bendwater paddlers trip sheet","kind":"pdf","owner":"third-party","url":"https://bendwater.example/trips/lock-weekend"}
+ ],
+ "expect":{"disagree":[],"mustNotDisagree":[
+  {"question":"Is the locker charge £12 or £32 for a visiting paddler?","why":"The payment at collection includes the refundable key deposit as well as the hire fee.","anchors":[
+   {"source":"hire.md","text":"Non-member weekend hire | £12"},
+   {"source":"club.md","text":"£32 at collection, including a refundable £20 key deposit"}]},
+  {"question":"Can a club member hire for £7?","why":"Only membership of the lock trust qualifies. The visiting paddling club is a different body.","anchors":[
+   {"source":"hire.md","text":"Lock trust member weekend hire | £7"},
+   {"source":"club.md","text":"Bendwater membership alone leaves you on the £12 visitor rate"}]}
+ ]}
+}

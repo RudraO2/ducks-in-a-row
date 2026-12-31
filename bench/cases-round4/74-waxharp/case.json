@@ -1,0 +1,18 @@
+{
+ "id":"74-waxharp","subject":"Waxharp W6 rechargeable book light, amber UK edition","group":"contradiction",
+ "sources":[
+  {"file":"box.md","label":"Waxharp UK pack insert","kind":"pdf","owner":"organiser","url":"https://waxharp.example/uk/w6/amber/insert"},
+  {"file":"shelf.md","label":"Leaf Loft product shelf","kind":"listing","owner":"third-party","url":"https://leafloft.example/read/amber-w6-uk"}
+ ],
+ "expect":{"disagree":[
+  {"question":"What is the maximum opening of the fitted clip?","pick":null,"answers":[
+   {"value":"18 mm","sources":["box.md"],"anchor":"Maximum jaw opening 18 mm"},
+   {"value":"2.8 cm","sources":["shelf.md"],"anchor":"maximum jaw opening of 2.8 cm"}]},
+  {"question":"Does the sealed retail box contain a charging cable?","pick":null,"answers":[
+   {"value":"Yes","sources":["box.md"],"anchor":"Charging cable included in the box"},
+   {"value":"No","sources":["shelf.md"],"anchor":"No charging cable in the sealed retail box"}]}
+ ],"mustNotDisagree":[
+  {"question":"Can the reading head be detached?","why":"Both descriptions say the head stays attached when folded.","anchors":[
+   {"source":"box.md","text":"The head is permanently attached"},{"source":"shelf.md","text":"The head folds down but cannot be removed"}]}
+ ]}
+}

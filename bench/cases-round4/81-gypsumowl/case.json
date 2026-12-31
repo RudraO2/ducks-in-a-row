@@ -1,0 +1,19 @@
+{
+ "id":"81-gypsumowl","subject":"Gypsum Owl underground railway tour, Lantern Shift on 24 April 2027","group":"contradiction",
+ "sources":[
+  {"file":"walk.md","label":"Gypsum Owl visitor field guide","kind":"site","owner":"organiser","url":"https://gypsumowl.example/lantern/april24"},
+  {"file":"ticket.md","label":"Switchback Days excursion listing","kind":"listing","owner":"third-party","url":"https://switchbackdays.example/lantern-shift/24-apr"},
+  {"file":"notes.md","label":"The Incline railway society circular","kind":"social","owner":"third-party","url":"https://theincline.example/letters/april-ride"}
+ ],
+ "expect":{"disagree":[
+  {"question":"Which platform at Kiln Head does the outbound visitor train leave from?","pick":null,"answers":[
+   {"value":"Platform 2","sources":["walk.md"],"anchor":"outbound visitor train leaves from platform 2 at Kiln Head"},
+   {"value":"Platform 4","sources":["notes.md"],"anchor":"outbound visitor train departs from platform 4 at Kiln Head"}]},
+  {"question":"Does the advertised £38 adult fare include the compulsory lamp hire?","pick":null,"answers":[
+   {"value":"Included","sources":["walk.md"],"anchor":"compulsory lamp hire is included in the £38 adult fare"},
+   {"value":"£6 extra","sources":["ticket.md"],"anchor":"compulsory lamp hire costs £6 on top of the £38 adult fare"}]}
+ ],"mustNotDisagree":[
+  {"question":"Can a visitor take photographs in the weigh house?","why":"Both allow photography there with the flash turned off.","anchors":[
+   {"source":"walk.md","text":"Photography without flash is welcome inside the weigh house"},{"source":"notes.md","text":"Pictures in the weigh house are fine without flash"}]}
+ ]}
+}

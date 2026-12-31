@@ -1,0 +1,18 @@
+{
+ "id":"80-staffpebble","subject":"Staffpebble Desktop 5.4 score playback settings on Linux","group":"contradiction",
+ "sources":[
+  {"file":"help.md","label":"Staffpebble playback reference","kind":"docs","owner":"organiser","url":"https://staffpebble.example/5.4/linux/playback"},
+  {"file":"tag.md","label":"Staffpebble Linux 5.4 release notes","kind":"repo","owner":"organiser","url":"https://forge.staffpebble.example/linux/tags/5.4"}
+ ],
+ "expect":{"disagree":[
+  {"question":"What unit does the saved lead_in setting use?","pick":null,"answers":[
+   {"value":"Beats","sources":["help.md"],"anchor":"lead_in | Beats before the first note"},
+   {"value":"Bars","sources":["tag.md"],"anchor":"lead_in is stored in bars"}]},
+  {"question":"Is looping enabled by default in a fresh installation?","pick":null,"answers":[
+   {"value":"Enabled","sources":["help.md"],"anchor":"Loop selection | On"},
+   {"value":"Disabled","sources":["tag.md"],"anchor":"Loop selection defaults to off"}]}
+ ],"mustNotDisagree":[
+  {"question":"Does muting playback remove notes from a printed part?","why":"Mute only affects sound in both accounts.","anchors":[
+   {"source":"help.md","text":"Muted parts still print in full"},{"source":"tag.md","text":"Muting a part leaves all its notes on the printed page"}]}
+ ]}
+}

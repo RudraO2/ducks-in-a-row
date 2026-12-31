@@ -1,0 +1,16 @@
+{
+ "id":"73-cratefern","subject":"Cratefern neighbourhood tool library mobile stop at Pebble Yard, 12 January 2027","group":"correction",
+ "sources":[
+  {"file":"notice.md","label":"Cratefern route desk notice","kind":"social","owner":"organiser","url":"https://cratefern.example/desk/pebble-jan"},
+  {"file":"poster.md","label":"Pebble Yard residents association route poster","kind":"pdf","owner":"third-party","url":"https://yardfolk.example/print/toolbus"},
+  {"file":"column.md","label":"The Gimlet weekly diary","kind":"listing","owner":"third-party","url":"https://gimletweekly.example/whats-on/borrowing"}
+ ],
+ "expect":{"disagree":[
+  {"question":"When does borrowing begin at Pebble Yard on 12 January?","pick":"14:30","answers":[
+   {"value":"14:30","sources":["notice.md"],"anchor":"borrowing at Pebble Yard will now begin at 14:30"},
+   {"value":"13:00","sources":["poster.md"],"anchor":"Pebble Yard | 13:00 | 16:00"}]},
+  {"question":"Where will the van park at Pebble Yard for that stop?","pick":"Beside the laundry","answers":[
+   {"value":"Beside the laundry","sources":["notice.md"],"anchor":"new parking spot is beside the laundry"},
+   {"value":"Under the water tower","sources":["column.md"],"anchor":"van will park under the water tower"}]}
+ ],"mustNotDisagree":[]}
+}

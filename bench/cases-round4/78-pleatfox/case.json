@@ -1,0 +1,16 @@
+{
+ "id":"78-pleatfox","subject":"Pleatfox household laundry collection, north district standard bag tariff","group":"trap",
+ "sources":[
+  {"file":"prices.md","label":"Pleatfox household prices","kind":"site","owner":"organiser","url":"https://pleatfox.example/north/household"},
+  {"file":"bulletin.md","label":"North Parade tenants bulletin","kind":"pdf","owner":"third-party","url":"https://paradetenants.example/winter/linen"},
+  {"file":"review.md","label":"Sock Drawer local service review","kind":"social","owner":"third-party","url":"https://sockdrawer.example/reviews/pleatfox"}
+ ],
+ "expect":{"disagree":[],"mustNotDisagree":[
+  {"question":"What does a standard household bag cost to collect and wash?","why":"The price changes on the collection date boundary, regardless of when a slot was booked.","anchors":[
+   {"source":"bulletin.md","text":"£14 per standard bag for collections through 31 January 2027"},
+   {"source":"prices.md","text":"From 1 February 2027 | £16"}]},
+  {"question":"Does the quoted turnaround agree with the trial?","why":"A single return after 36 hours is within the advertised interval.","anchors":[
+   {"source":"prices.md","text":"between 24 and 48 hours after collection"},
+   {"source":"review.md","text":"my washing came back exactly 36 hours after collection"}]}
+ ]}
+}

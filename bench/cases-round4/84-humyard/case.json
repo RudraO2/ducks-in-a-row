@@ -1,0 +1,18 @@
+{
+ "id":"84-humyard","subject":"Humyard rehearsal room C, standard evening hire in February 2027","group":"contradiction",
+ "sources":[
+  {"file":"terms.md","label":"Humyard room C booking terms","kind":"site","owner":"organiser","url":"https://humyard.example/rooms/c/evening"},
+  {"file":"directory.md","label":"Band Ladder venue directory","kind":"listing","owner":"third-party","url":"https://bandladder.example/spaces/humyard-c"}
+ ],
+ "expect":{"disagree":[
+  {"question":"How many people in total are allowed inside room C?","pick":null,"answers":[
+   {"value":"8","sources":["terms.md"],"anchor":"Room C holds a maximum of eight people including crew"},
+   {"value":"10","sources":["directory.md"],"anchor":"Room C limit is ten people including crew"}]},
+  {"question":"How much notice earns a full refund for a standard evening cancellation?","pick":null,"answers":[
+   {"value":"At least 48 hours","sources":["terms.md"],"anchor":"minimum notice for a full refund is 48 hours"},
+   {"value":"At least 24 hours","sources":["directory.md"],"anchor":"minimum notice for a full refund is 24 hours"}]}
+ ],"mustNotDisagree":[
+  {"question":"Is the piano available in room C?","why":"Both pages put the piano in the neighbouring room only.","anchors":[
+   {"source":"terms.md","text":"Only room B has a piano"},{"source":"directory.md","text":"the only piano is in room B"}]}
+ ]}
+}

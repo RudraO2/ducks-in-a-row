@@ -1,0 +1,15 @@
+{
+ "id":"83-hooptern","subject":"Hooptern indoor archery cup 2027, senior barebow qualifying round","group":"correction",
+ "sources":[
+  {"file":"fixture.md","label":"Vale Bow League fixture book","kind":"pdf","owner":"third-party","url":"https://valebow.example/2027/indoors"},
+  {"file":"memo.md","label":"Hooptern tournament office circular","kind":"site","owner":"organiser","url":"https://hooptern.example/cup/2027/circular"}
+ ],
+ "expect":{"disagree":[
+  {"question":"When does senior barebow qualifying start on 21 February?","pick":"11:20","answers":[
+   {"value":"11:20","sources":["memo.md"],"anchor":"Senior barebow | 11:20"},
+   {"value":"10:50","sources":["fixture.md"],"anchor":"Senior barebow | 10:50"}]},
+  {"question":"Which hall hosts senior barebow qualifying?","pick":"Juniper Hall","answers":[
+   {"value":"Juniper Hall","sources":["memo.md"],"anchor":"Senior barebow | 11:20 | Juniper Hall"},
+   {"value":"Alder Hall","sources":["fixture.md"],"anchor":"Senior barebow | 10:50 | Alder Hall"}]}
+ ],"mustNotDisagree":[]}
+}

@@ -1,0 +1,19 @@
+{
+ "id":"72-nightbasin","subject":"Nightbasin Planetarium live online Moon Drawing Room, January 2027","group":"trap",
+ "sources":[
+  {"file":"guide.md","label":"Nightbasin observing guide","kind":"site","owner":"organiser","url":"https://nightbasin.example/drawing-room/january"},
+  {"file":"diary.md","label":"Ternwharf sky diary","kind":"listing","owner":"third-party","url":"https://ternwharf.example/events/moon"},
+  {"file":"dispatch.md","label":"Patchlight art club newsletter","kind":"social","owner":"third-party","url":"https://patchlight.example/notes/moon-room"}
+ ],
+ "expect":{"disagree":[],"mustNotDisagree":[
+  {"question":"When does the January live room start?","why":"The local listing is five and a half hours ahead of UTC and rolls over into the next day.","anchors":[
+   {"source":"guide.md","text":"16 January 2027 at 19:30 UTC"},
+   {"source":"diary.md","text":"17 January 2027 at 01:00 India Standard Time (UTC+05:30)"}]},
+  {"question":"How long is the session?","why":"The drawing block occupies part of the full live session.","anchors":[
+   {"source":"guide.md","text":"the whole broadcast runs for 75 minutes"},
+   {"source":"dispatch.md","text":"45 minutes of drawing time within the programme"}]},
+  {"question":"Is the January room free?","why":"The club distinguishes the paid December edition from the free January edition.","anchors":[
+   {"source":"dispatch.md","text":"paid £4 for the December 2026 room"},
+   {"source":"guide.md","text":"January admission is free"}]}
+ ]}
+}

@@ -1,0 +1,19 @@
+{
+ "id":"90-beaconmoss","subject":"Beaconmoss 2027 lighthouse masonry scholarship for apprentice masons","group":"contradiction",
+ "sources":[
+  {"file":"call.md","label":"Beaconmoss scholarship call","kind":"site","owner":"organiser","url":"https://beaconmoss.example/2027/masonry"},
+  {"file":"form.md","label":"Beaconmoss application form guidance","kind":"pdf","owner":"organiser","url":"https://beaconmoss.example/2027/masonry/form"}
+ ],
+ "expect":{"disagree":[
+  {"question":"How many apprentice scholarships will be awarded in 2027?","pick":null,"answers":[
+   {"value":"Three","sources":["call.md"],"anchor":"award three lighthouse masonry scholarships in 2027"},
+   {"value":"Two","sources":["form.md"],"anchor":"award two lighthouse masonry scholarships in 2027"}]},
+  {"question":"How many completed months of apprenticeship are required at the application deadline?","pick":null,"answers":[
+   {"value":"At least 12 months","sources":["call.md"],"anchor":"minimum of 12 completed months of apprenticeship"},
+   {"value":"At least 18 months","sources":["form.md"],"anchor":"minimum of 18 completed months of apprenticeship"}]}
+ ],"mustNotDisagree":[
+  {"question":"Who can sign the supporting statement?","why":"Either the site supervisor or the college tutor may sign.","anchors":[
+   {"source":"call.md","text":"a signature from your site supervisor or your college tutor"},
+   {"source":"form.md","text":"Either the college tutor or the site supervisor can sign"}]}
+ ]}
+}

@@ -1,0 +1,22 @@
+{
+  "id":"71-windpurl","subject":"Windpurl 2027 single line kite design contest at Brindle Common","group":"contradiction",
+  "sources":[
+    {"file":"handbook.md","label":"Windpurl makers’ handbook","kind":"docs","owner":"organiser","url":"https://windpurl.example/2027/single"},
+    {"file":"board.md","label":"High String contest board","kind":"listing","owner":"third-party","url":"https://highstring.example/calendar/windpurl-27"},
+    {"file":"letter.md","label":"Common Flyers club circular","kind":"social","owner":"third-party","url":"https://commonflyers.example/posts/brindle"}
+  ],
+  "expect":{"disagree":[
+    {"question":"What is the cash award for second place?","pick":null,"answers":[
+      {"value":"£180","sources":["handbook.md"],"anchor":"Second place | £180"},
+      {"value":"£150","sources":["board.md"],"anchor":"Second place £150"}]},
+    {"question":"Is a build diary compulsory for entry?","pick":null,"answers":[
+      {"value":"Optional","sources":["handbook.md"],"anchor":"The build diary is optional"},
+      {"value":"Required","sources":["letter.md"],"anchor":"A build diary is required for every entry"}]},
+    {"question":"How long is each scored flight?","pick":null,"answers":[
+      {"value":"Four minutes","sources":["letter.md"],"anchor":"each scored flight lasts four minutes"},
+      {"value":"Six minutes","sources":["board.md"],"anchor":"each scored flight lasts six minutes"}]}
+  ],"mustNotDisagree":[
+    {"question":"Do helpers need a field band?","why":"Both accounts require bands for helpers even though public access to the common is free.","anchors":[
+      {"source":"handbook.md","text":"Helpers must wear a field band"},{"source":"letter.md","text":"Every helper needs a field band"}]}
+  ]}
+}

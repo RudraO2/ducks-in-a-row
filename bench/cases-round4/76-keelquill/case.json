@@ -1,0 +1,20 @@
+{
+ "id":"76-keelquill","subject":"Keelquill floating library vacancy KQ38, permanent boat mechanic","group":"contradiction",
+ "sources":[
+  {"file":"pack.md","label":"Keelquill candidate pack KQ38","kind":"pdf","owner":"organiser","url":"https://keelquill.example/jobs/KQ38/pack"},
+  {"file":"jobs.md","label":"Bilge Bell jobs index","kind":"listing","owner":"third-party","url":"https://bilgebell.example/posts/kq38"},
+  {"file":"talk.md","label":"Keelquill recruitment evening transcript","kind":"video","owner":"organiser","url":"https://keelquill.example/watch/mechanic"},
+  {"file":"reader.md","label":"A letter from the Landing Readers group","kind":"social","owner":"third-party","url":"https://landingreaders.example/letters/interviews"}
+ ],
+ "expect":{"disagree":[
+  {"question":"How many paid hours per week are in the KQ38 contract?","pick":null,"answers":[
+   {"value":"32 hours","sources":["pack.md"],"anchor":"Contracted paid hours | 32 per week"},
+   {"value":"36 hours","sources":["jobs.md"],"anchor":"36 paid hours per week under contract"}]},
+  {"question":"What is the fixed annual allowance for taking the duty phone?","pick":null,"answers":[
+   {"value":"£960","sources":["jobs.md"],"anchor":"Duty phone allowance £960 a year"},
+   {"value":"£690","sources":["talk.md"],"anchor":"fixed duty phone allowance is £690 a year"}]}
+ ],"mustNotDisagree":[
+  {"question":"Does a candidate have to be able to steer the boat?","why":"The mechanic works alongside the skipper. Neither source requires steering skills.","anchors":[
+   {"source":"pack.md","text":"You need no experience at the helm"},{"source":"talk.md","text":"You can join us without knowing how to steer"}]}
+ ]}
+}

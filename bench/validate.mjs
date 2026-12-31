@@ -92,10 +92,10 @@ async function validate(dir, id, round2) {
   return { group: c.group, hasLongPage };
 }
 
-for (const [split, target] of [['cases-dev',[4,4,2]], ['cases-test',[8,8,4]], ['cases-round2',[8,6,6]], ['cases-round3',[8,6,6]]]) {
+for (const [split, target] of [['cases-dev',[4,4,2]], ['cases-test',[8,8,4]], ['cases-round2',[8,6,6]], ['cases-round3',[8,6,6]], ['cases-round4',[8,6,6]]]) {
   const dir = join(root, split);
   const counts = [0,0,0];
-  const round2 = split === 'cases-round2' || split === 'cases-round3';
+  const round2 = split === 'cases-round2' || split === 'cases-round3' || split === 'cases-round4';
   let longCases = 0;
   try {
     for (const id of await readdir(dir)) {

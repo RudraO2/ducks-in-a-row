@@ -1,0 +1,15 @@
+{
+ "id":"79-pawthimble","subject":"Pawthimble dog identification clinic at Flax Hall on 6 March 2027","group":"correction",
+ "sources":[
+  {"file":"card.md","label":"Flax Hall activity card","kind":"listing","owner":"third-party","url":"https://flaxhall.example/march/dogs"},
+  {"file":"post.md","label":"Pawthimble clinic coordinator update","kind":"social","owner":"organiser","url":"https://pawthimble.example/updates/flax"}
+ ],
+ "expect":{"disagree":[
+  {"question":"What does engraving one brass tag cost at the clinic?","pick":"£3","answers":[
+   {"value":"£3","sources":["post.md"],"anchor":"Brass tag engraving | £3 per tag"},
+   {"value":"£5","sources":["card.md"],"anchor":"Brass tag engraving | £5 per tag"}]},
+  {"question":"Can an owner arrive without an appointment for a chip scan?","pick":"Appointment required","answers":[
+   {"value":"Appointment required","sources":["post.md"],"anchor":"appointments are now compulsory for all chip scans"},
+   {"value":"Walk-ins accepted","sources":["card.md"],"anchor":"Chip scans accept walk-ins throughout the clinic"}]}
+ ],"mustNotDisagree":[]}
+}

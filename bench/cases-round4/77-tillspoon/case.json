@@ -1,0 +1,17 @@
+{
+ "id":"77-tillspoon","subject":"Tillspoon first market stall grants, spring 2027 intake","group":"correction",
+ "sources":[
+  {"file":"manual.md","label":"Tillspoon spring applicant manual","kind":"docs","owner":"organiser","url":"https://tillspoon.example/grants/spring/manual"},
+  {"file":"update.md","label":"Tillspoon grants committee bulletin","kind":"site","owner":"organiser","url":"https://tillspoon.example/news/december-vote"},
+  {"file":"digest.md","label":"Apron Square funding digest","kind":"listing","owner":"third-party","url":"https://apronsquare.example/money/first-stall"},
+  {"file":"pitch.md","label":"Wicket Arcade traders office","kind":"site","owner":"third-party","url":"https://wicketarcade.example/pitches/tillspoon"}
+ ],
+ "expect":{"disagree":[
+  {"question":"What is the maximum grant per successful spring stall?","pick":"£850","answers":[
+   {"value":"£850","sources":["update.md"],"anchor":"maximum grant per stall rises to £850"},
+   {"value":"£700","sources":["digest.md"],"anchor":"ceiling of £700 per successful stall"}]},
+  {"question":"When do completed spring applications close?","pick":"26 February 2027 at noon","answers":[
+   {"value":"26 February 2027 at noon","sources":["update.md"],"anchor":"new closing time for completed applications is noon on 26 February 2027"},
+   {"value":"19 February 2027 at noon","sources":["manual.md"],"anchor":"completed applications close at noon on 19 February 2027"}]}
+ ],"mustNotDisagree":[]}
+}
