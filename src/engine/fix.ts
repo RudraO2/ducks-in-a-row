@@ -36,28 +36,37 @@ export async function fixes(report: Report, choices: Record<string, number>, mod
   }
   if (lines.size === 0) return [];
   const groups = [...lines.values()];
-  const reply = await model.ask(
-    Rewrites,
-    SYSTEM,
-    groups
-      .map((jobs) => {
-        const { claim } = jobs[0]!;
-        return JSON.stringify({ id: claim.id, now: claim.quote, around: `${claim.before.slice(-60)}…${claim.after.slice(0, 60)}`, wrong: jobs.map((j) => ({ question: j.question.label, says_now: j.claim.display, true_answer: j.truth, as_written_elsewhere: j.proof })) });
-      })
-      .join('\n'),
-    { effort: 'low', maxTokens: 8_000 },
-  );
-  const byId = new Map(reply.lines.map((l) => [l.id, l.to.trim()]));
+  const good = new Map<Job[], string>();
+  // A rewrite that does not pass is asked for once more.
+  for (let tries = 0; tries < 2 && good.size < groups.length; tries++) {
+    const open = groups.filter((jobs) => !good.has(jobs));
+    const reply = await model.ask(Rewrites, SYSTEM, open.map(inWords).join('\n'), { effort: 'low', maxTokens: 8_000 });
+    for (const jobs of open) {
+      const { claim } = jobs[0]!;
+      const line = reply.lines.find((l) => l.id === claim.id)?.to.trim();
+      if (line && line !== claim.quote && sameSentence(line, claim.quote, jobs.map((j) => ({ old: j.claim.display, truth: j.truth, proof: j.proof, value: j.value })))) good.set(jobs, line);
+    }
+  }
   return groups.flatMap((jobs): Fix[] => {
     const { claim } = jobs[0]!;
-    const line = byId.get(claim.id);
     const as = (job: Job, to: string): Fix => ({ sourceId: claim.sourceId, questionId: job.question.id, claimId: job.claim.id, from: claim.quote, to });
     // Keep the sentence of the page when only the value in it changed. Otherwise give the plain value.
-    if (line && line !== claim.quote && sameSentence(line, claim.quote, jobs.map((j) => ({ old: j.claim.display, truth: j.truth, proof: j.proof, value: j.value })))) return [as(jobs[0]!, line)];
+    const line = good.get(jobs);
+    if (line) return [as(jobs[0]!, line)];
     return jobs.map((job) => {
       const plain = replacement(job.value);
       return as(job, matchesReplacement(plain, job.value) ? plain : '');
     });
+  });
+}
+
+function inWords(jobs: Job[]): string {
+  const { claim } = jobs[0]!;
+  return JSON.stringify({
+    id: claim.id,
+    now: claim.quote,
+    around: `${claim.before.slice(-60)}…${claim.after.slice(0, 60)}`,
+    wrong: jobs.map((j) => ({ question: j.question.label, says_now: j.claim.display, true_answer: j.truth, as_written_elsewhere: j.proof })),
   });
 }
 
