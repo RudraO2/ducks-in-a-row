@@ -72,7 +72,7 @@ function Home({ run }: { run: (input: Input) => void }) {
         {notes.length > 0 && <button class="primary bottom" type="submit">Check sources <Icon name="arrow"/></button>}
       </form>
       {!notes.length && <div class="examples">
-        {examples.map(({id,title,line}) => <a class="inline" key={id} title={title} href={reportPath(id)}><b>{mock ? 'See a sample' : 'See a real one'}</b><span>{line}</span><Icon name="arrow" size={18}/></a>)}
+        {examples.map(({id,title,line}) => <a class="inline" key={id} title={title} href={reportPath(id)}><b>{title}</b><span>{line}</span><Icon name="arrow" size={18}/></a>)}
         <button class="link" onClick={() => run({url: practiceUrl()})}>Try the whole loop on a practice pond <Icon name="arrow" size={18}/></button>
       </div>}
     </div>
