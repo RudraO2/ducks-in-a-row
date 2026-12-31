@@ -13,7 +13,7 @@ export interface Heard {
 }
 export interface Job {
   id: string;
-  do: 'post' | 'edit' | 'remove' | 'pin' | 'poll';
+  do: 'post' | 'edit' | 'remove' | 'pin' | 'unpin' | 'poll';
   text?: string;
   options?: string[];
   target?: string;

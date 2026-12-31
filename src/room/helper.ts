@@ -15,7 +15,7 @@ import { type Wire, WireError } from './wire.js';
 
 export interface Job {
   id: string;
-  do: 'post' | 'edit' | 'remove' | 'pin' | 'poll';
+  do: 'post' | 'edit' | 'remove' | 'pin' | 'unpin' | 'poll';
   text?: string;
   /** The answers of a poll. */
   options?: string[];

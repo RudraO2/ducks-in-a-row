@@ -110,13 +110,13 @@ export async function remove(wire: Wire, channel: Channel, remoteId: string): Pr
 }
 
 /** Pin a message, so that nobody has to scroll for it. Not every group lets a bot do that. */
-export async function pin(wire: Wire, channel: Channel, remoteId: string): Promise<void> {
+export async function pin(wire: Wire, channel: Channel, remoteId: string, on = true): Promise<void> {
   const id = address(channel);
-  const what = `Pin a post in ${channel.name}`;
-  if (channel.kind === 'discord') await wire.ask({ service: 'discord', what, method: 'PUT', path: '/channels/{channel_id}/messages/pins/{message_id}', params: { channel_id: id, message_id: remoteId }, repeatable: true });
-  else if (channel.kind === 'telegram') await wire.ask({ service: 'telegram', what, method: 'POST', path: '/pinChatMessage', repeatable: true, body: { chat_id: id, message_id: Number(remoteId), disable_notification: true } });
-  else if (channel.kind === 'slack') await wire.ask({ service: 'slack', what, method: 'POST', path: '/pins.add', repeatable: true, body: { channel: id, timestamp: remoteId.split('@')[0] } });
-  else if (channel.kind === 'whatsapp') await helper.ask(wire, channel, what, { do: 'pin', target: remoteId });
+  const what = on ? `Pin a post in ${channel.name}` : `Take down an old pin in ${channel.name}`;
+  if (channel.kind === 'discord') await wire.ask({ service: 'discord', what, method: on ? 'PUT' : 'DELETE', path: '/channels/{channel_id}/messages/pins/{message_id}', params: { channel_id: id, message_id: remoteId }, repeatable: true });
+  else if (channel.kind === 'telegram') await wire.ask({ service: 'telegram', what, method: 'POST', path: on ? '/pinChatMessage' : '/unpinChatMessage', repeatable: true, body: { chat_id: id, message_id: Number(remoteId), ...(on && { disable_notification: true }) } });
+  else if (channel.kind === 'slack') await wire.ask({ service: 'slack', what, method: 'POST', path: on ? '/pins.add' : '/pins.remove', repeatable: true, body: { channel: id, timestamp: remoteId.split('@')[0] } });
+  else if (channel.kind === 'whatsapp') await helper.ask(wire, channel, what, { do: on ? 'pin' : 'unpin', target: remoteId });
 }
 
 /** A real poll of the service itself, so people vote with one tap where they are. It ends when we say so. */

@@ -239,10 +239,11 @@ async function work(link: Link, job: Job): Promise<Result> {
       say('Removed a message');
       return { id, ok: true, remoteId: job.target! };
     }
-    if (job.do === 'pin') {
+    if (job.do === 'pin' || job.do === 'unpin') {
       if (!target) return no('The helper did not write this message, so it cannot pin it');
-      await sock.sendMessage(jid, { pin: { remoteJid: jid, id: target.id, fromMe: true }, type: proto.PinInChat.Type.PIN_FOR_ALL, time: 604_800 });
-      say('Pinned a message');
+      const pin = { remoteJid: jid, id: target.id, fromMe: true };
+      await sock.sendMessage(jid, job.do === 'pin' ? { pin, type: proto.PinInChat.Type.PIN_FOR_ALL, time: 604_800 } : { pin, type: proto.PinInChat.Type.UNPIN_FOR_ALL });
+      say(job.do === 'pin' ? 'Pinned a message' : 'Took down an old pin');
       return { id, ok: true, remoteId: target.id };
     }
     const text = job.text?.trim();

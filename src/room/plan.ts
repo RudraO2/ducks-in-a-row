@@ -188,7 +188,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   const swap = (text: string, m: Post['mentions'][number]): string => fill(text, m.quote, told[m.factId]!.value);
   const posts = room.posts.filter((p) => p.state !== 'failed' && !p.stuck && stale(p).length);
   // A new time fits where the old one stood. New words may not, and the sentence behind them can be wrong as well.
-  const wordy = posts.filter((p) => p.kind !== 'vote' && stale(p).some((m) => (told[m.factId]!.typed?.kind ?? 'text') === 'text' || m.quote !== asWritten(m.quote, before(m.factId) ?? '')));
+  const wordy = posts.filter((p) => p.kind !== 'vote' && stale(p).some((m) => (told[m.factId]!.typed?.kind ?? 'text') === 'text' || m.quote !== asWritten(m.quote, before(m.factId) ?? '') || p.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote))));
   const reworded = wordy.length ? await reword(ctx.model, room, wordy.map((p) => ({ ...p, mentions: stale(p) })), told, before) : new Map<string, string>();
   for (const post of posts) {
     const hits = stale(post);
@@ -509,12 +509,15 @@ export async function runPlan(ctx: Context, planId: string, again = false): Prom
           await ctx.save(({ room }) => {
             mark(room, planId, step.id, done);
             record(room, planOf(room, planId), step, 'sent', sent);
+            const post = room.posts.find((p) => p.id === step.id);
+            if (post && pinned === 'Pinned') post.pinned = true;
             const c = room.channels.find((c) => c.id === channelId);
             if (c?.state === 'broken') {
               c.state = 'on';
               delete c.note;
             }
           });
+          if (pinned === 'Pinned') await unpin(ctx, channel, step.id, plan.changes.map((c) => c.factId));
         } catch (error) {
           if (error instanceof Refusal) throw error;
           const words = error instanceof WireError ? error.message : 'Something broke on our side';
@@ -531,6 +534,14 @@ export async function runPlan(ctx: Context, planId: string, again = false): Prom
     }),
   );
   await ctx.save(({ room }) => settle(planOf(room, planId)));
+}
+
+/** Two pinned messages about one deadline are one too many. The old one keeps its place in the chat. */
+async function unpin(ctx: Context, channel: Channel, newest: string, about: string[]): Promise<void> {
+  const { room } = await ctx.read();
+  const old = room.posts.filter((p) => p.pinned && p.channelId === channel.id && p.id !== newest && p.remoteId && p.mentions.some((m) => about.includes(m.factId)));
+  const down = await Promise.all(old.map((p) => ctx.pin(channel, p.remoteId!, false).then(() => p.id, () => undefined)));
+  if (down.some(Boolean)) await ctx.save(({ room }) => room.posts.forEach((p) => void (down.includes(p.id) && delete p.pinned)));
 }
 
 function mark(room: Room, planId: string, stepId: string, now: Partial<Step>): void {

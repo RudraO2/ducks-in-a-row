@@ -97,9 +97,9 @@ export class Context {
     await this.pretend(channel, `Remove a message from ${channel.name}`, 200, 'ok');
   }
 
-  async pin(channel: Channel, remoteId: string): Promise<void> {
-    if (channel.mode !== 'practice') return channels.pin(this.wire, channel, remoteId);
-    await this.pretend(channel, `Pin a post in ${channel.name}`, 200, 'ok');
+  async pin(channel: Channel, remoteId: string, on = true): Promise<void> {
+    if (channel.mode !== 'practice') return channels.pin(this.wire, channel, remoteId, on);
+    await this.pretend(channel, on ? `Pin a post in ${channel.name}` : `Take down an old pin in ${channel.name}`, 200, 'ok');
   }
 
   async poll(channel: Channel, vote: Pick<Vote, 'question' | 'options' | 'closes'>, once: string): Promise<channels.Sent & { pollId?: string }> {

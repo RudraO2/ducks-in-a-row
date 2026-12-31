@@ -108,6 +108,8 @@ export interface Post {
   stuck?: true;
   remoteId?: string;
   url?: string;
+  /** We pinned it. The next news about the same fact takes its place. */
+  pinned?: true;
   /** Older versions, newest last. */
   before?: { at: string; text: string }[];
   /** The message this answers. */

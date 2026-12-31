@@ -244,3 +244,19 @@ test('the fact a vote decides gets a short name', async () => {
   assert.equal(topicOf('When should lunch be?'), 'Lunch');
   assert.equal(topicOf('Hall A or Hall B for the closing show?'), 'Closing show');
 });
+
+test('new pinned news takes the place of the old pin, and only of our own about the same fact', async () => {
+  const s = services();
+  const ctx = await live(s);
+  await change(ctx.id, ({ room }) => {
+    const old = { channelId: 'dc', at: '2027-01-01T00:00:00Z', kind: 'announcement' as const, state: 'sent' as const, mentions: [{ factId: 'lunch', quote: '1 pm' }], text: 'Lunch is at 1 pm.' };
+    room.posts = [{ ...old, id: 'a', remoteId: '71', pinned: true }, { ...old, id: 'b', remoteId: '72' }, { ...old, id: 'c', remoteId: '73', pinned: true, text: 'Bring a cup.', mentions: [] }];
+  });
+  const { planId } = await go(ctx, { do: 'set-fact', factId: 'lunch', value: '2 pm' });
+  await go(ctx, { do: 'edit-plan', planId: planId!, pin: true });
+  await go(ctx, { do: 'approve-plan', planId: planId! });
+  const down = s.calls.filter((c) => c.method === 'DELETE').map((c) => /pins\/(\d+)$/.exec(c.url)?.[1]);
+  assert.deepEqual(down, ['71']);
+  const posts = (await room(ctx)).posts;
+  assert.deepEqual(posts.filter((p) => p.pinned).map((p) => p.channelId + (p.remoteId === '73' ? ' other' : '')).sort(), ['dc', 'dc other', 'tg']);
+});
