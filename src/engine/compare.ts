@@ -364,7 +364,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
   for (const n of left) {
     const f = order[n - 1]!;
     const near = (q: (typeof found)[number]): number =>
-      Math.max(likeness(f.question, q.label), ...q.sets.flat().map((x) => (x.claim.value.kind === f.claim.value.kind ? likeness(f.question, x.question) : 0)));
+      opposite(q.label, f.question) ? 0 : Math.max(likeness(f.question, q.label), ...q.sets.flat().map((x) => (x.claim.value.kind === f.claim.value.kind ? likeness(f.question, x.question) : 0)));
     const home = found.map((q) => ({ q, score: near(q) })).sort((a, b) => b.score - a.score)[0];
     if (home && home.score >= 0.6) {
       home.q.sets.push([f]);
