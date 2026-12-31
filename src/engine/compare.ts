@@ -125,19 +125,24 @@ export async function settleAll(
   let singles = 0;
   const kept: Draft[] = [];
   // Mismatches that only the page-by-page list gives. They wait, because they may be a second wording of one that both found.
-  const waiting: { draft: Draft; facts: Fact[] }[] = [];
+  const waiting: { draft: Draft; facts: Fact[]; twice?: boolean | undefined }[] = [];
   const backed: { draft: Draft; facts: Fact[] }[] = [];
   const audits: Promise<void>[] = [];
   // Being wrong about a page embarrasses the people who wrote it. So every mismatch is read once more with the whole pages at hand.
-  const audit = async (draft: Draft, own: Fact[]): Promise<void> => {
-    if (await holds(model, subject, draft, own, pages, texts!).catch(() => true)) done(draft);
+  const audit = async (draft: Draft, { facts: own, twice }: Omit<Support, 'backed'>): Promise<void> => {
+    const ask = (): Promise<boolean> => holds(model, subject, draft, own, pages, texts!).catch(() => true);
+    // Two careful readings found it and code can tell the values apart. One doubt is not enough to drop that.
+    const strong = twice && draft.rows.some((a, i) => draft.rows.slice(i + 1).some((b) => compare(a.value, b.value) === 'different'));
+    const votes = await Promise.all(strong ? [ask(), ask()] : [ask()]);
+    if (votes.includes(true)) done(draft);
+    else if (strong) done({ ...draft, state: 'unclear', reason: 'The answers differ, but they may not be about the same thing.' });
   };
   // Show each answer as soon as it is known.
   const done = (draft: Draft, seen?: Support): void => {
     if (draft.state === 'disagree' && seen) {
-      if (!seen.backed) return void waiting.push({ draft, facts: seen.facts });
+      if (!seen.backed) return void waiting.push({ draft, facts: seen.facts, twice: seen.twice });
       backed.push({ draft, facts: seen.facts });
-      if (texts) return void audits.push(audit(draft, seen.facts));
+      if (texts) return void audits.push(audit(draft, seen));
     }
     if (draft.state === 'single' && ++singles > MOST_SINGLES) return;
     if (draft.state === 'disagree' && kept.some((k) => k.state === 'disagree' && !opposite(k.label, draft.label) && likeness(k.label, draft.label) >= 0.75 && sameSides(k, draft))) return;
@@ -175,14 +180,14 @@ export async function settleAll(
       // One page against itself is a quick reading. A doubt that rests on it alone is not worth showing.
       const quick = c.sets.flat().every((f) => f.claim.id.startsWith('y'));
       if (quick && (draft?.state !== 'disagree' || c.sets.flat().every((f) => f.claim.value.kind === 'text'))) return;
-      if (draft) done(draft, { facts: c.sets.flat(), backed: true });
+      if (draft) done(draft, { facts: c.sets.flat(), backed: true, twice: c.twice });
     }),
   );
-  for (const { draft, facts: own } of waiting) {
+  for (const { draft, facts: own, twice } of waiting) {
     const again = backed.some((b) => !opposite(b.draft.label, draft.label) && likeness(b.draft.label, draft.label) >= 0.4 && own.some((f) => b.facts.some((x) => sameSpot(x, f))));
     // Two loose sentences on one page rarely contradict each other. That needs a careful reader to say so.
     const loose = new Set(own.map((f) => f.claim.sourceId)).size === 1 && own.every((f) => f.claim.value.kind === 'text');
-    if (!again && !loose) texts ? audits.push(audit(draft, own)) : done(draft);
+    if (!again && !loose) texts ? audits.push(audit(draft, { facts: own, twice })) : done(draft);
   }
   await Promise.all(audits);
   return kept;
@@ -260,10 +265,11 @@ const CLOSES = /\b(close|closes|closing|end|ends|deadline|due|last day)\b/i;
 const opposite = (a: string, b: string): boolean =>
   (OPENS.test(a) && !CLOSES.test(a) && CLOSES.test(b) && !OPENS.test(b)) || (CLOSES.test(a) && !OPENS.test(a) && OPENS.test(b) && !CLOSES.test(b));
 
-/** What stands behind a mismatch: its quotes, and whether a reader of all pages saw it. */
+/** What stands behind a mismatch: its quotes, whether a reader of all pages saw it, and whether two of them did. */
 interface Support {
   facts: Fact[];
   backed: boolean;
+  twice?: boolean | undefined;
 }
 
 const Audit = z.object({
@@ -404,7 +410,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
       // Code can prove that two dates or numbers differ. Then one opinion is not enough to call them equal.
       const differ = first.rows.some((a, i) => first.rows.slice(i + 1).some((b) => compare(a.value, b.value) === 'different'));
       const draft = { ...(first.state === 'disagree' || (first.state === 'agree' && differ) ? await secondLook(model, subject, q.label, q.sets, pages, q.twice) : first), ...(q.topic && { topic: q.topic }) };
-      done(draft, { facts: q.sets.flat(), backed: q.backed });
+      done(draft, { facts: q.sets.flat(), backed: q.backed, twice: q.twice });
     }),
   );
 }
