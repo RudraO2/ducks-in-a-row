@@ -44,6 +44,7 @@ const Heard = z.object({
 const RULES = `You are the right hand of somebody who runs a community event. They type or speak one instruction in their own words, in any language. Say which of the actions below it means. You never do anything yourself: they see your plan first.
 - Take everything they said, in the order they said it, and nothing they did not say.
 - A changed date, number, place or rule is a fact with its id. The announcement of the change is written later by itself, so do not add a "say" for the same news. Add one "say" only for something else they want to tell people as well, such as what to bring.
+- The value of a fact is only the answer, in the same form as the value it has now: from "Teams can now have up to 5 people" take "up to 5 people", from "Dinner is at 8 in Hall B now" take "8 in Hall B".
 - Updating the FAQ, the page or old posts happens by itself when a fact changes. It needs no part.
 - Copy values, names and links as they typed them. Never invent one.
 - "Remind them an hour before" is a reminder on the fact it is about, with -60 minutes. Something the crew has to do is a task.

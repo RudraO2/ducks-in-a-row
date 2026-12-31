@@ -19,6 +19,9 @@ export const fill = (text: string, mark: string, value: string): string =>
     return done + (SMALL.test(value) ? (start ? first.toUpperCase() : first.toLowerCase()) : first) + value.slice(1) + rest;
   });
 
+/** "up to 5 people people": the value did not fit into the sentence that was written around it. */
+export const stutters = (text: string): boolean => /(?<![\p{L}\d])(\p{L}{2,}) \1(?![\p{L}\d])/iu.test(text);
+
 /** The value the way the text has it, or nothing when the text does not say it. */
 export function asWritten(text: string, value: string): string | undefined {
   if (!value) return undefined;
@@ -28,7 +31,7 @@ export function asWritten(text: string, value: string): string | undefined {
 
 const Reworded = z.object({ messages: z.array(z.object({ id: z.string(), text: z.string().describe('The whole message, true again') })) });
 const SYSTEM = `Messages were sent in the chats of a community event. After that, the organisers changed something, so parts of them are wrong now. Write each message again so that every sentence of it is true.
-- Never write a new value yourself. Put its mark, for example {new1}, where the value belongs, once. The mark stands for exactly the words in "now", so the sentence around it has to read well with them.
+- Never write a new value yourself. Put its mark, for example {new1}, where the value belongs, once. The mark stands for exactly the words in "now", so the sentence around it has to read well with them. Leave out words that would say the same twice: when "now" is "1 to 5 people, solo fine", do not write "and solo is fine" behind the mark.
 - Change the words that say the old value, and everything that followed from it. "At most 4, so a team of 5 is not allowed" can become "Teams can have {new1}, so a team of 5 is fine."
 - A message stays a message: whole sentences, never only a mark.
 - Leave out a sentence that you can not make true. Never add a fact, a reason or an apology, and do not say that something changed.
@@ -68,7 +71,8 @@ export async function reword(model: Model, room: Room, posts: Post[], told: Reco
         hits.every((m) => !bare.toLowerCase().includes(m.quote.toLowerCase())) &&
         onlyKnownNumbers(bare, [rest, ...ids.map((id) => told[id]!.value)], asked) &&
         links(bare) === links(rest) && (/\p{L}{2}/u.test(bare) || !/\s\S+\s/.test(body)) && draft.length < body.length * 1.4 + 60;
-      if (fine) good.set(post.id, ids.reduce((t, id, i) => fill(t, `{new${i + 1}}`, told[id]!.value), draft) + (post.source ? `\n${post.source}` : ''));
+      const text = ids.reduce((t, id, i) => fill(t, `{new${i + 1}}`, told[id]!.value), draft);
+      if (fine && (!stutters(text) || stutters(body))) good.set(post.id, text + (post.source ? `\n${post.source}` : ''));
     }
   }
   return good;

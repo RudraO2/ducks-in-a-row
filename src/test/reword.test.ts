@@ -36,7 +36,7 @@ test('what followed from the old value is changed too, and the source line stays
 
 test('a rewrite that can not be trusted is asked for once more, then left to the caller', async () => {
   const good = 'Teams can have {new1}.';
-  for (const bad of ['{new1}', 'Teams can have up to 5 people.', 'Teams can have {new1}, not 1 to 4 people.', 'Teams can have {new1}. You have until 9 pm.', 'Teams can have {new1}. See https://other.example', 'Teams can have {new1} and {new2}.', `Teams can have {new1}. ${'Really. '.repeat(30)}`]) {
+  for (const bad of ['Teams can have {new1} people.', '{new1}', 'Teams can have up to 5 people.', 'Teams can have {new1}, not 1 to 4 people.', 'Teams can have {new1}. You have until 9 pm.', 'Teams can have {new1}. See https://other.example', 'Teams can have {new1} and {new2}.', `Teams can have {new1}. ${'Really. '.repeat(30)}`]) {
     const m = says(bad, good);
     assert.equal(await m.run(), `Teams can have up to 5 people.\n${source}`, bad);
     assert.equal(m.asked.length, 2);

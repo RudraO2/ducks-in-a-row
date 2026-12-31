@@ -8,7 +8,7 @@ import { sample, store } from '../server/store.js';
 import { Context, Refusal } from './context.js';
 import { findMentions, momentOf, onlyKnownNumbers, readFact, retime, sameValue, type Told } from './facts.js';
 import { agrees } from './pages.js';
-import { asWritten, fill, reword } from './reword.js';
+import { asWritten, fill, reword, stutters } from './reword.js';
 import { withNewSource } from './source.js';
 import { factOf, newKey, now, type SavedRoom } from './state.js';
 import { WireError } from './wire.js';
@@ -311,7 +311,7 @@ async function announcement(ctx: Context, room: Room, changes: Plan['changes'], 
     const reply = await ctx.model
       .ask(
         Announcement,
-        `${VOICE}\nWrite one message that tells everybody about the change. The first sentence says what changed. Never write a value yourself. Put {new1} where the new value of change 1 belongs and {old1} where its old value belongs, {new2} and {old2} for change 2, and so on. Use every {new} mark exactly once and say what it was before, so nobody is unsure. Example: "Entries now close {new1}. Before, it was {old1}." At most ${wish ? 80 : 50} words. ${wish ? 'The organiser also wants to say something else. Add it after the change, with nothing new in it, and give a reason only when they gave one.' : 'Give no reason, because you do not know it.'}`,
+        `${VOICE}\nWrite one message that tells everybody about the change. The first sentence says what changed. Never write a value yourself. Put {new1} where the new value of change 1 belongs and {old1} where its old value belongs, {new2} and {old2} for change 2, and so on. Use every {new} mark exactly once and say what it was before, so nobody is unsure. Example: "Entries now close {new1}. Before, it was {old1}." At most ${wish ? 80 : 50} words. ${wish ? 'The organiser also wants to say something else. Add it after the change, with nothing new in it, and give a reason only when they gave one.' : 'Say only this. Give no reason and no advice about what people should do now, because you do not know it.'}`,
         `Event: ${room.title}\n${changes.map((c, i) => JSON.stringify({ change: i + 1, about: c.topic, answers: factOf(room, c.factId)?.question, was: c.from ? `{old${i + 1}} (${c.from})` : 'nobody knew yet, so say nothing about before', now: `{new${i + 1}} (${c.to})` })).join('\n')}${wish ? `\nWhat the organiser also wants to say: ${JSON.stringify(wish)}` : ''}`,
         { effort: 'low', maxTokens: 1_500, slow: 6_000 },
       )
@@ -319,7 +319,7 @@ async function announcement(ctx: Context, room: Room, changes: Plan['changes'], 
     const draft = reply?.text.trim() ?? '';
     const marks = changes.every((c, i) => draft.split(`{new${i + 1}}`).length === 2 && (c.from || !draft.includes(`{old${i + 1}}`)));
     const text = changes.reduce((t, c, i) => fill(fill(t, `{new${i + 1}}`, c.to), `{old${i + 1}}`, briefly(c.from, c.to)), draft);
-    if (marks && text.length < 700 && !/[{}]/.test(text) && onlyKnownNumbers(draft.replace(/\{(new|old)\d+\}/g, ''), [room.title, wish ?? ''])) return text;
+    if (marks && !stutters(text) && text.length < 700 && !/[{}]/.test(text) && onlyKnownNumbers(draft.replace(/\{(new|old)\d+\}/g, ''), [room.title, wish ?? ''])) return text;
   }
   return plain;
 }
