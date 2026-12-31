@@ -1,10 +1,12 @@
 # Ducks in a Row
 
-**The Quackathon's own pages gave three different answers to "when do submissions close?"** The event page, the listing and the kickoff slides each said something else, and people kept asking in the chat which one was right.
+**Google's [Summer of Code timeline](https://developers.google.com/open-source/gsoc/timeline) has an AI summary at the top. Go by it and you apply three days after the deadline.** The summary says 2 April. The timeline below it, and three other Google pages, say 30 March. Five more dates in that summary are off as well.
+
+It is not only Google. This hackathon moved by a day, and its event page, its listing and its slides gave three different answers to "when do submissions close?"
 
 Paste a link. Ducks in a Row finds the other places that state facts about the same thing, puts their exact words side by side, and tells you which answer to go with and why.
 
-**Try it: [ducks-in-a-row-five.vercel.app](https://ducks-in-a-row-five.vercel.app)** · [the Quackathon report](https://ducks-in-a-row-five.vercel.app/r/quackathon) · [the Google Summer of Code report](https://ducks-in-a-row-five.vercel.app/r/gsoc)
+**Try it: [ducks-in-a-row-five.vercel.app](https://ducks-in-a-row-five.vercel.app)** · [the Google Summer of Code report](https://ducks-in-a-row-five.vercel.app/r/gsoc) · [the Quackathon report](https://ducks-in-a-row-five.vercel.app/r/quackathon)
 
 ![The report for the Quackathon. Each duck is a page, and pages with the same answer swim together.](docs/report.png)
 
