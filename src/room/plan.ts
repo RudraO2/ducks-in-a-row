@@ -472,7 +472,14 @@ export async function approvePlan(ctx: Context, planId: string): Promise<void> {
         const [was, is] = [note.text.split('\n'), text.split('\n')];
         const [from, to] = [was.filter((l) => !is.includes(l)).join('\n'), is.filter((l) => l && !was.includes(l)).join('\n')];
         const change = plan.changes.find((c) => to.includes(c.to)) ?? plan.changes[0];
-        if (from && change) room.cards.push({ id: newKey(), kind: 'page', title: `${theirs.title} still says the old thing`, why: `You decided ${change.topic}: ${change.to}. Correct the line in the document`, state: 'open', at: now(), messages: [], fix: { channelId: `doc-${theirs.id}`, page: theirs.title, url: theirs.url, factId: change.factId, from, to: to || change.to } });
+        if (from && change) {
+          const why = `You decided ${change.topic}: ${change.to}. Correct the line in the document`;
+          // Decided twice before anybody opened the document: still one line to correct, from what it really says to what is true now.
+          const waiting = room.cards.find((c) => c.state === 'open' && c.fix?.channelId === `doc-${theirs.id}` && c.fix.line === from);
+          if (waiting && waiting.fix!.from === to) Object.assign(waiting, { state: 'dismissed', doneAt: now(), by: 'Ducks', why: 'You changed it back. The document is right again' });
+          else if (waiting) Object.assign(waiting, { why, at: now(), fix: { ...waiting.fix!, to: to || change.to, line: to } });
+          else room.cards.push({ id: newKey(), kind: 'page', title: `${theirs.title} still says the old thing`, why, state: 'open', at: now(), messages: [], fix: { channelId: `doc-${theirs.id}`, page: theirs.title, url: theirs.url, factId: change.factId, from, to: to || change.to, line: to } });
+        }
       }
       Object.assign(note, { text, at: now() });
     }

@@ -119,6 +119,25 @@ test('a changed fact corrects the source line, and asks a person to correct the 
   assert.equal((await room()).cards.find((c) => c.id === card.id)!.state, 'done');
 });
 
+test('a fact that moves twice leaves one line to correct, and none when it moves back', async () => {
+  const { doc, ctx, room } = await setUp();
+  doc.text = `${filler}\nSubmissions close at 6 pm.`;
+  await act(ctx, { do: 'add-doc', url: URL_ }, me, '', far);
+  const factId = (await room()).facts.find((f) => f.topic === 'Submit by')!.id;
+  const decide = async (value: string) => {
+    const { planId } = await act(ctx, { do: 'set-fact', factId, value }, me, '', far);
+    await act(ctx, { do: 'approve-plan', planId: planId! }, me, '', far);
+    return (await room()).cards.filter((c) => c.kind === 'page' && c.state === 'open');
+  };
+  await decide('9 pm');
+  const [card, ...more] = await decide('10 pm');
+  assert.equal(more.length, 0);
+  assert.match(card!.fix!.from, /close at 6 pm/, 'the document itself was never touched');
+  assert.match(card!.fix!.to, /close at 10 pm/);
+  assert.match(card!.why, /10 pm/);
+  assert.deepEqual(await decide('6 pm'), []);
+});
+
 test('the clock does not pay for a document every five minutes, and a lost one is told once', async () => {
   const { doc, ctx, room, reads } = await setUp();
   doc.text = filler;

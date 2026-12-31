@@ -214,8 +214,8 @@ export interface Card {
   answer?: string;
   /** What the answer rests on. Code has checked that these words exist. */
   basis?: { label: string; quote: string; url?: string; factId?: string; noteId?: string }[];
-  /** kind page: the words to replace. */
-  fix?: { channelId: string; page: string; url?: string; factId: string; from: string; to: string; says?: { value: string; typed?: Value } };
+  /** kind page: the words to replace. `line` is what our own copy of the document says now. */
+  fix?: { channelId: string; page: string; url?: string; factId: string; from: string; to: string; line?: string; says?: { value: string; typed?: Value } };
   /** A plan that waits for a yes and settles this card. */
   planId?: string;
   /** kind shield. */
