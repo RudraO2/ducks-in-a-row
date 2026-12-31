@@ -65,7 +65,9 @@ flowchart LR
   produck --> web[Exa, Tavily, Firecrawl, and routes it finds itself]
 ```
 
-**Slack runs on Produck alone.** The bot is a [custom connection](https://agentic.tryproduck.com/dashboard/connections) with eleven routes: read a channel and its threads, post, correct, pin, take down a pin, remove, join. On the live site every one of these calls goes through `execute`, at about 0.3 to 0.7 seconds each. On 31 December I moved the deadline of a demo event back by half an hour. 15 old messages in Slack, two Discord channels and Telegram were corrected, the news was posted and pinned in all four, and the four old pins came down. From my yes to the last pin: 11 seconds.
+**Slack runs through Produck.** The bot is a [custom connection](https://agentic.tryproduck.com/dashboard/connections) with eleven routes: read a channel and its threads, post, correct, pin, take down a pin, remove, join. On the live site every one of these calls goes through `execute`, at about 0.3 to 0.7 seconds each. On 31 December I moved the deadline of a demo event back by half an hour. 15 old messages in Slack, two Discord channels and Telegram were corrected, the news was posted and pinned in all four, and the four old pins came down. From my yes to the last pin: 11 seconds.
+
+That evening, while I was filming the demo, the router answered four of these calls with a 504. Each one was tried again, and then the desk asked Slack directly with its own token. The video shows it: press "Trouble" in the log and the four lines are there. "Through Produck" shows only the router's calls.
 
 **Discord and Telegram go direct.** I tried them through the router first. A custom connection takes only fixed paths, and Discord puts the channel number in the path. Telegram puts the bot's key there, and a key does not belong in a route name or a log. The code asks Produck first as soon as a service is connected there, and Slack is the proof that this works.
 
@@ -84,7 +86,7 @@ They do. While I was testing the sponsor search, two search services were down a
 | The server is cut off in the middle of a plan | The plan continues. Steps that may have arrived are marked, not repeated |
 | Two people of the crew press at the same moment | Both changes are kept. A plan runs once |
 
-Every call is in the log of the desk, failures included.
+Every call is in the log of the desk, newest first, failures included.
 
 ## What it keeps
 
@@ -142,7 +144,7 @@ To host it, import the repo into Vercel, connect a Blob store and set the variab
 
 ## Limits
 
-- Telegram has run in a real group: answers, news, and corrections of old posts. Discord has run in a real server: questions, `/ask`, and a question nobody has decided yet. Slack has run in a real workspace: questions, a follow-up inside a thread, news, pins and corrections. One vote was counted over Discord, Telegram and the event page. All of these were my own test groups, not a crowd.
+- Telegram has run in a real group: answers, news, and corrections of old posts. Discord has run in a real server: questions, `/ask`, a question nobody had decided yet, and a failed upload that came back to the desk after the first answer and closed when the person wrote that it works. Slack has run in a real workspace: questions, a follow-up inside a thread, news, pins and corrections. Votes ran over Discord, Telegram and the event page. All of these were my own test groups, not a crowd.
 - Slack has no polls of its own, so a vote there is a link to the ballot.
 - A document can only be followed if anyone with the link can read it. Google Docs and Slides are read every few minutes, other pages every three hours or when you press the button.
 - WhatsApp has no bots for groups. A small program in [`helper/`](helper) links to your own WhatsApp, the way WhatsApp Web does. You scan one code and switch on the groups it may read. This is not an official WhatsApp interface, so use it with care: it writes slowly, and a new group waits for your yes before each answer. Without it, you get the text to paste.

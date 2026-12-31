@@ -152,7 +152,7 @@ export class Wire {
           log('failed', plain(service, reply));
           throw new WireError(failure === 'missing' ? 'gone' : failure === 'login' ? 'login' : 'refused', plain(service, reply), reply.status);
         }
-        log(more ? 'retried' : 'failed', more ? `${last.message}. Asking ${NAME[service]} ourselves` : last.message);
+        log(more ? 'retried' : 'failed', more ? `${last.trouble === 'down' ? 'No good answer through Produck' : last.message}. Asking ${NAME[service]} directly` : last.message);
         break;
       }
     }
