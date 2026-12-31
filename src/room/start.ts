@@ -68,7 +68,7 @@ export async function begin(input: Begin, make: (id: string) => Context, home: s
   // Save first. When reading fails, the room is still there and nothing typed is lost.
   await createRoom(saved);
   // Whatever goes wrong while reading, the organiser gets the key of the room.
-  const report = await readPages(ctx, input.link, undefined, deadline, pasted).catch((error: unknown): Report => {
+  const report = await readPages(ctx, input.link, undefined, deadline, pasted, input.title?.trim() || undefined).catch((error: unknown): Report => {
     console.error(error);
     return { ...emptyReport({}), id, status: 'failed' };
   });

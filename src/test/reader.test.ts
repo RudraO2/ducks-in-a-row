@@ -27,13 +27,22 @@ test('parallel reads reserve their page slots before any replies arrive', async 
     client: { messages: { create: async () => turns++ ? { stop_reason: 'end_turn' } : { stop_reason: 'tool_use', content: uses } } },
   } as unknown as Model;
   const router = new Router({ search: async () => [], close: async () => undefined,
-    call: async () => ({ status: 200, headers: {}, body: { title: 'Post', description: 'Rules' } }),
+    call: async () => ({ status: 200, headers: {}, body: { title: 'Paper Boat Weekend', description: 'Rules' } }),
   });
-  const pages = await scout(model, router, [], { title: 'Test', about: '' }, '', '', {
+  const pages = await scout(model, router, [], { title: 'Paper Boat Weekend', about: '' }, '', '', {
     say: () => {}, page: () => {}, source: () => {}, trouble: () => assert.fail(),
   });
   assert.equal(pages.length, 7);
   assert.equal(router.calls.length, 7);
+
+  // The same pages for an event they never name: read, shown as left out, never used.
+  turns = 0;
+  const left = new Set<string>();
+  const none = await scout(model, router, [], { title: 'Lakeside Hack', about: '' }, '', '', {
+    say: () => {}, page: () => assert.fail('nothing to read'), source: (s) => void (s.status === 'unused' && left.add(s.id)), trouble: () => assert.fail(),
+  });
+  assert.equal(none.length, 0);
+  assert.equal(left.size, 7);
 });
 
 // An address that does not exist, so that the plain fetch cannot help.

@@ -4,6 +4,7 @@ import { MODEL, type Model, patient } from './model.js';
 import { kindOf, readPage, sameAddress, sourceFrom, type Page } from './reader.js';
 import type { RouteHit } from './produck.js';
 import { message, type Router } from './router.js';
+import { namesIt } from './same.js';
 
 /**
  * The scout is the agent. It gets the first page and finds the other places where the
@@ -30,6 +31,9 @@ export function pageOwner(owner: Owner, url: string, pages: Found['pages']): Own
   const linked = pages.some(({ source, page }) => source.owner === 'organiser' && page.links.some((l) => sameAddress(l.url, url)));
   return linked ? 'organiser' : 'unknown';
 }
+
+/** Many events live side by side on these, so the same host says nothing. */
+const SHARED = /(unstop|devfolio|devpost|luma|lu\.ma|eventbrite|meetup|hackerearth|github|gitlab|notion|google|medium|linkedin|facebook|x\.com|twitter|instagram|youtube|reddit|dev\.to|hackmd|substack|kaggle|dorahacks|mlh)\b/i;
 
 const LIMITS = { turns: 9, pages: 7, toolChars: 7_000, ms: 75_000 };
 
@@ -113,6 +117,7 @@ export async function scout(
   leads: string,
   today: string,
   events: ScoutEvents,
+  names: string[] = [subject.title],
 ): Promise<Found['pages']> {
   const pages: Found['pages'] = [];
   const tried: string[] = start.map((s) => s.page.url);
@@ -134,6 +139,10 @@ export async function scout(
     { role: 'user', content: `Subject: ${subject.title}${subject.edition ? ` (${subject.edition})` : ''}\n${subject.about}\nToday: ${today}\n\n${seed}\n\n<web_search_results>\n${leads}\n</web_search_results>` },
   ];
 
+  // Pages of the organiser, and pages they point to, need not repeat the name.
+  const ours = (url: string): boolean =>
+    [...start, ...pages].some(({ source, page }) => (source.id === 's1' && page.url && !SHARED.test(new URL(page.url).hostname) && new URL(page.url).hostname === new URL(url).hostname) || ((source.owner === 'organiser' || source.kind === 'pasted') && page.links.some((l) => sameAddress(l.url, url))));
+
   const read = async (input: { url: string; name: string; run_by: Owner }): Promise<string> => {
     let url: string;
     try {
@@ -152,6 +161,10 @@ export async function scout(
     try {
       const page = await readPage(url, router, `Read ${input.name}`);
       const source = { ...sourceFrom(page, id, input.run_by, kind), title: input.name };
+      if (!ours(url) && !namesIt([page.title, url, page.text].join('\n'), names)) {
+        events.source({ ...source, status: 'unused', reason: `It never mentions ${names[0]}, so it was left out` });
+        return `This page never mentions ${names[0]}, so it is about something else. It was left out. If no page names it, finish.`;
+      }
       pages.push({ source, page });
       events.page(source, page);
       events.source(source);
