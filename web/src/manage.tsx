@@ -89,43 +89,51 @@ export function People(){
     </section>)}</>}
   </>
 }
+const GET_HELPER='git clone https://github.com/RudraO2/ducks-in-a-row && cd ducks-in-a-row/helper && npm install'
 export function Channels(){
   const {r,run,busy,go}=useRoom()
-  const [kind,choose]=useState<ChannelKind>(r.practice?'page':'discord')
+  const [place,choose]=useState<ChannelKind|'whatsapp-hand'>(r.practice?'page':'discord')
+  const kind=place==='whatsapp-hand'?'whatsapp':place, helper=place==='whatsapp'
   const [recent,set]=useState('')
   const channels=r.channels.slice().sort((a,b)=>Number(b.id===recent)-Number(a.id===recent)||Number(b.state==='pairing')-Number(a.state==='pairing'))
   return <>
     <details class="panel"><summary>Connect a place</summary>
       <Form submit={async(d,form)=>{
-        const done=await run({do:'connect',kind,name:val(d,'name')||undefined,address:val(d,'address')||undefined})
+        const done=await run({do:'connect',kind,live:helper||undefined,name:val(d,'name')||undefined,address:val(d,'address')||undefined})
         const added=done?.room.channels.find(c=>c.kind===kind&&!r.channels.some(prev=>prev.id===c.id))
         if(!added)return
         if(done?.link&&safeUrl(done.link))sessionStorage.setItem('pair:'+r.id+':'+added.id,done.link)
         set(added.id)
         form.closest('details')!.open=false
       }}>
-        <label>Place<select value={kind} onChange={e=>choose(e.currentTarget.value as ChannelKind)}>
-          <option value="discord">Discord</option><option value="telegram">Telegram</option><option value="slack">Slack</option><option value="whatsapp">WhatsApp by hand</option><option value="page">Page by hand</option>
+        <label>Place<select value={place} onChange={e=>choose(e.currentTarget.value as typeof place)}>
+          <option value="discord">Discord</option><option value="telegram">Telegram</option><option value="slack">Slack</option><option value="whatsapp">WhatsApp</option><option value="whatsapp-hand">WhatsApp by hand</option><option value="page">Page by hand</option>
         </select></label>
         <label>Name<input name="name" placeholder="Announcements"/></label>
-        {kind!=='telegram'&&<label>{kind==='page'||kind==='whatsapp'?'Link':'Channel link or ID'}<input name="address" type={kind==='page'?'url':'text'} required={kind!=='whatsapp'}/></label>}
+        {helper&&<small>WhatsApp has no bots for groups. A small program on your computer links to it like WhatsApp Web, and speaks with your number. Your login stays with you.</small>}
+        {kind!=='telegram'&&!helper&&<label>{kind==='page'||kind==='whatsapp'?'Link':'Channel link or ID'}<input name="address" type={kind==='page'?'url':'text'} required={kind!=='whatsapp'}/></label>}
         <button class="cta" disabled={busy('connect')}>Connect</button>
         {r.practice&&<small>Practice events can add pages. Connect real chats from your own event.</small>}
       </Form>
     </details>
     {channels.map(c=>{
       const link=sessionStorage.getItem('pair:'+r.id+':'+c.id)
-      const check=c.mode==='live'&&(c.kind==='discord'||c.kind==='slack')
+      const check=c.mode==='live'&&c.kind!=='telegram'
+      const start=c.kind==='whatsapp'&&c.code&&`npm start -- ${location.origin} ${c.code}`
       return <article key={c.id} class={'ruled stack channel '+c.state}>
         <div class="between"><h3><Out url={c.url}>{c.name}</Out></h3>
           <b role="status">{c.mode==='hand'?'By hand':c.state==='on'?'Connected':c.state==='pairing'?'Pairing':'Needs attention'}</b>
         </div>
         {c.state==='pairing'?<ol class="pairingSteps">
+          {start&&<><li><strong>Get the helper once</strong><p>You need Node 22 or newer.</p><div class="actions"><code>{GET_HELPER}</code><CopyText text={GET_HELPER}/></div></li>
+            <li><strong>Start it with your code</strong><div class="actions"><code>{start}</code><CopyText text={start}/></div></li>
+            <li>It opens a page on your computer. Scan the QR there, then choose the group.</li></>}
           {link&&<li><div class="actions"><Out url={link}>Invite the bot</Out><CopyText text={link} label="Copy invite"/></div></li>}
-          {c.code&&<li><strong>{c.kind==='telegram'?'If the bot is already there, post this code':'Post this code in '+c.name}</strong>
+          {c.code&&!start&&<li><strong>{c.kind==='telegram'?'If the bot is already there, post this code':'Post this code in '+c.name}</strong>
             <div class="actions"><code>{c.code}</code><CopyText text={c.code} label="Copy code"/></div></li>}
-          {c.note&&<li>{c.note}</li>}
+          {c.note&&!start&&<li>{c.note}</li>}
         </ol>:c.note&&<p>{c.note}</p>}
+        {c.mode==='live'&&c.state!=='pairing'&&<label><input type="checkbox" checked={!!c.ask} disabled={busy('channel',c.id)} onChange={()=>run({do:'channel',channelId:c.id,ask:!c.ask})}/>Ask me before each answer here</label>}
         <div class="between">{check&&<button class="sub" disabled={busy('check-channel',c.id)} onClick={()=>run({do:'check-channel',channelId:c.id})}>Check connection</button>}
         <details><summary>Disconnect</summary><button class="warn" disabled={busy('remove-channel',c.id)} onClick={()=>run({do:'remove-channel',channelId:c.id})}>Remove place</button></details></div>
       </article>

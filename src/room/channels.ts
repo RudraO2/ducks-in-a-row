@@ -1,4 +1,5 @@
 import type { Channel, Message } from '../shared/room.js';
+import * as helper from './helper.js';
 import { Wire, WireError } from './wire.js';
 
 /** What a channel can do. The rest of the app does not know which service it talks to. */
@@ -6,6 +7,12 @@ export interface Heard extends Message {
   remoteId: string;
   /** Written by a bot, us included. */
   bot: boolean;
+  /** Written by the organiser by hand. */
+  mine?: true;
+  /** The message it answers. */
+  under?: string;
+  /** From before the channel was connected. */
+  old?: true;
 }
 export interface Sent {
   remoteId: string;
@@ -51,6 +58,7 @@ export async function send(wire: Wire, channel: Channel, text: string, how: Once
     const m = o(await wire.ask({ service: 'slack', what, method: 'POST', path: '/chat.postMessage', repeatable: false, body: { channel: id, text: text.slice(0, 4_000), unfurl_links: false, ...(how.replyTo && { thread_ts: how.replyTo }) } }));
     return { remoteId: str(m.ts) };
   }
+  if (channel.kind === 'whatsapp') return { ...(await helper.ask(wire, channel, what, { id: how.once, do: 'post', text, ...(how.replyTo && { target: how.replyTo }) })), text };
   throw new WireError('off', `${channel.name} is a channel where a person has to paste`);
 }
 
@@ -75,6 +83,7 @@ export async function edit(wire: Wire, channel: Channel, remoteId: string, text:
     await wire.ask({ service: 'slack', what, method: 'POST', path: '/chat.update', repeatable: true, body: { channel: id, ts: remoteId, text: text.slice(0, 4_000) } });
     return { remoteId };
   }
+  if (channel.kind === 'whatsapp') return { ...(await helper.ask(wire, channel, what, { do: 'edit', text, target: remoteId })), text };
   throw new WireError('off', `${channel.name} is a channel where a person has to correct it`);
 }
 
@@ -85,6 +94,7 @@ export async function remove(wire: Wire, channel: Channel, remoteId: string): Pr
     if (channel.kind === 'discord') await wire.ask({ service: 'discord', what, method: 'DELETE', path: '/channels/{channel_id}/messages/{message_id}', params: { channel_id: id, message_id: remoteId }, repeatable: true });
     else if (channel.kind === 'telegram') await wire.ask({ service: 'telegram', what, method: 'POST', path: '/deleteMessage', repeatable: true, body: { chat_id: id, message_id: Number(remoteId) } });
     else if (channel.kind === 'slack') await wire.ask({ service: 'slack', what, method: 'POST', path: '/chat.delete', repeatable: true, body: { channel: id, ts: remoteId } });
+    else if (channel.kind === 'whatsapp') await helper.ask(wire, channel, what, { do: 'remove', target: remoteId });
     else throw new WireError('off', `Remove it by hand in ${channel.name}`);
   } catch (error) {
     // Already gone is what we wanted.

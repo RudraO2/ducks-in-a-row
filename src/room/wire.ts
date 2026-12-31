@@ -81,6 +81,18 @@ export class Wire {
     return (this.own ??= this.options.produck ?? new ProduckClient(process.env.PRODUCK_API_KEY ?? ''));
   }
 
+  /** For ways to send that are not a web request. */
+  note(line: Omit<Line, 'id' | 'at'>): void {
+    this.options.onLine?.(line);
+  }
+  rest(ms: number): Promise<void> {
+    return this.sleep(ms);
+  }
+  /** How long we can wait without being cut off ourselves. */
+  patience(ms: number): number {
+    return Math.max(0, Math.min(ms, (this.options.deadline ?? Infinity) - Date.now() - 5_000));
+  }
+
   async close(): Promise<void> {
     await this.own?.close().catch(() => undefined);
     this.own = undefined;

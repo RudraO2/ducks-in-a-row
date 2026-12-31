@@ -58,6 +58,9 @@ export interface Sorting {
   basis: Basis[];
 }
 
+/** What other people answered already, by message. Only known when a channel is read afterwards. */
+type Replies = Map<string, string[]>;
+
 /** More at once, and the answer of the model gets too long to finish. */
 const AT_ONCE = 14;
 const words = (s: string): Set<string> => new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)?.filter((w) => !/^(the|are|can|for|how|what|when|where|who|will|does|there|have|has|get|and|with|any|you|this|that)$/.test(w)));
@@ -68,10 +71,10 @@ function alike(a: string, b: string): boolean {
 }
 
 /** Sort messages and prove every answer. A rush is split up, and the same open question from two parts becomes one again. */
-export async function sort(model: Model, room: Room, messages: Message[]): Promise<Sorting[]> {
+export async function sort(model: Model, room: Room, messages: Message[], replies: Replies = new Map()): Promise<Sorting[]> {
   const parts = Array.from({ length: Math.ceil(messages.length / AT_ONCE) }, (_, i) => messages.slice(i * AT_ONCE, (i + 1) * AT_ONCE));
   const out: Sorting[] = [];
-  for (const s of (await Promise.all(parts.map((p) => sortPart(model, room, p)))).flat()) {
+  for (const s of (await Promise.all(parts.map((p) => sortPart(model, room, p, replies)))).flat()) {
     const twin = parts.length > 1 && s.kind === 'question' && !s.answer && out.find((o) => o.kind === 'question' && !o.answer && (s.cardId ? o.cardId === s.cardId : alike(o.title, s.title)));
     if (twin) twin.messages.push(...s.messages);
     else out.push(s);
@@ -80,7 +83,7 @@ export async function sort(model: Model, room: Room, messages: Message[]): Promi
 }
 
 /** Without the model everything that ends in a question mark goes to a person. */
-async function sortPart(model: Model, room: Room, messages: Message[]): Promise<Sorting[]> {
+async function sortPart(model: Model, room: Room, messages: Message[], replies: Replies): Promise<Sorting[]> {
   const open = room.cards.filter((c) => c.kind === 'question' && c.state === 'open').slice(-25);
   const clock = room.facts.flatMap((f) => {
     const at = f.value ? momentOf(f, room.zone) : undefined;
@@ -95,7 +98,7 @@ async function sortPart(model: Model, room: Room, messages: Message[]): Promise<
 <notes>\n${room.notes.map((n) => JSON.stringify({ id: n.id, title: n.title, text: n.text.slice(0, 3_000) })).join('\n')}\n</notes>
 <now>${new Date().toISOString()} ${JSON.stringify(clock)}</now>
 <open_cards>\n${open.map((c) => JSON.stringify({ id: c.id, title: c.title })).join('\n')}\n</open_cards>
-<messages>\n${messages.map((m) => JSON.stringify({ id: m.id, from: m.who, text: m.text.slice(0, 1_500) })).join('\n')}\n</messages>`,
+<messages>\n${messages.map((m) => JSON.stringify({ id: m.id, from: m.who, text: m.text.slice(0, 1_500), ...(replies.has(m.id) && { replies: replies.get(m.id) }) })).join('\n')}\n</messages>${messages.some((m) => replies.has(m.id)) ? '\nSome messages have replies from other people already. When a reply settles the question, the message is chatter.' : ''}`,
       { effort: 'medium', maxTokens: 9_000, slow: 15_000 },
     )
     .catch((error: unknown) => void console.error('sort', error instanceof Error ? error.message : error));
@@ -181,11 +184,18 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
     cards.push(card);
   }
 
-  const rest = mine.filter((c) => !c.safe.key && !c.safe.scam).map((c) => c.message);
+  const said = new Map(heard.map((m) => [m.id, m]));
+  await settledByHand(ctx, mine.flatMap((c) => (said.get(c.message.id)?.mine ? [{ ...c.message, under: said.get(c.message.id)!.under }] : [])));
+  const rest = mine.filter((c) => !c.safe.key && !c.safe.scam && !said.get(c.message.id)?.mine).map((c) => c.message);
+  const replies: Replies = new Map();
+  for (const m of rest) {
+    const under = heard.filter((h) => h.under === m.remoteId && h.channelId === m.channelId && h.who !== m.who).map((h) => shield(h.text).text.slice(0, 300));
+    if (under.length) replies.set(m.id, under.slice(0, 4));
+  }
   const { room } = await ctx.read();
   for (let i = 0; i < rest.length; i += 70) {
     if (i === 0) ctx.emit({ type: 'say', text: `Reading ${rest.length} new ${rest.length === 1 ? 'message' : 'messages'}` });
-    for (const s of await sort(ctx.model, room, rest.slice(i, i + 70))) {
+    for (const s of await sort(ctx.model, room, rest.slice(i, i + 70), replies)) {
       if (s.kind === 'chatter') continue;
       if (s.kind === 'scam') {
         cards.push({ id: newKey(), kind: 'shield', danger: 'scam', title: 'This looks like a scam', why: s.why || 'It tries to get something from people', state: 'open', at: s.messages[0]!.at, messages: s.messages.map((m) => ({ ...m, text: m.text.replace(/\bhttps?:\/\/\S+/gi, '[link hidden]') })) });
@@ -210,7 +220,9 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
         ...(s.answer && { answer: s.answer, basis: s.basis }),
       };
       const byHand = s.messages.every((m) => room.channels.find((c) => c.id === m.channelId)?.mode === 'hand');
-      if (s.answer && room.settings.auto && !byHand) {
+      // An old question gets no sudden answer. Neither does a channel where the organiser wants to say yes first.
+      const wait = s.messages.some((m) => said.get(m.id)?.old || room.channels.find((c) => c.id === m.channelId)?.ask);
+      if (s.answer && room.settings.auto && !byHand && !wait) {
         const failed = await reply(ctx, card, s.answer, 'Ducks');
         if (!failed) {
           alone += s.messages.length;
@@ -229,6 +241,19 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
     for (const card of cards) ctx.emit({ type: 'card', card });
   }
   return { cards, alone };
+}
+
+/** The organiser answered in the chat, without us. Then nobody has to answer it again. */
+async function settledByHand(ctx: Context, list: (Message & { under?: string | undefined })[]): Promise<void> {
+  const answers = list.filter((m) => m.under && !m.text.trim().endsWith('?'));
+  if (!answers.length) return;
+  await ctx.save(({ room }) => {
+    for (const m of answers) {
+      const card = room.cards.find((c) => c.state === 'open' && (c.kind === 'question' || c.kind === 'care') && c.messages.some((x) => x.channelId === m.channelId && x.remoteId === m.under));
+      // Others may have asked the same thing somewhere else. They still wait.
+      if (card?.messages.every((x) => x.channelId === m.channelId)) Object.assign(card, { state: 'done', doneAt: now(), by: 'you, in the chat', answer: m.text });
+    }
+  });
 }
 
 /** One answer per channel, under the first person who asked, with the others named. Returns the trouble in plain words, if any. */

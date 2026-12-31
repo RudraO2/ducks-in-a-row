@@ -59,7 +59,7 @@ export function Inbox(){
 }
 export function Chat(){
   const {r,busy,run,go}=useRoom()
-  const places=r.channels.filter(c=>c.mode==='practice'||c.kind==='whatsapp')
+  const places=r.channels.filter(c=>c.mode==='practice'||c.kind==='whatsapp'&&c.mode==='hand')
   const latest=r.chat?.filter(m=>places.some(c=>c.id===m.channelId)).sort((a,b)=>b.at.localeCompare(a.at))[0]
   const [selected,select]=useState(latest?.channelId||''),[text,edit]=useState(''),[pending,set]=useState<{id:string;text:string}>()
   const tabs=useRef<HTMLDivElement>(null)

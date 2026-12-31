@@ -4,8 +4,9 @@ import { z } from 'zod';
 import type { Action, Card, Room, RoomEvent } from '../shared/room.js';
 import { act } from '../room/act.js';
 import { ring } from '../room/clock.js';
-import { clockKey, fromTelegram, sync } from '../room/connect.js';
+import { clockKey, fromHelper, fromTelegram, sync } from '../room/connect.js';
 import { Context, Refusal } from '../room/context.js';
+import { openedBy, Poll } from '../room/helper.js';
 import { interact, signed } from '../room/discord.js';
 import { eventCalendar, eventPage, join } from '../room/event.js';
 import { ask } from '../room/inbox.js';
@@ -42,7 +43,8 @@ const Actions = z.discriminatedUnion('do', [
   z.object({ do: z.literal('sync') }),
   z.object({ do: z.literal('say'), channelId: Id, who: z.string().max(40), text: Long }),
   z.object({ do: z.literal('ask-for'), text: Long, channelId: Id.optional() }),
-  z.object({ do: z.literal('connect'), kind: Kinds, name: z.string().max(60).optional(), address: z.string().max(500).optional() }),
+  z.object({ do: z.literal('connect'), kind: Kinds, name: z.string().max(60).optional(), address: z.string().max(500).optional(), live: z.boolean().optional() }),
+  z.object({ do: z.literal('channel'), channelId: Id, ask: z.boolean() }),
   z.object({ do: z.literal('check-channel'), channelId: Id }),
   z.object({ do: z.literal('remove-channel'), channelId: Id }),
   z.object({ do: z.literal('check-pages') }),
@@ -122,7 +124,7 @@ export const crewContext = (id: string, who: string): Context => new Context(id,
 export const telegramSecret = (): string => createHmac('sha256', SECRET).update('telegram').digest('base64url');
 const same = (a: string, b: string): boolean => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
-export const isRoomPath = (path: string): boolean => /^\/(api\/(room|event|push|telegram|discord)(\/|$)|e\/)/.test(path);
+export const isRoomPath = (path: string): boolean => /^\/(api\/(room|event|push|telegram|discord|helper)(\/|$)|e\/)/.test(path);
 
 export async function roomRoutes(req: Request, url: URL, path: string, home: string): Promise<Response> {
   const deadline = Date.now() + WORK_MS;
@@ -227,6 +229,16 @@ export async function roomRoutes(req: Request, url: URL, path: string, home: str
       const update = (await req.json()) as Parameters<typeof fromTelegram>[0];
       waitUntil(fromTelegram(update, (id) => quietly(id, home, deadline)).catch((error: unknown) => console.error(error)));
       return json({ ok: true });
+    }
+    case 'POST /api/helper': {
+      const place = openedBy(req.headers.get('x-helper-key') ?? '');
+      if (!place) throw new Problem(403, 'This code does not open a group. Copy it again from your desk');
+      const poll = await body(req, Poll);
+      return json(
+        await fromHelper(place, poll, (id) => quietly(id, home, deadline), waitUntil).catch((error: unknown) => {
+          throw error instanceof Refusal ? new Problem(410, error.message) : error;
+        }),
+      );
     }
     case 'POST /api/discord': {
       const raw = await req.text();

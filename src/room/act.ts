@@ -92,6 +92,14 @@ export async function act(ctx: Context, a: Action, me: Room['crew'][number], hom
       return { cardId: await askFor(ctx, a.text, a.channelId) };
     case 'connect':
       return connect(ctx, a);
+    case 'channel':
+      await ctx.save(({ room }) => {
+        const c = room.channels.find((c) => c.id === a.channelId);
+        if (!c || c.mode === 'hand') throw new Refusal('That channel is not here any more');
+        if (a.ask) c.ask = true;
+        else delete c.ask;
+      });
+      return {};
     case 'check-channel':
       await checkChannel(ctx, a.channelId);
       return {};

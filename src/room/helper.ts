@@ -1,0 +1,144 @@
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { z } from 'zod';
+import type { Channel } from '../shared/room.js';
+import { SECRET } from '../server/secret.js';
+import { store } from '../server/store.js';
+import type { Heard, Sent } from './channels.js';
+import { now } from './state.js';
+import { type Wire, WireError } from './wire.js';
+
+/**
+ * WhatsApp groups have no bots. A small program on the organiser's own computer (see /helper) is
+ * linked to their WhatsApp the way WhatsApp Web is. It holds the login, we never see it. The two
+ * sides share one mailbox per group: we leave jobs in it, the program takes them and leaves results.
+ */
+
+export interface Job {
+  id: string;
+  do: 'post' | 'edit' | 'remove';
+  text?: string;
+  /** The message to answer, edit or remove. */
+  target?: string;
+}
+interface Slot extends Job {
+  state: 'waiting' | 'taken' | 'done';
+  at: string;
+  result?: { ok: boolean; remoteId?: string; error?: string };
+}
+export interface Mailbox {
+  /** When the program last asked. */
+  seenAt: string;
+  jobs: Slot[];
+}
+
+const box = (channelId: string): string => `helper/${channelId}.json`;
+const sign = (roomId: string, channelId: string): string => createHmac('sha256', SECRET).update(`helper:${roomId}:${channelId}`).digest('base64url').slice(0, 24);
+
+/** Opens one group of one room, and nothing else. */
+export const helperKey = (roomId: string, channelId: string): string => `${roomId}.${channelId}.${sign(roomId, channelId)}`;
+export function openedBy(key: string): { roomId: string; channelId: string } | undefined {
+  const [roomId = '', channelId = '', given = ''] = key.split('.');
+  const want = sign(roomId, channelId);
+  return given.length === want.length && timingSafeEqual(Buffer.from(given), Buffer.from(want)) ? { roomId, channelId } : undefined;
+}
+
+export const Poll = z.object({
+  /** The name of the group and a short id for it. Never a phone number. */
+  group: z.object({ name: z.string().trim().min(1).max(120), id: z.string().regex(/^[\w-]{8,64}$/) }).optional(),
+  heard: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(120),
+        who: z.string().max(60),
+        text: z.string().min(1).max(4_000),
+        at: z.iso.datetime(),
+        /** Written by the organiser by hand. */
+        mine: z.boolean().optional(),
+        /** The message it answers. */
+        replyTo: z.string().max(120).optional(),
+      }),
+    )
+    .max(60)
+    .default([]),
+  /** The messages are from before the program was connected. */
+  old: z.boolean().default(false),
+  results: z.array(z.object({ id: z.string().max(60), ok: z.boolean(), remoteId: z.string().max(120).optional(), error: z.string().max(200).optional() })).max(50).default([]),
+});
+export type Poll = z.infer<typeof Poll>;
+
+async function edit<T>(channelId: string, change: (m: Mailbox) => T): Promise<T> {
+  for (let tries = 0; tries < 12; tries++) {
+    const entry = await store.entry<Mailbox>(box(channelId));
+    const mail = entry?.value ?? { seenAt: '1970-01-01T00:00:00.000Z', jobs: [] };
+    const out = change(mail);
+    // Finished jobs stay for a while, so that a late reader still finds the result.
+    mail.jobs = mail.jobs.filter((j) => Date.now() - Date.parse(j.at) < 10 * 60_000).slice(-60);
+    if (await store.write(box(channelId), mail, entry?.version)) return out;
+    await new Promise((r) => setTimeout(r, 30 + Math.random() * 90 * (tries + 1)));
+  }
+  throw new WireError('busy', 'WhatsApp is busy. Try again in a minute');
+}
+
+/** The program writes at least this often while it runs. */
+const BEAT_MS = 30_000;
+export const awake = (mail: Mailbox | undefined): boolean => !!mail && Date.now() - Date.parse(mail.seenAt) < 3 * BEAT_MS;
+export const mailbox = (channelId: string): Promise<Mailbox | undefined> => store.read<Mailbox>(box(channelId));
+export const closeMailbox = (channelId: string): Promise<boolean> => store.remove(box(channelId));
+
+/** One visit of the program: it brings results, and takes the jobs that wait. Most visits find nothing and write nothing. */
+export async function visit(channelId: string, results: Poll['results']): Promise<Job[]> {
+  const mail = await mailbox(channelId);
+  const quiet = !!mail && !results.length && !mail.jobs.some((j) => j.state === 'waiting') && Date.now() - Date.parse(mail.seenAt) < BEAT_MS;
+  if (quiet) return [];
+  return edit(channelId, (m) => {
+    m.seenAt = now();
+    for (const { id, ...result } of results) {
+      const job = m.jobs.find((j) => j.id === id);
+      if (job) Object.assign(job, { state: 'done', result });
+    }
+    return m.jobs
+      .filter((j) => j.state === 'waiting')
+      .map((j): Job => {
+        j.state = 'taken';
+        return { id: j.id, do: j.do, ...(j.text && { text: j.text }), ...(j.target && { target: j.target }) };
+      });
+  });
+}
+
+/** Leave a job and wait for the result. */
+export async function ask(wire: Wire, channel: Channel, what: string, job: Omit<Job, 'id'> & { id?: string }): Promise<Sent> {
+  const began = Date.now();
+  const log = (status: number, outcome: 'ok' | 'failed', note?: string): void => wire.note({ via: 'helper', service: 'WhatsApp', what, status, ms: Date.now() - began, outcome, ...(note && { note }) });
+  if (!awake(await mailbox(channel.id))) {
+    log(503, 'failed', 'The helper is not running');
+    throw new WireError('down', 'The WhatsApp helper is not running. Start it on your computer, then try again');
+  }
+  const id = job.id ?? randomUUID();
+  await edit(channel.id, (m) => {
+    // The same job twice is one job, also when the first try was cut off.
+    if (!m.jobs.some((j) => j.id === id && (j.state !== 'done' || j.result?.ok))) m.jobs = [...m.jobs.filter((j) => j.id !== id), { ...job, id, state: 'waiting', at: now() }];
+  });
+  const until = began + wire.patience(40_000);
+  while (Date.now() < until) {
+    await wire.rest(600);
+    const slot = (await mailbox(channel.id))?.jobs.find((j) => j.id === id);
+    if (slot?.state !== 'done') continue;
+    if (slot.result?.ok) {
+      log(200, 'ok');
+      return { remoteId: slot.result.remoteId ?? job.target ?? '' };
+    }
+    const why = slot.result?.error || 'WhatsApp refused it';
+    log(400, 'failed', why);
+    throw new WireError('refused', why, 400);
+  }
+  const taken = await edit(channel.id, (m) => {
+    const slot = m.jobs.find((j) => j.id === id);
+    if (slot?.state === 'waiting') m.jobs = m.jobs.filter((j) => j !== slot);
+    return slot?.state !== 'waiting';
+  });
+  log(504, 'failed', taken ? 'No result. It may have arrived, so we do not send it twice' : 'The helper did not pick it up');
+  throw taken ? new WireError('maybe', 'WhatsApp did not confirm it. The message may have arrived. Look before you send it again') : new WireError('down', 'The WhatsApp helper did not pick it up. Check that it is running, then try again');
+}
+
+export const heardFrom = (channel: Channel, list: Poll['heard'], old: boolean): Heard[] =>
+  list.map((m) => ({ id: `${channel.id}-${m.id}`, remoteId: m.id, channelId: channel.id, who: m.who.trim() || 'Somebody', text: m.text, at: m.at, bot: false, ...(m.mine && { mine: true }), ...(m.replyTo && { under: m.replyTo }), ...(old && { old: true }) }));

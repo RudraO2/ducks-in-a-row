@@ -4,6 +4,7 @@ import { store } from '../server/store.js';
 import * as channels from './channels.js';
 import { Context, Refusal } from './context.js';
 import { discordPlace } from './discord.js';
+import { awake, closeMailbox, heardFrom, helperKey, type Job, mailbox, type Poll, visit } from './helper.js';
 import { take } from './inbox.js';
 import { loadRoom, newKey, now } from './state.js';
 import { connected, WireError } from './wire.js';
@@ -38,12 +39,18 @@ async function telegramInvite(ctx: Context, code: string): Promise<string | unde
   return botName && `https://t.me/${botName}?startgroup=${code}`;
 }
 
-export async function connect(ctx: Context, a: { kind: ChannelKind; name?: string | undefined; address?: string | undefined }): Promise<{ link?: string }> {
+export async function connect(ctx: Context, a: { kind: ChannelKind; name?: string | undefined; address?: string | undefined; live?: boolean | undefined }): Promise<{ link?: string }> {
   const { room } = await ctx.read();
   const id = newKey();
   const name = a.name?.trim().slice(0, 60);
   if (room.practice && a.kind !== 'page') throw new Refusal('This is the practice event. Start your own event to connect real channels');
   if (room.channels.length >= 30) throw new Refusal('That is a lot of channels. Remove one first');
+  if (a.kind === 'whatsapp' && a.live) {
+    // It speaks with the organiser's own number, so nothing is said there without a yes until they decide otherwise.
+    const channel: Channel = { id, kind: 'whatsapp', name: name || NAMES.whatsapp, mode: 'live', state: 'pairing', ask: true, code: helperKey(room.id, id), note: 'Start the helper on your computer with this code. Scan its QR with WhatsApp, then choose the group' };
+    await ctx.save(({ room }) => void room.channels.push(channel));
+    return {};
+  }
   if (a.kind === 'whatsapp' || a.kind === 'email' || a.kind === 'page') {
     const url = a.address?.trim();
     if (url && !/^https?:\/\//i.test(url)) throw new Refusal('Paste the whole link, with https://');
@@ -86,6 +93,11 @@ export async function checkChannel(ctx: Context, channelId: string): Promise<voi
   const channel = room.channels.find((c) => c.id === channelId);
   if (!channel) throw new Refusal('That channel is not here any more');
   if (channel.mode !== 'live') return;
+  if (channel.kind === 'whatsapp') {
+    if (!awake(await mailbox(channelId))) throw new Refusal('The WhatsApp helper is not running. Start it on your computer');
+    if (channel.state === 'pairing') throw new Refusal('The helper is running. Choose the group in its window');
+    return;
+  }
   if (channel.kind === 'telegram') {
     if (process.env.DUCKS_LOCAL) await pollTelegram(ctx);
     const now = (await ctx.read()).room.channels.find((c) => c.id === channelId);
@@ -124,6 +136,7 @@ export async function removeChannel(ctx: Context, channelId: string): Promise<vo
   const { room } = await ctx.read();
   const channel = room.channels.find((c) => c.id === channelId);
   if (channel?.code) await store.remove(pairing(channel.code));
+  if (channel?.kind === 'whatsapp' && channel.mode === 'live') await closeMailbox(channel.id);
   if (channel?.kind === 'telegram' && channel.address) await store.remove(group(channel.address));
   if (channel?.kind === 'discord' && channel.address && channel.state !== 'pairing') await store.remove(discordPlace(channel.address));
   await ctx.save(({ room }) => {
@@ -143,7 +156,9 @@ export async function sync(ctx: Context): Promise<void> {
     return;
   }
   if (process.env.DUCKS_LOCAL && room.channels.some((c) => c.kind === 'telegram' && c.mode === 'live')) await pollTelegram(ctx).catch(() => undefined);
-  const live = room.channels.filter((c) => c.mode === 'live' && c.state !== 'pairing' && c.kind !== 'telegram');
+  const live = room.channels.filter((c) => c.mode === 'live' && c.state !== 'pairing' && c.kind !== 'telegram' && c.kind !== 'whatsapp');
+  for (const channel of room.channels.filter((c) => c.kind === 'whatsapp' && c.mode === 'live' && c.state === 'on'))
+    if (!awake(await mailbox(channel.id))) await broken(ctx, channel, 'The WhatsApp helper is not running. Start it again on your computer');
   const heard = await Promise.all(
     live.map(async (channel) => {
       try {
@@ -178,6 +193,34 @@ export async function broken(ctx: Context, channel: Channel, why: string): Promi
     if (!room.cards.some((x) => x.kind === 'broken' && x.state === 'open' && x.title === card.title)) room.cards.push(card);
   });
   ctx.emit({ type: 'card', card });
+}
+
+/** The program on the organiser's computer comes by every few seconds. */
+export async function fromHelper(place: Place, poll: Poll, make: (roomId: string) => Context, later: (work: Promise<unknown>) => void): Promise<{ jobs: Job[]; name?: string }> {
+  const back = poll.group || !awake(await mailbox(place.channelId));
+  let name: string | undefined;
+  if (back || poll.heard.length) {
+    const channel = (await loadRoom(place.roomId))?.room.channels.find((c) => c.id === place.channelId && c.mode === 'live');
+    if (!channel) throw new Refusal('This group was removed from the desk. Connect it again there');
+    name = channel.name;
+    const ctx = make(place.roomId);
+    if (poll.group || channel.state === 'broken') {
+      await store.write(clockKey(place.roomId), 1);
+      await ctx.save(({ room }) => {
+        const c = room.channels.find((c) => c.id === place.channelId);
+        if (c && (poll.group || c.state === 'broken')) on(c, { readAt: now(), ...(poll.group && { name: poll.group.name, address: poll.group.id }) });
+        for (const card of room.cards) if (card.kind === 'broken' && card.state === 'open' && card.title === `${channel.name} stopped working`) Object.assign(card, { state: 'done', doneAt: now(), by: 'Ducks' });
+      });
+    }
+    // A long history is read before the next part is sent. New messages must not hold up the answers to old ones.
+    const work = (async () => {
+      if (poll.heard.length) await take(ctx, heardFrom(channel, poll.heard, poll.old));
+      await ctx.finish();
+    })();
+    if (poll.old) await work;
+    else later(work.catch((error: unknown) => console.error(error)));
+  }
+  return { jobs: await visit(place.channelId, poll.results), ...(name && { name }) };
 }
 
 // Telegram sends each message to us once. The same function takes it from the webhook and from a local poll.

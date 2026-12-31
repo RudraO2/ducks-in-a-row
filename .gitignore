@@ -16,3 +16,5 @@ bench/results/*
 !bench/results/real-[1-6].txt
 .data/
 !bench/results/inbox-*
+helper/node_modules/
+helper/.data/

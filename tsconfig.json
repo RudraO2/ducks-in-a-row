@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2023", "module": "NodeNext", "moduleResolution": "NodeNext",
     "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true,
-    "noEmit": true, "allowImportingTsExtensions": false, "types": ["node"], "lib": ["ES2023", "DOM", "DOM.Iterable"]
+    "noEmit": true, "allowImportingTsExtensions": true, "types": ["node"], "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
   "include": ["src", "api", "bench/**/*.ts"],
   "exclude": ["bench/score.test.ts"]

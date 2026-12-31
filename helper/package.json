@@ -1,0 +1,21 @@
+{
+  "name": "ducks-whatsapp-helper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Connects one WhatsApp group to a Ducks in a Row desk. Runs on your own computer.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning whatsapp.ts",
+    "types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "baileys": "7.3.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "^7.1.2"
+  }
+}

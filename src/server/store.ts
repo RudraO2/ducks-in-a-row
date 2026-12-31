@@ -6,7 +6,7 @@ import { BlobPreconditionFailedError, del, get, list, put } from '@vercel/blob';
 
 type Entry<T> = { value: T; version: string };
 
-/** Small JSON files. Vercel Blob when it is set up, a local folder otherwise. */
+/** Small JSON files. Redis or Vercel Blob when one is set up, a local folder otherwise. */
 export interface Store {
   read<T>(key: string): Promise<T | undefined>;
   entry<T>(key: string): Promise<Entry<T> | undefined>;
@@ -89,6 +89,73 @@ class Blobs implements Store {
   }
 }
 
+/**
+ * Redis over HTTP, as Upstash offers it. Each value starts with its version on a line of its own.
+ * The free plan allows 500,000 commands a month. Vercel Blob allows 2,000 writes, then stops for 30 days.
+ */
+export class Redis implements Store {
+  constructor(
+    private readonly url: string,
+    private readonly token: string,
+    private readonly fetcher: typeof fetch = fetch,
+  ) {}
+
+  /** A lost answer is safe to ask for again: a write that already happened recognises its own version. */
+  private async run<T>(...command: (string | number)[]): Promise<T> {
+    let last: unknown;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt) await new Promise((r) => setTimeout(r, 150 * 3 ** attempt * (0.7 + Math.random() * 0.6)));
+      try {
+        const res = await this.fetcher(this.url, { method: 'POST', headers: { authorization: `Bearer ${this.token}` }, body: JSON.stringify(command), signal: AbortSignal.timeout(10_000) });
+        const body = (await res.json()) as { result?: T; error?: string };
+        if (res.ok && !body.error) return body.result as T;
+        last = new Error(`The store said ${res.status}: ${(body.error ?? '').slice(0, 200)}`);
+        if (res.status < 500 && res.status !== 429) break;
+      } catch (error) {
+        last = error;
+      }
+    }
+    throw last;
+  }
+  async read<T>(key: string): Promise<T | undefined> {
+    return (await this.entry<T>(key))?.value;
+  }
+  async entry<T>(key: string): Promise<Entry<T> | undefined> {
+    const text = await this.run<string | null>('GET', key);
+    if (text === null) return undefined;
+    const cut = text.indexOf('\n');
+    return { value: JSON.parse(text.slice(cut + 1)) as T, version: text.slice(0, cut) };
+  }
+  async write(key: string, value: unknown, version = ''): Promise<boolean> {
+    const next = randomUUID();
+    const script = `local cur = redis.call('GET', KEYS[1])
+local has = cur and string.sub(cur, 1, (string.find(cur, '\\n') or 1) - 1) or ''
+if has == ARGV[2] then return 1 end
+if ARGV[1] ~= '' and has ~= ARGV[1] then return 0 end
+redis.call('SET', KEYS[1], ARGV[2] .. '\\n' .. ARGV[3])
+return 1`;
+    return (await this.run<number>('EVAL', script, 1, key, version, next, JSON.stringify(value))) === 1;
+  }
+  async remove(key: string, version = ''): Promise<boolean> {
+    const script = `local cur = redis.call('GET', KEYS[1])
+if not cur then return 1 end
+if ARGV[1] ~= '' and string.sub(cur, 1, (string.find(cur, '\\n') or 1) - 1) ~= ARGV[1] then return 0 end
+redis.call('DEL', KEYS[1])
+return 1`;
+    return (await this.run<number>('EVAL', script, 1, key, version)) === 1;
+  }
+  async keys(prefix: string): Promise<string[]> {
+    const out = new Set<string>();
+    let cursor = '0';
+    do {
+      const [next, found] = await this.run<[string, string[]]>('SCAN', cursor, 'MATCH', `${prefix.replace(/[*?[\]\\]/g, '\\$&')}*`, 'COUNT', 1000);
+      for (const key of found) out.add(key);
+      cursor = String(next);
+    } while (cursor !== '0');
+    return [...out].sort();
+  }
+}
+
 async function conditional(operation: Promise<unknown>): Promise<boolean> {
   try {
     await operation;
@@ -108,4 +175,5 @@ export async function sample<T>(id: string, texts = false): Promise<T | undefine
   return samples.read<T>(`${id}${texts ? '-texts' : ''}.json`);
 }
 
-export const store: Store = process.env.BLOB_READ_WRITE_TOKEN ? new Blobs() : new Files(process.env.DUCKS_DATA ?? '.data');
+const { KV_REST_API_URL: redis, KV_REST_API_TOKEN: redisKey } = process.env;
+export const store: Store = redis && redisKey ? new Redis(redis, redisKey) : process.env.BLOB_READ_WRITE_TOKEN ? new Blobs() : new Files(process.env.DUCKS_DATA ?? '.data');

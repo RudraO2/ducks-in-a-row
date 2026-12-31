@@ -23,7 +23,8 @@ const { findLeads } = await import('../room/leads.js');
 const { ring } = await import('../room/clock.js');
 const { store } = await import('../server/store.js');
 const { eventPage, eventCalendar, join: joinEvent } = await import('../room/event.js');
-const { fromTelegram } = await import('../room/connect.js');
+const { fromTelegram, fromHelper } = await import('../room/connect.js');
+const { openedBy, Poll, visit, ask: helperAsk } = await import('../room/helper.js');
 
 type Say = (system: string, prompt: string) => unknown;
 /** A model that answers from a function, and fails like the real one when the function throws. */
@@ -274,6 +275,73 @@ test('a Telegram group connects only with the code, and then its questions arriv
   const after = await room(ctx);
   assert.deepEqual([after.channels[0]!.address, after.posts[0]!.stuck], ['-1002', true]);
   assert.equal(after.cards.length, 3, 'the question after the move arrives, and the organiser hears about the old post');
+});
+
+test('a WhatsApp group works through the helper, and nothing is said there without a yes', async () => {
+  const sorts = sorted([{ messages: ['ASKS'], title: 'When do submissions close?' }]);
+  // Any other request fails, so the rest runs on code alone.
+  const m = model((system, prompt) => {
+    if (!system.startsWith('You sort')) throw new Error('down');
+    return sorts(system, prompt);
+  });
+  const { ctx } = await begin({ title: 'Real' }, (id) => context(id, m, { sleep: async () => new Promise((r) => setTimeout(r, 5)) }), '', far);
+  await act(ctx, { do: 'connect', kind: 'whatsapp', live: true }, me, '', far);
+  const channel = (await room(ctx)).channels[0]!;
+  assert.deepEqual([channel.state, channel.ask], ['pairing', true]);
+  const place = openedBy(channel.code!)!;
+  assert.deepEqual(place, { roomId: ctx.id, channelId: channel.id });
+  assert.equal(openedBy(channel.code!.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A'))), undefined);
+
+  const work: Promise<unknown>[] = [];
+  const program = async (more: object = {}): Promise<{ jobs: { id: string; do: string; text?: string; target?: string }[] }> => {
+    const got = await fromHelper(place, Poll.parse(more), (id) => context(id, m), (w) => void work.push(w));
+    await Promise.all(work.splice(0));
+    return got;
+  };
+  await assert.rejects(act(ctx, { do: 'check-channel', channelId: channel.id }, me, '', far), /not running/);
+  await program({ group: { name: 'Hackers', id: 'abcdefgh1234' } });
+  assert.deepEqual([(await room(ctx)).channels[0]!.state, (await room(ctx)).channels[0]!.name], ['on', 'Hackers']);
+
+  const at = new Date().toISOString();
+  await program({ heard: [{ id: 'W1', who: 'Zoe', text: 'when is the end?', at }] });
+  const card = (await room(ctx)).cards[0]!;
+  assert.equal(card.state, 'open');
+
+  // The organiser says yes. The program picks the job up, sends it, and brings the id back.
+  const answering = act(ctx, { do: 'answer', cardId: card.id, text: 'Sunday, 6 pm', keep: false }, me, '', far);
+  let jobs: Awaited<ReturnType<typeof program>>['jobs'] = [];
+  while (!jobs.length) ({ jobs } = await program());
+  assert.deepEqual([jobs[0]!.do, jobs[0]!.text, jobs[0]!.target], ['post', 'Sunday, 6 pm', 'W1']);
+  assert.equal((await program()).jobs.length, 0, 'a job is handed out once');
+  await program({ results: [{ id: jobs[0]!.id, ok: true, remoteId: 'OUT1' }] });
+  await answering;
+  const after = await room(ctx);
+  assert.deepEqual([after.cards[0]!.state, after.posts[0]!.remoteId], ['done', 'OUT1']);
+
+  // They answered the next one on their phone.
+  await program({ heard: [{ id: 'W2', who: 'Max', text: 'when is the end??', at }] });
+  await program({ heard: [{ id: 'W3', who: 'Organiser', text: 'Sunday evening', at, mine: true, replyTo: 'W2' }] });
+  assert.deepEqual((await room(ctx)).cards.map((c) => c.state), ['done', 'done']);
+
+  // An old post cannot be corrected there any more, so only the news goes out.
+  await ctx.save(({ room }) => {
+    Object.assign(room.facts[1]!, { value: '10 Jan 2027, 6:00 pm IST', state: 'set' });
+    room.posts.push({ id: 'old', channelId: channel.id, at: '2026-12-01T00:00:00Z', text: 'We close 10 Jan 2027, 6:00 pm IST', kind: 'announcement', state: 'sent', remoteId: 'OUT0', mentions: [{ factId: room.facts[1]!.id, quote: '10 Jan 2027, 6:00 pm IST' }] });
+  });
+  const { planId } = await act(ctx, { do: 'set-fact', factId: after.facts[1]!.id, value: '10 Jan 2027, 9:00 pm IST' }, me, '', far);
+  const steps = (await room(ctx)).plans.find((p) => p.id === planId)!.steps;
+  assert.deepEqual(steps.map((s) => [s.kind, s.state]).sort(), [['edit', 'skipped'], ['post', 'ready']]);
+});
+
+test('without the helper nothing is queued, and a job nobody picked up is taken back', async () => {
+  const { ctx } = await begin({ title: 'Real' }, (id) => context(id, down, { sleep: async () => new Promise((r) => setTimeout(r, 5)) }), '', far);
+  await act(ctx, { do: 'connect', kind: 'whatsapp', live: true }, me, '', far);
+  const channel = (await room(ctx)).channels[0]!;
+  const wire = new Wire({ sleep: async () => new Promise((r) => setTimeout(r, 5)), deadline: Date.now() + 5_200 });
+  await assert.rejects(helperAsk(wire, channel, 'Post', { id: 'j1', do: 'post', text: 'Hi' }), (e: InstanceType<typeof WireError>) => e.trouble === 'down' && /not running/.test(e.message));
+  await visit(channel.id, []);
+  await assert.rejects(helperAsk(wire, channel, 'Post', { id: 'j1', do: 'post', text: 'Hi' }), (e: InstanceType<typeof WireError>) => e.trouble === 'down' && /pick it up/.test(e.message));
+  assert.deepEqual(await visit(channel.id, []), [], 'it cannot go out later by surprise');
 });
 
 test('a reminder goes out once, counts the time left, and stays quiet when it is too late', async () => {

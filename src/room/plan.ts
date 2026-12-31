@@ -220,6 +220,11 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   const notes: Record<string, string> = {};
   const correct = (channelId: string, before: string, after: string, post?: Post, factId?: string): void => {
     const channel = room.channels.find((c) => c.id === channelId);
+    if (channel?.kind === 'whatsapp' && channel.mode === 'live' && post && Date.now() - Date.parse(post.at) > WHATSAPP_EDITS_MS) {
+      // Too late to correct it there. The news goes to the same group and says what changed.
+      steps.push({ id: newKey(), channelId, kind: 'edit', postId: post.id, before, after, state: 'skipped', note: 'WhatsApp allows corrections for 15 minutes only. The new message tells the group' });
+      return;
+    }
     if (channel) steps.push({ id: newKey(), channelId, kind: channel.mode === 'hand' || !post?.remoteId ? 'hand' : 'edit', ...(post && { postId: post.id }), ...(factId && { factId }), before, after, state: 'ready' });
   };
   for (const { post, text } of swapped.values()) correct(post.channelId, post.text, text, post);
@@ -404,6 +409,9 @@ export async function approvePlan(ctx: Context, planId: string): Promise<void> {
   }
   await runPlan(ctx, planId);
 }
+
+/** WhatsApp stops at 15 minutes. We stop a little earlier, because a person still has to approve. */
+const WHATSAPP_EDITS_MS = 13 * 60_000;
 
 /** Old steps that were cut off count as unfinished after this long. */
 const STALE_MS = 90_000;

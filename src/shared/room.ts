@@ -14,7 +14,7 @@ export interface Channel {
   name: string;
   /**
    * live: we post and edit ourselves. practice: a made-up channel inside the app.
-   * hand: a person has to paste, such as WhatsApp or a page somebody else runs.
+   * hand: a person has to paste, such as a page somebody else runs.
    */
   mode: 'live' | 'practice' | 'hand';
   /** on: works. pairing: waiting for the code to be posted there. broken: the last call failed. */
@@ -29,6 +29,8 @@ export interface Channel {
   address?: string;
   /** The last message we have read. */
   cursor?: string;
+  /** Read here, but wait for a yes before each answer. */
+  ask?: true;
   readAt?: string;
 }
 
@@ -219,8 +221,8 @@ export interface Guest {
 export interface Line {
   id: string;
   at: string;
-  /** produck: through the router. direct: our own request. practice: nothing left the app. */
-  via: 'produck' | 'direct' | 'practice';
+  /** produck: through the router. direct: our own request. helper: the program on the organiser's computer. practice: nothing left the app. */
+  via: 'produck' | 'direct' | 'practice' | 'helper';
   service: string;
   what: string;
   status: number;
@@ -306,7 +308,10 @@ export type Action =
   | { do: 'say'; channelId: string; who: string; text: string }
   /** Somebody asked in WhatsApp or anywhere else. Gives a card with the answer to paste back. */
   | { do: 'ask-for'; text: string; channelId?: string }
-  | { do: 'connect'; kind: ChannelKind; name?: string; address?: string }
+  /** live: for WhatsApp, through the helper program. Without it a person pastes. */
+  | { do: 'connect'; kind: ChannelKind; name?: string; address?: string; live?: boolean }
+  /** ask: read this channel, but wait for a yes before each answer. */
+  | { do: 'channel'; channelId: string; ask: boolean }
   | { do: 'check-channel'; channelId: string }
   | { do: 'remove-channel'; channelId: string }
   /** Look at the public pages again and make a card for each one that says something else. */
