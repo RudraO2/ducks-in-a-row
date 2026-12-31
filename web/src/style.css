@@ -97,7 +97,7 @@ button:active{transform:translateY(1px)}
 .tip{margin:0 auto;font-size:1rem;color:#315970;text-wrap:balance}
 .examples{margin-top:22px;display:grid;justify-items:center;gap:0;font-size:1rem}
 .examples a{gap:10px;text-decoration:none}
-.examples span{text-decoration:underline;text-underline-offset:4px}
+.examples span{text-wrap:balance;text-decoration:underline;text-underline-offset:4px}
 .examples button{font-weight:600}
 .explainer{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#58c3e4,#b8eef6);text-align:center;padding:55px 18px 70px;font-size:1.2rem}
 .explainer h2{font-size:clamp(2.1rem,4vw,3.6rem)}
