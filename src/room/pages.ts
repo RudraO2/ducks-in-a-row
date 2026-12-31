@@ -41,9 +41,11 @@ const quoteOf = (report: Report, q: Question, row: number): Fact['source'] => {
   return { label: source?.title || 'The event page', ...(source?.url && { url: source.url }), ...(claim && { quote: claim.quote }) };
 };
 
-export function factFrom(report: Report, q: Question): Fact {
-  const settled = q.pick !== undefined && q.confidence !== 'unsettled' && q.state !== 'disagree';
-  const i = q.pick ?? 0;
+/** `own`: the pasted text is the word of the organiser, so it settles what the pages disagree about. */
+export function factFrom(report: Report, q: Question, own = false): Fact {
+  const said = own ? q.rows.flatMap((r, i) => (r.claimIds.some((id) => report.sources.find((s) => s.id === report.claims.find((c) => c.id === id)?.sourceId)?.kind === 'pasted') ? [i] : [])) : [];
+  const settled = said.length === 1 || (q.pick !== undefined && q.confidence !== 'unsettled' && q.state !== 'disagree');
+  const i = said.length === 1 ? said[0]! : (q.pick ?? 0);
   const row = q.rows[i]!;
   const names = (r: Question['rows'][number]): string =>
     [...new Set(r.claimIds.map((id) => report.sources.find((s) => s.id === report.claims.find((c) => c.id === id)?.sourceId)?.title ?? 'a page'))].slice(0, 3).join(', ');
@@ -102,6 +104,29 @@ async function tie(ctx: Context, { room, own }: SavedRoom, report: Report): Prom
   return known;
 }
 
+/** One card for every line on a page that says something else than the organiser. */
+export function wrongPages(report: Report, facts: Fact[], questions: Record<string, string>, lines: Awaited<ReturnType<typeof fixes>> = []): Card[] {
+  const found: Card[] = [];
+  for (const f of facts) {
+    const q = report.questions.find((q) => q.id === questions[f.id]);
+    if (!q || f.state === 'open') continue;
+    for (const row of q.rows) {
+      if (agrees({ value: row.display, typed: row.value }, f)) continue;
+      for (const id of row.claimIds) {
+        const claim = report.claims.find((c) => c.id === id)!;
+        const source = report.sources.find((s) => s.id === claim.sourceId);
+        // An old copy proves nothing about the page of today.
+        if (!source || source.status !== 'read' || !source.url) continue;
+        found.push({
+          id: newKey(), kind: 'page', title: `${source.title} says ${row.display}`, why: `You decided ${f.value}. Somebody has to correct this page`, state: 'open', at: now(), messages: [],
+          fix: { channelId: `page-${source.id}`, page: source.title, url: source.url, factId: f.id, from: claim.quote, to: lines.find((l) => l.claimId === claim.id && l.to)?.to ?? f.value },
+        });
+      }
+    }
+  }
+  return found;
+}
+
 export async function checkPages(ctx: Context, deadline: number): Promise<void> {
   const saved = await ctx.read();
   const link = saved.room.link;
@@ -125,28 +150,11 @@ export async function checkPages(ctx: Context, deadline: number): Promise<void> 
     // Pages the organiser named by hand keep their place.
     const pages = pageChannels(report);
     room.channels = [...room.channels.filter((c) => c.kind !== 'page' || !c.address || !pages.some((p) => p.url === c.url || p.id === c.id)), ...pages];
-    const found: Card[] = [];
     for (const f of room.facts) {
       const q = report.questions.find((q) => q.id === questions[f.id]);
-      if (!q) continue;
-      if (f.state === 'open') {
-        if (!f.value) f.options = factFrom(report, { ...q, state: 'disagree' }).options!;
-        continue;
-      }
-      for (const row of q.rows) {
-        if (agrees({ value: row.display, typed: row.value }, f)) continue;
-        for (const id of row.claimIds) {
-          const claim = report.claims.find((c) => c.id === id)!;
-          const source = report.sources.find((s) => s.id === claim.sourceId);
-          // An old copy proves nothing about the page of today.
-          if (!source || source.status !== 'read' || !source.url) continue;
-          found.push({
-            id: newKey(), kind: 'page', title: `${source.title} says ${row.display}`, why: `You decided ${f.value}. Somebody has to correct this page`, state: 'open', at: now(), messages: [],
-            fix: { channelId: `page-${source.id}`, page: source.title, url: source.url, factId: f.id, from: claim.quote, to: lines.find((l) => l.claimId === claim.id && l.to)?.to ?? f.value },
-          });
-        }
-      }
+      if (q && f.state === 'open' && !f.value) f.options = factFrom(report, { ...q, state: 'disagree' }).options!;
     }
+    const found = wrongPages(report, room.facts, questions, lines);
     /** Its own words say what the organiser decided. A page we could not read, or that lost the line, proves nothing. */
     const right = (channelId: string, factId: string): boolean => {
       const f = room.facts.find((f) => f.id === factId);

@@ -16,7 +16,7 @@ const { begin } = await import('../room/start.js');
 const { loadRoom, change, keyFor, memberBy } = await import('../room/state.js');
 const { shield } = await import('../room/shield.js');
 const { take, ask } = await import('../room/inbox.js');
-const { agrees } = await import('../room/pages.js');
+const { agrees, factFrom, wrongPages } = await import('../room/pages.js');
 const { Wire, WireError } = await import('../room/wire.js');
 const { signed, interact, discordPlace } = await import('../room/discord.js');
 const { findLeads } = await import('../room/leads.js');
@@ -452,6 +452,21 @@ test('a question on the public page gets a proven answer or goes to the organise
   assert.equal((await ask(ctx, 'What does it cost?', 'Kim')).answer, 'It is Free.');
   assert.deepEqual(await ask(ctx, 'Can my brother come?', 'Kim'), { waiting: true });
   assert.equal((await room(ctx)).cards.at(-1)!.why.startsWith('Asked on the event page'), true);
+});
+
+test('the pasted words of the organiser win against a page, and the page becomes work to do', () => {
+  const at = (iso: string) => ({ kind: 'instant' as const, iso, precision: 'minute' as const, zone: 'Asia/Kolkata' });
+  const report = {
+    sources: [{ id: 's1', kind: 'pasted', title: 'Post', url: '', status: 'read' }, { id: 's2', kind: 'site', title: 'Event page', url: 'https://ducks.example', status: 'read' }],
+    claims: [{ id: 'c1', sourceId: 's1', quote: '1 Jan, 8 PM' }, { id: 'c2', sourceId: 's2', quote: '31 Dec, 8 PM' }],
+    questions: [],
+  } as unknown as Parameters<typeof factFrom>[0];
+  const q = { id: 'q1', label: 'When do submissions close?', state: 'disagree', confidence: 'unsettled', rows: [{ display: '31 Dec 2026, 8:00 pm IST', value: at('2026-12-31T14:30:00Z'), claimIds: ['c2'] }, { display: '1 Jan 2027, 8:00 pm IST', value: at('2027-01-01T14:30:00Z'), claimIds: ['c1'] }] } as unknown as Parameters<typeof factFrom>[1];
+  report.questions.push(q);
+  assert.equal(factFrom(report, q).state, 'open', 'with a link the organiser still has to choose');
+  const fact = factFrom(report, q, true);
+  assert.deepEqual([fact.state, fact.value], ['set', '1 Jan 2027, 8:00 pm IST']);
+  assert.deepEqual(wrongPages(report, [fact], { [fact.id]: 'q1' }).map((c) => [c.title, c.fix!.from]), [['Event page says 31 Dec 2026, 8:00 pm IST', '31 Dec, 8 PM']]);
 });
 
 test('words may differ a little between pages, dates may not', () => {

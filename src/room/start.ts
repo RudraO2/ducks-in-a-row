@@ -7,7 +7,7 @@ import { render, setUp } from '../server/practice.js';
 import { store } from '../server/store.js';
 import { Context, Refusal } from './context.js';
 import { retime } from './facts.js';
-import { factFrom, pageChannels, readPages, summary } from './pages.js';
+import { factFrom, pageChannels, readPages, summary, wrongPages } from './pages.js';
 import { shield } from './shield.js';
 import { createRoom, keyFor, newKey, now, type SavedRoom } from './state.js';
 
@@ -88,12 +88,13 @@ export async function begin(input: Begin, make: (id: string) => Context, home: s
     room.check = summary(report);
     room.channels.push(...pageChannels(report));
     for (const q of report.questions) {
-      const fact = factFrom(report, q);
+      const fact = factFrom(report, q, !input.link);
       // One page said it, in one place. It is a fact, but nobody compared it.
       if (room.facts.length >= 24) break;
       room.facts.push(fact);
       own.questions[fact.id] = q.id;
     }
+    if (!input.link) room.cards.push(...wrongPages(report, room.facts, own.questions));
   });
   for (const fact of (await ctx.read()).room.facts) ctx.emit({ type: 'fact', fact });
   return { ctx, key };
