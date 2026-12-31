@@ -2,7 +2,7 @@
 
 **Google's [Summer of Code timeline](https://developers.google.com/open-source/gsoc/timeline) has an AI summary at the top. Go by it and you apply three days after the deadline.** On 31 December 2026 the summary says 2 April. The timeline below it, and three other Google pages, say 30 March. Five more dates in that summary are off as well.
 
-It is not only Google. This hackathon moved by a day, and its event page, its listing and its slides gave three different answers to "when do submissions close?"
+It is not only Google. This hackathon moved by a day, and its event page, its listing and its slides gave three different answers to "when do submissions close?" People kept asking in the chat which one is right. On 31 December the organisers confirmed it. With that message pasted in, the report went from [likely](https://ducks-in-a-row-five.vercel.app/r/quackathon-before) to [settled](https://ducks-in-a-row-five.vercel.app/r/quackathon).
 
 Paste a link. Ducks in a Row finds the other places that state facts about the same thing, puts their exact words side by side, and tells you which answer to go with and why.
 

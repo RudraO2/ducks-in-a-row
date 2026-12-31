@@ -33,7 +33,7 @@ test('words from a page cannot break out of the preview', async () => {
 });
 
 test('the preview never names an answer nobody has settled', async () => {
-  const report = structuredClone(await loadReport('quackathon'));
+  const report = structuredClone(await loadReport('quackathon-before'));
   report.questions = report.questions.filter((q) => q.state === 'disagree' && q.confidence === 'unsettled');
   assert.match(words(report).title, /not settled yet/);
 });
@@ -61,7 +61,7 @@ test('the chat answer has the pick, an exact quote, the other answers and the li
 });
 
 test('an unsettled question is not answered in the chat', async () => {
-  const report = await loadReport('quackathon');
+  const report = await loadReport('quackathon-before');
   const q = report.questions.find((x) => x.state === 'disagree' && x.confidence === 'unsettled')!;
   assert.match(reply(report, q, 'x'), /Nobody has settled this yet/);
 });

@@ -61,7 +61,7 @@ test('a pasted message is refused before spending a ticket', async () => {
 });
 
 test('sample texts have no public report or feed', async () => {
-  for (const id of ['gsoc-texts', 'quackathon-texts']) {
+  for (const id of ['gsoc-texts', 'quackathon-texts', 'quackathon-before-texts']) {
     for (const route of ['report', 'feed', 'calendar']) assert.equal((await get(`/api/${route}?id=${id}`)).status, 404);
   }
 });
@@ -163,7 +163,7 @@ test('other agents can list the tools and read a report', async () => {
 });
 
 test('every example on the home page can be opened', async () => {
-  for (const id of ['quackathon', 'gsoc']) assert.equal((await get(`/api/report?id=${id}`)).status, 200, id);
+  for (const id of ['quackathon', 'quackathon-before', 'gsoc']) assert.equal((await get(`/api/report?id=${id}`)).status, 200, id);
 });
 
 test('the clock takes the oldest first and leaves the next batch for later', async (t) => {

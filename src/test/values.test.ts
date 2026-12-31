@@ -156,6 +156,6 @@ test('lengths said without a number', () => {
 });
 
 test('a stamp that says when a page was saved is no change of plan', () => {
-  for (const t of ['Updated On: 29 Dec 26, 10:09 AM EST', 'Last updated: 2026-12-29', 'Page last modified on Monday', 'Updated an hour ago']) assert.equal(tellsChange(t), false, t);
+  for (const t of ['Updated On: 29 Dec 26, 10:09 AM EST', 'Last updated: 2026-12-29', 'Page last modified on Monday', 'Updated an hour ago', 'The data on this page gets updated every 15 minutes.']) assert.equal(tellsChange(t), false, t);
   for (const t of ['We moved kickoff by a day', 'Updated: the deadline is extended to 5 Jan', 'The updated deadline is 5 Jan', 'Last updated 29 Dec. The venue has changed']) assert.equal(tellsChange(t), true, t);
 });

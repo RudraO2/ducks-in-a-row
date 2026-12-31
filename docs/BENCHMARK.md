@@ -79,7 +79,7 @@ After the last change we ran all four sets again to see that nothing broke: 18 o
 ```bash
 npx tsx --env-file=.env.local bench/run.ts round4             # the engine
 npx tsx --env-file=.env.local bench/run.ts round4 --baseline  # one prompt
-npx tsx --env-file=.env.local bench/real.ts 10                # real pages, about 25 minutes
+npx tsx --env-file=.env.local bench/real.ts 10                # real pages, about 25 minutes. Add quackathon or gsoc for one of the two
 ```
 
 The results of the blind runs are in [`bench/results`](../bench/results).

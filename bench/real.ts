@@ -6,8 +6,8 @@ import { Model } from '../src/engine/model.js';
 import { baseline } from './baseline.js';
 
 /**
- * npx tsx --env-file=.env.local bench/real.ts [runs]
- * Real pages, saved with the two sample reports: the Quackathon and Google Summer of Code 2027.
+ * npx tsx --env-file=.env.local bench/real.ts [runs] [quackathon|gsoc]
+ * Real pages, saved with two sample reports: the Quackathon on the first morning and Google Summer of Code 2027.
  * The mismatches below were checked by hand on the pages. Both sides must stand in one question.
  */
 const SETS: Record<string, Record<string, [RegExp, RegExp]>> = {
@@ -29,6 +29,7 @@ const SETS: Record<string, Record<string, [RegExp, RegExp]>> = {
   },
 };
 const runs = Number(process.argv[2] ?? 10);
+const only = process.argv[3];
 const lines: string[] = [];
 const say = (s: string): void => {
   lines.push(s);
@@ -41,9 +42,11 @@ function found(report: Report, [a, b]: [RegExp, RegExp]): boolean {
 }
 
 for (const [name, want] of Object.entries(SETS)) {
+  if (only && only !== name) continue;
+  const saved = name === 'quackathon' ? 'quackathon-before' : name;
   const file = (n: string) => JSON.parse(readFileSync(join(import.meta.dirname, '../samples', `${n}.json`), 'utf8'));
-  const sample: Report = file(name);
-  const texts: Record<string, string> = file(`${name}-texts`);
+  const sample: Report = file(saved);
+  const texts: Record<string, string> = file(`${saved}-texts`);
   const pages = sample.sources.filter((s) => texts[s.id]).map((s) => ({ source: { ...s, status: 'read' as const }, page: { text: texts[s.id]! } }));
   for (const who of ['engine', 'one prompt'] as const) {
     const hits: Record<string, number> = Object.fromEntries(Object.keys(want).map((k) => [k, 0]));
@@ -80,4 +83,4 @@ for (const [name, want] of Object.entries(SETS)) {
     say(`   ${Object.entries(hits).map(([k, n]) => `${k} ${n}`).join(', ')}`);
   }
 }
-writeFileSync(join(import.meta.dirname, 'results', 'real.txt'), `${new Date().toISOString()}, ${runs} runs each\n${lines.join('\n')}\n`);
+writeFileSync(join(import.meta.dirname, 'results', `real${only ? `-${only}` : ''}-latest.txt`), `${new Date().toISOString()}, ${runs} runs each\n${lines.join('\n')}\n`);

@@ -318,7 +318,7 @@ function toClaim(given: RawAnswer, sourceId: string, text: string, today: string
 /** A page only counts as announcing a change if it uses a word for change. */
 const CHANGE = /\b(extend|postpone|reschedul|delay|mov(e|ed|ing)|chang|updat|revis|correct|lower|rais|reduc|increas|push(ed)? (back|forward|out)|now (close|end|start|open|due|cost|is|are)|instead|no longer|replac|supersed|new (date|deadline|time|price|venue|fee|limit)|cancel|withdr[ae]w|relocat|revoke|void|amend|swap|substitut|earlier (said|announced)|brought forward|prepone)/i;
 /** "Updated On: 29 Dec" stands on every page. It says when somebody saved the page, not that a plan changed. */
-const STAMP = /\b(?:last |page |recently )*(?:updated|modified|revised|edited|changed)(?: on| at| by)?\s*:?\s*(?=\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|today|yesterday|an? \w+ ago)/gi;
+const STAMP = /\b(?:last |page |recently )*(?:updated|modified|revised|edited|changed)(?: on| at| by)?\s*:?\s*(?=\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|today|yesterday|an? \w+ ago)|\b(?:gets?|is|are|be) updated (?:every|daily|hourly|weekly|regularly|often|automatically|live)\b/gi;
 export const tellsChange = (words: string): boolean => CHANGE.test(words.replace(STAMP, ' '));
 
 const TypedAnswer = z.object(Typed);
