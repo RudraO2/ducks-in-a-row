@@ -326,7 +326,7 @@ const monthsIn = (s: string): Set<number> =>
   new Set([...s.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:[a-z]{0,2}\b|uary|ruary|ch|il|ust|tember|ober|ember)/gi)].map((m) => MONTHS.indexOf(m[1]!.toLowerCase()) + 1));
 
 /** Does the page give this day somewhere? "Leaves at 05:40" under a title "Boat trip, 18 December" is about that day. */
-function namesDay(page: string, date: string): boolean {
+export function namesDay(page: string, date: string): boolean {
   const [month, day] = [MONTHS[Number(date.slice(5, 7)) - 1]!, String(Number(date.slice(8)))];
   return new RegExp(`(?<!\\d)0?${day}(st|nd|rd|th)?\\s*(of\\s+)?${month}|\\b${month}[a-z]*\\.?\\s+0?${day}(?!\\d)|${date}`, 'i').test(page);
 }
@@ -367,7 +367,7 @@ function saysTime(time: string, words: string): boolean {
 
 const withoutTime = (quote: string): string => quote.replace(/\b\d{1,2}(?::\d{2}(?:\s*[ap]m)?|\s*[ap]m)\b/gi, '');
 
-function matchesDate(quote: string, date: string): boolean {
+export function matchesDate(quote: string, date: string): boolean {
   const [year, month, day] = date.split('-').map(Number);
   const years = [...quote.matchAll(/\b(?:19|20)\d{2}\b/g)];
   if (years.length && !years.some((m) => Number(m[0]) === year)) return false;

@@ -1,12 +1,14 @@
 import type { Claim, Question, Row, Source, Value } from '../shared/types.js';
 import type { Draft } from './compare.js';
 import type { Kind } from './extract.js';
+import { matchesDate, namesDay } from './extract.js';
 import { measure } from './values.js';
 
 /**
  * Which answer to go with. Plain rules, so that every pick can be explained.
  *
- * settled    the sources agree, or the organiser says in words that the value changed
+ * settled    the sources agree, or the organiser says in words that the value changed,
+ *            or confirms it in a dated message that no other organiser page is newer than
  * likely     only one answer is backed by a page the organiser runs, or that page was
  *            clearly written after the others, or the organiser's own site differs
  *            from a listing on somebody else's site, or the only page with another
@@ -27,6 +29,9 @@ interface Weight {
   row: Row;
   organiser: Source[];
   announced?: Claim;
+  confirmed?: Claim;
+  /** The day of the confirmation, when it is known. */
+  confirmedAt?: string;
   newer?: Source;
   home?: Source;
   dated?: string;
@@ -37,7 +42,7 @@ export function decide(draft: Draft, id: string, evidence: Evidence): Question {
   if (draft.state !== 'disagree') {
     const reasons = draft.reason ? [draft.reason] : [];
     if (draft.state === 'unclear') return { ...base, rows: draft.rows, confidence: 'unsettled', reasons };
-    return { ...base, rows: draft.rows, pick: 0, confidence: draft.state === 'agree' ? 'settled' : 'likely', reasons };
+    return { ...base, rows: draft.state === 'agree' ? joinSpans(draft.rows, evidence) : draft.rows, pick: 0, confidence: draft.state === 'agree' ? 'settled' : 'likely', reasons };
   }
 
   const weights = draft.rows.map((row) => weigh(row, evidence));
@@ -47,9 +52,13 @@ export function decide(draft: Draft, id: string, evidence: Evidence): Question {
   const reasons: string[] = [];
   let confidence: Question['confidence'] = 'unsettled';
 
-  if (best.announced && !next.announced) {
+  if (best.announced && !next.announced && !next.confirmedAt) {
     confidence = 'settled';
     reasons.push(`${name(evidence, best.announced.sourceId)} announces the change: “${clip(best.announced.quote)}”`);
+  } else if (best.confirmed && !weights.slice(1).some((w) => w.announced || w.confirmed || (best.confirmedAt && w.dated && w.dated.slice(0, 10) > best.confirmedAt))) {
+    // Without a date nobody can tell whether the other page changed after it.
+    confidence = best.confirmedAt ? 'settled' : 'likely';
+    reasons.push(`${name(evidence, best.confirmed.sourceId)} confirms it: “${clip(best.confirmed.quote)}”`);
   } else if (best.organiser.length > 0 && next.organiser.length === 0) {
     confidence = 'likely';
     reasons.push(`${list(best.organiser.map((s) => s.title))} is run by the organiser. The other answer comes from outside pages.`);
@@ -87,14 +96,50 @@ function weigh(row: Row, evidence: Evidence): Weight {
   const sources = [...new Set(claims.map((c) => evidence.sources.get(c.sourceId)!))];
   const organiser = sources.filter((s) => s.owner === 'organiser' && s.status === 'read');
   const announced = claims.find((c) => c.supersedes && organiser.some((s) => s.id === c.sourceId));
+  const dayOf = (c: Claim): string => evidence.sources.get(c.sourceId)?.statedAt?.slice(0, 10) ?? '';
+  const confirmed = claims.filter((c) => confirms(c) && organiser.some((s) => s.id === c.sourceId)).sort((a, b) => dayOf(b).localeCompare(dayOf(a)))[0];
   const newer = organiser.find((s) => evidence.newer.has(s.id));
   const home = organiser.find((s) => s.url && s.kind !== 'listing' && s.kind !== 'social');
   const dated = organiser.map((s) => s.statedAt).filter((d): d is string => !!d).sort().at(-1);
-  return { row, organiser, ...(announced && { announced }), ...(newer && { newer }), ...(home && { home }), ...(dated && { dated }) };
+  return { row, organiser, ...(announced && { announced }), ...(confirmed && { confirmed, ...(dayOf(confirmed) && { confirmedAt: dayOf(confirmed) }) }), ...(newer && { newer }), ...(home && { home }), ...(dated && { dated }) };
+}
+
+const CONFIRMS = /\b(confirmed|(we|i|can|to) confirm(?! (your|you\b))|clarif(y|ied|ying|ication)|to be clear)\b/i;
+/** "To be confirmed" promises an answer, and "confirmed participants" is about people. */
+const NOT_CONFIRMED = /\b(not|never|to be|will be|be|until|once|if|when|after|unless|awaiting|pending|yet)\b[^.!?\n]{0,30}\bconfirmed\b|n[’']t[^.!?\n]{0,30}\bconfirm|\bconfirmed (by|on|before|within|participants?|attendees?|speakers?|teams?|applicants?|candidates?|guests?|registrations?|bookings?|places?|seats?)\b/i;
+
+/** The sentence around the quote says that this is the confirmed answer. */
+export function confirms(claim: Pick<Claim, 'quote' | 'before' | 'after'>): boolean {
+  const lead = claim.before.split(/[.!?\n]/).at(-1)!;
+  const tail = /[.!?\n]\s*$/.test(claim.quote) ? '' : /^[^.!?\n]*[.!?]?/.exec(claim.after)![0];
+  const sentence = `${lead}${claim.quote}${tail}`;
+  return CONFIRMS.test(sentence) && !NOT_CONFIRMED.test(sentence) && !/\?\s*$/.test(sentence);
+}
+
+/** "16 Dec to 29 Dec, 12:00 am" and "by 28 Dec" agree on the end. Then the end is the answer to show, not the start. */
+function joinSpans(rows: Row[], evidence: Evidence): Row[] {
+  const dayOf = (row: Row): string | undefined => (row.value.kind === 'instant' ? row.value.iso.slice(0, 10) : undefined);
+  const names = (row: Row, day: string): boolean => {
+    const next = new Date(Date.parse(`${day}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+    return row.claimIds.every((id) => {
+      const quote = evidence.claims.get(id)?.quote ?? '';
+      const has = (d: string): boolean => namesDay(quote, d) && matchesDate(quote, d);
+      return has(day) || (has(next) && /\b(12(:00)? ?am|0?0:00|midnight)\b/i.test(quote));
+    });
+  };
+  const out = rows.map((r) => ({ ...r, claimIds: [...r.claimIds] }));
+  for (const row of [...out]) {
+    const own = dayOf(row);
+    const home = own && out.find((r) => r !== row && dayOf(r) && dayOf(r) !== own && names(row, dayOf(r)!) && !names(r, own));
+    if (!home) continue;
+    home.claimIds.push(...row.claimIds);
+    out.splice(out.indexOf(row), 1);
+  }
+  return out;
 }
 
 const score = (w: Weight): number =>
-  (w.announced ? 1000 : 0) + (w.organiser.length > 0 ? 200 : 0) + (w.newer ? 100 : 0) + (w.home ? 50 : 0) + (w.dated ? Date.parse(w.dated) / 1e12 : 0) + w.organiser.length / 10;
+  (w.announced || w.confirmedAt ? 1000 : 0) + (w.confirmed ? 150 : 0) + (w.organiser.length > 0 ? 200 : 0) + (w.newer ? 100 : 0) + (w.home ? 50 : 0) + (w.dated ? Date.parse(w.dated) / 1e12 : 0) + w.organiser.length / 10;
 
 /** What a careful person does while the answer is open. */
 function safeAdvice(draft: Draft, rows: Row[], day = ''): { safe?: string } {

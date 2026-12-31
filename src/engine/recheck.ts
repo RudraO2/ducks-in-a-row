@@ -129,7 +129,7 @@ function reconsider(old: Report, now: Report): Question[] {
     if (!q.rows.some((r) => r.claimIds.some((id) => lost.has(source(id))))) return q;
     const live = q.rows.filter((r) => r.claimIds.some((id) => sources.get(source(id))?.status === 'read'));
     const draft = { label: q.label, topic: q.topic, kind: (q.kind ?? 'other') as Kind, rows: q.rows };
-    const evidence = { claims, sources, newer: new Map(), day: new Date().toISOString().slice(0, 10) };
+    const evidence = { claims, sources, newer: new Map(now.sources.flatMap((s) => (s.afterChange ? [[s.id, s.afterChange] as const] : []))), day: new Date().toISOString().slice(0, 10) };
     if (q.state === 'disagree' && live.length > 1) return decide({ ...draft, state: 'disagree' }, q.id, evidence);
     return decide({ ...draft, state: 'unclear', reason: 'One of these pages could not be read live this time.' }, q.id, evidence);
   });

@@ -22,6 +22,8 @@ export interface Source {
   reason?: string;
   /** Date the page itself gives for when it was written or updated. */
   statedAt?: string;
+  /** Exact words that show the page was written after a change of plan: "We moved kickoff by a day". */
+  afterChange?: string;
   readAt?: string;
   /** Last time we saw this text on the live page. */
   liveAt?: string;

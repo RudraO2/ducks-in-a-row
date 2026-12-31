@@ -188,3 +188,17 @@ test('a closing time read once as registering and once as finishing is one quest
   keepIds(old, now);
   assert.equal(now.questions[0]?.id, 'q4');
 });
+
+test('one unreadable page does not take away an answer that rests on a page we can still read', async () => {
+  const claims = [six('a'), nine('b'), nine('c')];
+  const old = report(claims, [question('q1', claims.slice(0, 2), { pick: 0, confidence: 'likely' })]);
+  old.questions[0]!.rows[1]!.claimIds.push('c9');
+  old.sources.push({ ...old.sources[1]!, id: 'c', url: 'https://c.example/', title: 'Page c' });
+  old.sources[0]!.afterChange = 'We moved the start by a day';
+  const down: ProduckPort = { search: async () => [], call: async () => ({ status: 402, headers: {}, body: {} }), close: async () => {} };
+  const model = { usage: {}, ask: () => assert.fail() } as unknown as Model;
+  const next = await recheck(old, { a: 'closes 6 pm', b: 'closes 9 pm', c: 'closes 9 pm' }, { sourceId: 'c', produck: down, model });
+  assert.equal(next.report.sources[2]?.status, 'cached');
+  assert.equal(next.report.questions[0]?.confidence, 'likely');
+  assert.equal(next.report.questions[0]?.rows[next.report.questions[0]!.pick!]?.display, '6 pm');
+});

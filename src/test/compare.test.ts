@@ -5,7 +5,7 @@ import { withoutEchoes } from '../engine/check.js';
 import { oneOfEach, settleAll, type Draft } from '../engine/compare.js';
 import type { Clash, Fact, Kind } from '../engine/extract.js';
 import type { Model } from '../engine/model.js';
-import { decide } from '../engine/verdict.js';
+import { confirms, decide } from '../engine/verdict.js';
 
 const source = (id: string, more: Partial<Source> = {}): Source => ({ id, url: `https://${id}.example/`, title: id, kind: 'site', owner: 'organiser', status: 'read', ...more });
 const hours = (h: number): Value => ({ kind: 'duration', minMinutes: h * 60, maxMinutes: h * 60 });
@@ -212,4 +212,45 @@ test('the second look cannot drop an answer that a reader of all pages also gave
   const model = scripted(first([{ says: '24 hours', statements: [1] }, { says: '48 hours', statements: [2] }], 'contradiction'), { outsiders: [2], verdict: 'contradiction', because: 'they-contradict', reason: 'Two lengths.' });
   const [draft] = await run(model, facts, [source('a'), source('b')], [clash]);
   assert.equal(draft?.rows.length, 2);
+});
+
+const said = (text: string, quote: string): Partial<Claim> => {
+  const at = text.indexOf(quote);
+  return { quote, before: text.slice(0, at), after: text.slice(at + quote.length) };
+};
+
+test('a dated confirmation from the organiser settles it, an undated or older one does not', () => {
+  const words = said('31 December at 08:47\nConfirmed with the organisers: the build runs 48 hours. Good luck!', 'the build runs 48 hours');
+  const verdict = (mine: Partial<Source>, other: Partial<Source> = {}, more = words) => {
+    const facts = [fact('a', hours(24), '24 hours'), fact('b', hours(48), '48 hours', more)];
+    return decide(draftOf(facts), 'q1', evidence(facts, [source('a', other), source('b', { url: '', kind: 'pasted', ...mine })]));
+  };
+  const settled = verdict({ statedAt: '2026-12-31' });
+  assert.equal(settled.confidence, 'settled');
+  assert.equal(settled.rows[settled.pick!]?.display, '48 hours');
+  assert.match(settled.reasons[0]!, /b confirms it: “the build runs 48 hours”/);
+  assert.equal(verdict({}).confidence, 'likely');
+  assert.notEqual(verdict({ statedAt: '2026-12-20' }, { statedAt: '2026-12-31' }).confidence, 'settled');
+  assert.notEqual(verdict({ statedAt: '2026-12-31', owner: 'third-party' }).confidence, 'settled');
+  assert.notEqual(verdict({ statedAt: '2026-12-31' }, {}, said('The build runs 48 hours, to be confirmed.', 'runs 48 hours')).confidence, 'settled');
+});
+
+test('"confirmed" counts only when it is about the answer', () => {
+  const yes = ['We can confirm the deadline is 5 Jan.', 'To clarify, it closes on 5 Jan.', 'Confirmed: 5 Jan it is!'];
+  const no = ['Date to be confirmed, likely 5 Jan.', 'Confirmed participants arrive on 5 Jan.', 'Your place will be confirmed by 5 Jan.', 'We have not confirmed 5 Jan yet.', 'Is 5 Jan confirmed?', 'Please confirm your seat by 5 Jan.', 'All is confirmed. It closes on 5 Jan.', 'It closes on 5 Jan.'];
+  const about = (text: string): boolean => confirms(said(text, '5 Jan') as Claim);
+  assert.deepEqual(yes.filter((t) => !about(t)), []);
+  assert.deepEqual(no.filter(about), []);
+});
+
+test('a span that ends on the agreed day shows the end, not its start', () => {
+  const day = (iso: string): Value => ({ kind: 'instant', iso, precision: 'day' });
+  const facts = [
+    fact('a', day('2026-12-28'), '28 Dec 2026', { quote: 'The final batch goes out by Dec 28.' }, 'register'),
+    fact('b', day('2026-12-16'), '16 Dec 2026', { quote: '16 Dec 2026, 3:50 am to 29 Dec 2026, 12:00 am (IST)' }, 'register'),
+  ];
+  const agree = (list: Fact[]) => decide({ ...draftOf(list, 'register'), state: 'agree' }, 'q1', evidence(list, [source('a'), source('b')]));
+  assert.deepEqual(agree(facts).rows.map((r) => [r.display, r.claimIds.length]), [['28 Dec 2026', 2]]);
+  const apart = [facts[0]!, fact('b', day('2026-12-16'), '16 Dec 2026', { quote: 'from 16 Dec 2026' }, 'register')];
+  assert.equal(agree(apart).rows.length, 2);
 });

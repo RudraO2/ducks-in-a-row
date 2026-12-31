@@ -197,8 +197,10 @@ export async function analyse(
     const next: Source = {
       ...source,
       ...(note?.written && { statedAt: note.written }),
+      ...(note?.newer && { afterChange: note.newer }),
       ...(page.text.length > PAGE_LIMIT && { reason: 'A very long page. Only the first part was compared' }),
     };
+    if (!note?.newer) delete next.afterChange;
     // The page the person gave us is the subject, whatever the model thinks of it.
     if (note && note.match !== 'same' && source.id !== 's1') {
       next.status = 'unused';
