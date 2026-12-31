@@ -4,7 +4,7 @@ import type { Value } from '../shared/types.js';
 import { toValue } from '../engine/extract.js';
 import type { Model } from '../engine/model.js';
 import { locate } from '../engine/text.js';
-import { compare, numbersIn, readZone, showInstant, showMoney } from '../engine/values.js';
+import { compare, numbersIn, readZone, showInstant, showMoney, toInstant } from '../engine/values.js';
 
 const Typed = z.object({
   type: z.enum(['date', 'duration', 'money', 'number', 'text']),
@@ -108,15 +108,16 @@ export async function findMentions(model: Model, facts: Fact[], texts: { id: str
 }
 
 /** The moment a date fact stands for. A day without a time counts from its morning in the zone of the event. */
-export function momentOf(fact: Fact | undefined): number | undefined {
+export function momentOf(fact: Fact | undefined, zone = 'Asia/Kolkata'): number | undefined {
   const v = fact?.typed;
   if (!fact?.value || v?.kind !== 'instant') return undefined;
-  return Date.parse(v.precision === 'day' ? `${v.iso}T03:30:00Z` : v.iso);
+  // "On 3 March" reminds people in the morning of that day, where the event is.
+  return v.precision === 'day' ? toInstant(v.iso, '09:00', v.zone ?? zone)?.getTime() : Date.parse(v.iso);
 }
 
 export function dueOf(room: Room, when: When): string | undefined {
   if (when.at) return when.at;
-  const at = momentOf(room.facts.find((f) => f.id === when.factId));
+  const at = momentOf(room.facts.find((f) => f.id === when.factId), room.zone);
   return at === undefined ? undefined : new Date(at + (when.offset ?? 0) * 60_000).toISOString();
 }
 
