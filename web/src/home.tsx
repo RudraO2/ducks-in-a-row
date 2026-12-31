@@ -47,10 +47,11 @@ export function Home(){
   const orders=new Set((r.orders||[]).filter(o=>o.state==='ready').flatMap(o=>o.parts.map(p=>p.planId)))
   const pending=r.plans.filter(p=>p.state!=='dropped'&&p.state!=='done'&&!orders.has(p.id))
   const choose=r.facts.filter(f=>f.state==='open')
+  const going=new Set(r.plans.filter(p=>p.state==='running').flatMap(p=>p.steps.filter(s=>s.state==='ready'||s.state==='running').map(s=>s.channelId)))
   const boats=r.channels.filter(c=>!isOff(c)).map(c=>{
     const failed=c.state==='broken'
     const other=r.facts.find(f=>f.state==='open'&&f.options?.some(o=>o.from.toLowerCase()===c.name.toLowerCase()))
-    return {...c,failed,away:failed||away.has(c.id)||!!other,label:failed?'Lost contact':c.state==='pairing'?'Waiting for the code':away.has(c.id)?'Needs a hand':other?'Says something else':'In row'}
+    return {...c,failed,away:failed||away.has(c.id)||!!other,label:failed?'Lost contact':c.state==='pairing'?'Waiting for the code':going.has(c.id)?'On its way':away.has(c.id)?'Needs a hand':other?'Says something else':'In row'}
   })
   const people=(r.follows||[]).filter(f=>f.state==='open'||f.state==='watching'||Date.now()-Date.parse(f.doneAt||f.lastAt)<86_400_000)
     .sort((a,b)=>['open','watching','solved','closed'].indexOf(a.state)-['open','watching','solved','closed'].indexOf(b.state)||b.lastAt.localeCompare(a.lastAt))

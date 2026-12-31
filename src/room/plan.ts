@@ -495,18 +495,30 @@ export async function approvePlan(ctx: Context, planId: string): Promise<void> {
 /** WhatsApp stops at 15 minutes. We stop a little earlier, because a person still has to approve. */
 const WHATSAPP_EDITS_MS = 13 * 60_000;
 
+/** This many posts are likely still on the screen of somebody who opens the chat. */
+const IN_SIGHT = 3;
+
 /** Old steps that were cut off count as unfinished after this long. */
 const STALE_MS = 90_000;
 
-/** Send what is ready. Channels run side by side. Inside one channel the corrections come first, then the news. */
+/**
+ * Send what is ready. Channels run side by side. Inside one channel the newest wrong posts are
+ * corrected first, because people still see them. Then comes the news, then what is further up.
+ */
 export async function runPlan(ctx: Context, planId: string, again = false): Promise<void> {
   const { room } = await ctx.read();
   const plan = planOf(room, planId);
   const open = plan.steps.filter((s) => s.kind !== 'hand' && (s.state === 'ready' || (again && (s.state === 'failed' || s.state === 'running'))));
   const groups = new Map<string, Step[]>();
   for (const s of open) groups.set(s.channelId, [...(groups.get(s.channelId) ?? []), s]);
+  const age = (s: Step): number => Date.parse(room.posts.find((p) => p.id === s.postId)?.at ?? '') || 0;
+  const inOrder = (steps: Step[]): Step[] => {
+    const edits = steps.filter((s) => s.kind === 'edit').sort((a, b) => age(b) - age(a));
+    return [...edits.slice(0, IN_SIGHT), ...steps.filter((s) => s.kind !== 'edit'), ...edits.slice(IN_SIGHT)];
+  };
   await Promise.all(
-    [...groups].map(async ([channelId, steps]) => {
+    [...groups].map(async ([channelId, unsorted]) => {
+      const steps = inOrder(unsorted);
       const channel = room.channels.find((c) => c.id === channelId);
       for (const step of steps) {
         const began = Date.now();

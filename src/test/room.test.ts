@@ -71,6 +71,22 @@ test('a moved deadline corrects every old post and posts the news, also when no 
   assert.equal((await room(ctx)).plans[0]!.state, 'done');
 });
 
+test('the newest wrong posts are corrected first, then comes the news, then what is further up', async () => {
+  const ctx = await practice();
+  await ctx.save(({ room }) => {
+    const first = room.posts.find((p) => p.mentions.some((m) => m.factId === 'closes') && p.remoteId)!;
+    room.posts = room.posts.filter((p) => p.channelId !== first.channelId);
+    for (const n of [1, 2, 3, 4, 5]) room.posts.push({ ...structuredClone(first), id: `n${n}`, remoteId: `r${n}`, at: `2026-12-30T0${n}:00:00Z` });
+  });
+  const { planId } = await act(ctx, { do: 'set-fact', factId: 'closes', value: '3 hours later' }, me, 'http://localhost', far);
+  const went: string[] = [];
+  const edits = (await room(ctx)).plans.find((p) => p.id === planId)!.steps.filter((s) => s.postId?.startsWith('n'));
+  assert.equal(edits.length, 5);
+  const heard = new Context(ctx.id, 'Organiser', (e) => void (e.type === 'step' && e.step.state === 'done' && e.step.channelId === edits[0]!.channelId && went.push(e.step.postId ?? 'news')), { model: down, wire: {}, pause: quick });
+  await act(heard, { do: 'approve-plan', planId: planId! }, me, 'http://localhost', far);
+  assert.deepEqual(went, ['n5', 'n4', 'n3', 'news', 'n2', 'n1']);
+});
+
 test('a page that was wrong is right once the organiser decides the same', async () => {
   const ctx = await practice();
   const card = async () => (await room(ctx)).cards.find((c) => c.kind === 'page' && c.fix?.channelId === 'page-s2')!;
