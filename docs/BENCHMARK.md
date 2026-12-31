@@ -5,32 +5,38 @@ Three tests, with every run reported. The other side is always **one prompt**: t
 ## The short version
 
 - On **short, clean pages**, one prompt is as good as our engine and about ten times cheaper. It found every planted mismatch in all four rounds. We did not beat it there.
-- On **real pages**, which are long and messy, the engine found the known mismatches more often: 116 of 120, against 85 of 120.
+- On **real pages**, which are long and messy, the engine found the known mismatches more often: 94% against 78%, over 40 runs on each of two sites.
 - On **eleven sites it had never seen**, it showed five mismatches. We checked them by hand: four were real, one was arguable, none was false.
 
 ## 1. Real pages
 
 The saved texts of the pages from our two examples, compared ten times by each side ([`real.ts`](../bench/real.ts)). We read the pages ourselves and listed what does not match: five answers for the Quackathon and seven for Google Summer of Code. A mismatch counts when the report puts the two answers against each other.
 
+We ran the whole test four times while finishing the engine. The table adds up all four, so 40 runs for each side on each site.
+
 | | Engine | One prompt |
 |---|---|---|
-| Quackathon, 5 mismatches × 10 runs | **50 of 50** | 41 of 50 |
-| Google Summer of Code, 7 mismatches × 10 runs | **66 of 70** | 44 of 70 |
-| Together | **116 of 120** | 85 of 120 |
-| Runs that found everything | 16 of 20 | 4 of 20 |
-| Median time | 41 s and 44 s | 27 s and 18 s |
-| Cost of a run | $0.054 and $0.057 | $0.005 and $0.004 |
+| Quackathon, 5 mismatches × 40 runs | **197 of 200** | 170 of 200 |
+| Google Summer of Code, 7 mismatches × 40 runs | **256 of 280** | 202 of 280 |
+| Together | **453 of 480 (94%)** | 372 of 480 (78%) |
+| Runs that found everything | 60 of 80 | 23 of 80 |
+
+Each time on its own:
+
+| Engine at commit | Engine | One prompt | Note |
+|---|---|---|---|
+| [`a629443`](../bench/results/real-1.txt) | 47 + 55 = 102 of 120 | 43 + 47 = 90 of 120 | Other jobs had filled our account's model limit, and one engine run failed. The engine now waits for a free place |
+| [`866ba6a`](../bench/results/real-2.txt) | 50 + 69 = 119 of 120 | 43 + 48 = 91 of 120 | |
+| [`a863a86`](../bench/results/real-3.txt) | 50 + 66 = 116 of 120 | 41 + 44 = 85 of 120 | A second auditor was added |
+| [`2c2f9e9`](../bench/results/real-4.txt), the final engine | 50 + 66 = 116 of 120 | 43 + 63 = 106 of 120 | A bug was fixed that could drop the first or the second prize |
+
+The prompt was the same every time. Its result on the Google pages still moved between 44 and 63 of 70, so look at the total, not at one line. In the last run the engine took 47 s and 45 s and cost $0.056 a run. The prompt took 28 s and 19 s and cost $0.005 and $0.004.
 
 This test counts what was found. It does not count extra mismatches, which the next test looks at.
 
 What makes real pages hard is order. We gave the same single prompt the Google Summer of Code pages in three orders, six runs each. It found 2 of 42 in the order the pages were found, 34 of 42 with the short pages first, and 32 of 42 in reverse. The engine therefore reads the whole set twice, in two orders, and also each page against itself.
 
-Be careful with this table: we improved the engine while looking at these two subjects, so it had an advantage here. The table is the run on the final engine (`a863a86`). All four misses are the same one: when coding starts. Two earlier runs of the same test:
-
-| Engine at commit | Engine | One prompt | Note |
-|---|---|---|---|
-| `a629443` | 47 of 50 and 55 of 70 | 43 of 50 and 47 of 70 | Other jobs had filled our account's model limit and one run failed. The engine now waits for a free place |
-| `866ba6a` | 50 of 50 and 69 of 70 | 43 of 50 and 48 of 70 | Before the last change, which added a second auditor |
+Be careful with this table: we improved the engine while looking at these two subjects, so it had an advantage here.
 
 ## 2. Sites it had never seen
 
@@ -66,7 +72,7 @@ Each round has 20 invented subjects with three or four short pages. Another mode
 - The false alarm in round 4 is a planted mismatch reported a second time with another quote.
 - Round 1 is why the engine changed so much. We had built something slower, dearer and worse than one prompt.
 
-After the last change we ran all four sets again to see that nothing broke: 17 of 18, 28 of 28, 27 of 28 and 28 of 28, with one false alarm (the repeated mismatch in round 4). Those are no longer blind.
+After the last change we ran all four sets again to see that nothing broke: 18 of 18, 28 of 28, 26 of 28 and 26 of 28, with two false alarms in round 4. Those are no longer blind.
 
 ## Run it
 

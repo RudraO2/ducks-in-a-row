@@ -81,7 +81,7 @@ The honest version, with all runs, is in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 | | Ducks in a Row | One prompt, same model |
 |---|---|---|
-| Known mismatches on two real, messy sites, 10 runs each | **116 of 120** | 85 of 120 |
+| Known mismatches on two real, messy sites, 40 runs on each | **453 of 480 (94%)** | 372 of 480 (78%) |
 | Planted mismatches on short, clean pages, last of four blind rounds | 27 of 28 | **28 of 28** |
 | Eleven real sites it had never seen | 5 shown: 4 real, 1 arguable, 0 false | not run |
 

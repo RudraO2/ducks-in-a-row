@@ -1,0 +1,9 @@
+quackathon, engine: 47 of 50 found, per run 5 5 5 5 5 4 4 5 5 4, median 40.8 s, $0.0504 a run
+   submissions close 10, build length 9, kickoff 10, first prize 8, second prize 10
+quackathon, one prompt: 43 of 50 found, per run 5 4 5 4 4 4 4 5 4 4, median 25.4 s, $0.0047 a run
+   submissions close 10, build length 10, kickoff 10, first prize 10, second prize 3
+   a run failed: 429 Number of concurrent requests across all models has exceeded your organization's limit. Wait for in-flight requests to complete and retry. Limits increase automatically as your organization moves up usage tiers. (request_id: req_011CiYvpxNee2GAAdrKx5t9y, path: /v1/messages, type: rate_limit_error)
+gsoc, engine: 55 of 70 found, per run 6 6 6 6 7 6 6 7 failed 5, median 42.2 s, $0.0534 a run
+   organisations open 8, organisations close 9, organisations announced 8, contributors open 8, contributors close 8, projects announced 9, coding starts 5
+gsoc, one prompt: 47 of 70 found, per run 4 6 4 7 4 4 6 7 4 1, median 24.3 s, $0.0053 a run
+   organisations open 9, organisations close 8, organisations announced 7, contributors open 9, contributors close 4, projects announced 5, coding starts 5
