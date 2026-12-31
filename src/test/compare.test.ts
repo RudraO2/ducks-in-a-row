@@ -151,6 +151,15 @@ test('two full readings are not outvoted by a look that cannot tell', async () =
   assert.equal(once?.state, 'unclear');
   const [both] = await run(scripted(look), [], [source('a'), source('b')], oneOfEach([pair('x'), pair('w')]));
   assert.equal(both?.state, 'disagree');
-  const [no] = await run(scripted({ ...look, verdict: 'no-contradiction' }), [], [source('a'), source('b')], oneOfEach([pair('x'), pair('w')]));
+  const [cut] = await run(scripted({ ...look, verdict: 'no-contradiction', outsiders: [2] }), [], [source('a'), source('b')], oneOfEach([pair('x'), pair('w')]));
+  assert.equal(cut?.state, 'disagree');
+  const [no] = await run(scripted({ ...look, verdict: 'no-contradiction', because: 'different-things' }), [], [source('a'), source('b')], oneOfEach([pair('x'), pair('w')]));
   assert.equal(no?.state, 'agree');
+});
+
+test('opening and closing stay two questions, even when one sentence gives both', () => {
+  const window = (id: string, sourceId: string, quote: string): Fact => fact(sourceId, { kind: 'text', text: quote }, quote, { id, quote }, 'register');
+  const clash = (mark: string, question: string): Clash => ({ question, sets: [[window(`${mark}1`, 'a', '15 to 30 March')], [window(`${mark}2`, 'b', '18 March to 2 April')]] });
+  assert.equal(oneOfEach([clash('x', 'When do applications open?'), clash('w', 'When do applications close?')]).length, 2);
+  assert.equal(oneOfEach([clash('x', 'When do applications open?'), clash('w', 'When can people apply?')]).length, 1);
 });

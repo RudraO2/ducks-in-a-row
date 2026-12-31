@@ -171,7 +171,7 @@ export async function settleAll(
     }),
   );
   for (const { draft, facts: own } of waiting) {
-    const again = backed.some((b) => likeness(b.draft.label, draft.label) >= 0.4 && own.some((f) => b.facts.some((x) => sameSpot(x, f))));
+    const again = backed.some((b) => !opposite(b.draft.label, draft.label) && likeness(b.draft.label, draft.label) >= 0.4 && own.some((f) => b.facts.some((x) => sameSpot(x, f))));
     // Two loose sentences on one page rarely contradict each other. That needs a careful reader to say so.
     const loose = new Set(own.map((f) => f.claim.sourceId)).size === 1 && own.every((f) => f.claim.value.kind === 'text');
     if (!again && !loose) done(draft);
@@ -220,6 +220,12 @@ const newIn = (set: Fact[], known: Fact[]): Fact[] =>
     return !twin;
   });
 
+const OPENS = /\b(open|opens|opening|start|starts|begin|begins|kickoff)\b/i;
+const CLOSES = /\b(close|closes|closing|end|ends|deadline|due|last day)\b/i;
+/** "15 to 30 March" answers when it opens and when it closes. Those stay two questions, even with the same quote. */
+const opposite = (a: string, b: string): boolean =>
+  (OPENS.test(a) && !CLOSES.test(a) && CLOSES.test(b) && !OPENS.test(b)) || (CLOSES.test(a) && !OPENS.test(a) && OPENS.test(b) && !CLOSES.test(b));
+
 /** Which reading found it. The first letter of its ids says so. */
 const markOf = (clash: Clash): string => clash.sets[0]![0]!.claim.id[0]!;
 
@@ -227,12 +233,12 @@ const markOf = (clash: Clash): string => clash.sets[0]![0]!.claim.id[0]!;
 export function oneOfEach(clashes: Clash[]): Clash[] {
   const out: Clash[] = [];
   for (const clash of clashes) {
-    const twin = out.find((c) => clash.sets.filter((set) => set.some((f) => c.sets.flat().some((x) => sameSpot(x, f)))).length > 1);
+    const twin = out.find((c) => !opposite(c.question, clash.question) && clash.sets.filter((set) => set.some((f) => c.sets.flat().some((x) => sameSpot(x, f)))).length > 1);
     if (!twin) {
       out.push({ ...clash, sets: clash.sets.map((s) => [...s]) });
       continue;
     }
-    if (markOf(twin) !== markOf(clash) && [twin, clash].every((c) => 'wx'.includes(markOf(c)))) twin.twice = true;
+    if (markOf(twin) !== markOf(clash) && [twin, clash].every((c) => 'wxy'.includes(markOf(c)))) twin.twice = true;
     for (const set of clash.sets) {
       const fresh = newIn(set, twin.sets.flat());
       if (fresh.length > 0) twin.sets.push(fresh);
@@ -285,7 +291,7 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
   for (const clash of await second) {
     if (clash.used || clash.alone) continue;
     const theirs = clash.sets.flat();
-    const shared = (q: (typeof found)[number]): number => theirs.filter((f) => q.sets.flat().some((x) => sameAnswer(x, f))).length;
+    const shared = (q: (typeof found)[number]): number => (opposite(q.label, clash.question) ? 0 : theirs.filter((f) => q.sets.flat().some((x) => sameAnswer(x, f))).length);
     const home = found.map((q) => ({ q, n: shared(q) })).sort((a, b) => b.n - a.n)[0];
     if (!home || home.n === 0) continue;
     // "What is in the box?" holds the cable, but it is not the question how long the cable is.
@@ -299,9 +305,12 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
       const fresh = newIn(set, home.q.sets.flat());
       if (fresh.length > 0) home.q.sets.push(fresh);
     }
+    // The judge of the list and a reader of all pages make two opinions as well.
+    if (clash.twice || home.q.verdict === 'contradiction') home.q.twice = true;
     home.q.verdict = 'contradiction';
     home.q.backed = true;
-    if (clash.twice) home.q.twice = true;
+    // "When does the 48-hour build close?" takes sides already. The plain question does not.
+    if (/\d/.test(home.q.label) && !/\d/.test(clash.question)) home.q.label = clash.question;
   }
 
   await Promise.all(
@@ -333,15 +342,18 @@ async function secondLook(model: Model, subject: string, label: string, sets: Fa
   );
   // Which pages belong to the subject was settled before. "That is another event" is no reason to wave a clash through.
   const verdict = because === 'another-event' && said.verdict !== 'contradiction' && facts.every((f) => f.claim.scope.length === 0) ? 'contradiction' : said.verdict;
-  // Two readers saw the whole pages and both called it a mismatch. A look at the quotes alone may be unsure, and does not outvote them.
-  const sure = twice && verdict === 'cannot-tell' ? 'contradiction' : verdict;
+  // Two readers saw the whole pages and both called it a mismatch. A look at the quotes alone may be unsure, or
+  // wave it through by leaving out the very answers that differ, and does not outvote them.
+  const apart = (list: Fact[]): boolean => list.some((a, i) => list.slice(i + 1).some((b) => compare(a.claim.value, b.claim.value) === 'different'));
+  const dissolved = verdict === 'no-contradiction' && apart(facts) && !apart(facts.filter((_, i) => !outsiders.includes(i + 1)));
+  const sure = twice && (verdict === 'cannot-tell' || dissolved) ? 'contradiction' : verdict;
   if (process.env.DUCKS_DEBUG) console.log('SECOND', label, verdict, because, outsiders.map((n) => facts[n - 1]?.claim.display), '|', facts.map((f) => f.claim.display).join(' / '), '|', reason);
   // It may not remove a statement that was read as an answer to this very question.
   const direct = (f: Fact): boolean => f.claim.scope.length === 0 && likeness(f.question, label) >= 0.75;
   const named = outsiders.map((n) => facts[n - 1]).filter((f) => !!f);
-  const out = new Set(named.filter((f) => !direct(f)));
+  const out = new Set(twice && dissolved ? [] : named.filter((f) => !direct(f)));
   // It wanted to leave out a direct answer and called the rest equal. Then the question is open, not settled.
-  if (verdict === 'no-contradiction' && out.size < named.length) return toDraft(label, sets, 'cannot-tell', undefined, pages);
+  if (sure === 'no-contradiction' && out.size < named.length) return toDraft(label, sets, 'cannot-tell', undefined, pages);
   const rest = sets.map((set) => set.filter((f) => !out.has(f))).filter((set) => set.length > 0);
   return rest.length === 0 ? toDraft(label, sets, 'cannot-tell', reason, pages) : toDraft(label, rest, sure, sure === said.verdict ? reason : undefined, pages);
 }

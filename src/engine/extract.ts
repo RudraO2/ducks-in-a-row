@@ -194,7 +194,7 @@ export interface Clash {
   sets: Fact[][];
   /** The numbers are equal and the words differ, so it cannot be joined to a question about the number. */
   alone?: boolean;
-  /** Both careful readings of all pages found it. */
+  /** Two careful readings found it, each on its own. */
   twice?: boolean;
 }
 
@@ -217,8 +217,8 @@ export async function findClashes(model: Model, subject: string, pages: { source
     `Subject: ${subject}\nToday: ${today}\n\n${pages
       .map((p) => `<page id="${p.source.id}" title="${p.source.title.replace(/"/g, "'")}" run_by="${p.source.owner}">\n${p.text.slice(0, PAGE_LIMIT)}\n</page>`)
       .join('\n\n')}`,
-    // Copying needs no thinking, comparing does. One page against itself is the lighter job.
-    mark === 'x' || mark === 'w' ? { effort: 'low', maxTokens: 24_000 } : { effort: 'low', maxTokens: 16_000, think: false },
+    // Copying needs no thinking, comparing does. Only the stand-by reading goes without.
+    mark === 'z' ? { effort: 'low', maxTokens: 16_000, think: false } : { effort: 'low', maxTokens: 24_000 },
   );
   if (process.env.DUCKS_DEBUG) for (const c of clashes) console.log('CLASH', mark, c.question, '|', c.answers.map((a) => `${a.short} [${a.type}] <- ${a.quotes.map((q) => `${q.page}:${q.quote}`).join(' + ')}`).join(' // '));
   const list = clashes

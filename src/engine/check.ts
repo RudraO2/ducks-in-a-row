@@ -245,20 +245,26 @@ export async function analyse(
   report.headline = headline(report.questions, sources.length);
 }
 
-/** How long the careful readings may take before the quick one is used in its place. */
-const PATIENCE = 24_000;
+/** How long to wait for the second careful reading, and how long for any at all before the quick one is used. */
+const PATIENCE = { both: 24_000, one: 40_000 };
 
 /**
- * Two careful readings think first, with the pages in opposite order, because each one overlooks
- * something now and then. Thinking can take very long, so a quick reading stands by.
+ * Two careful readings think first, and get the pages in another order. Order matters a lot: on the
+ * seven mismatches of the GSoC pages, one and the same prompt found 2 of 42 with the home page first
+ * and 34 of 42 with the short pages first. Thinking can take very long, so a quick reading stands by.
  */
 async function seeClashes(model: Model, name: string, read: { source: Source; text: string }[], day: string): Promise<Seen & { careful: boolean }> {
   const quick = findClashes(model, name, read, day, 'z').catch(() => ({ clashes: [], elsewhere: [] }));
   const found: Seen[] = [];
-  const careful = [findClashes(model, name, read, day, 'x'), findClashes(model, name, [...read].reverse(), day, 'w')].map((r) => r.then((seen) => found.push(seen)).catch(() => 0));
-  let timer: NodeJS.Timeout | undefined;
-  await Promise.race([Promise.all(careful), new Promise((done) => (timer = setTimeout(done, PATIENCE)))]);
-  clearTimeout(timer);
+  const shortFirst = [...read].sort((a, b) => a.text.length - b.text.length);
+  const other = [...read].reverse();
+  if (read.length > 1 && other.every((p, i) => p === shortFirst[i])) other.push(other.shift()!);
+  const careful = [findClashes(model, name, shortFirst, day, 'x'), findClashes(model, name, other, day, 'w')].map((r) => r.then((seen) => found.push(seen)));
+  const timers: NodeJS.Timeout[] = [];
+  const wait = (ms: number): Promise<void> => new Promise((done) => timers.push(setTimeout(done, ms)));
+  await Promise.race([Promise.allSettled(careful), wait(PATIENCE.both)]);
+  if (found.length === 0) await Promise.race([Promise.any(careful).catch(() => 0), wait(PATIENCE.one - PATIENCE.both)]);
+  timers.forEach(clearTimeout);
   const [first, ...rest] = found;
   if (!first) return { ...(await quick), careful: false };
   return { clashes: found.flatMap((s) => s.clashes), elsewhere: first.elsewhere.filter((id) => rest.every((s) => s.elsewhere.includes(id))), careful: true };
