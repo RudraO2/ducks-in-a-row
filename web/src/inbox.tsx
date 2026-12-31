@@ -5,7 +5,7 @@ import {useRoom,nameOf,cardOrder,deadline,teamQuestion} from './context'
 import {CopyText,date,Form,Out,Source,val} from './ui'
 
 function CardView({card:c}:{card:Card}){
-  const {r,run,busy,focusId}=useRoom()
+  const {r,run,busy,focusId,go}=useRoom()
   const open=c.state==='open',shield=c.kind==='shield',care=c.kind==='care'
   const [answer,edit]=useState(c.answer||'')
   const label={shield:'Safety check',care:'Needs help',question:'Question',broken:'Delivery issue',page:'Page to fix'}[c.kind]
@@ -18,6 +18,7 @@ function CardView({card:c}:{card:Card}){
     {!!c.messages.length&&<details><summary>{c.messages.length===1&&c.messages[0].channelId==='forward'?'Forwarded message':(c.messages.length===1?c.messages[0].who:c.messages.length+' people')+' · '+[...new Set(c.messages.map(m=>nameOf(r,m.channelId)))].join(', ')}</summary>
       {c.messages.map(m=><blockquote key={m.id}><Out url={m.url}>{m.who} · {nameOf(r,m.channelId)}</Out><p>{m.text}</p></blockquote>)}
     </details>}
+    {c.planId&&open&&<button class="cta" onClick={()=>go('Change',c.planId)}>Review the corrections <Icon name="arrow" size={18}/></button>}
     {c.fix&&<><del>{c.fix.from}</del><b>{c.fix.to}</b><div class="actions"><CopyText text={c.fix.to}/><Out url={c.fix.url}>Open {c.fix.page}</Out></div></>}
     {open&&(care||c.kind==='question')?<Form submit={d=>run({do:'answer',cardId:c.id,text:answer.trim(),keep:d.has('keep')})}>
       <label>{care?'Reply to the person':'Answer everyone'}<textarea value={answer} required onInput={e=>edit(e.currentTarget.value)}/></label>
@@ -28,7 +29,7 @@ function CardView({card:c}:{card:Card}){
     </Form>:c.answer&&<><p>{c.answer}</p>{shield&&open?<button class="dark" disabled={busy('answer',c.id)} onClick={()=>run({do:'answer',cardId:c.id,text:c.answer!,keep:false})}>Warn {c.messages[0]?.who||'sender'}</button>:<><Source basis={c.basis} by={c.by}/><CopyText share text={c.answer} label="Copy answer"/></>}</>}
     <div class="actions">
       {shield&&open&&<button class="danger" disabled={busy('remove-message',c.id)} onClick={()=>run({do:'remove-message',cardId:c.id})}>Remove message</button>}
-      {open&&<button class="sub" disabled={busy('card',c.id)} onClick={()=>run({do:'card',cardId:c.id,to:'done'})}>{c.fix?'I pasted it':'Mark done'}</button>}
+      {open&&<button class="sub" disabled={busy('card',c.id)} onClick={()=>run({do:'card',cardId:c.id,to:'done'})}>{c.fix?'I corrected it':'Mark done'}</button>}
       <button disabled={busy('card',c.id)} onClick={()=>run({do:'card',cardId:c.id,to:open?'dismissed':'open'})}>{open?'Dismiss':'Reopen'}</button>
     </div>
   </article>
@@ -45,6 +46,7 @@ export function Inbox(){
   },[team?.id])
   return <>
     <div class="between"><label><input type="checkbox" disabled={busy('settings')} checked={r.settings.auto} onChange={()=>run({do:'settings',auto:!r.settings.auto})}/>Answer from facts and notes</label>
+    <label><input type="checkbox" disabled={busy('settings')} checked={r.settings.links!==false} onChange={()=>run({do:'settings',links:r.settings.links===false})}/>Link the source under each answer</label>
     <button class="sub" disabled={busy('sync')} onClick={()=>run({do:'sync'})}><Icon name="retry" size={17}/>Read posts</button></div>
     <details class="panel" open={focusId==='forward'||!!shared&&!focusId}><summary>Ask for someone</summary>
       <Form submit={d=>run({do:'ask-for',text:val(d,'text')})}>

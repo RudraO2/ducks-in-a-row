@@ -72,7 +72,7 @@ export function Desk({id,shared}:{id:string;shared:string}){
     const from=navigation.current
     const done=await execute(a)
     if(!done||from!==navigation.current)return done
-    if(a.do==='announce'||a.do==='set-fact'){
+    if(a.do==='announce'||a.do==='set-fact'||a.do==='read-docs'&&done.planId){
       const draft=done.planId||done.room.plans.find(p=>p.state==='draft'&&!room?.plans.some(old=>old.id===p.id))?.id
       if(draft)go('Change',draft)
     }

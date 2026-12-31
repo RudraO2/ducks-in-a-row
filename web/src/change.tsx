@@ -35,6 +35,26 @@ function FactRow({f,first=false}:{f:Fact;first?:boolean}){
     {edit&&<FactEdit key={f.updatedAt} f={f}/>}
   </div>
 }
+/** The crew keeps writing where it already writes. */
+function Docs(){
+  const {r,run,busy}=useRoom()
+  const docs=r.docs||[]
+  return <section class="stack">
+    <div class="between"><h2>Living documents</h2>{!!docs.length&&<button class="sub" disabled={busy('read-docs')} onClick={()=>run({do:'read-docs'})}><Icon name="retry" size={17}/>Read again</button>}</div>
+    {!docs.length&&<p>Keep your FAQ in Google Docs, Notion or any public page. We answer from it with a link. When a date in it changes, the corrections for every channel wait here for your yes.</p>}
+    {docs.map(d=><div class="ruled stack" key={d.id}>
+      <div class="between"><strong><Out url={d.url}>{d.title}</Out></strong><b role="status" class={d.state==='broken'?'warn':''}>{d.state==='broken'?'Needs attention':'Following'}</b></div>
+      {d.note&&<p class={d.state==='broken'?'warn':''}>{d.note}</p>}
+      <div class="between"><small>Last change {date(d.changedAt,r.zone)}</small>
+        <details class="quiet"><summary>Stop following</summary><button class="warn" disabled={busy('remove-doc',d.id)} onClick={()=>run({do:'remove-doc',docId:d.id})}>Remove document</button></details></div>
+    </div>)}
+    <Form submit={async(d,el)=>{if(await run({do:'add-doc',url:val(d,'url')}))el.reset()}}>
+      <label>Link of a document<input name="url" required inputMode="url" placeholder="https://docs.google.com/document/…"/></label>
+      <small>Share it with “anyone with the link” first.</small>
+      <button class="sub" disabled={busy('add-doc')}>Follow it</button>
+    </Form>
+  </section>
+}
 export function Facts(){
   const {r,run,busy,focusId}=useRoom()
   return <>
@@ -45,8 +65,9 @@ export function Facts(){
       </Form>
     </details>
     <div>{r.facts.slice().sort((a,b)=>a.state.localeCompare(b.state)).map(f=><FactRow f={f} key={f.id} first={focusId===f.id||(!focusId&&f.state==='open')}/>)}</div>
+    <Docs/>
     <h2>Notes for common questions</h2>
-    {r.notes.map(n=><details class="ruled" key={n.id}><summary>{n.title}</summary><p>{n.text}</p><button class="warn" disabled={busy('remove-note',n.id)} onClick={()=>run({do:'remove-note',noteId:n.id})}>Remove note</button></details>)}
+    {r.notes.filter(n=>!n.docId).map(n=><details class="ruled" key={n.id}><summary>{n.title}</summary><p>{n.text}</p><button class="warn" disabled={busy('remove-note',n.id)} onClick={()=>run({do:'remove-note',noteId:n.id})}>Remove note</button></details>)}
     <Form submit={async(d,el)=>{if(await run({do:'add-note',title:val(d,'title'),text:val(d,'text')}))el.reset()}}>
       <label>Question<input required name="title"/></label><label>Answer<textarea name="text" required/></label><button class="sub" disabled={busy('add-note')}>Save note</button>
     </Form>
@@ -99,14 +120,14 @@ export function Pond(){
     <section><div class="between"><h2>Needs you</h2><button onClick={()=>go('Inbox')}>Inbox ({open.length}) <Icon name="arrow" size={17}/></button></div>
       {pending.map(p=><button key={p.id} class="jump" onClick={()=>go('Change',p.id)}><b>{p.title}</b><span>{p.state==='draft'?'Review':'Finish change'}</span></button>)}
       {urgent.map(line)}
-      {r.facts.filter(f=>f.state==='open').map(f=><button class="jump" key={f.id} onClick={()=>go('Facts',f.id)}><b>{f.topic}</b><span>{f.options?.length?f.options.length+' answers':'Open fact'}</span></button>)}
+      {r.facts.filter(f=>f.state==='open').map(f=><button class="jump" key={f.id} onClick={()=>go('Facts',f.id)}><b>{f.topic}</b><span>{f.options?.length?f.options.length===1?'1 answer':f.options.length+' answers':'Open fact'}</span></button>)}
       {open.filter(c=>!urgent.includes(c)).map(line)}
       {!open.length&&!pending.length&&!r.facts.some(f=>f.state==='open')&&<p>No open cards or changes.</p>}
     </section>
     <section><div class="between"><h2>Facts</h2><button onClick={()=>go('Facts')}>All facts <Icon name="arrow" size={17}/></button></div>
     {r.facts.filter(f=>f.state==='set').map(f=><FactRow f={f} key={f.id}/>)}</section>
     {!!plans.length&&<section><h2>Recent changes</h2>{plans.slice(0,6).map(p=><button class="jump" key={p.id} onClick={()=>go('Change',p.id)}>{p.title}<span>{p.state}</span></button>)}</section>}
-    <p>{r.counts.answered} answers sent · {r.counts.corrected} posts corrected · {r.counts.stopped} stopped</p>
+    <p>{r.counts.answered} answers sent · {r.counts.corrected} posts corrected · {r.counts.stopped} stopped{!!r.counts.quiet&&<> · {r.counts.quiet} chatty messages skipped without AI</>}</p>
   </>
 }
 export function Announce(){
