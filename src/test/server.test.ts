@@ -71,3 +71,7 @@ test('other agents can list the tools and read a report', async () => {
   assert.deepEqual((await call('tools/list')).tools.map((t: { name: string }) => t.name), ['check_link', 'get_report']);
   assert.match((await call('tools/call', { name: 'get_report', arguments: { id: 'quackathon' } })).content[0].text, /go with:/);
 });
+
+test('every example on the home page can be opened', async () => {
+  for (const id of ['quackathon', 'gsoc']) assert.equal((await get(`/api/report?id=${id}`)).status, 200, id);
+});

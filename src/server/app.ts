@@ -23,7 +23,7 @@ class Problem extends Error {
   }
 }
 
-const Id = z.string().regex(/^[\w-]{6,24}$/);
+const Id = z.string().regex(/^[\w-]{4,24}$/);
 const CheckBody = z.object({
   url: z.string().trim().max(2_000).optional(),
   pasted: z.array(z.object({ label: z.string().max(200), text: z.string().max(60_000), from: z.enum(['organiser', 'someone']).optional() })).max(6).optional(),
