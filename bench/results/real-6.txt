@@ -1,0 +1,9 @@
+2026-12-31T08:13:21.832Z, 10 runs each, both sites at the same time
+quackathon, engine: 50 of 50 found, per run 5 5 5 5 5 5 5 5 5 5, median 41.2 s, $0.0553 a run
+   submissions close 10, build length 10, kickoff 10, first prize 10, second prize 10
+quackathon, one prompt: 41 of 50 found, per run 4 4 5 4 5 4 4 4 3 4, median 27.1 s, $0.0048 a run
+   submissions close 9, build length 10, kickoff 10, first prize 10, second prize 2
+gsoc, engine: 67 of 70 found, per run 7 7 7 7 6 6 7 7 6 7, median 43.5 s, $0.0563 a run
+   organisations open 10, organisations close 10, organisations announced 10, contributors open 10, contributors close 10, projects announced 10, coding starts 7
+gsoc, one prompt: 52 of 70 found, per run 5 7 4 7 4 5 5 4 5 6, median 18.2 s, $0.0041 a run
+   organisations open 10, organisations close 9, organisations announced 10, contributors open 10, contributors close 3, projects announced 5, coding starts 5
