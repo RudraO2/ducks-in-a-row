@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Claim, Source, Value } from '../shared/types.js';
 import { withoutEchoes } from '../engine/check.js';
-import { oneOfEach, settleAll, type Draft } from '../engine/compare.js';
+import { oneOfEach, settleAll, withoutPromises, type Draft } from '../engine/compare.js';
 import type { Clash, Fact, Kind } from '../engine/extract.js';
 import type { Model } from '../engine/model.js';
 import { confirms, decide } from '../engine/verdict.js';
@@ -253,4 +253,15 @@ test('a span that ends on the agreed day shows the end, not its start', () => {
   assert.deepEqual(agree(facts).rows.map((r) => [r.display, r.claimIds.length]), [['28 Dec 2026', 2]]);
   const apart = [facts[0]!, fact('b', day('2026-12-16'), '16 Dec 2026', { quote: 'from 16 Dec 2026' }, 'register')];
   assert.equal(agree(apart).rows.length, 2);
+});
+
+test('a promise of an answer cannot contradict an answer', () => {
+  const words = (quote: string): Claim => fact('a', { kind: 'text', text: quote }, quote, { quote }).claim;
+  const left = (...quotes: string[]): string[] => {
+    const claims = quotes.map(words);
+    return withoutPromises(claims.map((c) => ({ display: c.display, value: c.value, claimIds: [c.id] })), new Map(claims.map((c) => [c.id, c]))).map((r) => r.display);
+  };
+  assert.deepEqual(left('Public GitHub repo', "We'll share the submission form link here"), ['Public GitHub repo']);
+  assert.deepEqual(left('On the website', 'Will be announced on 4 January'), ['On the website', 'Will be announced on 4 January']);
+  assert.deepEqual(left('Venue TBA'), ['Venue TBA']);
 });

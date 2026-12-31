@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Value } from '../shared/types.js';
-import { nearestYear, toValue } from '../engine/extract.js';
+import { nearestYear, tellsChange, toValue } from '../engine/extract.js';
 import { compare, namesZone, numbersIn, readZone, showInstant, showMoney, toInstant } from '../engine/values.js';
 
 const at = (day: string, time: string, zone: string): Value => ({ kind: 'instant', iso: toInstant(day, time, zone)!.toISOString(), precision: 'minute', zone });
@@ -153,4 +153,9 @@ test('lengths said without a number', () => {
   assert.ok(numbersIn('a dozen seats').has(12));
   assert.ok(numbersIn('takes an hour').has(1));
   assert.ok(!numbersIn('a day out').has(2));
+});
+
+test('a stamp that says when a page was saved is no change of plan', () => {
+  for (const t of ['Updated On: 29 Dec 26, 10:09 AM EST', 'Last updated: 2026-12-29', 'Page last modified on Monday', 'Updated an hour ago']) assert.equal(tellsChange(t), false, t);
+  for (const t of ['We moved kickoff by a day', 'Updated: the deadline is extended to 5 Jan', 'The updated deadline is 5 Jan', 'Last updated 29 Dec. The venue has changed']) assert.equal(tellsChange(t), true, t);
 });

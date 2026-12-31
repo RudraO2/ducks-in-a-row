@@ -136,7 +136,7 @@ export async function readFacts(model: Model, subject: string, source: Source, t
   // The top of a page says what it is about.
   const top = replies[0];
   if (!top) return { facts: [], note: { match: 'other-thing' }, dropped: 0, clashes: [] };
-  const newer = replies.map((r) => r.newer && CHANGE.test(r.newer) && locate(text, r.newer)?.quote).find(Boolean);
+  const newer = replies.map((r) => r.newer && tellsChange(r.newer) && locate(text, r.newer)?.quote).find(Boolean);
   const written = replies.map((r) => r.written).find((w) => w && isRealDay(w) && w <= today);
   const facts: Fact[] = [];
   // A side column may be about something else. If no part seems to fit, keep everything: the reader of all pages decides.
@@ -244,7 +244,7 @@ export async function findClashes(model: Model, subject: string, pages: { source
 function announced(change: { page: string; quote: string }, pages: { source: Source; text: string }[]): string | undefined {
   const page = pages.find((p) => p.source.id === change.page);
   const at = page?.source.owner === 'organiser' ? locate(page.text, change.quote) : undefined;
-  return at && CHANGE.test(`${at.before.slice(-80)}${at.quote}${at.after.slice(0, 60)}`) ? change.page : undefined;
+  return at && tellsChange(`${at.before.slice(-80)}${at.quote}${at.after.slice(0, 60)}`) ? change.page : undefined;
 }
 
 /** Keep only what can be shown word for word on the page it is said to come from. */
@@ -311,12 +311,15 @@ function toClaim(given: RawAnswer, sourceId: string, text: string, today: string
     value,
     display: show(value, raw),
     scope: raw.applies_to ? [raw.applies_to] : [],
-    ...(raw.replaces && CHANGE.test(near) && { supersedes: true }),
+    ...(raw.replaces && tellsChange(near) && { supersedes: true }),
   };
 }
 
 /** A page only counts as announcing a change if it uses a word for change. */
 const CHANGE = /\b(extend|postpone|reschedul|delay|mov(e|ed|ing)|chang|updat|revis|correct|lower|rais|reduc|increas|push(ed)? (back|forward|out)|now (close|end|start|open|due|cost|is|are)|instead|no longer|replac|supersed|new (date|deadline|time|price|venue|fee|limit)|cancel|withdr[ae]w|relocat|revoke|void|amend|swap|substitut|earlier (said|announced)|brought forward|prepone)/i;
+/** "Updated On: 29 Dec" stands on every page. It says when somebody saved the page, not that a plan changed. */
+const STAMP = /\b(?:last |page |recently )*(?:updated|modified|revised|edited|changed)(?: on| at| by)?\s*:?\s*(?=\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|today|yesterday|an? \w+ ago)/gi;
+export const tellsChange = (words: string): boolean => CHANGE.test(words.replace(STAMP, ' '));
 
 const TypedAnswer = z.object(Typed);
 type RawFact = z.infer<typeof TypedAnswer>;

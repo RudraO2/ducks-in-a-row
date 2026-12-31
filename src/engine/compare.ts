@@ -461,7 +461,7 @@ async function secondLook(model: Model, subject: string, label: string, sets: Fa
 /** The model proposes. Typed values are compared by code, and code has the last word on those. */
 function toDraft(label: string, sets: Fact[][], verdict: string, reason: string | undefined, pages: Map<string, Source>): Draft {
   const facts = sets.flat();
-  const rows = withoutVague(regroup(sets.map((set) => set.map((f) => f.claim))));
+  const rows = withoutVague(withoutPromises(regroup(sets.map((set) => set.map((f) => f.claim))), new Map(facts.map((f) => [f.claim.id, f.claim]))));
   // The judge is told not to use statement numbers, and sometimes does.
   if (reason && /statement|\bid\b/i.test(reason)) reason = undefined;
   const base = { label, kind: commonest(facts.map((f) => f.kind)), rows };
@@ -475,6 +475,17 @@ function toDraft(label: string, sets: Fact[][], verdict: string, reason: string 
   const live = rows.filter((row) => row.claimIds.some((id) => pages.get(claims.get(id)!.sourceId)?.status === 'read'));
   if (live.length > 1) return { ...base, state: 'disagree', ...why };
   return { ...base, state: 'unclear', reason: 'One of these comes from an older stored copy of the page.' };
+}
+
+const PROMISE = /\b(will|we[’']ll|to) (be |also )?(shar|announc|post|publish|send|sent|releas|confirm|follow|reveal|decid)|\b(tba|tbd|tbc|coming soon|stay tuned)\b/i;
+
+/** "We'll share the form later" promises an answer. It cannot contradict one. */
+export function withoutPromises(rows: Row[], claims: Map<string, Claim>): Row[] {
+  const kept = rows.filter((row) => row.value.kind !== 'text' || !row.claimIds.every((id) => {
+    const quote = claims.get(id)?.quote ?? '';
+    return PROMISE.test(quote) && !/\d/.test(quote);
+  }));
+  return kept.length > 0 ? kept : rows;
 }
 
 /** "May" adds nothing next to "1 May". It is no answer of its own. */
