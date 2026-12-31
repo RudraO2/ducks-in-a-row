@@ -223,6 +223,28 @@ const newIn = (set: Fact[], known: Fact[]): Fact[] =>
     return !twin;
   });
 
+interface Group {
+  label: string;
+  topic: string | undefined;
+  verdict: string;
+  reason: string | undefined;
+  backed: boolean;
+  twice: boolean;
+  sets: Fact[][];
+}
+
+/** The judge sometimes files "starts 13 March" and "closes 14 March" under one question. They are two. */
+function apartInTime(group: Group): Group[] {
+  const all = group.sets.flat();
+  const starts = all.filter((f) => OPENS.test(f.question) && !CLOSES.test(f.question));
+  const ends = all.filter((f) => CLOSES.test(f.question) && !OPENS.test(f.question));
+  if (starts.length === 0 || ends.length === 0) return [group];
+  const minor = starts.length < ends.length ? starts : ends;
+  const without = (drop: (f: Fact) => boolean): Fact[][] => group.sets.map((set) => set.filter((f) => !drop(f))).filter((set) => set.length > 0);
+  const part = (sets: Fact[][], more: Partial<Group>): Group => ({ ...group, ...more, sets, ...(sets.length < 2 && { verdict: 'one-answer', reason: undefined }) });
+  return [part(without((f) => minor.includes(f)), {}), part(without((f) => !minor.includes(f)), { label: minor[0]!.question, topic: undefined })];
+}
+
 const OPENS = /\b(open|opens|opening|start|starts|begin|begins|kickoff)\b/i;
 const CLOSES = /\b(close|closes|closing|end|ends|deadline|due|last day)\b/i;
 /** "15 to 30 March" answers when it opens and when it closes. Those stay two questions, even with the same quote. */
@@ -280,7 +302,8 @@ async function settle(model: Model, subject: string, { about }: (typeof GROUPS)[
       twice: false,
       sets: q.answers.map((a) => a.statements.filter((n) => order[n - 1] && fits(a.says, order[n - 1]!) && left.delete(n)).map((n) => order[n - 1]!)).filter((set) => set.length > 0),
     }))
-    .filter((q) => q.sets.length > 0);
+    .filter((q) => q.sets.length > 0)
+    .flatMap(apartInTime);
 
   // The model sometimes forgets a statement. That is how a mismatch gets lost, so put it back.
   for (const n of left) {

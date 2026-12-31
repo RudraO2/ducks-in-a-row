@@ -174,3 +174,11 @@ test('an agreement that is one side of a mismatch is not shown again', () => {
   assert.equal(left(['3']), 1);
   assert.equal(left(['4']), 2);
 });
+
+test('a start and a deadline in one group are taken apart', async () => {
+  const at = (id: string, day: string, question: string): Fact => fact(id, { kind: 'instant', iso: `2027-03-${day}`, precision: 'day' }, `${day} Mar`, {}, 'register', question);
+  const facts = [at('a', '14', 'When do entries close?'), at('b', '14', 'When do entries close?'), at('c', '13', 'When does it start?')];
+  const model = scripted({ questions: [{ question: 'When do entries close?', answers: [{ says: '14 Mar', statements: [1, 2] }, { says: '13 Mar', statements: [3] }], verdict: 'cannot-tell', reason: 'Unsure.' }] });
+  const drafts = await run(model, facts, ['a', 'b', 'c'].map((id) => source(id)));
+  assert.deepEqual(drafts.map((d) => [d.label, d.state]), [['When do entries close?', 'agree'], ['When does it start?', 'single']]);
+});
