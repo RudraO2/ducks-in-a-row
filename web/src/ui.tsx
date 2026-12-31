@@ -1,12 +1,12 @@
-import {useState} from 'preact/hooks'
+import {useLayoutEffect,useRef,useState} from 'preact/hooks'
 import type {ComponentChildren} from 'preact'
 import type {Card} from '../../src/shared/room'
-import {Duck,Icon} from './art'
+import {Icon,Mark} from './art'
 import {path} from './room-api'
 import {safeUrl} from './api'
 import './room.css'
 
-export function Brand(){return <a class="wordmark" href={path('')}><Duck/>Ducks in a Row</a>}
+export function Brand(){return <a class="wordmark" href={path('')}><Mark/><span>Ducks in a Row</span></a>}
 export function Out({url,children}:{url?:string;children:ComponentChildren}){
   const href=url&&safeUrl(url)
   return href?<a class="out" href={href} target="_blank" rel="noopener noreferrer">{children} <Icon name="external" size={15}/></a>:<>{children}</>
@@ -23,6 +23,12 @@ export function CopyText({text,share=false,label='Copy'}:{text:string;share?:boo
 }
 export function Source({basis,by}:{basis?:Card['basis'];by?:string}){
   return <div class="basis">{basis?.length?basis.map(b=><div key={b.label+b.quote}><Out url={b.url}>{b.label}</Out> · “{b.quote}”</div>):'From '+(by||'the organiser')}</div>
+}
+/** A text field as tall as its text, so that a message looks like the message. */
+export function Grow({label,value,set,hidden=false,placeholder}:{label:string;value:string;set:(v:string)=>void;hidden?:boolean;placeholder?:string}){
+  const box=useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(()=>{const el=box.current!;el.style.height='0';el.style.height=el.scrollHeight+3+'px'},[value])
+  return <label class="grow"><span class={hidden?'srOnly':''}>{label}</span><textarea ref={box} rows={1} value={value} placeholder={placeholder} onInput={e=>set(e.currentTarget.value)}/></label>
 }
 export const date=(iso?:string,zone?:string)=>iso?new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:zone}):'Time to be set'
 export function Roll({value}:{value:string|number}){return <span class="roll" key={value}>{value}</span>}

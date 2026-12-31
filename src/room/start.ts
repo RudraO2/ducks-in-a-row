@@ -241,7 +241,7 @@ async function practiceReport(room: Room, own: SavedRoom['own'], home: string, v
   if (wrong)
     room.cards.push({
       id: newKey(), kind: 'page', title: `Campus Board says ${wrong.display}`, why: `You decided ${room.facts.find((f) => f.id === 'closes')!.value}. Somebody has to correct this page`, state: 'open', at: now(), messages: [],
-      fix: { channelId: 'page-s2', page: 'Campus Board', url: report.sources[1]!.url, factId: 'closes', from: wrong.quote, to: room.facts.find((f) => f.id === 'closes')!.value },
+      fix: { channelId: 'page-s2', page: 'Campus Board', url: report.sources[1]!.url, factId: 'closes', from: wrong.quote, to: room.facts.find((f) => f.id === 'closes')!.value, says: { value: wrong.display, typed: wrong.value } },
     } satisfies Card);
 }
 

@@ -7,6 +7,7 @@ import { numbersIn } from '../engine/values.js';
 import { sample, store } from '../server/store.js';
 import { Context, Refusal } from './context.js';
 import { findMentions, momentOf, onlyKnownNumbers, readFact, retime, sameValue, type Told } from './facts.js';
+import { agrees } from './pages.js';
 import { withNewSource } from './source.js';
 import { factOf, newKey, now, type SavedRoom } from './state.js';
 import { WireError } from './wire.js';
@@ -91,6 +92,15 @@ function apply(room: Room, id: string, told: Told, by: string): Fact | undefined
   else delete f.typed;
   delete f.options;
   retime(room);
+  // A page that was wrong yesterday can be right today, because the organiser came around to it.
+  for (const c of room.cards) {
+    if (c.kind !== 'page' || c.state !== 'open' || c.fix?.factId !== id) continue;
+    if (!f.value || (c.fix.says && agrees(c.fix.says, f))) Object.assign(c, { state: 'done', doneAt: now(), by: 'Ducks', why: f.value ? 'The page says this already' : 'Nobody has decided this any more' });
+    else {
+      c.fix.to = f.value;
+      c.why = `You decided ${f.value}. Somebody has to correct this page`;
+    }
+  }
   return f;
 }
 
@@ -420,7 +430,12 @@ export async function approvePlan(ctx: Context, planId: string): Promise<void> {
       const fact = apply(room, id, told, ctx.by);
       if (fact && doc) fact.source = { label: doc.title, url: doc.url, ...(pending?.quotes?.[id] && { quote: pending.quotes[id] }) };
     }
-    for (const c of room.cards) if (c.state === 'open' && c.planId === planId) Object.assign(c, { state: 'done', doneAt: now(), by: ctx.by });
+    for (const c of room.cards) {
+      if (c.state !== 'open') continue;
+      if (c.planId === planId) Object.assign(c, { state: 'done', doneAt: now(), by: ctx.by });
+      // The same line is on the list of this change now. Once is enough.
+      else if (c.fix && plan.steps.some((s) => s.state !== 'skipped' && s.channelId === c.fix!.channelId && s.factId === c.fix!.factId)) Object.assign(c, { state: 'dismissed', doneAt: now(), by: 'Ducks', why: 'It is on the list of the change now' });
+    }
     for (const [id, text] of Object.entries(pending?.notes ?? {})) {
       const note = room.notes.find((n) => n.id === id);
       if (!note) continue;

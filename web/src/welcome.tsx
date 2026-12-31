@@ -1,11 +1,11 @@
 import {useState} from 'preact/hooks'
-import {Icon} from './art'
+import {Icon,Keeper} from './art'
 import {mock,safeUrl} from './api'
-import {Brand,Form,ErrorLine,val,Roll} from './ui'
+import {Brand,Form,ErrorLine,val} from './ui'
 import {path,issue,send} from './room-api'
 import type {Start} from './room-api'
-import {Water} from './water'
-import type {Bird} from './water'
+import {Row} from './water'
+import type {Place} from './water'
 
 export function Welcome(){
   const [form,show]=useState(false),[status,set]=useState(''),[error,fail]=useState('')
@@ -13,75 +13,63 @@ export function Welcome(){
   const last=localStorage.getItem('last-room')
   const shared=new URLSearchParams(location.search).get('text')
   async function start(input:Start){
-    fail('');set('Getting the room ready…');list([])
+    fail('');set('Getting your desk ready…');list([])
     try{
       const {room}=await send(input,event=>{
         if(event.type==='say')set(event.text)
-        if(event.type==='fact')list(f=>[event.fact.topic+' · '+(event.fact.value||'Open'),...f].slice(0,4))
+        if(event.type==='fact')list(f=>[event.fact.topic+': '+(event.fact.value||'not decided'),...f].slice(0,4))
       })
       location.assign(path('desk',room.id)+(shared?(mock?'&':'?')+'text='+encodeURIComponent(shared):''))
     }catch(e){fail(issue(e));set('')}
   }
-  const birds:Bird[]=[{id:'d',kind:'discord',name:'Discord',label:'9 pm'},{id:'t',kind:'telegram',name:'Telegram',label:'9 pm'},
-    {id:'w',kind:'whatsapp',name:'WhatsApp',label:changed?'9 pm':'8 pm',away:!changed}]
-  const doors=(end=false)=><div class="doors">
-    <button class="cta" disabled={!!status} onClick={()=>{if(end)window.scrollTo(0,0);start({practice:true})}}>Try it on a practice event <Icon name="arrow"/></button>
-    <button class="sub" disabled={!!status} onClick={()=>{show(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.invitation input')?.focus())}}><Icon name="link" size={19}/>Start with my own event</button>
+  const time=changed?'9 pm':'8 pm'
+  const boats:Place[]=[{id:'d',kind:'discord',name:'Discord',label:'9 pm'},{id:'t',kind:'telegram',name:'Telegram',label:time,away:!changed},{id:'w',kind:'whatsapp',name:'WhatsApp',label:time,away:!changed}]
+  const doors=()=><div class="doors">
+    <button class="cta" disabled={!!status} onClick={()=>{window.scrollTo(0,0);void start({practice:true})}}>Try a practice event<Icon name="arrow" size={19}/></button>
+    <button class="sub" disabled={!!status} onClick={()=>{window.scrollTo(0,0);show(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.invitation input')?.focus())}}>Start with my event</button>
   </div>
   return <main class="landing">
     <header class="mast"><Brand/><div class="actions">
-      {last?.startsWith('/desk/')&&<a href={last}>Last room</a>}
-      <a class="sub" href={path('check')}><Icon name="link" size={18}/>Just check a link</a></div></header>
+      {last?.startsWith('/desk/')&&<a href={last}>My desk</a>}
+      <a href={path('check')}>Check a link</a></div></header>
     <section class="pitch">
       <div class="invitation">
-        <h1>Change it once.<br/><em>Keep every place<br class="wide"/> in sync.</em></h1>
-        <p>Run your event from one list of facts. Correct old posts and answer questions wherever people ask.</p>
-        {shared&&<p>Open a room to answer the shared message.</p>}
-        {status?<div class="stack" role="status"><strong>{status}</strong>{facts.map(f=><span key={f}>{f}</span>)}</div>:form?
+        <h1>Say it once.<br/>Everyone hears it.</h1>
+        <p>Ducks in a Row looks after the chats of your hackathon or meetup. It answers what you already decided, corrects old posts when plans change, and brings you the people who need a person.</p>
+        {shared&&!status&&<p>Open a desk to answer the message you shared.</p>}
+        {status?<div class="stack" role="status"><strong><span class="spin" style={{display:'inline-block',verticalAlign:'-3px',marginRight:'9px'}}/>{status}</strong>{facts.map(f=><span key={f}>{f}</span>)}</div>:form?
         <Form submit={data=>{
           const typed=val(data,'link'),text=val(data,'pasted')
           const link=typed?safeUrl(typed.replace(/^(?!https?:\/\/)/i,'https://')):undefined
           if(typed&&!link)return fail('That does not look like a web address.')
           if(!link&&!text)return fail('Add the link of your event, or paste its announcement.')
-          start({link,pasted:text?[{label:'Event post',text}]:undefined})
+          void start({link,pasted:text?[{label:'Event post',text}]:undefined})
         }}>
-          <label>Event link<input name="link" inputMode="url" placeholder="https://…"/></label>
+          <label>Link of your event<input name="link" inputMode="url" placeholder="https://…"/></label>
           <label>No page yet? Paste the announcement<textarea name="pasted" rows={4}/></label>
           {mock&&<small>Sample mode uses a made-up event.</small>}
-          <div class="actions"><button class="cta">Start my room <Icon name="arrow"/></button><button type="button" onClick={()=>{show(false);fail('')}}>Back</button></div>
+          <div class="actions"><button class="cta">Open my desk<Icon name="arrow" size={19}/></button><button type="button" onClick={()=>{show(false);fail('')}}>Back</button></div>
         </Form>:doors()}
         <ErrorLine text={error}/>
       </div>
-      <div class="illustration"><Water birds={birds} large/></div>
+      <div class="stage">
+        <Keeper pose={changed?'party':'announce'} size={340} className="bridge"/>
+        <Row boats={boats} large/>
+        <div class="order demo"><span>{changed?'All three say 9 pm now.':'“Deadline is 9 pm now. Tell everyone.”'}</span>
+          <button class={changed?'sub':'dark'} onClick={()=>move(!changed)}>{changed?'Again':'Do it'}<Icon name={changed?'retry':'check'} size={17}/></button></div>
+      </div>
     </section>
-    <section class="example">
-      <div><h2>One deadline, three places</h2><p>Each duck is a place. {changed?'All three now say 9 pm.':'WhatsApp still says 8 pm.'}</p></div>
-      <div class="ticket"><span>Submit by</span><del>8 pm</del><Icon name="arrow"/><b><Roll value="9 pm"/></b></div>
-      <button class="dark" onClick={()=>move(!changed)}>{changed?'Reset example':'Update WhatsApp'} <Icon name={changed?'retry':'arrow'}/></button>
-    </section>
-    <section class="story">
-      <div class="opening"><h2>Running an event is a headache.<br/>It is not your fault.</h2>
-        <p>The deadline lives on the event page, the listing, the slides, three chats and in somebody’s memory. Then it moves by one hour, at night, and a hundred people ask the same question.</p>
-      </div>
-      <div class="scene"><div><h3>Change a fact once</h3><p>You see every old post it will correct, and approve once.</p></div>
-        <div class="sceneWords"><b>#announcements · Correct the old post</b>
-          <del>Send your boat by 8 pm.</del><strong>Send your boat by 9 pm.</strong>
-          <b>Paper Boat group · New post</b><p>One more hour to finish. Entries close at 9 pm.</p></div>
-      </div>
-      <div class="scene"><div><h3>People ask, facts answer</h3><p>A reply goes out only when something you decided proves it.</p></div>
-        <div class="sceneWords"><p class="askSample">Isha · What time do entries close?</p>
-          <div class="replySample">Send your boat by 9 pm.<div class="basis">Event page · “Entries close at 9 pm.”</div></div></div>
-      </div>
-      <div class="scene"><div><h3>It never guesses</h3><p>Undecided questions come to you, one card for everybody who asked.</p></div>
-        <div class="sceneWords"><b>Can we have five people in a team?</b>
-          <p>No one has decided yet.</p><strong class="waitingSample">In the organiser’s inbox · 2 people asked</strong></div>
-      </div>
-      <div class="scene"><div><h3>Nothing is lost</h3><p>A failed channel tries again. What only you can edit waits on a list.</p></div>
-        <div class="sceneWords"><div class="between"><b>Telegram</b><del>Send failed</del><strong><Icon name="check"/> Sent on retry</strong></div>
-          <div class="between"><b>WhatsApp</b><span>Waiting for you to paste</span></div>
-          <p>Entries close at 9 pm.</p></div>
-      </div>
-      <div class="closing"><p>Some places have no door for a tool like this. You get the words to paste, and it remembers that you still have to.</p>{doors(true)}</div>
-    </section>
+    <section class="scenes"><div>
+      <h2>Four chats, one deadline, and the same question forty times.</h2>
+      <div class="scene"><Keeper pose="read" size={150}/><div><h3>It answers what you decided</h3><p>In seconds, in their language, with a link to where it says so. Only when one of your facts proves it.</p></div>
+        <div class="talk"><p><b>Isha</b>entry kab tak hai?</p><p class="mine">Sunday, 9 pm tak. Form event page par hai.<br/><small>From: Event page</small></p></div></div>
+      <div class="scene"><Keeper pose="think" size={150}/><div><h3>It never guesses</h3><p>Nobody decided yet? You get one card for everybody who asked. Answer once, and the next person gets it at once.</p></div>
+        <div class="talk"><p><b>Ravi</b>can we be 5 people in one team?</p><span class="chip gold">Waits for you, 2 people asked</span></div></div>
+      <div class="scene"><Keeper pose="rescue" size={150}/><div><h3>It stays with people</h3><p>Somebody stuck stays on your list until they say that it works. An answer that was sent is not the end.</p></div>
+        <div class="talk"><p><b>Meera</b>the upload keeps failing, thinking of dropping out</p><p class="mine">Export it as MP4 and try once more. We are here until it works.</p><p><b>Meera</b>it went through!!</p><span class="chip leaf">Solved</span></div></div>
+      <div class="scene"><Keeper pose="shield" size={150}/><div><h3>It leaves the rest alone</h3><p>Friends talking to friends get no bot in the middle. You see every message, and why nothing was said.</p></div>
+        <div class="talk"><p><b>Leo</b>good luck everyone, may your boats float</p><span class="chip">Left alone</span><p><b>Nitro Gifts</b>FREE nitro, claim now</p><span class="chip coral">Not safe</span></div></div>
+    </div></section>
+    <section class="closing"><Keeper pose="wave" size={170}/><h2>Try it before you trust it.</h2><p>The practice event has made-up people who ask, complain and answer back.</p>{doors()}</section>
   </main>
 }

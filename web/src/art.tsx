@@ -1,6 +1,6 @@
+import type { ChannelKind } from '../../src/shared/room'
 import type { SourceKind } from './api'
 
-const ink = '#103552'
 export function Icon({ name, size = 21 }: { name: keyof typeof paths; size?: number }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={paths[name]}/></svg>
 }
@@ -13,70 +13,84 @@ const paths = {
   calendar: 'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4',
   crown: 'M3 6l5 5 4-7 4 7 5-5-2 11H5zM6 20h12',
   clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',
-  note: 'M5 3h14v13l-5 5H5zM14 21v-5h5M9 8h6M9 12h4'
+  note: 'M5 3h14v13l-5 5H5zM14 21v-5h5M9 8h6M9 12h4',
+  home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
+  inbox: 'M3 13 6 4h12l3 9v7H3zM3 13h5l2 3h4l2-3h5',
+  chats: 'M4 4h13v10H9l-5 4zM20 9v11l-4-3h-5',
+  facts: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  people: 'M15 20v-1a6 6 0 0 0-12 0v1M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4.5a4 4 0 0 1 0 7M18 14q4 1 4 6',
+  plug: 'M9 3v6m6-6v6M6 9h12v2a6 6 0 0 1-12 0zM12 17v4',
+  gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M8 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+  mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4',
+  send: 'M12 20V5M5 11l7-7 7 7', pin: 'M9 4h6l-1 6 4 4H6l4-4zM12 14v7',
+  heart: 'M12 20 4 12C0 7 7 1 12 7c5-6 12 0 8 5z', shield: 'M12 3 4 6v6q0 6 8 9 8-3 8-9V6zM12 8v5m0 3v.01',
+  bell: 'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4', pen: 'M4 20l1-5L16 4l4 4L9 19z', quiet: 'M5 12h14'
 }
 
-export function Duck({ kind = 'site', className = '', visitor = false }: { kind?: SourceKind; className?: string; visitor?: boolean }) {
-  const mallard = kind === 'listing'
-  const slides = kind === 'slides' || kind === 'pdf'
-  const head = mallard ? '#117763' : slides || kind === 'video' ? '#fffdf2' : kind === 'repo' ? '#536796' : '#ffcb32'
-  const body = mallard ? '#bd6339' : head
-  const wing = mallard ? '#92614b' : head === '#fffdf2' ? '#e0e7ea' : head === '#536796' ? '#37486e' : '#f5a51c'
-  const glasses = slides || kind === 'docs' || kind === 'repo'
-  return <svg viewBox="0 0 150 116" class={'duck ' + className} aria-hidden="true">
-    <ellipse cx="77" cy="102" rx="59" ry="5" fill="#169ac3" opacity=".28"/>
-    <path d="M39 60C33 71 16 83 32 96Q44 106 92 102C116 100 134 84 137 61Q126 67 114 63Q97 55 68 61L60 48Z" fill={body}/>
-    <path d="M60 79C69 62 91 67 102 70Q114 74 126 68Q121 80 113 83L117 84Q107 97 82 96Q57 95 60 79Z" fill={wing}/>
-    <path d="M78 81q7 5 13 2m2-5q7 4 13 1" stroke={mallard ? '#704433' : head === '#fffdf2' ? '#b5cbd5' : '#ca7716'} stroke-width="3.2" fill="none" stroke-linecap="round"/>
-    <path d="M36 62L41 55 70 53 75 63Q61 76 36 62" fill={mallard ? '#fff8d8' : head}/>
-    <g class="duckHead">
-    <path d="M20 43C20 24 31 16 48 16C67 16 76 29 74 46C72 62 58 68 42 65Q19 63 20 43" fill={head}/>
-    <path d="M23 43Q16 48 5 46Q4 52 12 55L9 57Q18 63 30 54Z" fill={mallard ? '#ffb92e' : '#fa6d23'}/>
-    <path d="M11 54Q19 55 23 52" fill="none" stroke="#b84618" stroke-width="1.8" stroke-linecap="round"/>
-    <ellipse cx="36" cy="40" rx="4.2" ry="5.4" fill={mallard || kind === 'repo' ? '#092335' : '#102641'}/>
-    <circle cx="37.4" cy="38.2" r="1.45" fill="white"/>
-    {!mallard && <ellipse cx="48" cy="51" rx="6.6" ry="3.5" fill="#f38465" opacity=".7"/>}
-    {kind === 'site' && visitor && <g>
-      <path d="M20 25Q28 3 57 9Q69 12 74 29L57 23Q34 20 20 25" fill="#0d877d"/>
-      <path d="M10 25Q48 12 85 28Q77 35 59 30Q39 24 10 30Z" fill="#17635d"/>
-      <path d="M39 65Q59 72 74 58L77 65Q52 80 39 70Z" fill="#e7597b"/>
-    </g>}
-    {kind === 'site' && !visitor && <g>
-      <path d="M37 63Q55 69 73 56L77 63Q61 77 34 69Z" fill="#dd4228"/>
-      <path d="M72 61q9-8 24-5l-6 4 6 4q-15 4-24 0l10 11-10-2-3-9" fill="#ee5232"/>
-      <g transform="rotate(6 47 21)">
-        <path d="M25 22Q12 13 27 7Q47-1 72 9Q83 15 68 24Z" fill="#fffef9" stroke={ink} stroke-width="2.6"/>
-        <path d="M24 18Q47 14 71 20L69 27Q49 22 35 25Q17 32 10 26Q9 22 24 21Z" fill={ink}/>
-        <circle cx="47" cy="16" r="6.5" fill="#ffcc43" stroke={ink} stroke-width="2.5"/>
-        <path d="M47 13v6m-3-3q3 6 6 0" fill="none" stroke={ink} stroke-width="1.6"/>
-      </g>
-    </g>}
-    {mallard && <g>
-      <path d="M21 29C24 11 42 5 58 12Q70 16 72 28Q46 24 21 29" fill="#2260a6"/>
-      <path d="M15 27Q26 20 55 24L39 29Q16 34 9 29Z" fill="#123966"/>
-      <path d="M44 10q3-5 9 0" stroke={ink} stroke-width="3" fill="none"/>
-      <path d="M48 13q7 3 9 10" fill="none" stroke="#164c83" stroke-width="2"/>
-    </g>}
-    {slides && <g transform="rotate(10 49 23)">
-      <circle cx="55" cy="8" r="6.5" fill="#e94632"/>
-      <path d="M24 23C26 2 66-2 71 25" fill="#ff6749"/>
-      <path d="M41 10q-5 5-5 12m15-12-1 11m9-9 3 10" fill="none" stroke="#d63e2f" stroke-width="2.4"/>
-      <path d="M24 21Q47 17 71 22L73 30Q39 25 21 30Z" fill="#e8482c"/>
-    </g>}
-    {glasses && <g stroke={ink} fill="none" stroke-width="3">
-      <circle cx="36" cy="41" r="10"/><path d="M46 40l23-4M26 40l-7-1"/>
-    </g>}
-    {kind === 'video' && <g fill={ink}><path d="M21 38C16 3 72 4 70 42" stroke={ink} stroke-width="6" fill="none"/><rect x="58" y="30" width="17" height="25" rx="7"/><path d="M63 37l8 5-8 5" fill="#fff"/></g>}
-    {kind === 'pasted' && <g transform="rotate(-9 50 21)"><path d="M20 27L36 5 52 13 62 4 76 26Z" fill="#fa7248"/><path d="M20 27L74 25 33 14Z" fill="#fff"/></g>}
-    {kind === 'social' && <path d="M32 18Q39 0 50 16Q66-2 68 19L48 18Z" fill="#cf3360"/>}
+/** Three footprints in a row, and the one in front knows the way. */
+const FOOT = 'M -3.5 7.5 C -4.3 4.5 -5.7 1 -9 -1.3 C -13.6 -4.5 -9 -10.1 -5.7 -6.6 C -4.1 -4.9 -4.4 -2.4 -2.9 -2.6 C -1.5 -2.8 -2.1 -5.5 -2.7 -7.9 C -4 -13.9 4.1 -14 2.9 -8 C 2.4 -5.7 1.6 -3.2 3 -2.9 C 4.7 -2.5 4.7 -5.6 6.3 -7.5 C 9.6 -11.2 14 -5.7 10 -2.6 C 6 0.5 5.1 3.1 4.1 7.2 C 3.2 11.1 -2.5 11.4 -3.5 7.5 Z'
+export function Mark({ size = 36 }: { size?: number }) {
+  return <svg class="mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="15" fill="#123f40"/>
+    <path fill="#fffdf6" transform="translate(12.2 48.5) rotate(27) scale(.68)" d={FOOT}/>
+    <path fill="#fffdf6" transform="translate(27.5 33.2) rotate(52) scale(.8)" d={FOOT}/>
+    <path fill="#ffcf45" transform="translate(47 17.5) rotate(31)" d={FOOT}/>
+  </svg>
+}
+
+export type Pose = 'main' | 'wave' | 'think' | 'announce' | 'carry' | 'rescue' | 'shield' | 'sleep' | 'party' | 'oops' | 'read' | 'bridge'
+/** The one who keeps the pond. */
+export function Keeper({ pose = 'main', size = 120, className = '' }: { pose?: Pose; size?: number; className?: string }) {
+  return <img class={'keeper ' + className} src={'/keeper/' + pose + '.webp'} width={size} height={size} alt="" draggable={false} decoding="async"/>
+}
+
+/** The four chat services keep their own sign, so that nobody has to guess. */
+const SIGNS: Partial<Record<ChannelKind, string>> = {
+  discord: 'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z',
+  telegram: 'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z',
+  whatsapp: 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z',
+  slack: 'M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z'
+}
+const LINES: Record<string, string> = {
+  page: 'M4 5h16v14H4zM4 9h16', email: 'M3 6h18v13H3zM3 7l9 7 9-7',
+  site: 'M4 5h16v14H4zM4 9h16', listing: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', slides: 'M3 5h18v11H3zM12 16v4M8 20h8',
+  pdf: 'M6 3h9l4 4v14H6zM9 12h6M9 16h6', docs: 'M6 3h9l4 4v14H6zM9 12h6M9 16h6', repo: 'M8 7 3 12l5 5M16 7l5 5-5 5',
+  video: 'M4 5h16v14H4zM10 9v6l5-3z', social: 'M4 5h16v11h-8l-5 4v-4H4z', pasted: 'M5 4h14v11l-5 5H5zM14 20v-5h5'
+}
+export const COLORS: Record<string, string> = {
+  discord: '#5865f2', telegram: '#2aabee', whatsapp: '#1fa855', slack: '#8a3a8a', email: '#e0862a', page: '#3fb28a',
+  site: '#3fb28a', listing: '#e0862a', slides: '#f26b4e', pdf: '#f26b4e', docs: '#2aabee', repo: '#536796', video: '#d9476a', social: '#8a5bd1', pasted: '#c99a12'
+}
+export function Sign({ kind, size = 18, plain = false }: { kind: ChannelKind | SourceKind; size?: number; plain?: boolean }) {
+  const sign = SIGNS[kind as ChannelKind]
+  return <svg class="sign" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={plain ? undefined : { color: COLORS[kind] }}>
+    {sign ? <path fill="currentColor" d={sign}/> : <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d={LINES[kind] ?? LINES.page}/>}
+  </svg>
+}
+
+/** Every place where people read about the event is a paper boat. A boat that says something else drifts out of the row. */
+export function Boat({ kind = 'site', className = '', visitor = false }: { kind?: ChannelKind | SourceKind; className?: string; visitor?: boolean }) {
+  const color = visitor ? '#8b9a97' : COLORS[kind] ?? COLORS.site
+  const sign = SIGNS[kind as ChannelKind]
+  return <svg viewBox="0 0 150 116" class={'boat ' + className} aria-hidden="true">
+    <ellipse cx="75" cy="101" rx="56" ry="6" fill="#0f6b6f" opacity=".16"/>
+    <g class="hull" stroke="#123f40" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M75 10 116 66H34Z" fill="#fffdf6"/>
+      <path d="M75 10 34 66h41Z" fill="#eef1e4" stroke="none"/>
+      <path d="M75 10 116 66H34Z" fill="none"/>
+      <path d="M8 52 42 66h66l34-14-23 43Q75 104 31 95Z" fill={color}/>
+      <path d="M8 52 42 66 31 95Z" fill="#000" opacity=".13" stroke="none"/>
+      <path d="M142 52 108 66l11 29Z" fill="#fff" opacity=".2" stroke="none"/>
+      <path d="M8 52 42 66h66l34-14-23 43Q75 104 31 95Z" fill="none"/>
     </g>
-    <path d="M17 101h30m14 3h47m9-5h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <g transform="translate(64.5 37.5) scale(.9)" style={{ color }}>{sign ? <path fill="currentColor" d={sign}/> :
+      <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d={LINES[kind] ?? LINES.page}/>}</g>
   </svg>
 }
 
 export function Parade() {
   return <div class="parade" aria-hidden="true">
-    <Duck/><Duck kind="slides"/><Duck kind="listing"/>
+    <Boat/><Boat kind="slides"/><Boat kind="listing"/>
   </div>
 }
 
@@ -119,7 +133,7 @@ export function Scenery() {
       <path d="M0 0Q99 104 329 113T720 145Q890 135 1162 104Q1322 78 1440 0V180H0" fill="#9ad8a1"/>
       <path d="M0 47Q115 69 176 104Q344 106 544 143H892Q1093 90 1238 98Q1380 36 1440 45V180H0" fill="#63bb8c"/>
       <path d="M0 89Q91 80 182 121Q251 111 339 143Q745 132 1023 145Q1096 133 1172 130Q1312 91 1440 86V180H0" fill="#3d9f7c"/>
-      <path d="M0 131Q167 130 293 139T613 141Q892 131 1027 141T1440 123V180H0" fill="#87d9f0"/>
+      <path d="M0 131Q167 130 293 139T613 141Q892 131 1027 141T1440 123V180H0" fill="#b9e6e2"/>
     </svg>
     <div class="lake"><div class="ripples"/></div>
     <Bank/><Bank right/><Lily/><Lily right/>

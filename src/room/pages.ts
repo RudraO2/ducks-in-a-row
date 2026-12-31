@@ -119,7 +119,7 @@ export function wrongPages(report: Report, facts: Fact[], questions: Record<stri
         if (!source || source.status !== 'read' || !source.url) continue;
         found.push({
           id: newKey(), kind: 'page', title: `${source.title} says ${row.display}`, why: `You decided ${f.value}. Somebody has to correct this page`, state: 'open', at: now(), messages: [],
-          fix: { channelId: `page-${source.id}`, page: source.title, url: source.url, factId: f.id, from: claim.quote, to: lines.find((l) => l.claimId === claim.id && l.to)?.to ?? f.value },
+          fix: { channelId: `page-${source.id}`, page: source.title, url: source.url, factId: f.id, from: claim.quote, to: lines.find((l) => l.claimId === claim.id && l.to)?.to ?? f.value, says: { value: row.display, typed: row.value } },
         });
       }
     }

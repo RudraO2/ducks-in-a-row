@@ -127,6 +127,14 @@ export async function* act(a:Start|Action,id?:string):AsyncGenerator<RoomEvent>{
       p!.state=p!.steps.some(s=>s.state==='failed'||s.state==='ready')?'partly':'done'
       break
     }
+    case 'tell':{
+      const order={id:uid(),text:a.text,by:'Organiser',at:now(),state:'done' as const,parts:[],reply:'Sample mode has no model to understand this. The practice event on the front page does.'}
+      ;(r.orders??=[]).push(order);save(r)
+      yield {type:'done',room,orderId:order.id};return
+    }
+    case 'accept':reply(r,card!,card!.offer!.text);break
+    case 'reply':{const m=r.chat?.find(m=>m.id===a.messageId);if(m)r.posts.push({id:uid(),channelId:m.channelId,replyTo:m.id,text:a.text,at:now(),mentions:[],kind:'answer',state:'sent'});break}
+    case 'ours':r.ours=[...(r.ours||[]).filter(p=>p.from!==a.from),...(a.yes?[{from:a.from,who:a.who}]:[])];break
     case 'step-done':deliver(r,p!,p!.steps.find(s=>s.id===a.stepId)!);if(p!.steps.every(s=>['done','skipped'].includes(s.state)))p!.state='done';break
     case 'drop-plan':p!.state='dropped';break
     case 'say':case 'ask-for':{

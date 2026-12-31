@@ -5,7 +5,7 @@ import {nameOf} from './context'
 
 type Verb=Action['do']
 function lockKey(verb:Verb,id=''){
-  const group=['answer','card','remove-message'].includes(verb)?'card':
+  const group=['answer','card','remove-message','accept'].includes(verb)?'card':
     ['edit-plan','approve-plan','drop-plan','retry-plan'].includes(verb)?'plan':
     ['remove-channel','check-channel'].includes(verb)?'channel':
     ['set-fact','remove-fact'].includes(verb)?'fact':verb
@@ -15,6 +15,10 @@ function target(a:Action){
   if('stepId' in a)return a.stepId
   if('planId' in a)return a.planId
   if('cardId' in a)return a.cardId
+  if('orderId' in a)return a.orderId
+  if('followId' in a)return a.followId
+  if('messageId' in a)return a.messageId
+  if('from' in a)return a.from
   if('channelId' in a&&a.do!=='ask-for'&&a.do!=='say')return a.channelId
   if(a.do==='set-fact'||a.do==='remove-fact')return a.factId
   if('taskId' in a)return a.taskId
@@ -32,6 +36,7 @@ export function useLiveRoom(id:string){
   const current=useRef<Room>(),streams=useRef(new Map<string,Stream>())
   const priorDue=useRef(new Map<string,string>()),toasts=useRef<string[]>([]),toastTimer=useRef<number>()
   const seen=useRef(new Set<string>()),alive=useRef(true)
+  function cheer(text:string){toasts.current.push(text);if(toastTimer.current===undefined)nextToast()}
   function nextToast(){
     const text=toasts.current.shift()
     show(text||'')
@@ -76,7 +81,7 @@ export function useLiveRoom(id:string){
     if(streams.current.has(key))return
     const stream:Stream={cards:new Map(),steps:new Map()}
     if(a.do==='approve-plan'||a.do==='retry-plan')stream.plan=a.planId
-    if(!background&&!stream.plan&&!['say','step-done','sync'].includes(a.do))stream.line='Working…'
+    if(!background&&!stream.plan&&!['say','step-done','sync','answer','reply','accept','card','follow','ours','channel','settings','task'].includes(a.do))stream.line='Working…'
     streams.current.set(key,stream)
     if(!background)fail('')
     publish()
@@ -93,8 +98,7 @@ export function useLiveRoom(id:string){
         stream.cards.set(c.id,c)
         if(c.state==='done'&&c.by==='Ducks'&&current.current&&!seen.current.has(c.id)){
           seen.current.add(c.id)
-          for(const m of c.messages)toasts.current.push('Answered '+m.who+' in '+nameOf(current.current,m.channelId))
-          if(toastTimer.current===undefined)nextToast()
+          for(const m of c.messages)cheer('Answered '+m.who+' in '+nameOf(current.current,m.channelId))
         }
       }else if(e.type==='error'&&e.room)publish(e.room)
       else return
@@ -124,7 +128,9 @@ export function useLiveRoom(id:string){
       const r=current.current
       if(!r||document.hidden||busy('sync'))return
       const fast=r.channels.some(c=>c.mode==='live')||latest(r)!==syncedChat
-      if(lastSync&&Date.now()-lastSync<(fast?20000:60000))return
+      // Made-up people answer back a few seconds after they got help.
+      const listening=r.practice&&r.follows?.some(f=>f.state==='watching')
+      if(lastSync&&Date.now()-lastSync<(listening?7000:fast?20000:60000))return
       lastSync=Date.now()
       if(await execute({do:'sync'},true))syncedChat=latest(r)
     }
@@ -161,5 +167,5 @@ export function useLiveRoom(id:string){
       window.removeEventListener('focus',resume)
     }
   },[id])
-  return {room,execute,busy,error,fail,notice,reading:reading||syncError,toast,priorDue:priorDue.current}
+  return {room,cheer,execute,busy,error,fail,notice,reading:reading||syncError,toast,priorDue:priorDue.current}
 }

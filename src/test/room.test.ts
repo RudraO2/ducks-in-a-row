@@ -71,6 +71,23 @@ test('a moved deadline corrects every old post and posts the news, also when no 
   assert.equal((await room(ctx)).plans[0]!.state, 'done');
 });
 
+test('a page that was wrong is right once the organiser decides the same', async () => {
+  const ctx = await practice();
+  const card = async () => (await room(ctx)).cards.find((c) => c.kind === 'page' && c.fix?.channelId === 'page-s2')!;
+  assert.match((await card()).title, /9:00 pm IST$/);
+  // Still wrong, so it has to say the newest value.
+  const first = await act(ctx, { do: 'set-fact', factId: 'closes', value: '1 hour later' }, me, 'http://localhost', far);
+  await act(ctx, { do: 'approve-plan', planId: first.planId! }, me, 'http://localhost', far);
+  const c = await card();
+  assert.ok(c.state === 'dismissed' || (c.state === 'open' && /7:00 pm IST$/.test(c.fix!.to)), JSON.stringify(c));
+  const other = await practice();
+  const { planId } = await act(other, { do: 'set-fact', factId: 'closes', value: '3 hours later' }, me, 'http://localhost', far);
+  await act(other, { do: 'approve-plan', planId: planId! }, me, 'http://localhost', far);
+  const right = (await room(other)).cards.find((c) => c.kind === 'page' && c.fix?.channelId === 'page-s2')!;
+  assert.equal(right.state, 'done');
+  assert.equal(right.why, 'The page says this already');
+});
+
 test('changing back corrects the news as well', async () => {
   const ctx = await practice();
   const first = (await room(ctx)).facts.find((f) => f.id === 'closes')!.value;

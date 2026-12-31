@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { Duck, Icon, Scenery } from './art'
+import { Boat, Icon, Scenery } from './art'
 import { endpoint, fixes, mock, safeUrl, sessionKey, watch } from './api'
 import { reply } from '../../src/shared/reply'
 import type { Call, Check, Choices, Fix, Frequency, Question, Report, Row, Source } from './api'
@@ -61,7 +61,7 @@ export function Evidence({ report, source, question, close }: { report: Report; 
   return <dialog ref={dialog} aria-labelledby="page-title" onCancel={close} onClick={e => { if (e.target === dialog.current) close() }}>
     <div class="evidence">
       <button class="icon close" aria-label="Close source" onClick={close}><Icon name="close"/></button>
-      <Duck kind={source.kind} visitor={source.owner === 'third-party'}/>
+      <Boat kind={source.kind} visitor={source.owner === 'third-party'}/>
       <h2 id="page-title">{source.title}</h2>
       <p class="muted">{statusText[source.status]}{source.readAt && ' · ' + time(source.readAt)}</p>
       {source.reason && <p>{source.reason}</p>}
@@ -100,7 +100,7 @@ export function Sources({ report, inspect, working = false }: View & { working?:
   return <div class={'sources' + (working ? ' swimming' : '')}>
     {report.sources.filter(s => !gone.includes(s.id)).map(s => <button key={s.id} class={'bird ' + s.status} title={sourceName(s)}
       aria-label={working ? s.title + ', ' + statusText[s.status] : undefined} disabled={s.status === 'unused'} onClick={() => inspect(s)}>
-      <span class="float"><Duck kind={s.kind} visitor={s.owner === 'third-party'}/></span><span>{working ? shortName(s).replace(/^Discord announcement$/, 'Discord') : s.title}{s.reason && !working && <small>{s.reason}</small>}</span>
+      <span class="float"><Boat kind={s.kind} visitor={s.owner === 'third-party'}/></span><span>{working ? shortName(s).replace(/^Discord announcement$/, 'Discord') : s.title}{s.reason && !working && <small>{s.reason}</small>}</span>
       <span class="status">{s.status === 'read' && <Icon name="check" size={16}/>}{statusText[s.status]}</span>
     </button>)}
   </div>
@@ -116,7 +116,7 @@ function Queue({ report, inspect, q, rows, small }: View & { q: Question; rows: 
   return <div class={'queue' + (small ? ' small' : '')} role="group" aria-label={rows.map(r => r.display + ': ' + members(report, [r]).map(sourceName).join(', ')).join('. ')}>
     {list.map(s => <button key={s.id} title={sourceName(s)} aria-label={'Read ' + sourceName(s) + ' on ' + q.label}
       onClick={() => inspect(s, q)}>
-      <Duck kind={s.kind} visitor={s.owner === 'third-party'}/>{!small && <span>{sourceName(s)}</span>}
+      <Boat kind={s.kind} visitor={s.owner === 'third-party'}/>{!small && <span>{sourceName(s)}</span>}
     </button>)}
   </div>
 }
@@ -132,9 +132,9 @@ function Mark({q}: {q:Question}) {
 function Flock({list, other = [], arrival}: {list:Source[]; other?:Source[]; arrival?:string}) {
   const returning = list.find(s => s.id === arrival)
   return <span class="flock" aria-hidden="true">
-    {list.filter(s => s.id !== arrival).map(s => <Duck key={s.id} kind={s.kind} visitor={s.owner === 'third-party'}/>)}
-    {returning && <span class="arrival"><Duck kind={returning.kind} visitor={returning.owner === 'third-party'}/></span>}
-    {other.length > 0 && <span class="drifted">{other.map(s => <Duck key={s.id} kind={s.kind} visitor={s.owner === 'third-party'}/>)}</span>}
+    {list.filter(s => s.id !== arrival).map(s => <Boat key={s.id} kind={s.kind} visitor={s.owner === 'third-party'}/>)}
+    {returning && <span class="arrival"><Boat kind={returning.kind} visitor={returning.owner === 'third-party'}/></span>}
+    {other.length > 0 && <span class="drifted">{other.map(s => <Boat key={s.id} kind={s.kind} visitor={s.owner === 'third-party'}/>)}</span>}
   </span>
 }
 
@@ -170,9 +170,9 @@ function Summary({report, issues, joined}: {report:Report; issues:Question[]; jo
           <Flock list={list} other={other}/><Icon name="down" size={20}/>
         </a>
       })}
-      {outside.size > 0 && <div class="outliers"><b>{outside.size === 1 ? 'Check this page' : 'Pages to check'}</b> {Array.from(outside).map(s => <span key={s.id}><Duck kind={s.kind} visitor={s.owner === 'third-party'}/>{sourceName(s)}</span>)}</div>}
+      {outside.size > 0 && <div class="outliers"><b>{outside.size === 1 ? 'Check this page' : 'Pages to check'}</b> {Array.from(outside).map(s => <span key={s.id}><Boat kind={s.kind} visitor={s.owner === 'third-party'}/>{sourceName(s)}</span>)}</div>}
     </> : !changed.length && <>
-      <h2>{solo ? 'One duck so far' : unclear ? 'Some answers are unclear' : matched ? 'All in a row' : 'No matching answers yet'}</h2>
+      <h2>{solo ? 'One boat so far' : unclear ? 'Some answers are unclear' : matched ? 'All in a row' : 'No matching answers yet'}</h2>
       <Flock list={pages}/>
       <p>{solo ? 'Paste the announcement too so we can compare the two.' : unclear ? 'Check which rules apply to you below.' : matched ? 'The pages agree on the answers below.' : 'Try another link or add the announcement.'}</p>
     </>}
@@ -241,7 +241,7 @@ export function LiveRows({report, inspect}:View) {
   const pending = report.claims.filter(c => !known.has(c.id)).slice(-3)
   return <section class="forming">
     <h2 aria-live="polite">{latest.length ? latest.length + (latest.length === 1 ? ' question' : ' questions') + ' so far' : 'Answers so far'}</h2>
-    {pending.map(c => <div class="partial" key={c.id}><Duck kind={report.sources.find(s => s.id === c.sourceId)?.kind}/>{c.display}</div>)}
+    {pending.map(c => <div class="partial" key={c.id}><Boat kind={report.sources.find(s => s.id === c.sourceId)?.kind}/>{c.display}</div>)}
     {latest.map(q => <div class="liveRow" key={q.id}><h3>{q.label}</h3>
       {q.rows.map((r,i) => <div key={i}>{r.display}<Queue small {...{report,inspect,q}} rows={[r]}/></div>)}
     </div>)}
@@ -291,7 +291,7 @@ export function Findings({ report, inspect, joined, unused, review }: View & { j
       {issues.length ? <>See what to edit.<button class="primary" onClick={review}>I run this page <Icon name="arrow" size={18}/></button></> :
         <>Ready to try another check?<a class="primary" href={mock ? '/?mock=1' : '/'}>New check</a></>}
     </div>}
-    {(issues.length > 0 || group('unclear').length > 0) && <div class="sectionTitle"><h2>Where pages differ</h2><span>Pick a duck to see the exact words.</span></div>}
+    {(issues.length > 0 || group('unclear').length > 0) && <div class="sectionTitle"><h2>Where pages differ</h2><span>Pick a boat to see the exact words.</span></div>}
     {report.questions.filter(q => q.state === 'disagree' || q.state === 'unclear').map(q => <Pond key={q.id} {...{ report, inspect, q }}/>)}
     {agreed.length > 0 && <section class="agreements">
       <div class="sectionTitle"><h2>All in a row <span>({agreed.length})</span></h2><span>Open a question to compare the wording.</span></div>
@@ -375,7 +375,7 @@ export function Organiser({ report, run }: Action) {
       {!error && !busy && !list.length && <p>No edits for these choices.</p>}
       {error && <p role="alert">{error} <button class="link" onClick={() => choose({...choices})}>Try again</button></p>}
       <div class="pagePicker">{pages.map(s => <button key={s.id} aria-pressed={s === selected} onClick={() => openPage(s.id)}>
-        <Duck kind={s.kind} visitor={s.owner === 'third-party'}/>{sourceName(s)} ({list.filter(f => f.sourceId === s.id).length})
+        <Boat kind={s.kind} visitor={s.owner === 'third-party'}/>{sourceName(s)} ({list.filter(f => f.sourceId === s.id).length})
       </button>)}</div>
       {pages.filter(s => s === selected).map(s => {
         const changes = list.filter(f => f.sourceId === s.id)
@@ -509,7 +509,7 @@ export function Log({ report, run }: Action) {
       </div><KeyField/>
     </div>
     <div class="unplug">
-      <div class="tug" aria-hidden="true"><Duck/><svg viewBox="0 0 80 50" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+      <div class="tug" aria-hidden="true"><Boat/><svg viewBox="0 0 80 50" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
         <path d="M82 14Q62 47 42 29M21 21L8 17M19 31L6 27"/><path d="M24 12L42 18Q54 42 33 44L15 39Z" fill="#ffcd49"/>
       </svg></div>
       <div><h3>Pull the plug</h3><p>Run the same check with one service switched off.</p></div>

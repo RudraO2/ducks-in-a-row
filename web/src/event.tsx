@@ -3,8 +3,8 @@ import type {EventPage} from '../../src/shared/room'
 import {endpoint,mock} from './api'
 import {ask,issue,join,page} from './room-api'
 import {Brand,date,ErrorLine,Form,Out,Roll,Source,val} from './ui'
-import {Icon} from './art'
-import {Water} from './water'
+import {Icon,Keeper} from './art'
+import {Row} from './water'
 import './public.css'
 
 function Countdown({event}:{event:EventPage}){
@@ -43,26 +43,25 @@ export function PublicEvent({id}:{id:string}){
         <section class="stack">
           <h1>{event.title}</h1><p>{event.about}</p>
           <Countdown event={event}/>
-          {event.facts.map(f=><div class="factLine" key={f.id}><span>{f.topic}</span><strong><Roll value={f.state==='set'?f.value:'To be confirmed'}/></strong></div>)}
+          <div class="sheet flush">{event.facts.map(f=><div class="factLine" key={f.id}><span>{f.topic}</span><strong><Roll value={f.state==='set'?f.value:'To be confirmed'}/></strong></div>)}</div>
           <div class="actions"><a class="sub" download="event.ics" href={calendar(event)}><Icon name="calendar"/>Add to calendar</a>
           {event.link&&<Out url={event.link}>Event site</Out>}</div>
           {!!event.changes.length&&<><h2>What changed</h2>{event.changes.map(c=><p key={c.at+c.topic}><strong>{c.topic}</strong> <del>{c.from||'Open'}</del> → {c.to}<br/><small>{date(c.at,event.zone)} · {event.zone}</small></p>)}</>}
           {!!event.answers?.length&&<><h2>Questions people asked</h2>{event.answers.map(a=><details key={a.title}><summary>{a.title}</summary><p>{a.text}</p><Source by="the organisers"/></details>)}</>}
-          {!!event.channels.length&&<><h2>Find us</h2><div class="actions">{event.channels.map(c=><Out url={c.url} key={c.url}>{c.name}</Out>)}</div></>}
+          {!!event.channels.length&&<><h2>Where to find us</h2><Row boats={event.channels.map((c,i)=>({...c,id:String(i),label:''}))} open={i=>window.open(event.channels[+i]!.url,'_blank','noopener')}/></>}
         </section>
         <aside class="stack">
-          {!!event.channels.length&&<Water birds={event.channels.map((c,i)=>({...c,id:String(i),label:''}))}/>}
-          <Form submit={async d=>{
+          <div class="asks"><Keeper pose={waiting==='ask'?'think':response?.waiting?'carry':response?'party':'wave'} size={104}/><Form className="sheet stack" submit={async d=>{
             busy('ask');setError('');answer(undefined)
             try{answer(await ask(id,val(d,'text')))}catch(e){setError(issue(e))}finally{busy('')}
           }}>
             <label>Ask a question<input name="text" required pattern=".*\S.*" placeholder="When do we submit?"/></label>
             <button class="dark" disabled={!!waiting}>{waiting==='ask'?'Checking…':'Ask'} <Icon name="arrow"/></button>
             <div role="status">{response&&(response.waiting?'The organisers have your question. Ask again on this page later to check for an answer.':<div class="stack"><b>{response.answer}</b><Source basis={response.basis}/></div>)}</div>
-          </Form>
+          </Form></div>
           <ErrorLine text={error}/>
           {joined?<h2 role="status">{joined==='in'?'You’re on the guest list.':'You’re on the waiting list.'}</h2>:event.join.open&&
-          <Form submit={async d=>{
+          <Form className="sheet stack" submit={async d=>{
             busy('join');setError('')
             try{confirm((await join(id,{name:val(d,'name'),email:val(d,'email'),team:val(d,'team')})).state)}catch(e){setError(issue(e))}finally{busy('')}
           }}>

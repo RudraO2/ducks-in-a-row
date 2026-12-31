@@ -1,8 +1,8 @@
 import {useState} from 'preact/hooks'
 import type {ChannelKind,Guest,Lead} from '../../src/shared/room'
-import {useRoom,nameOf} from './context'
+import {isOff,useRoom,nameOf} from './context'
 import {CopyText,date,Form,Out,Roll,val} from './ui'
-import {Icon} from './art'
+import {Icon,Sign} from './art'
 import {path} from './room-api'
 import {safeUrl} from './api'
 
@@ -17,12 +17,12 @@ function duration(minutes:number){
   return parts.join(' ')||'0 minutes'
 }
 export function Timeline(){
-  const {r,run,busy,priorDue}=useRoom()
+  const {r,run,busy,priorDue,go}=useRoom()
   const dates=r.facts.filter(f=>f.typed?.kind==='instant')
   const [reminder,choose]=useState(false),[anchor,bind]=useState(dates[0]?.id||'')
   const events=[...r.tasks,...r.reminders].sort((a,b)=>(a.due||'~').localeCompare(b.due||'~'))
   return <>
-    <div class="between"><strong>Timeline · {r.zone}</strong><button class="sub" disabled={busy('suggest-tasks')} onClick={()=>run({do:'suggest-tasks'})}>Suggest tasks</button></div>
+    <div class="between"><p class="hint">Everything hangs on a fact. Move the fact, and this moves with it. Times are for {r.zone.replace('_',' ')}.</p><button class="sub" disabled={busy('suggest-tasks')} onClick={()=>run({do:'suggest-tasks'})}>Suggest tasks</button></div>
     <div class="timeline">{events.map(t=>{
       const task='when' in t,when=task?t.when:t
       const f=r.facts.find(f=>f.id===when.factId)
@@ -37,8 +37,10 @@ export function Timeline(){
         <details><summary>Options</summary><button class="warn" disabled={busy(task?'task':'remove-reminder',t.id)} onClick={()=>run(task?{do:'task',taskId:t.id,remove:true}:{do:'remove-reminder',reminderId:t.id})}>Remove {task?'task':'reminder'}</button></details>
       </article>
     })}</div>
-    <div class="switches"><button aria-pressed={!reminder} onClick={()=>choose(false)}>Add task</button>
-    <button aria-pressed={reminder} onClick={()=>{choose(true);bind(anchor||dates[0]?.id||'')}}>Add reminder</button></div>
+    {!!r.plans.length&&<section class="stack"><h2>What changed</h2><div class="sheet flush">{r.plans.filter(p=>p.state!=='dropped').slice(0,10).map(p=><button class="line" key={p.id} onClick={()=>go('Change',p.id)}><b>{p.title}</b><span class={'chip '+({draft:'gold',running:'',done:'leaf',partly:'coral',dropped:''}[p.state])}>{{draft:'Draft',running:'On its way',done:'Done',partly:'Not finished',dropped:''}[p.state]}</span></button>)}</div></section>}
+    <details class="panel"><summary>Add a task or a reminder</summary>
+    <div class="tabs"><button aria-pressed={!reminder} onClick={()=>choose(false)}>Task</button>
+    <button aria-pressed={reminder} onClick={()=>{choose(true);bind(anchor||dates[0]?.id||'')}}>Reminder</button></div>
     {reminder&&!dates.length?<p>Set a dated fact first to attach a reminder.</p>:<Form submit={async(d,form)=>{
       const offset=Number(val(d,'offset'))*Number(val(d,'unit'))*Number(val(d,'direction'))
       const channelIds=d.getAll('places').map(String)
@@ -57,7 +59,7 @@ export function Timeline(){
       </div>:
         <label>Due in your local time<input type="datetime-local" name="at" required/></label>}
       <button class="cta" disabled={busy(reminder?'add-reminder':'add-task')}>Save {reminder?'reminder':'task'}</button>
-    </Form>}
+    </Form>}</details>
   </>
 }
 function csv(guests:Guest[]){
@@ -68,19 +70,19 @@ export function People(){
   const {r,run,busy}=useRoom()
   const [guests,show]=useState(false)
   return <>
-    <div class="switches"><button aria-pressed={!guests} onClick={()=>show(false)}>Sponsors and partners</button><button aria-pressed={guests} onClick={()=>show(true)}>Guests ({r.guests.length})</button></div>
-    {guests?<><Form submit={d=>run({do:'settings',join:d.has('join'),seats:val(d,'seats')?Number(val(d,'seats')):null})}>
-      <label><input type="checkbox" name="join" defaultChecked={r.settings.join}/>Accept sign-ups</label>
+    <div class="tabs"><button aria-pressed={!guests} onClick={()=>show(false)}>Sponsors and partners</button><button aria-pressed={guests} onClick={()=>show(true)}>Guests<small>{r.guests.length}</small></button></div>
+    {guests?<><Form className="sheet stack" submit={d=>run({do:'settings',join:d.has('join'),seats:val(d,'seats')?Number(val(d,'seats')):null})}>
+      <label class="switch"><input type="checkbox" name="join" defaultChecked={r.settings.join}/><span>People can sign up on the event page</span></label>
       <label>Seats before the waiting list<input type="number" name="seats" min="1" placeholder="No limit" defaultValue={r.settings.seats}/></label>
       <div class="actions"><button class="dark" disabled={busy('settings')}>Save</button><a class="sub" href={csv(r.guests)} download="guests.csv">Download CSV</a></div>
     </Form>
-    {r.guests.map(g=><div class="ruled between" key={g.id}><div><b>{g.name} · {g.team}</b><p>{g.email}</p></div><label>Guest status<select value={g.state} disabled={busy('guest',g.id)} onChange={e=>run({do:'guest',guestId:g.id,state:e.currentTarget.value as Guest['state']})}><option value="in">In</option><option value="waiting">Waiting</option><option value="left">Left</option></select></label></div>)}</>:
-    <><Form submit={d=>run({do:'find-leads',what:val(d,'what') as Lead['what'],brief:val(d,'brief')})}>
+    {r.guests.map(g=><div class="sheet between" key={g.id}><div><b>{g.name}{g.team&&' · '+g.team}</b><p>{g.email}</p></div><label><span class="srOnly">Status of {g.name}</span><select value={g.state} disabled={busy('guest',g.id)} onChange={e=>run({do:'guest',guestId:g.id,state:e.currentTarget.value as Guest['state']})}><option value="in">In</option><option value="waiting">Waiting</option><option value="left">Left</option></select></label></div>)}</>:
+    <><Form className="sheet stack" submit={d=>run({do:'find-leads',what:val(d,'what') as Lead['what'],brief:val(d,'brief')})}>
       <label>Find a<select name="what"><option value="sponsor">Sponsor</option><option value="partner">Partner</option></select></label>
       <label>Who could help?<input name="brief" placeholder="Local mapping communities" required/></label>
       <button class="cta" disabled={busy('find-leads')}>Find matches</button>
     </Form>
-    {r.leads.map(l=><section key={l.id} class="stack ruled"><div class="between"><h2>{l.name}</h2><strong>{l.what}</strong></div>
+    {r.leads.map(l=><section key={l.id} class="sheet stack"><div class="between"><h3>{l.name}</h3><span class="chip">{l.what}</span></div>
       <p>{l.why}</p><blockquote>“{l.quote}” <Out url={l.url}>Source</Out></blockquote>
       {l.contact&&<p>{l.contact}</p>}
       {l.mail?<><b>{l.mail.subject}</b><p class="lines">{l.mail.text}</p>
@@ -118,7 +120,7 @@ export function Channels(){
   const [recent,set]=useState('')
   const channels=r.channels.slice().sort((a,b)=>Number(b.id===recent)-Number(a.id===recent)||Number(b.state==='pairing')-Number(a.state==='pairing'))
   return <>
-    <details class="panel"><summary>Connect a place</summary>
+    <details class="panel" open={!r.practice&&!r.channels.length}><summary>Connect a place</summary>
       {helper&&<label>Place<select value={place} onChange={e=>choose(e.currentTarget.value as typeof place)}>{places}</select></label>}
       {helper?<WhatsApp/>:<Form submit={async(d,form)=>{
         const done=await run({do:'connect',kind,name:val(d,'name')||undefined,address:val(d,'address')||undefined})
@@ -138,10 +140,10 @@ export function Channels(){
     {channels.map(c=>{
       const link=sessionStorage.getItem('pair:'+r.id+':'+c.id)
       const check=c.mode==='live'&&c.kind!=='telegram'&&c.kind!=='whatsapp'
-      const off=c.kind==='whatsapp'&&c.mode==='live'&&c.state==='pairing'
-      return <article key={c.id} class={'ruled stack channel '+c.state}>
-        <div class="between"><h3><Out url={c.url}>{c.name}</Out></h3>
-          <b role="status">{c.mode==='hand'?'By hand':c.state==='on'?'Connected':off?'Off':c.state==='pairing'?'Pairing':'Needs attention'}</b>
+      const off=isOff(c)
+      return <article key={c.id} class={'sheet stack channel '+c.state} id={'focus-'+c.id} tabIndex={-1}>
+        <div class="between"><h3><Sign kind={c.kind} size={20}/><Out url={c.url}>{c.name}</Out></h3>
+          <span role="status" class={'chip '+(c.state==='broken'?'coral':c.state==='pairing'?off?'':'gold':c.mode==='hand'?'':'leaf')}>{c.mode==='hand'?'By hand':c.state==='on'?'Connected':off?'Off':c.state==='pairing'?'Waiting for the code':'Lost contact'}</span>
         </div>
         {c.state==='pairing'&&!off?<ol class="pairingSteps">
           {link&&<li><div class="actions"><Out url={link}>Invite the bot</Out><CopyText text={link} label="Copy invite"/></div></li>}
@@ -149,15 +151,15 @@ export function Channels(){
             <div class="actions"><code>{c.code}</code><CopyText text={c.code} label="Copy code"/></div></li>}
           {c.note&&<li>{c.note}</li>}
         </ol>:c.note&&<p>{c.note}</p>}
-        {c.mode==='live'&&c.state!=='pairing'&&<label><input type="checkbox" checked={!!c.ask} disabled={busy('channel',c.id)} onChange={()=>run({do:'channel',channelId:c.id,ask:!c.ask})}/>Ask me before each answer here</label>}
-        <div class="between">{check&&<button class="sub" disabled={busy('check-channel',c.id)} onClick={()=>run({do:'check-channel',channelId:c.id})}>Check connection</button>}
-        <details><summary>Disconnect</summary><button class="warn" disabled={busy('remove-channel',c.id)} onClick={()=>run({do:'remove-channel',channelId:c.id})}>Remove place</button></details></div>
+        {c.mode==='live'&&c.state!=='pairing'&&<label class="switch"><input type="checkbox" checked={!!c.ask} disabled={busy('channel',c.id)} onChange={()=>run({do:'channel',channelId:c.id,ask:!c.ask})}/><span>Ask me before each answer here</span></label>}
+        <div class="actions">{check&&<button class="sub" disabled={busy('check-channel',c.id)} onClick={()=>run({do:'check-channel',channelId:c.id})}>Check connection</button>}
+        <details class="quiet"><summary>Disconnect</summary><button class="warn" disabled={busy('remove-channel',c.id)} onClick={()=>run({do:'remove-channel',channelId:c.id})}>Yes, disconnect it</button></details></div>
       </article>
     })}
-    <div class="actions"><button class="dark" disabled={busy('check-pages')} onClick={async()=>{if(await run({do:'check-pages'}))go('Inbox')}}>Check pages</button>
+    <div class="actions"><button class="sub" disabled={busy('check-pages')} onClick={async()=>{if(await run({do:'check-pages'}))go('Inbox')}}>{busy('check-pages')?'Reading the pages…':'Check my public pages'}</button>
       {r.check&&<a href={path('r',r.check.id)}>{r.check.headline}</a>}</div>
-    <h2>Call log</h2>{!r.log.length&&<p>No calls yet.</p>}
+    <details class="panel"><summary>Every call we made ({r.log.length})</summary>{!r.log.length&&<p>No calls yet.</p>}
     {r.log.map(l=><div class="ruled" key={l.id}><div class="between"><strong>{l.service} · {l.what}</strong><b class={l.outcome==='failed'?'warn':''}>{l.status} · {l.outcome}</b></div>
-      <small>{date(l.at,r.zone)} · {l.via} · {l.ms} ms</small>{l.note&&<p>{l.note}</p>}</div>)}
+      <small>{date(l.at,r.zone)} · {l.via} · {l.ms} ms</small>{l.note&&<p>{l.note}</p>}</div>)}</details>
   </>
 }

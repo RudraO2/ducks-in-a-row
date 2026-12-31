@@ -213,7 +213,11 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
   const people = mine.filter((c) => !c.safe.key && !c.safe.scam && !said.get(c.message.id)?.mine).map((c) => c.message);
   const turns = await lookAgain(ctx, before, people.filter((m) => !said.get(m.id)?.old));
   if (turns.size || before.follows?.length) {
-    cards.push(...(await ctx.save(({ room }) => applyTurns(room, people, turns))));
+    cards.push(...(await ctx.save(({ room }) => {
+      // The model did read these, because we were waiting for them.
+      room.counts.quiet = (room.counts.quiet ?? 0) - people.filter((m) => quiet.has(m.id) && turns.has(m.id)).length;
+      return applyTurns(room, people, turns);
+    })));
     const known = await ctx.read();
     // They said more about something that is open already.
     for (const c of known.room.cards) for (const m of c.messages) if (turns.get(m.id)?.turn === 'still') placed.set(m.id, c.id);

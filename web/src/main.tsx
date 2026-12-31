@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import '@fontsource-variable/fredoka'
 import '@fontsource-variable/dm-sans'
 import './style.css'
-import { Duck, Icon, Parade, Scenery } from './art'
+import { Boat, Icon, Mark, Parade, Scenery } from './art'
 import { getReport, mock, replay, safeUrl, ServiceError, stream, update } from './api'
 import type { Announcement, Check, Input, Question, Report } from './api'
 import { Copy, Evidence, Findings, KeyField, LiveCalls, LiveRows, Log, Organiser, Sources, time, Watch, members } from './report'
@@ -79,11 +79,11 @@ function Home({ run }: { run: (input: Input) => void }) {
   </section>
   <section class="explainer">
     <div class="ripples"/>
-    <h2>One duck for each page</h2>
-    <p>Pages with the same answer swim together.</p>
+    <h2>One boat for each page</h2>
+    <p>Pages with the same answer sail together.</p>
     <div class="demo" role="img" aria-label="Three pages say 8 pm. One says 9 pm.">
-      <div><b>8 pm</b><Duck/><Duck kind="slides"/><Duck kind="listing"/></div>
-      <div><b>9 pm</b><Duck kind="pasted"/></div>
+      <div><b>8 pm</b><Boat/><Boat kind="slides"/><Boat kind="listing"/></div>
+      <div><b>9 pm</b><Boat kind="pasted"/></div>
     </div>
     <p><b>Run a page?</b> Get the exact words to fix.</p>
     <div class="mcp"><b>Other agents can ask too</b><code>{location.origin}/api/mcp</code><Copy value={location.origin + '/api/mcp'}/></div>
@@ -108,7 +108,7 @@ function Working({ report, inspect, line }: { report?: Report; inspect: Inspect;
       <div class="ripples"/>
     </div>
     {report && (report.questions.length || report.claims.length) ? <LiveRows report={report} inspect={inspect}/> :
-      <p>{report?.sources.length ? 'Pick a duck to see what we’ve read so far.' : 'Looking for public pages. This can take a minute.'}</p>}
+      <p>{report?.sources.length ? 'Pick a boat to see what we’ve read so far.' : 'Looking for public pages. This can take a minute.'}</p>}
     {seconds >= 65 && <p>This is taking longer than usual. You can start a new check at any time.</p>}
   </main>
 }
@@ -159,9 +159,9 @@ function App() {
       if (old?.state === 'disagree' && previous) {
         const now = members(value, q.rows)
         const moved = members(previous, old.rows.filter(row => !q.rows.some(r => r.display === row.display)))
-        const duck = now.find(s => value.changes.slice(previous.changes.length).some(c => c.questionId === q.id && c.sourceId === s.id))
+        const boat = now.find(s => value.changes.slice(previous.changes.length).some(c => c.questionId === q.id && c.sourceId === s.id))
           ?? now.find(s => moved.some(m => m.id === s.id || (m.url && m.url === s.url))) ?? now.at(-1)
-        if (duck) arrivals[q.id] = duck.id
+        if (boat) arrivals[q.id] = boat.id
       } else if (mock && !previous && value.id === 'joined') {
         const item = value.changes.find(c => c.questionId === q.id)
         if (item) arrivals[q.id] = item.sourceId
@@ -242,14 +242,14 @@ function App() {
     {!online && <div class="offline" role="status">You’re offline. Reconnect to check live pages.</div>}
     {screen === 'home' ? <Home run={run}/> : <>
       <header><div class="wrap">
-        <a class="brand" href={mock ? '/?mock=1' : '/'}><Duck/>Ducks in a Row</a>
+        <a class="brand" href={mock ? '/?mock=1' : '/'}><Mark/>Ducks in a Row</a>
         {mock && <span class="sample">Sample</span>}
         <a class="inline new" href={homePath}><Icon name="plus" size={18}/>New check</a>
       </div></header>
       {screen === 'loading' && <main class="wrap working" role="status"><Parade/><h2>Opening report…</h2></main>}
       {screen === 'running' && <Working report={raw} {...{ line, inspect }}/>}
       {screen === 'error' && <main class="wrap working">
-        <Duck kind="slides"/><h1>Couldn’t finish the check</h1><p role="alert">{failure}</p>
+        <Boat kind="slides"/><h1>Couldn’t finish the check</h1><p role="alert">{failure}</p>
         {limited && <KeyField/>}
         <div class="actions"><button class="primary" onClick={() => retry.current?.()}>Try again <Icon name="retry"/></button>
         <a href={homePath}>Check a different link</a></div>
