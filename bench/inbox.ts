@@ -101,4 +101,4 @@ for (const [name, ok] of Object.entries(LINES)) {
 console.table(table);
 for (const r of all) for (const x of r.rows) if (!Object.values(LINES).every((ok) => ok(x.want, x.got, x.from) !== false)) console.log(`${r.who} | ${r.name} ${x.id} run ${r.run + 1} | want ${x.want}, did ${x.got.did} | ${x.text} | ${x.got.answer ?? ''}`);
 console.log('slowest', Math.max(...all.map((r) => r.ms)), 'ms');
-writeFileSync(new URL(`./results/inbox-${new Date().toISOString().slice(0, 16).replace(':', '')}.json`, import.meta.url), JSON.stringify({ runs, table, all }, null, 1) + '\n');
+writeFileSync(new URL(`./results/inbox-${new Date().toISOString().slice(0, 19).replaceAll(':', '')}.json`, import.meta.url), JSON.stringify({ runs, table, all }, null, 1) + '\n');

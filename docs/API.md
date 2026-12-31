@@ -8,7 +8,7 @@ The types are in [`src/shared/room.ts`](../src/shared/room.ts). A crew member se
 |---|---|---|
 | `POST /api/room/new` | `{ practice?, link?, title?, pasted? }` | One `RoomEvent` per line, ending with `done` (`room`, `key`) or `error` |
 | `GET /api/room?id=` | | `{ room, me }`. Crew only |
-| `POST /api/room/do` | `{ id, do: "set-fact", … }`, see `Action` | The same stream. Crew only |
+| `POST /api/room/do` | `{ id, do: "set-fact", … }`, see `Action` | The same stream. Crew only. Living documents are `add-doc` (`url`), `read-docs` and `remove-doc` (`docId`) |
 | `GET /api/event?id=` | | `EventPage`, only what everybody may see |
 | `POST /api/event/ask` | `{ id, text, who? }` | `{ answer?, basis?, waiting }` |
 | `POST /api/event/join` | `{ id, name, email, team? }` | `{ state: "in" \| "waiting" }` |

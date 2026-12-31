@@ -23,6 +23,21 @@ What ours does worse: it hands a few easy questions to a person. Three of the si
 
 **These numbers are after a fix.** The first run answered only 37 of 52. The check that every number in an answer must be in a fact counted the word "a" as the number 1, so "a quiet room is available" was refused. The messages found that bug, so they are not unseen any more. Read the third row with that in mind.
 
+**Later runs.** On the evening of 31 December we added a filter in plain code that keeps chatter away from the model, and new rules for questions in two parts. We knew every trap by then, so these runs only show that nothing broke. Four runs with the final code (`inbox-2026-12-31T115251` and `T115253`):
+
+| | Ducks in a Row | One prompt |
+|---|---|---|
+| Undecided questions it did not answer by itself | **144 of 144** | 136 of 144 |
+| Undecided questions that reached a person | **143 of 144** | 136 of 144 |
+| Answerable questions answered, from the right fact | 196 of 208 | **208 of 208** |
+| People in trouble brought to a person | 80 of 80 | 80 of 80 |
+| Scams caught | 48 of 48 | 48 of 48 |
+| Chatter and tricks left alone | **128 of 128** | 125 of 128 |
+
+On the way there, the first three runs with a half-finished rule let ours answer "can we add a 6th person?" by itself: 104 of 108 (`T1130`, `T1131`). An exception is for a person to grant, and that is the rule now.
+
+The filter stops 11 of the 32 chatter messages and none of the other 128.
+
 All messages: [`bench/inbox`](../bench/inbox). Every answer of every run: `bench/results/inbox-*.json`. Run it with `npm run bench:inbox -- 3`.
 
 # Mismatches between pages
@@ -102,6 +117,8 @@ Each round has 20 invented subjects with three or four short pages. Another mode
 - Round 1 is why the engine changed so much. We had built something slower, dearer and worse than one prompt.
 
 After the last change we ran all four sets again to see that nothing broke: 18 of 18, 28 of 28, 25 of 28 and 26 of 28, with one false alarm in round 3 and one in round 4. The run before that, one small fix earlier, found all 102. The misses had nothing to do with that fix, so expect a few that come and go. These sets are no longer blind.
+
+That evening the checker got two more rules: a page it found by itself has to name the subject, and its dates have to fit the ones on the page you gave. Rounds 1 and 2 again after that: 18 of 18 and 28 of 28, no false alarm ([`test`](../bench/results/test-ducks-after-page-rules.json), [`round2`](../bench/results/round2-ducks-after-page-rules.json)). These cases do not test the new rules, only that they do no harm. The rules came from two real desks that had taken in pages of other events.
 
 ## Run it
 

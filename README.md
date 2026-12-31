@@ -14,7 +14,9 @@ Ducks in a Row is the control room I wanted them to have. You change a fact once
 
 **One change, every place.** Type "2 hours later" or "9 pm same day". You get a plan: which old messages will be corrected, what the news will say in each channel, which reminders and tasks move, and what clashes ("this is now after the results"). Nothing is true and nothing is sent until you approve. If one channel fails, the others go out, and Retry sends only what is missing.
 
-**An inbox that answers what you already decided.** Questions from Discord, Telegram and Slack land in one list. If a decided fact proves the answer, the reply goes out with that fact behind it, in the language of the question. If five people ask something you have not decided, you see one card, answer once, and all five get it. Next time it is known.
+**Or change it where you already write.** Give it the link of your FAQ in Google Docs, a public Notion page, or any web page. Answers come from there, with the link under them. When you edit a date in the document, the desk notices and prepares the corrections for every channel. A shared Google Doc is read every few minutes. I changed one line in a real one, 9 PM to 11 PM. Nine seconds after the next read, the plan was on the desk, and it had even found an older answer in Hindi that still said 9.
+
+**An inbox that answers what you already decided.** Questions from Discord, Telegram and Slack land in one list. If a decided fact proves the answer, the reply goes out in the language of the question, with a link to where the answer comes from. If five people ask something you have not decided, you see one card, answer once, and all five get it. Next time it is known. "Good morning" and "lol" never reach a model, so chatter costs nothing.
 
 **Someone who needs a person gets a person.** "I feel unsafe" or "my teammate left and I'm stuck" is never answered by a machine. It goes to the top, and to your phone.
 
@@ -29,6 +31,8 @@ Ducks in a Row is the control room I wanted them to have. You change a fact once
 ## Start with a link
 
 Paste the link of your event. It reads the page, finds the other pages about the same event, takes over the facts, and shows you where they already disagree. It did that for this hackathon.
+
+A small event is often not on the web yet, and then a search brings back other people's events. My first version believed them: a new desk for an invented event started with somebody else's prizes. Now code decides, not the model. A page it found by itself has to name your event, and if all its dates are months away from yours, it is last season's page and stays out.
 
 That part also works alone, for any page on the web, at [`/check`](https://ducks-in-a-row-five.vercel.app/check). On 31 December 2026, the AI summary on Google's [Summer of Code timeline](https://developers.google.com/open-source/gsoc/timeline) said the deadline is 2 April. The timeline below it says 30 March. [Here is the report](https://ducks-in-a-row-five.vercel.app/r/gsoc).
 
@@ -119,7 +123,8 @@ To host it, import the repo into Vercel, connect a Blob store and set the variab
 
 ## Limits
 
-- The Discord, Telegram and Slack code is tested against stand-ins. It has not run in a real server yet.
+- Telegram has run in a real group: answers, news, and corrections of old posts. Discord and Slack are only tested against stand-ins so far.
+- A document can only be followed if anyone with the link can read it. Google Docs and Slides are read every few minutes, other pages every three hours or when you press the button.
 - WhatsApp has no bot for groups. You get the text and a button that opens WhatsApp. People's questions come in when you share them to the app from your phone.
 - Event pages and listings are changed by you. It writes the words and checks afterwards.
 - Reminders depend on that schedule, and GitHub can be some minutes late. An open desk rings on time.
