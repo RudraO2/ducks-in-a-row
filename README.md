@@ -4,21 +4,25 @@
 
 I watched it happen in this hackathon. The kickoff moved by a day. After that the event page, the listing and the slides each gave a different closing time, and people kept asking in the chat. Nobody was careless. A few people were running a whole event, the time lived in too many places, and no tool told them which ones were left.
 
-Ducks in a Row is the control room I wanted them to have. You change a fact once. It finds every message and page that repeats the old one, writes the corrections, and shows you all of it. You press one button. It edits the old posts, sends the news, moves the reminders, and gives you the exact words for the places only you can edit.
+Ducks in a Row is the desk I wanted them to have. You tell it what happened, in your own words. It works out what that means for every chat and page, shows you all of it, and does it after your yes. In between, it answers what you already decided, and it brings you the people who need a person.
 
-**Try it: [ducks-in-a-row-five.vercel.app](https://ducks-in-a-row-five.vercel.app)** · Press "Try it on a practice event". No account, no bot, about two minutes.
+**Try it: [ducks-in-a-row-five.vercel.app](https://ducks-in-a-row-five.vercel.app)** · Press "Try a practice event". No account, no bot, about two minutes. The made-up people there ask, complain and write back.
 
-![The desk. Every duck is a place that repeats your facts. The one looking the wrong way still says the old time.](docs/desk.png)
+![The desk. One sentence became a change in six places, a pinned post and a task for Dev. Nothing is sent before the yellow button.](docs/desk.png)
 
 ## What it does
 
-**One change, every place.** Type "2 hours later" or "9 pm same day". You get a plan: which old messages will be corrected, what the news will say in each channel, which reminders and tasks move, and what clashes ("this is now after the results"). Nothing is true and nothing is sent until you approve. If one channel fails, the others go out, and Retry sends only what is missing.
+**One box.** "Entries close at 9 pm now. Tell everyone except WhatsApp and pin it. Dev should check the scoring sheet 2 hours before." You get back what it understood, as a list you can untick: the new time, the message for each channel, the old posts it will correct, the reminders that move, the task for Dev. Type it, say it, or write it in Hinglish. "Who is still waiting?" gets an answer. "Move it" gets a question back.
+
+**One change, every place.** It finds every message and page that repeats the old time and writes the corrections. If one channel fails, the others go out, and you try again only where it is missing. For places only you can edit, you get the exact words, and it reads the page afterwards to see if they are there.
 
 **Or change it where you already write.** Give it the link of your FAQ in Google Docs, a public Notion page, or any web page. Answers come from there, with the link under them. When you edit a date in the document, the desk notices and prepares the corrections for every channel. A shared Google Doc is read every few minutes. I changed one line in a real one, 9 PM to 11 PM. Nine seconds after the next read, the plan was on the desk, and it had even found an older answer in Hindi that still said 9.
 
-**An inbox that answers what you already decided.** Questions from Discord, Telegram and Slack land in one list. If a decided fact proves the answer, the reply goes out in the language of the question, with a link to where the answer comes from. If five people ask something you have not decided, you see one card, answer once, and all five get it. Next time it is known. "Good morning" and "lol" never reach a model, so chatter costs nothing.
+**It answers what you already decided.** Questions from Discord, Telegram, Slack and WhatsApp land in one list. If a decided fact proves the answer, the reply goes out in the language of the question, with a link to where the answer comes from. If five people ask something you have not decided, you see one card, answer once, and all five get it. The next person gets it at once. If somebody in the chat was faster, you only say whether that was right.
 
-**Someone who needs a person gets a person.** "I feel unsafe" or "my teammate left and I'm stuck" is never answered by a machine. It goes to the top, and to your phone.
+**It stays with people until it works.** "My upload keeps failing, I'm thinking of dropping out" is never answered by a machine. It goes to the top, and to your phone. After your answer it keeps listening. "Still stops at the same point" brings it back to you. "It went through!!" closes it. A message that was sent is not the same as a person who was helped.
+
+**You see every decision.** The chats are on the desk as they happened, and every message says what became of it: answered in 5 s, waits for you, left alone, not safe. Friends talking to friends get no bot in the middle, and the plainest small talk never reaches a model.
 
 **Leaked keys and scams.** A participant pastes an API key in a public channel. It is hidden before anything is stored or read by a model, and one press removes the message. Fake prize links are caught too, and real Discord links are not.
 
@@ -70,6 +74,10 @@ They do. While I was testing the sponsor search, two search services were down a
 | Two people of the crew press at the same moment | Both changes are kept. A plan runs once |
 
 Every call is in the log of the desk, failures included.
+
+## What it keeps
+
+Messages from connected channels stay on the desk for three days, with keys already cut out, and only your crew sees them. People are stored under a scrambled id, not their account or phone number. Groups you did not switch on are not read.
 
 ## Why it does not make things up
 
@@ -138,7 +146,7 @@ To host it, import the repo into Vercel, connect a Blob store and set the variab
 | [`src/room`](src/room) | Facts, plans, channels, inbox, shield, pages, sponsors, reminders |
 | [`src/engine`](src/engine) | The router, reading and comparing pages, the models |
 | [`src/server`](src/server) | API, MCP server, practice pages, cards |
-| [`web`](web) | The pond, the desk, the event page, the phone app |
+| [`web`](web) | The desk, the event page, the phone app |
 | [`bench`](bench) | Test cases, scoring and results |
 | [`docs/API.md`](docs/API.md) | Every endpoint |
 

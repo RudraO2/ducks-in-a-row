@@ -8,13 +8,14 @@ The types are in [`src/shared/room.ts`](../src/shared/room.ts). A crew member se
 |---|---|---|
 | `POST /api/room/new` | `{ practice?, link?, title?, pasted? }` | One `RoomEvent` per line, ending with `done` (`room`, `key`) or `error` |
 | `GET /api/room?id=` | | `{ room, me }`. Crew only |
-| `POST /api/room/do` | `{ id, do: "set-fact", … }`, see `Action` | The same stream. Crew only. Living documents are `add-doc` (`url`), `read-docs` and `remove-doc` (`docId`) |
+| `POST /api/room/do` | `{ id, do: "set-fact", … }`, see `Action` | The same stream. Crew only. Living documents are `add-doc` (`url`), `read-docs` and `remove-doc` (`docId`). In your own words: `tell` (`text`) gives an order, `order` (`orderId`, `to`: `go` or `drop`, `skip`) runs the parts you did not untick. In the chats: `reply` (`messageId`, `text`, `keep`), `accept` (`cardId`), `follow` (`followId`, `to`), `ours` (`from`, `who`, `yes`) |
 | `GET /api/event?id=` | | `EventPage`, only what everybody may see |
 | `POST /api/event/ask` | `{ id, text, who? }` | `{ answer?, basis?, waiting }` |
 | `POST /api/event/join` | `{ id, name, email, team? }` | `{ state: "in" \| "waiting" }` |
 | `GET /api/event/calendar?id=` | | iCalendar feed that follows the facts |
 | `GET /api/event/card?id=` | | Picture for link previews |
 | `GET /api/push/key`, `POST /api/push/subscribe` | `{ id, subscription }` | Web push. Subscribing is for the crew |
+| `POST /api/push/send` | `{ id, cardId, permit }` | The "Send it" button of a notification. The permit belongs to one member and to exactly the answer that was shown. If anything changed since, nothing is sent |
 | `POST /api/telegram` | Telegram update | Needs the secret header that `npm run bots` sets |
 | `POST /api/discord` | Discord interaction | Needs Discord's signature |
 

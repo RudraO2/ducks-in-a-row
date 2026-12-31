@@ -37,7 +37,7 @@
 .tell>form{position:relative;z-index:1;background:var(--card);border-radius:20px;box-shadow:0 0 0 1.5px #d4e2d6,var(--lift);padding:14px 14px 12px 18px;transition:box-shadow .2s}
 .tell>form:focus-within{box-shadow:0 0 0 2px var(--leaf),var(--lift)}
 .tell>form>label{position:absolute;top:-46px;left:4px;font:560 1.3rem var(--title)}
-.tell textarea{border:0;padding:0;min-height:54px;resize:none;background:none;font-size:1.06rem}
+.tell>form>textarea{border:0;padding:0;min-height:54px;resize:none;background:none;font-size:1.06rem}
 .tellRow{display:flex;align-items:end;gap:8px}
 .ideas{display:flex;flex:1;flex-wrap:wrap;gap:6px}
 .ideas button,button.ideas{min-height:34px;padding:5px 12px;border-radius:18px;background:#f1f5ec;font-size:.85rem;font-weight:540;color:#365b59;text-align:left}
