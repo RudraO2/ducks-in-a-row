@@ -107,6 +107,9 @@ export const awake = (mail: Mailbox | undefined): boolean => !!mail && Date.now(
 export const mailbox = (channelId: string): Promise<Mailbox | undefined> => store.read<Mailbox>(box(channelId));
 export const closeMailbox = (channelId: string): Promise<boolean> => store.remove(box(channelId));
 
+/** The program was heard from, for example because somebody switched a group on in its window. */
+export const heardOf = (channelId: string): Promise<void> => edit(channelId, (m) => void (m.seenAt = now()));
+
 /** One visit of the program: it brings results, and takes the jobs that wait. Most visits find nothing and write nothing. */
 export async function visit(channelId: string, results: Poll['results']): Promise<Job[]> {
   const mail = await mailbox(channelId);

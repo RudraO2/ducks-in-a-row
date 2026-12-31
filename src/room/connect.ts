@@ -4,7 +4,7 @@ import { store } from '../server/store.js';
 import * as channels from './channels.js';
 import { Context, Refusal } from './context.js';
 import { discordPlace } from './discord.js';
-import { awake, closeMailbox, deskKey, heardFrom, helperKey, type Job, mailbox, type Poll, type Switch, visit } from './helper.js';
+import { awake, closeMailbox, heardOf, deskKey, heardFrom, helperKey, type Job, mailbox, type Poll, type Switch, visit } from './helper.js';
 import { take } from './inbox.js';
 import { fromPoll, tally } from './vote.js';
 import { joined } from './welcome.js';
@@ -214,6 +214,7 @@ export async function switchGroup(roomId: string, input: Switch, make: (roomId: 
   if (g) {
     if (wanted) await store.write(clockKey(roomId), 1);
     let closed: string | undefined;
+    let opened: string | undefined;
     await make(roomId).save(({ room }) => {
       let c = room.channels.find((c) => live(c) && c.address === g.id);
       if (!c && wanted) {
@@ -224,7 +225,10 @@ export async function switchGroup(roomId: string, input: Switch, make: (roomId: 
         room.channels.push(c);
       }
       if (!c) return;
-      if (wanted) on(c, { name: g.name });
+      if (wanted) {
+        on(c, { name: g.name });
+        opened = c.id;
+      }
       if (wanted === false) {
         const id = c.id;
         Object.assign(c, { state: 'pairing', note: OFF });
@@ -236,6 +240,8 @@ export async function switchGroup(roomId: string, input: Switch, make: (roomId: 
     });
     // Whatever still waited to be written there is gone with it.
     if (closed) await closeMailbox(closed);
+    // The switch is on the computer that sends, so somebody can write there at once.
+    if (opened) await heardOf(opened);
   }
   const saved = await loadRoom(roomId);
   if (!saved) throw new Refusal('This desk does not exist any more');

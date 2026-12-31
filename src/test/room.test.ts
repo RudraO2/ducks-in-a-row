@@ -24,7 +24,7 @@ const { ring } = await import('../room/clock.js');
 const { store } = await import('../server/store.js');
 const { eventPage, eventCalendar, join: joinEvent } = await import('../room/event.js');
 const { fromTelegram, fromHelper, switchGroup } = await import('../room/connect.js');
-const { isDesk, openedBy, Poll, Switch, visit, ask: helperAsk } = await import('../room/helper.js');
+const { awake, isDesk, mailbox, openedBy, Poll, Switch, visit, ask: helperAsk } = await import('../room/helper.js');
 
 type Say = (system: string, prompt: string) => unknown;
 /** A model that answers from a function, and fails like the real one when the function throws. */
@@ -319,6 +319,7 @@ test('a WhatsApp group works through the helper, and nothing is said there witho
   assert.deepEqual([channel.state, channel.name, channel.ask], ['on', 'Hackers', true]);
   const place = openedBy(groups[0]!.code)!;
   assert.deepEqual(place, { roomId: ctx.id, channelId: channel.id });
+  assert.equal(awake(await mailbox(channel.id)), true, 'the switch came from the program, so it is running');
 
   const work: Promise<unknown>[] = [];
   const program = async (more: object = {}): Promise<{ jobs: { id: string; do: string; text?: string; target?: string }[] }> => {
