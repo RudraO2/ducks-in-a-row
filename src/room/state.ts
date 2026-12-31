@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { Card, Fact, Line, Plan, Room } from '../shared/room.js';
+import type { Card, Fact, Line, Plan, Room, Said } from '../shared/room.js';
 import { SECRET } from '../server/secret.js';
 import { store } from '../server/store.js';
 
@@ -51,11 +51,30 @@ function tidy({ room, own }: SavedRoom): void {
   const open = (c: Card): boolean => c.state === 'open';
   if (room.cards.length > 200) room.cards = [...room.cards.filter(open), ...room.cards.filter((c) => !open(c)).slice(-120)];
   room.log = room.log.slice(-250);
-  if (room.chat) room.chat = room.chat.slice(-300);
+  if (room.chat) room.chat = recent(room);
+  if (room.follows) room.follows = [...room.follows.filter((f) => f.state === 'open' || f.state === 'watching'), ...room.follows.filter((f) => f.state === 'solved' || f.state === 'closed').slice(-40)];
+  if (room.orders) room.orders = room.orders.filter((o) => o.state !== 'dropped').slice(-12);
   room.posts = room.posts.slice(-400);
   room.plans = room.plans.filter((p: Plan) => p.state !== 'dropped').slice(-60);
   own.seen = own.seen.slice(-2_000);
 }
+
+const KEEP_MS = 3 * 86_400_000;
+/** The last 60 messages of each channel, and nothing older than three days. A practice event has no real people in it. */
+function recent(room: Room): Said[] {
+  const count = new Map<string, number>();
+  return (room.chat ?? [])
+    .toReversed()
+    .filter((m) => {
+      const n = (count.get(m.channelId) ?? 0) + 1;
+      count.set(m.channelId, n);
+      return n <= 60 && (room.practice || Date.now() - Date.parse(m.at) < KEEP_MS);
+    })
+    .toReversed();
+}
+
+/** One person on one service. The account behind it stays with the service. */
+export const personKey = (service: string, account: string): string => createHmac('sha256', SECRET).update(`person:${service}:${account}`).digest('base64url').slice(0, 12);
 
 export const factOf = (room: Room, id: string): Fact | undefined => room.facts.find((f) => f.id === id);
 export const logTo = (room: Room, line: Omit<Line, 'id' | 'at'>): Line => {

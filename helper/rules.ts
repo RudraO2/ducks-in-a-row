@@ -1,10 +1,11 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 
 /** The parts without WhatsApp in them, so that they can be tested. */
 
 export interface Heard {
   id: string;
   who: string;
+  from?: string;
   text: string;
   at: string;
   mine?: boolean;
@@ -12,7 +13,7 @@ export interface Heard {
 }
 export interface Job {
   id: string;
-  do: 'post' | 'edit' | 'remove';
+  do: 'post' | 'edit' | 'remove' | 'pin';
   text?: string;
   target?: string;
 }
@@ -25,6 +26,9 @@ export interface Result {
 
 /** Group ids can contain a phone number, so the desk only gets a fingerprint. */
 export const fingerprint = (jid: string): string => createHash('sha256').update(jid).digest('base64url').slice(0, 22);
+
+/** Tells the desk that two messages are from the same person. The secret stays on this computer, so nobody else can work out the number. */
+export const personOf = (jid: string, secret: string): string => createHmac('sha256', secret).update(jid).digest('base64url').slice(0, 16);
 
 /** Mentions arrive as phone numbers. The desk does not need them, and a public answer must not repeat them. */
 export const withoutNumbers = (text: string): string => text.replace(/@\d{6,20}\b/g, '@someone').replace(/(?<![\w/=.])(?:\+\d[\d\s-]{8,15}\d|[6-9]\d{4}[\s-]?\d{5})(?!\w)/g, '[number hidden]');

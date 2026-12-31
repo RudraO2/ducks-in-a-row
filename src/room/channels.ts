@@ -1,5 +1,6 @@
 import type { Channel, Message } from '../shared/room.js';
 import * as helper from './helper.js';
+import { personKey } from './state.js';
 import { Wire, WireError } from './wire.js';
 
 /** What a channel can do. The rest of the app does not know which service it talks to. */
@@ -104,6 +105,16 @@ export async function remove(wire: Wire, channel: Channel, remoteId: string): Pr
   }
 }
 
+/** Pin a message, so that nobody has to scroll for it. Not every group lets a bot do that. */
+export async function pin(wire: Wire, channel: Channel, remoteId: string): Promise<void> {
+  const id = address(channel);
+  const what = `Pin a post in ${channel.name}`;
+  if (channel.kind === 'discord') await wire.ask({ service: 'discord', what, method: 'PUT', path: '/channels/{channel_id}/messages/pins/{message_id}', params: { channel_id: id, message_id: remoteId }, repeatable: true });
+  else if (channel.kind === 'telegram') await wire.ask({ service: 'telegram', what, method: 'POST', path: '/pinChatMessage', repeatable: true, body: { chat_id: id, message_id: Number(remoteId), disable_notification: true } });
+  else if (channel.kind === 'slack') await wire.ask({ service: 'slack', what, method: 'POST', path: '/pins.add', repeatable: true, body: { channel: id, timestamp: remoteId } });
+  else if (channel.kind === 'whatsapp') await helper.ask(wire, channel, what, { do: 'pin', target: remoteId });
+}
+
 const names = new Map<string, string>();
 
 /** New messages, oldest first. Telegram has no such call: its messages come to us, see telegram.ts. */
@@ -117,7 +128,7 @@ export async function read(wire: Wire, channel: Channel, limit = 100): Promise<{
       messages: list.flatMap((m): Heard[] => {
         const author = o(m.author);
         const text = str(m.content).trim();
-        return text ? [{ id: `${channel.id}-${str(m.id)}`, remoteId: str(m.id), channelId: channel.id, who: str(author.global_name) || str(author.username) || 'Somebody', text, at: new Date(str(m.timestamp)).toISOString(), bot: !!author.bot, ...link(channel, str(m.id)) }] : [];
+        return text ? [{ id: `${channel.id}-${str(m.id)}`, remoteId: str(m.id), channelId: channel.id, who: str(author.global_name) || str(author.username) || 'Somebody', ...(author.id ? { from: personKey('discord', str(author.id)) } : {}), text, at: new Date(str(m.timestamp)).toISOString(), bot: !!author.bot, ...(o(m.message_reference).message_id ? { under: str(o(m.message_reference).message_id) } : {}), ...link(channel, str(m.id)) }] : [];
       }),
       cursor: str(list.at(-1)?.id) || channel.cursor,
     };
@@ -133,7 +144,7 @@ export async function read(wire: Wire, channel: Channel, limit = 100): Promise<{
     return {
       messages: list.flatMap((m): Heard[] => {
         const text = str(m.text).trim();
-        return text && (!m.subtype || m.subtype === 'thread_broadcast' || m.subtype === 'bot_message') ? [{ id: `${channel.id}-${str(m.ts)}`, remoteId: str(m.ts), channelId: channel.id, who: names.get(str(m.user)) ?? 'Somebody', text, at: new Date(Number(m.ts) * 1000).toISOString(), bot: !!m.bot_id }] : [];
+        return text && (!m.subtype || m.subtype === 'thread_broadcast' || m.subtype === 'bot_message') ? [{ id: `${channel.id}-${str(m.ts)}`, remoteId: str(m.ts), channelId: channel.id, who: names.get(str(m.user)) ?? 'Somebody', ...(m.user ? { from: personKey('slack', str(m.user)) } : {}), ...(m.thread_ts && m.thread_ts !== m.ts ? { under: str(m.thread_ts) } : {}), text, at: new Date(Number(m.ts) * 1000).toISOString(), bot: !!m.bot_id }] : [];
       }),
       cursor: str(list.at(-1)?.ts) || channel.cursor,
     };

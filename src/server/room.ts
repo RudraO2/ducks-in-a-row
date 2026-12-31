@@ -9,10 +9,11 @@ import { Context, Refusal } from '../room/context.js';
 import { isDesk, openedBy, Poll, Switch } from '../room/helper.js';
 import { interact, signed } from '../room/discord.js';
 import { readDocs } from '../room/docs.js';
+import { patrol } from '../room/follow.js';
 import { eventCalendar, eventPage, join } from '../room/event.js';
-import { ask } from '../room/inbox.js';
+import { answer, ask } from '../room/inbox.js';
 import { resume } from '../room/plan.js';
-import { notify, pushKey, subscribe } from '../room/push.js';
+import { notify, permitted, pushKey, subscribe } from '../room/push.js';
 import { begin } from '../room/start.js';
 import { loadRoom, memberBy, type SavedRoom } from '../room/state.js';
 import { eventCard, eventPreview } from './card.js';
@@ -33,13 +34,19 @@ const Actions = z.discriminatedUnion('do', [
   z.object({ do: z.literal('set-fact'), factId: Id.optional(), topic: z.string().max(60).optional(), question: z.string().max(200).optional(), value: z.string().max(300), shown: z.boolean().optional() }),
   z.object({ do: z.literal('remove-fact'), factId: Id }),
   z.object({ do: z.literal('announce'), brief: Long, channelIds: z.array(Id).max(30).optional() }),
-  z.object({ do: z.literal('edit-plan'), planId: Id, text: z.string().max(4_000).optional(), skip: z.array(Id).max(400).optional() }),
+  z.object({ do: z.literal('edit-plan'), planId: Id, text: z.string().max(4_000).optional(), skip: z.array(Id).max(400).optional(), pin: z.boolean().optional() }),
   z.object({ do: z.literal('approve-plan'), planId: Id }),
   z.object({ do: z.literal('retry-plan'), planId: Id }),
   z.object({ do: z.literal('drop-plan'), planId: Id }),
   z.object({ do: z.literal('step-done'), planId: Id, stepId: Id }),
   z.object({ do: z.literal('answer'), cardId: Id, text: Long, keep: z.boolean() }),
   z.object({ do: z.literal('card'), cardId: Id, to: z.enum(['done', 'dismissed', 'open']) }),
+  z.object({ do: z.literal('reply'), messageId: z.string().min(1).max(200), text: Long, keep: z.boolean() }),
+  z.object({ do: z.literal('accept'), cardId: Id }),
+  z.object({ do: z.literal('follow'), followId: Id, to: z.enum(['solved', 'open']) }),
+  z.object({ do: z.literal('ours'), from: z.string().min(1).max(200), who: z.string().max(80), yes: z.boolean() }),
+  z.object({ do: z.literal('tell'), text: Long }),
+  z.object({ do: z.literal('order'), orderId: Id, to: z.enum(['go', 'drop']), skip: z.array(Id).max(40).optional() }),
   z.object({ do: z.literal('remove-message'), cardId: Id }),
   z.object({ do: z.literal('sync') }),
   z.object({ do: z.literal('say'), channelId: Id, who: z.string().max(40), text: Long }),
@@ -78,7 +85,7 @@ const Join = z.object({ id: RoomId, name: z.string().trim().min(1).max(80), emai
 const Subscribe = z.object({ id: RoomId, subscription: z.object({ endpoint: z.url().max(1_000).refine((u) => u.startsWith('https://')), keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }) }) });
 
 /** Actions that ask the model or a paid service. The rest is only saved. */
-const THINKS = new Set<Action['do']>(['set-fact', 'announce', 'edit-plan', 'say', 'ask-for', 'suggest-tasks', 'draft-mail', 'answer', 'sync']);
+const THINKS = new Set<Action['do']>(['set-fact', 'announce', 'edit-plan', 'say', 'ask-for', 'suggest-tasks', 'draft-mail', 'answer', 'reply', 'accept', 'tell', 'order', 'sync']);
 const PAID = new Set<Action['do']>(['check-pages', 'find-leads', 'add-doc', 'read-docs']);
 
 const WORK_MS = 270_000;
@@ -228,6 +235,23 @@ export async function roomRoutes(req: Request, url: URL, path: string, home: str
       await subscribe(room.id, crewOf(req, room).id, input.subscription);
       return json({ ok: true });
     }
+    case 'POST /api/push/send': {
+      // The "Send it" button in a notification. The page may be closed, so the permit is the key.
+      const input = await body(req, z.object({ id: RoomId, cardId: Id, permit: z.string().max(60) }));
+      const { room } = await roomOf(input.id);
+      const card = room.cards.find((c) => c.id === input.cardId);
+      const who = card?.answer && permitted(room, card, input.permit);
+      if (!card?.answer || !who) throw new Problem(409, 'This changed since the notification. Open the desk');
+      const ctx = new Context(room.id, who.name, undefined, { deadline, home });
+      try {
+        await answer(ctx, { cardId: card.id, text: card.answer, keep: card.kind === 'question' && !card.basis?.length });
+        await ctx.finish();
+        return json({ ok: true });
+      } catch (error) {
+        if (error instanceof Refusal) throw new Problem(409, error.message);
+        throw error;
+      }
+    }
     case 'POST /api/telegram': {
       if (!same(req.headers.get('x-telegram-bot-api-secret-token') ?? '', telegramSecret())) throw new Problem(401, 'Not allowed');
       const update = (await req.json()) as Parameters<typeof fromTelegram>[0];
@@ -271,6 +295,7 @@ export async function tickRooms(home: string, deadline: number): Promise<{ rooms
         try {
           totals.reminders += await ring(ctx);
           await sync(ctx);
+          await patrol(ctx);
           await resume(ctx);
           await readDocs(ctx, deadline);
           totals.rooms++;

@@ -95,7 +95,7 @@ function apply(room: Room, id: string, told: Told, by: string): Fact | undefined
 }
 
 /** The newest draft takes the change in, so that three changes at once are one announcement. */
-export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { doc: Doc; quotes: Record<string, string> }): Promise<string> {
+export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { doc: Doc; quotes: Record<string, string> }, wish?: string): Promise<string> {
   const saved = await ctx.read();
   const { room } = saved;
   const open = room.plans.findLast((p) => p.state === 'draft' && p.changes.length > 0 && p.docId === from?.doc.id);
@@ -109,7 +109,7 @@ export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { 
   });
 
   ctx.emit({ type: 'say', text: 'Looking for every place that says the old thing' });
-  const [found, words] = await Promise.all([places(ctx, saved, told), announcement(ctx, room, changes)]);
+  const [found, words] = await Promise.all([places(ctx, saved, told), announcement(ctx, room, changes, wish)]);
   const id = open?.id ?? newKey();
   const plan: Plan = {
     id,
@@ -280,21 +280,21 @@ const briefly = (from: string, to: string): string => {
 };
 
 /** The model writes the sentences and leaves a mark where each value goes. Code puts the values in, so they cannot be wrong. */
-async function announcement(ctx: Context, room: Room, changes: Plan['changes']): Promise<string> {
+async function announcement(ctx: Context, room: Room, changes: Plan['changes'], wish?: string): Promise<string> {
   const plain = changes.map((c) => (c.from ? `Change of plan. ${c.topic}: ${c.to}. Before, it was ${briefly(c.from, c.to)}.` : `${c.topic}: ${c.to}.`)).join('\n');
   for (let tries = 0; tries < 2; tries++) {
     const reply = await ctx.model
       .ask(
         Announcement,
-        `${VOICE}\nWrite one message that tells everybody about the change. The first sentence says what changed. Never write a value yourself. Put {new1} where the new value of change 1 belongs and {old1} where its old value belongs, {new2} and {old2} for change 2, and so on. Use every {new} mark exactly once and say what it was before, so nobody is unsure. Example: "Entries now close {new1}. Before, it was {old1}." At most 50 words. Give no reason, because you do not know it.`,
-        `Event: ${room.title}\n${changes.map((c, i) => JSON.stringify({ change: i + 1, about: c.topic, answers: factOf(room, c.factId)?.question, was: c.from ? `{old${i + 1}} (${c.from})` : 'nobody knew yet, so say nothing about before', now: `{new${i + 1}} (${c.to})` })).join('\n')}`,
+        `${VOICE}\nWrite one message that tells everybody about the change. The first sentence says what changed. Never write a value yourself. Put {new1} where the new value of change 1 belongs and {old1} where its old value belongs, {new2} and {old2} for change 2, and so on. Use every {new} mark exactly once and say what it was before, so nobody is unsure. Example: "Entries now close {new1}. Before, it was {old1}." At most ${wish ? 80 : 50} words. ${wish ? 'The organiser also wants to say something else. Add it after the change, with nothing new in it, and give a reason only when they gave one.' : 'Give no reason, because you do not know it.'}`,
+        `Event: ${room.title}\n${changes.map((c, i) => JSON.stringify({ change: i + 1, about: c.topic, answers: factOf(room, c.factId)?.question, was: c.from ? `{old${i + 1}} (${c.from})` : 'nobody knew yet, so say nothing about before', now: `{new${i + 1}} (${c.to})` })).join('\n')}${wish ? `\nWhat the organiser also wants to say: ${JSON.stringify(wish)}` : ''}`,
         { effort: 'low', maxTokens: 1_500, slow: 6_000 },
       )
       .catch(() => undefined);
     const draft = reply?.text.trim() ?? '';
     const marks = changes.every((c, i) => draft.split(`{new${i + 1}}`).length === 2 && (c.from || !draft.includes(`{old${i + 1}}`)));
     const text = changes.reduce((t, c, i) => t.replaceAll(`{new${i + 1}}`, () => c.to).replaceAll(`{old${i + 1}}`, () => briefly(c.from, c.to)), draft);
-    if (marks && text.length < 700 && !/[{}]/.test(text) && onlyKnownNumbers(draft.replace(/\{(new|old)\d+\}/g, ''), [room.title])) return text;
+    if (marks && text.length < 700 && !/[{}]/.test(text) && onlyKnownNumbers(draft.replace(/\{(new|old)\d+\}/g, ''), [room.title, wish ?? ''])) return text;
   }
   return plain;
 }
@@ -375,7 +375,7 @@ const planOf = (room: Room, id: string): Plan => {
   return plan;
 };
 
-export async function editPlan(ctx: Context, a: { planId: string; text?: string | undefined; skip?: string[] | undefined }): Promise<void> {
+export async function editPlan(ctx: Context, a: { planId: string; text?: string | undefined; skip?: string[] | undefined; pin?: boolean | undefined }): Promise<void> {
   const { room } = await ctx.read();
   const now = planOf(room, a.planId);
   const text = a.text?.trim();
@@ -390,6 +390,8 @@ export async function editPlan(ctx: Context, a: { planId: string; text?: string 
       plan.notes = plan.notes.filter((n) => !n.startsWith('Your text'));
       for (const c of plan.changes) if (c.to && !mentions.some((m) => m.factId === c.factId)) plan.notes.push(`Your text does not say the new ${c.topic}: ${c.to}`);
     }
+    if (a.pin === true) plan.pin = true;
+    if (a.pin === false) delete plan.pin;
     if (a.skip) for (const s of plan.steps) s.state = a.skip.includes(s.id) ? 'skipped' : 'ready';
   });
 }
@@ -470,7 +472,10 @@ export async function runPlan(ctx: Context, planId: string, again = false): Prom
           const post = step.postId ? room.posts.find((p) => p.id === step.postId) : undefined;
           const sent = step.kind === 'edit' ? await ctx.edit(channel, post!.remoteId!, step.after) : await ctx.send(room, channel, step.after, { once: step.id });
           const tries = again ? 'Sent on a later try' : undefined;
-          done = { state: 'done', ms: Date.now() - began, ...(tries && { note: tries }) };
+          // A message that could not be pinned has still arrived.
+          const pinned = plan.pin && step.kind === 'post' && sent.remoteId ? await ctx.pin(channel, sent.remoteId).then(() => 'Pinned', (error: unknown) => `Sent, but not pinned: ${error instanceof WireError ? error.message : 'something broke on our side'}`) : undefined;
+          const note = [tries, pinned].filter(Boolean).join('. ');
+          done = { state: 'done', ms: Date.now() - began, ...(note && { note }) };
           await ctx.save(({ room }) => {
             mark(room, planId, step.id, done);
             record(room, planOf(room, planId), step, 'sent', sent);

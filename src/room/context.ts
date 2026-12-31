@@ -97,6 +97,11 @@ export class Context {
     await this.pretend(channel, `Remove a message from ${channel.name}`, 200, 'ok');
   }
 
+  async pin(channel: Channel, remoteId: string): Promise<void> {
+    if (channel.mode !== 'practice') return channels.pin(this.wire, channel, remoteId);
+    await this.pretend(channel, `Pin a post in ${channel.name}`, 200, 'ok');
+  }
+
   private pause(ms: number): Promise<void> {
     return this.options.pause ? this.options.pause(ms) : new Promise((r) => setTimeout(r, ms));
   }

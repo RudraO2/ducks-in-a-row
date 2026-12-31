@@ -1,4 +1,4 @@
-import type { Card, Channel, Fact, Message, Post, Room } from '../shared/room.js';
+import type { Card, Channel, Fact, Post, Room, Said } from '../shared/room.js';
 import type { Claim, Question, Report, Source, Value } from '../shared/types.js';
 import { emptyReport, newId } from '../engine/check.js';
 import { htmlToText } from '../engine/text.js';
@@ -169,7 +169,7 @@ async function practice({ room, own }: SavedRoom, home: string): Promise<void> {
   room.settings.seats = 40;
   room.crew.push({ id: newKey(), name: 'Mira', role: 'crew' }, { id: newKey(), name: 'Dev', role: 'crew' });
 
-  const chat = (channelId: string, who: string, minutes: number, text: string): Message => ({ id: newKey(), channelId, who, text, at: ago(minutes) });
+  const chat = (channelId: string, who: string, minutes: number, text: string): Said => ({ id: newKey(), channelId, who, text, at: ago(minutes) });
   // Put together here, so that no scanner mistakes this file for a leak.
   const leaked = ['sk', 'ant', 'api03', 'thisIsNotARealKeyJustPractice00'].join('-');
   room.chat = [
@@ -182,7 +182,8 @@ async function practice({ room, own }: SavedRoom, home: string): Promise<void> {
     chat('group', 'Nitro Gifts', 29, 'FREE nitro for all paper boat members, claim now https://dlscord-gifts.example/claim'),
     chat('help', 'Dan', 24, `the form script fails, my config is key=${leaked} what am I doing wrong`),
     chat('group', 'Meera', 16, 'I have been stuck on the upload for two hours, it keeps failing and nobody answers. thinking of dropping out honestly'),
-    chat('help', 'Ana', 9, 'do we get a certificate for taking part?'),
+    { ...chat('help', 'Ana', 9, 'do we get a certificate for taking part?'), id: 'certificate' },
+    { ...chat('help', 'Leo', 7, 'yes, they mailed one to every team last year'), under: 'certificate' },
   ];
   retime(room);
   await practiceReport(room, own, home, { closes, starts, results });
@@ -242,6 +243,19 @@ async function practiceReport(room: Room, own: SavedRoom['own'], home: string, v
       id: newKey(), kind: 'page', title: `Campus Board says ${wrong.display}`, why: `You decided ${room.facts.find((f) => f.id === 'closes')!.value}. Somebody has to correct this page`, state: 'open', at: now(), messages: [],
       fix: { channelId: 'page-s2', page: 'Campus Board', url: report.sources[1]!.url, factId: 'closes', from: wrong.quote, to: room.facts.find((f) => f.id === 'closes')!.value },
     } satisfies Card);
+}
+
+/** What Meera and the others write after an answer. The first try rarely works, in practice as in life. */
+const REACTIONS = ['hmm it still stops at the same point, tried it twice now', 'it went through!! thank you so much, I was really about to leave'];
+/** The made-up people read what we send them, a little later. */
+export function react(room: Room): void {
+  for (const f of room.follows ?? []) {
+    const last = f.path.at(-1);
+    if (f.state !== 'watching' || last?.kind !== 'sent' || Date.now() - Date.parse(last.at) < 12_000) continue;
+    const text = REACTIONS[f.path.filter((p) => p.kind === 'sent').length - 1];
+    const id = `react-${f.id}-${f.path.length}`;
+    if (text && !room.chat?.some((m) => m.id === id)) (room.chat ??= []).push({ id, channelId: f.channelId, who: f.who, text, at: now() });
+  }
 }
 
 /** A practice page can offer the value the organiser chose. Only typed values, never free words. */

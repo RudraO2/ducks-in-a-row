@@ -1,11 +1,12 @@
 import { z } from 'zod';
-import type { Card, Message, Note, Post, Room } from '../shared/room.js';
+import type { Card, Message, Note, Post, Room, Said } from '../shared/room.js';
 import { locate } from '../engine/text.js';
 import type { Model } from '../engine/model.js';
 import type { Heard } from './channels.js';
 import { Context, Refusal } from './context.js';
 import { findMentions, left, momentOf, named, onlyKnownNumbers } from './facts.js';
 import { mayMatter } from './genuine.js';
+import { answered, applyTurns, lookAgain, personOf, startFollowing } from './follow.js';
 import { shield } from './shield.js';
 import { sourceLine } from './source.js';
 import { factOf, newKey, now } from './state.js';
@@ -172,10 +173,12 @@ function prove(room: Room, g: Pick<Group, 'answer' | 'grounds'>, asked: string):
 export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[]; alone: number }> {
   const clean = heard.map((m) => {
     const safe = shield(m.text);
-    return { message: { id: m.id, channelId: m.channelId, who: m.who, text: safe.text, at: m.at, remoteId: m.remoteId, ...(m.url && { url: m.url }) } satisfies Message, safe, bot: m.bot };
+    return { message: { id: m.id, channelId: m.channelId, who: m.who, ...(m.from && { from: m.from }), text: safe.text, at: m.at, remoteId: m.remoteId, ...(m.url && { url: m.url }) } satisfies Message, safe, bot: m.bot };
   });
   // Take the messages first. Two readers at the same moment then never answer the same one.
-  const said = new Map(heard.map((m) => [m.id, m]));
+  const before = (await ctx.read()).room;
+  const ours = new Set(before.ours?.map((p) => p.from));
+  const said = new Map(heard.map((m) => [m.id, ours.has(personOf(m)) ? { ...m, mine: true as const } : m]));
   // People talking to each other cost nothing. Only what could be for the organiser is read by the model.
   const quiet = new Set(clean.filter((c) => !c.bot && !c.safe.key && !c.safe.scam && !said.get(c.message.id)?.mine && !mayMatter(c.message.text)).map((c) => c.message.id));
   const fresh = await ctx.save(({ room, own }) => {
@@ -183,10 +186,21 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
     const mine = clean.filter((c) => !seen.has(c.message.id));
     room.counts.quiet = (room.counts.quiet ?? 0) + mine.filter((c) => quiet.has(c.message.id)).length;
     own.seen.push(...mine.map((c) => c.message.id));
+    // What was read, with everything secret already taken out. The decision is added below.
+    const known = new Set(room.chat?.map((m) => m.id));
+    const real = new Set(room.channels.map((c) => c.id));
+    const heardNow = mine.filter((c) => !c.bot && !known.has(c.message.id) && real.has(c.message.channelId)).map(({ message: m }): Said => {
+      const h = said.get(m.id)!;
+      return { ...m, text: m.text.slice(0, 600), ...(h.mine && { crew: true }), ...(h.under && { under: h.under }) };
+    });
+    if (heardNow.length) room.chat = [...(room.chat ?? []), ...heardNow].sort((a, b) => a.at.localeCompare(b.at));
     return mine.filter((c) => !c.bot).map((c) => c.message.id);
   });
   const mine = clean.filter((c) => fresh.includes(c.message.id));
   const cards: Card[] = [];
+  const rested: { card: Card; n: number }[] = [];
+  /** Which card each message went to. */
+  const placed = new Map<string, string>();
   let alone = 0;
 
   for (const { message, safe } of mine.filter((c) => c.safe.key || c.safe.scam)) {
@@ -196,11 +210,21 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
     cards.push(card);
   }
 
+  const people = mine.filter((c) => !c.safe.key && !c.safe.scam && !said.get(c.message.id)?.mine).map((c) => c.message);
+  const turns = await lookAgain(ctx, before, people.filter((m) => !said.get(m.id)?.old));
+  if (turns.size || before.follows?.length) {
+    cards.push(...(await ctx.save(({ room }) => applyTurns(room, people, turns))));
+    const known = await ctx.read();
+    // They said more about something that is open already.
+    for (const c of known.room.cards) for (const m of c.messages) if (turns.get(m.id)?.turn === 'still') placed.set(m.id, c.id);
+  }
+  const told = (id: string): boolean => ['solved', 'still'].includes(turns.get(id)?.turn ?? '') && !turns.get(id)!.also;
   await settledByHand(ctx, mine.flatMap((c) => (said.get(c.message.id)?.mine ? [{ ...c.message, under: said.get(c.message.id)!.under }] : [])));
-  const rest = mine.filter((c) => !c.safe.key && !c.safe.scam && !said.get(c.message.id)?.mine && !quiet.has(c.message.id)).map((c) => c.message);
+  const rest = mine.filter((c) => !c.safe.key && !c.safe.scam && !said.get(c.message.id)?.mine && !quiet.has(c.message.id) && !told(c.message.id)).map((c) => c.message);
   const replies: Replies = new Map();
   for (const m of rest) {
-    const under = heard.filter((h) => h.under === m.remoteId && h.channelId === m.channelId && h.who !== m.who).map((h) => shield(h.text).text.slice(0, 300));
+    // A member may be wrong, so only history and the crew settle a question. A fresh one goes to the organiser, see `offered`.
+    const under = heard.filter((h) => h.under === m.remoteId && h.channelId === m.channelId && h.who !== m.who && (said.get(m.id)?.old || said.get(h.id)?.mine)).map((h) => shield(h.text).text.slice(0, 300));
     if (under.length) replies.set(m.id, under.slice(0, 4));
   }
   const { room } = await ctx.read();
@@ -222,6 +246,7 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
           const card = room.cards.find((c) => c.id === existing.id);
           if (card) card.messages.push(...s.messages.filter((m) => !card.messages.some((x) => x.id === m.id)));
         });
+        for (const m of s.messages) placed.set(m.id, existing.id);
         continue;
       }
       const undecided = room.facts.find((f) => f.state === 'open' && s.title.toLowerCase().includes(f.topic.toLowerCase()));
@@ -237,20 +262,27 @@ export async function take(ctx: Context, heard: Heard[]): Promise<{ cards: Card[
         const failed = await reply(ctx, card, s.answer, sourceLine(ctx, room, s.basis));
         if (!failed) {
           alone += s.messages.length;
+          rested.push({ card, n: s.messages.length });
           Object.assign(card, { state: 'done', doneAt: now(), by: 'Ducks', why: 'Answered at once, from your facts' });
         } else card.why = failed;
       }
       cards.push(card);
     }
   }
-  if (cards.length || alone) {
+  for (const card of cards) for (const m of card.messages) placed.set(m.id, card.id);
+  if (cards.length || alone || placed.size) {
     await ctx.save(({ room }) => {
       room.cards.push(...cards);
+      for (const m of room.chat ?? []) if (placed.has(m.id)) m.cardId = placed.get(m.id)!;
+      for (const { card, n } of rested) used(room, card, n);
+      startFollowing(room, cards);
+      for (const { card } of rested) answered(room, card, card.answer!, 'Ducks');
       room.counts.alone += alone;
       room.counts.answered += alone;
     });
-    for (const card of cards) ctx.emit({ type: 'card', card });
   }
+  await offered(ctx, mine.flatMap((c) => (!said.get(c.message.id)?.mine && !c.safe.key && !c.safe.scam && said.get(c.message.id)?.under ? [{ ...c.message, under: said.get(c.message.id)!.under! }] : [])));
+  for (const card of cards) ctx.emit({ type: 'card', card });
   return { cards, alone };
 }
 
@@ -262,9 +294,73 @@ async function settledByHand(ctx: Context, list: (Message & { under?: string | u
     for (const m of answers) {
       const card = room.cards.find((c) => c.state === 'open' && (c.kind === 'question' || c.kind === 'care') && c.messages.some((x) => x.channelId === m.channelId && x.remoteId === m.under));
       // Others may have asked the same thing somewhere else. They still wait.
-      if (card?.messages.every((x) => x.channelId === m.channelId)) Object.assign(card, { state: 'done', doneAt: now(), by: 'you, in the chat', answer: m.text });
+      if (card?.messages.every((x) => x.channelId === m.channelId)) {
+        Object.assign(card, { state: 'done', doneAt: now(), by: 'you, in the chat', answer: m.text });
+        answered(room, card, m.text, m.who);
+      }
     }
   });
+}
+
+/** A member helped another member. If the organiser says that it is right, it becomes an answer. */
+async function offered(ctx: Context, list: (Message & { under: string })[]): Promise<void> {
+  const real = list.filter((m) => !m.text.trim().endsWith('?') && m.text.split(/\s+/).length >= 3 && !/^(?:same|me too|also me|\+1|following|bump|mera bhi|same here)\b/i.test(m.text.trim()));
+  if (!real.length) return;
+  await ctx.save(({ room }) => {
+    for (const m of real) {
+      const card = room.cards.find((c) => c.state === 'open' && c.kind === 'question' && c.messages.some((x) => x.channelId === m.channelId && x.remoteId === m.under && personOf(x) !== personOf(m)));
+      if (card) card.offer = { who: m.who, text: m.text.slice(0, 600), channelId: m.channelId };
+    }
+  });
+}
+
+/** What the member wrote is right. Those who asked in another channel hear it too, and the next person gets it at once. */
+export async function accept(ctx: Context, cardId: string): Promise<void> {
+  const { room } = await ctx.read();
+  const card = room.cards.find((c) => c.id === cardId);
+  if (!card?.offer) throw new Refusal('That answer is not here any more');
+  if (card.state !== 'open') throw new Refusal(`${card.by ?? 'Somebody'} has already answered this`);
+  const { who, text, channelId } = card.offer;
+  const elsewhere = card.messages.filter((m) => m.channelId !== channelId);
+  const trouble = elsewhere.length ? await reply(ctx, { ...card, messages: elsewhere, basis: [] }, text) : undefined;
+  if (trouble) throw new Refusal(trouble);
+  await ctx.save(({ room }) => {
+    const c = room.cards.find((c) => c.id === cardId);
+    if (!c || c.state !== 'open') return;
+    room.counts.answered += c.messages.length;
+    Object.assign(c, { state: 'done', doneAt: now(), by: who, answer: text });
+    room.notes.push({ id: newKey(), title: c.title, text, at: now(), learned: true });
+    answered(room, c, text, who);
+  });
+}
+
+/** Any message can be answered from the desk, also one that we left alone. */
+export async function replyTo(ctx: Context, a: { messageId: string; text: string; keep: boolean }): Promise<string> {
+  const { room } = await ctx.read();
+  const said = room.chat?.find((m) => m.id === a.messageId);
+  if (!said) throw new Refusal('That message is not here any more');
+  const old = room.cards.find((c) => c.id === said.cardId);
+  if (old?.state === 'open' && old.kind !== 'shield') {
+    await answer(ctx, { cardId: old.id, text: a.text, keep: a.keep });
+    return old.id;
+  }
+  const { cardId: _, crew: __, under: ___, ...message } = said;
+  const card: Card = { id: newKey(), kind: 'question', title: said.text.slice(0, 120), why: 'You answered this from the desk', state: 'open', at: said.at, messages: [message] };
+  await ctx.save(({ room }) => {
+    room.cards.push(card);
+    const m = room.chat?.find((m) => m.id === a.messageId);
+    if (m) m.cardId = card.id;
+  });
+  await answer(ctx, { cardId: card.id, text: a.text, keep: a.keep });
+  return card.id;
+}
+
+/** Count how often an answer that a person gave once has helped again. */
+function used(room: Room, card: Pick<Card, 'basis'>, n: number): void {
+  for (const b of card.basis ?? []) {
+    const note = b.noteId && room.notes.find((x) => x.id === b.noteId);
+    if (note) note.used = (note.used ?? 0) + n;
+  }
 }
 
 /** One answer per channel, under the first person who asked, with the others named. Returns the trouble in plain words, if any. */
@@ -324,10 +420,14 @@ export async function answer(ctx: Context, a: { cardId: string; text: string; ke
       Object.assign(c, { answer: text, why: trouble });
       return;
     }
-    if (c.state !== 'done') room.counts.answered += Math.max(1, c.messages.length);
+    if (c.state !== 'done') {
+      room.counts.answered += Math.max(1, c.messages.length);
+      if (text === card.answer?.trim()) used(room, card, Math.max(1, c.messages.length));
+      answered(room, c, text, ctx.by);
+    }
     Object.assign(c, { state: 'done', doneAt: now(), by: ctx.by, answer: text });
     if (a.keep && card.kind === 'question') {
-      const note: Note = { id: newKey(), title: card.title, text, at: now() };
+      const note: Note = { id: newKey(), title: card.title, text, at: now(), learned: true };
       room.notes.push(note);
     }
   });

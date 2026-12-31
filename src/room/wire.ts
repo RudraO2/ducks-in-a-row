@@ -22,7 +22,7 @@ export interface Ask {
   service: Service;
   /** For the log: "Post in #help". */
   what: string;
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   /** "/channels/{channel_id}/messages" */
   path: string;
   params?: Record<string, string>;

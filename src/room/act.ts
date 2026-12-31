@@ -4,12 +4,14 @@ import { checkChannel, connect, removeChannel, sync } from './connect.js';
 import { Context, Refusal } from './context.js';
 import { addDoc, readDocs, removeDoc } from './docs.js';
 import { fillSeats } from './event.js';
-import { answer, askFor, removeMessage, take } from './inbox.js';
+import { patrol } from './follow.js';
+import { accept, answer, askFor, removeMessage, replyTo, take } from './inbox.js';
 import { draftMail, findLeads } from './leads.js';
 import { checkPages } from './pages.js';
 import { announce, approvePlan, dropPlan, editPlan, resume, runPlan, setFact, stepDone } from './plan.js';
 import { shield } from './shield.js';
 import { teachPractice } from './start.js';
+import { runOrder, tell } from './tell.js';
 import { keyFor, newKey, now } from './state.js';
 
 export interface Extra {
@@ -17,6 +19,7 @@ export interface Extra {
   link?: string;
   planId?: string;
   cardId?: string;
+  orderId?: string;
 }
 
 /** What only the person who made the room may do. */
@@ -70,14 +73,51 @@ export async function act(ctx: Context, a: Action, me: Room['crew'][number], hom
           delete c.doneAt;
           delete c.by;
         } else Object.assign(c, { doneAt: now(), by: me.name });
+        for (const f of room.follows ?? [])
+          if (a.to !== 'open' && f.state === 'open' && f.cardIds.includes(c.id) && !room.cards.some((x) => x.state === 'open' && f.cardIds.includes(x.id))) {
+            f.path.push({ at: now(), kind: 'noticed', text: a.to === 'done' ? 'Handled outside the chat' : 'Put aside', by: me.name });
+            Object.assign(f, a.to === 'done' ? { state: 'watching', why: 'Handled outside the chat. Waiting to see if it helped' } : { state: 'closed', doneAt: now(), by: me.name, why: 'Put aside' });
+          }
       });
       return { cardId: a.cardId };
+    case 'reply':
+      return { cardId: await replyTo(ctx, a) };
+    case 'accept':
+      await accept(ctx, a.cardId);
+      return { cardId: a.cardId };
+    case 'follow':
+      await ctx.save(({ room }) => {
+        const f = room.follows?.find((f) => f.id === a.followId);
+        if (!f) throw new Refusal('That person is not on the list any more');
+        f.path.push({ at: now(), kind: 'noticed', text: a.to === 'solved' ? 'Marked as solved' : 'Opened again', by: me.name });
+        if (a.to === 'open') {
+          Object.assign(f, { state: 'open', why: 'Opened again by hand' });
+          delete f.doneAt;
+          delete f.by;
+          return;
+        }
+        Object.assign(f, { state: 'solved', doneAt: now(), by: me.name, why: `${me.name} marked it as solved` });
+        for (const c of room.cards) if (c.state === 'open' && c.kind === 'care' && f.cardIds.includes(c.id)) Object.assign(c, { state: 'done', doneAt: now(), by: me.name });
+      });
+      return {};
+    case 'ours':
+      await ctx.save(({ room }) => {
+        room.ours = (room.ours ?? []).filter((p) => p.from !== a.from);
+        if (a.yes) room.ours.push({ from: a.from, who: a.who.trim() || 'Somebody' });
+      });
+      return {};
+    case 'tell':
+      return { orderId: await tell(ctx, a.text.trim()) };
+    case 'order':
+      await runOrder(ctx, a, (x) => act(ctx, x, me, home, deadline));
+      return { orderId: a.orderId };
     case 'remove-message':
       await removeMessage(ctx, a.cardId);
       return { cardId: a.cardId };
     case 'sync':
       await ring(ctx);
       await sync(ctx);
+      await patrol(ctx);
       await resume(ctx);
       return {};
     case 'say': {
@@ -85,7 +125,6 @@ export async function act(ctx: Context, a: Action, me: Room['crew'][number], hom
       const { room } = await ctx.read();
       if (!room.practice) throw new Refusal('That works in the practice event only');
       if (!room.channels.some((c) => c.id === a.channelId && c.mode === 'practice')) throw new Refusal('Choose a practice channel');
-      await ctx.save(({ room }) => void (room.chat ??= []).push({ ...message, text: shield(message.text).text }));
       const { cards } = await take(ctx, [{ ...message, remoteId: message.id, bot: false }]);
       return cards[0] ? { cardId: cards[0].id } : {};
     }

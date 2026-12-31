@@ -4,7 +4,7 @@ import type { Channel } from '../shared/room.js';
 import { SECRET } from '../server/secret.js';
 import { store } from '../server/store.js';
 import type { Heard, Sent } from './channels.js';
-import { now } from './state.js';
+import { now, personKey } from './state.js';
 import { type Wire, WireError } from './wire.js';
 
 /**
@@ -15,7 +15,7 @@ import { type Wire, WireError } from './wire.js';
 
 export interface Job {
   id: string;
-  do: 'post' | 'edit' | 'remove';
+  do: 'post' | 'edit' | 'remove' | 'pin';
   text?: string;
   /** The message to answer, edit or remove. */
   target?: string;
@@ -64,6 +64,8 @@ export const Poll = z.object({
       z.object({
         id: z.string().min(1).max(120),
         who: z.string().max(60),
+        /** The same for all messages of one person. Made on that computer, so nobody can turn it back into a number. */
+        from: z.string().max(40).optional(),
         text: z.string().min(1).max(4_000),
         at: z.iso.datetime(),
         /** Written by the organiser by hand. */
@@ -159,4 +161,4 @@ export async function ask(wire: Wire, channel: Channel, what: string, job: Omit<
 }
 
 export const heardFrom = (channel: Channel, list: Poll['heard'], old: boolean): Heard[] =>
-  list.map((m) => ({ id: `${channel.id}-${m.id}`, remoteId: m.id, channelId: channel.id, who: m.who.trim() || 'Somebody', text: m.text, at: m.at, bot: false, ...(m.mine && { mine: true }), ...(m.replyTo && { under: m.replyTo }), ...(old && { old: true }) }));
+  list.map((m) => ({ id: `${channel.id}-${m.id}`, remoteId: m.id, channelId: channel.id, who: m.who.trim() || 'Somebody', ...(m.from && { from: personKey('whatsapp', m.from) }), text: m.text, at: m.at, bot: false, ...(m.mine && { mine: true }), ...(m.replyTo && { under: m.replyTo }), ...(old && { old: true }) }));

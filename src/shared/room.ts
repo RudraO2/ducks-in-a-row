@@ -65,6 +65,10 @@ export interface Note {
   docId?: string;
   /** Where people can read it themselves. */
   url?: string;
+  /** Somebody asked, a person answered once, and it was kept. */
+  learned?: true;
+  /** How many people it has answered since. */
+  used?: number;
 }
 
 /**
@@ -112,15 +116,78 @@ export interface Post {
   source?: string;
 }
 
-/** A message from somebody in a channel that matters to the organiser. Chatter is not kept. */
+/** A message from somebody in a channel. */
 export interface Message {
   id: string;
   channelId: string;
   who: string;
+  /** The same for every message of one person on one service. It can not be turned back into an account or a number. */
+  from?: string;
   text: string;
   at: string;
   remoteId?: string;
   url?: string;
+}
+
+/**
+ * One message as it was read, and what became of it. Kept for three days, so that the crew can see
+ * every decision. Without a card it was people talking to each other, and we said nothing.
+ */
+export interface Said extends Message {
+  cardId?: string;
+  /** Written by somebody of the crew. */
+  crew?: true;
+  /** The message it answers. */
+  under?: string;
+}
+
+/**
+ * Somebody who had trouble. We stay with them until they say that it works, not until a message was sent.
+ * open: a person has to act. watching: they got an answer, and we wait to see if it helped.
+ */
+export interface Follow {
+  id: string;
+  /** Person, see `Message.from`, or their name where the service gives nothing better. */
+  from: string;
+  who: string;
+  channelId: string;
+  /** One line: "The upload keeps failing". */
+  about: string;
+  /** Why it needs a person now, in plain words. */
+  why: string;
+  state: 'open' | 'watching' | 'solved' | 'closed';
+  since: string;
+  lastAt: string;
+  doneAt?: string;
+  by?: string;
+  cardIds: string[];
+  /** What happened, oldest first. */
+  path: { at: string; kind: 'said' | 'sent' | 'noticed'; text: string; by?: string }[];
+}
+
+/** Something the organiser told us to do, in their own words, and how we understood it. Nothing runs before they say yes. */
+export interface Order {
+  id: string;
+  text: string;
+  by: string;
+  at: string;
+  state: 'ready' | 'done' | 'dropped';
+  parts: Part[];
+  /** They asked us something instead. Only from what is in the room. */
+  reply?: string;
+  /** What we have to know first. */
+  ask?: string;
+}
+export interface Part {
+  id: string;
+  /** "Lunch: 1:30 pm". */
+  what: string;
+  detail?: string;
+  /** The change or announcement, with every message in it. */
+  planId?: string;
+  do?: Action;
+  state: 'ready' | 'done' | 'failed' | 'skipped';
+  note?: string;
 }
 
 /**
@@ -151,6 +218,12 @@ export interface Card {
   planId?: string;
   /** kind shield. */
   danger?: 'key' | 'scam';
+  /** Another member answered in the chat. The organiser only has to say if it is right. */
+  offer?: { who: string; text: string; channelId: string };
+  /** They wrote later that it worked. */
+  helped?: true;
+  /** The crew was told that somebody still waits. */
+  nudged?: true;
 }
 
 export interface Step {
@@ -186,6 +259,8 @@ export interface Plan {
   by: string;
   /** A living document changed, and this plan follows it. */
   docId?: string;
+  /** Pin the new message in every channel that lets us. */
+  pin?: true;
 }
 
 /** Hangs on a fact, so it moves when the fact moves. */
@@ -273,8 +348,12 @@ export interface Room {
   docs?: Doc[];
   channels: Channel[];
   posts: Post[];
-  /** Practice rooms only: everything people said in the made-up channels. What we said is in `posts`. */
-  chat?: Message[];
+  /** What people said lately in the connected channels. What we said is in `posts`. */
+  chat?: Said[];
+  follows?: Follow[];
+  orders?: Order[];
+  /** People in the channels who belong to the crew. What they write is never answered, and their replies count as answers. */
+  ours?: { from: string; who: string }[];
   cards: Card[];
   plans: Plan[];
   tasks: Task[];
@@ -321,7 +400,7 @@ export type Action =
   | { do: 'remove-fact'; factId: string }
   /** Write the first draft of an announcement from a few words. Makes a plan. */
   | { do: 'announce'; brief: string; channelIds?: string[] }
-  | { do: 'edit-plan'; planId: string; text?: string; skip?: string[] }
+  | { do: 'edit-plan'; planId: string; text?: string; skip?: string[]; pin?: boolean }
   | { do: 'approve-plan'; planId: string }
   | { do: 'retry-plan'; planId: string }
   | { do: 'drop-plan'; planId: string }
@@ -330,6 +409,16 @@ export type Action =
   /** Send an answer to everybody who asked. With `keep`, the next person gets it at once. */
   | { do: 'answer'; cardId: string; text: string; keep: boolean }
   | { do: 'card'; cardId: string; to: 'done' | 'dismissed' | 'open' }
+  /** Answer any message from the desk, also one that nobody asked us about. */
+  | { do: 'reply'; messageId: string; text: string; keep: boolean }
+  /** What another member answered is right. Keep it, and tell those who asked somewhere else. */
+  | { do: 'accept'; cardId: string }
+  | { do: 'follow'; followId: string; to: 'solved' | 'open' }
+  /** This person in the chat belongs to the crew, or not any more. */
+  | { do: 'ours'; from: string; who: string; yes: boolean }
+  /** Say in your own words what should happen. Gives an order to look at. */
+  | { do: 'tell'; text: string }
+  | { do: 'order'; orderId: string; to: 'go' | 'drop'; skip?: string[] }
   /** Remove a dangerous message from its channel. */
   | { do: 'remove-message'; cardId: string }
   /** Read new messages in every channel. */
@@ -374,5 +463,5 @@ export type RoomEvent =
   | { type: 'fact'; fact: Fact }
   | { type: 'line'; line: Line }
   /** `key` comes only with a new room or a new crew member. `link` is a crew invite or a bot invite. */
-  | { type: 'done'; room: Room; key?: string; link?: string; planId?: string; cardId?: string }
+  | { type: 'done'; room: Room; key?: string; link?: string; planId?: string; cardId?: string; orderId?: string }
   | { type: 'error'; message: string; room?: Room };

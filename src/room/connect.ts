@@ -6,7 +6,8 @@ import { Context, Refusal } from './context.js';
 import { discordPlace } from './discord.js';
 import { awake, closeMailbox, deskKey, heardFrom, helperKey, type Job, mailbox, type Poll, type Switch, visit } from './helper.js';
 import { take } from './inbox.js';
-import { loadRoom, newKey, now } from './state.js';
+import { react } from './start.js';
+import { loadRoom, newKey, now, personKey } from './state.js';
 import { connected, WireError } from './wire.js';
 
 /**
@@ -26,8 +27,8 @@ export const clockKey = (roomId: string): string => `clock/${roomId}.json`;
 const HELPER = 'http://localhost:8799';
 const NAMES: Record<ChannelKind, string> = { discord: 'Discord', telegram: 'Telegram group', slack: 'Slack', whatsapp: 'WhatsApp group', email: 'Mailing list', page: 'Page' };
 
-/** View, send, manage messages, read history. Nothing else. */
-const DISCORD_RIGHTS = 1024 + 2048 + 8192 + 65536;
+/** View, send, manage messages, read history, pin. Nothing else. */
+const DISCORD_RIGHTS = 1024 + 2048 + 8192 + 65536 + 2 ** 51;
 function discordInvite(): string | undefined {
   const token = process.env.DISCORD_BOT_TOKEN;
   // The first part of a bot token is its public application id.
@@ -149,6 +150,7 @@ export async function sync(ctx: Context): Promise<void> {
   const { room, own } = await ctx.read();
   if (room.practice) {
     const seen = new Set(own.seen);
+    if (room.follows?.some((f) => f.state === 'watching')) react(room);
     const fresh = (room.chat ?? []).filter((m) => !seen.has(m.id));
     if (fresh.length) await take(ctx, fresh.map((m) => ({ ...m, remoteId: m.remoteId ?? m.id, bot: false })));
     return;
@@ -269,7 +271,7 @@ export async function fromHelper(place: Place, poll: Poll, make: (roomId: string
 
 interface Update {
   update_id?: number;
-  message?: { message_id: number; date: number; migrate_to_chat_id?: number; text?: string; caption?: string; chat: { id: number; title?: string; username?: string; type: string }; from?: { first_name?: string; username?: string; is_bot?: boolean } };
+  message?: { message_id: number; date: number; migrate_to_chat_id?: number; text?: string; caption?: string; chat: { id: number; title?: string; username?: string; type: string }; from?: { id?: number; first_name?: string; username?: string; is_bot?: boolean }; reply_to_message?: { message_id: number } };
   my_chat_member?: { chat: { id: number }; new_chat_member?: { status?: string } };
 }
 
@@ -311,8 +313,8 @@ export async function fromTelegram(update: Update, make: (roomId: string) => Con
   const ctx = make(place.roomId);
   const inside = /^-100(\d+)$/.exec(chatId)?.[1];
   const url = m.chat.username ? `https://t.me/${m.chat.username}/${m.message_id}` : inside ? `https://t.me/c/${inside}/${m.message_id}` : undefined;
-  const message: Message = { id: `${channel.id}-${m.message_id}`, channelId: channel.id, who: m.from?.first_name || m.from?.username || 'Somebody', text, at: new Date(m.date * 1000).toISOString(), remoteId: String(m.message_id), ...(url && { url }) };
-  await take(ctx, [{ ...message, remoteId: String(m.message_id), bot: !!m.from?.is_bot }]);
+  const message: Message = { id: `${channel.id}-${m.message_id}`, channelId: channel.id, who: m.from?.first_name || m.from?.username || 'Somebody', ...(m.from?.id && { from: personKey('telegram', String(m.from.id)) }), text, at: new Date(m.date * 1000).toISOString(), remoteId: String(m.message_id), ...(url && { url }) };
+  await take(ctx, [{ ...message, remoteId: String(m.message_id), bot: !!m.from?.is_bot, ...(m.reply_to_message && { under: String(m.reply_to_message.message_id) }) }]);
   await ctx.finish();
 }
 

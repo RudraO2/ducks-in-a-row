@@ -1,9 +1,10 @@
+import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
-import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, jidNormalizedUser, makeCacheableSignalKeyStore, normalizeMessageContent, useMultiFileAuthState, type WAMessage, type WAMessageKey, type WASocket } from 'baileys';
+import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, jidNormalizedUser, makeCacheableSignalKeyStore, normalizeMessageContent, proto, useMultiFileAuthState, type WAMessage, type WAMessageKey, type WASocket } from 'baileys';
 import QRCode from 'qrcode';
-import { allowed, canEdit, fingerprint, gap, nameOf, readLink, withoutNumbers, type Heard, type Job, type Result } from './rules.ts';
+import { allowed, canEdit, fingerprint, gap, nameOf, personOf, readLink, withoutNumbers, type Heard, type Job, type Result } from './rules.ts';
 import { page } from './page.ts';
 
 /**
@@ -39,6 +40,8 @@ interface Link {
 }
 interface Kept {
   desk?: Desk;
+  /** Never leaves this computer. See `personOf`. */
+  secret: string;
   on: Link[];
   /** The main switch: groups are still read, but nothing is written in any of them. */
   paused: boolean;
@@ -50,9 +53,9 @@ mkdirSync(HOME, { recursive: true });
 const file = join(HOME, 'state.json');
 const kept: Kept = (() => {
   try {
-    return { on: [], paused: false, sent: [], ...(JSON.parse(readFileSync(file, 'utf8')) as Partial<Kept>) };
+    return { secret: randomBytes(24).toString('hex'), on: [], paused: false, sent: [], ...(JSON.parse(readFileSync(file, 'utf8')) as Partial<Kept>) };
   } catch {
-    return { on: [], paused: false, sent: [] };
+    return { secret: randomBytes(24).toString('hex'), on: [], paused: false, sent: [] };
   }
 })();
 function keep(): void {
@@ -101,6 +104,7 @@ function read(m: WAMessage): { jid: string; heard: Heard } | undefined {
     heard: {
       id: m.key.id,
       who: m.key.fromMe ? sock?.user?.name || 'Organiser' : nameOf(from || m.key.id, names.get(from)),
+      ...(from && { from: personOf(from, kept.secret) }),
       text: withoutNumbers(text).slice(0, 4_000),
       at: new Date(Number(m.messageTimestamp ?? 0) * 1000 || Date.now()).toISOString(),
       ...(mine && { mine: true }),
@@ -209,6 +213,12 @@ async function work(link: Link, job: Job): Promise<Result> {
       await sock.sendMessage(jid, { delete: key });
       say('Removed a message');
       return { id, ok: true, remoteId: job.target! };
+    }
+    if (job.do === 'pin') {
+      if (!target) return no('The helper did not write this message, so it cannot pin it');
+      await sock.sendMessage(jid, { pin: { remoteJid: jid, id: target.id, fromMe: true }, type: proto.PinInChat.Type.PIN_FOR_ALL, time: 604_800 });
+      say('Pinned a message');
+      return { id, ok: true, remoteId: target.id };
     }
     const text = job.text?.trim();
     if (!text) return no('There is nothing to send');
