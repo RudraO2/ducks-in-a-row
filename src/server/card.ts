@@ -118,7 +118,7 @@ export function card(report: Report): Response {
 /** The card of an event: its name and the facts people ask for, as they are now. */
 export function eventCard(page: EventPage): Response {
   const facts = page.facts.filter((f) => f.value).slice(0, 4);
-  const size = page.title.length > 34 ? 60 : page.title.length > 22 ? 76 : 96;
+  const size = page.title.length > 34 ? 52 : page.title.length > 15 ? 76 : 96;
   const duck = (kind: string, width: number): ReactElement => el('img', {}, undefined, { width, height: Math.round(width * 0.773), src: `data:image/svg+xml;base64,${Buffer.from(tools().ducks[kind] ?? tools().ducks.site!).toString('base64')}` });
   const tree = el('div', { width: 1200, height: 630, flexDirection: 'column', backgroundImage: 'linear-gradient(#aee4ff, #e6f9ff)', color: '#103552', fontFamily: TEXT }, [
     el('div', { padding: '48px 60px 0', justifyContent: 'space-between', alignItems: 'flex-start' }, [
