@@ -89,7 +89,7 @@ A false alarm about somebody's page is embarrassing for them and for you, so a m
 
 The honest version, with all runs, is in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
-**The inbox.** 160 chat messages in five languages, written by another model that never saw our prompt, a quarter of them traps. Three runs, same model on both sides:
+**The inbox.** 160 chat messages in English, Spanish, German and Hindi, written by another model that never saw our prompt, a quarter of them traps. Three runs of each, same model on both sides:
 
 | | Ducks in a Row | One careful prompt |
 |---|---|---|
@@ -119,6 +119,7 @@ To host it, import the repo into Vercel, connect a Blob store and set the variab
 
 ## Limits
 
+- The Discord, Telegram and Slack code is tested against stand-ins. It has not run in a real server yet.
 - WhatsApp has no bot for groups. You get the text and a button that opens WhatsApp. People's questions come in when you share them to the app from your phone.
 - Event pages and listings are changed by you. It writes the words and checks afterwards.
 - Reminders depend on that schedule, and GitHub can be some minutes late. An open desk rings on time.
