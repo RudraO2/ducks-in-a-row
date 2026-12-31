@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Card, Channel, Fact, Room, RoomEvent } from '../shared/room.js';
 import type { Progress, Question, Report, Value } from '../shared/types.js';
 import { check } from '../engine/check.js';
+import { fixes } from '../engine/fix.js';
 import { recheck, type Texts } from '../engine/recheck.js';
 import { store } from '../server/store.js';
 import { lastReport } from './plan.js';
@@ -108,6 +109,15 @@ export async function checkPages(ctx: Context, deadline: number): Promise<void> 
   const report = await readPages(ctx, link, saved.room.check?.id, deadline);
   if (report.status !== 'done') throw new Refusal(`${report.error ?? 'We could not read the pages'}. Your facts are unchanged`);
   const questions = await tie(ctx, saved, report);
+  // Where one page already says it right, the wrong lines get a whole corrected sentence in their own style.
+  const choices = Object.fromEntries(
+    saved.room.facts.flatMap((f) => {
+      const q = f.state === 'set' ? report.questions.find((q) => q.id === questions[f.id]) : undefined;
+      const row = q ? q.rows.findIndex((r) => agrees({ value: r.display, typed: r.value }, f)) : -1;
+      return q && row >= 0 && q.rows.length > 1 ? [[q.id, row]] : [];
+    }),
+  );
+  const lines = Object.keys(choices).length ? await fixes(report, choices, ctx.model).catch(() => []) : [];
 
   const cards = await ctx.save(({ room, own }) => {
     own.questions = questions;
@@ -132,7 +142,7 @@ export async function checkPages(ctx: Context, deadline: number): Promise<void> 
           if (!source || source.status !== 'read' || !source.url) continue;
           found.push({
             id: newKey(), kind: 'page', title: `${source.title} says ${row.display}`, why: `You decided ${f.value}. Somebody has to correct this page`, state: 'open', at: now(), messages: [],
-            fix: { channelId: `page-${source.id}`, page: source.title, url: source.url, factId: f.id, from: claim.quote, to: f.value },
+            fix: { channelId: `page-${source.id}`, page: source.title, url: source.url, factId: f.id, from: claim.quote, to: lines.find((l) => l.claimId === claim.id && l.to)?.to ?? f.value },
           });
         }
       }
@@ -150,7 +160,7 @@ export async function checkPages(ctx: Context, deadline: number): Promise<void> 
     };
     const same = (a: Card, b: Card): boolean => a.fix?.channelId === b.fix?.channelId && a.fix?.factId === b.fix?.factId;
     for (const c of room.cards.filter((c) => c.kind === 'page' && c.state === 'open')) {
-      if (found.some((f) => same(f, c) && f.fix!.from === c.fix!.from && f.fix!.to === c.fix!.to)) continue;
+      if (found.some((f) => same(f, c) && f.fix!.from === c.fix!.from)) continue;
       const still = found.some((f) => same(f, c));
       if (!still && !right(c.fix!.channelId, c.fix!.factId)) continue;
       Object.assign(c, { state: 'done', doneAt: now(), by: 'Ducks', why: still ? 'The page changed, see the newer card' : 'We read the page again. It is right now' });

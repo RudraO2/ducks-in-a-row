@@ -1,0 +1,322 @@
+import assert from 'node:assert/strict';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import type { Model } from '../engine/model.js';
+import type { ProduckPort, RouteCall } from '../engine/produck.js';
+import type { Line, Room } from '../shared/room.js';
+
+process.env.DUCKS_DATA = mkdtempSync(join(tmpdir(), 'ducks-room-'));
+delete process.env.PRODUCK_DISCORD;
+const { Context, Refusal } = await import('../room/context.js');
+const { act } = await import('../room/act.js');
+const { begin } = await import('../room/start.js');
+const { loadRoom, change, keyFor, memberBy } = await import('../room/state.js');
+const { shield } = await import('../room/shield.js');
+const { take, ask } = await import('../room/inbox.js');
+const { agrees } = await import('../room/pages.js');
+const { Wire, WireError } = await import('../room/wire.js');
+const { signed } = await import('../room/discord.js');
+const { eventPage, eventCalendar, join: joinEvent } = await import('../room/event.js');
+const { fromTelegram } = await import('../room/connect.js');
+
+type Say = (system: string, prompt: string) => unknown;
+/** A model that answers from a function, and fails like the real one when the function throws. */
+const model = (say: Say): Model => ({ deadline: Infinity, ask: async (_: unknown, system: string, prompt: string) => say(system, prompt) }) as unknown as Model;
+const down = model(() => {
+  throw new Error('down');
+});
+const me = { id: 'owner', name: 'Organiser', role: 'owner' as const };
+const quick = async (): Promise<void> => undefined;
+const far = Date.now() + 60_000;
+const context = (id: string, m: Model, wire = {}): InstanceType<typeof Context> => new Context(id, 'Organiser', undefined, { model: m, wire, pause: quick });
+
+async function practice(m: Model = down): Promise<InstanceType<typeof Context>> {
+  const { ctx } = await begin({ practice: true }, (id) => context(id, m), 'http://localhost', far);
+  return ctx;
+}
+const room = async (ctx: { id: string }): Promise<Room> => (await loadRoom(ctx.id))!.room;
+
+test('a moved deadline corrects every old post and posts the news, also when no model answers', async () => {
+  const ctx = await practice();
+  const { planId } = await act(ctx, { do: 'set-fact', factId: 'closes', value: '3 hours later' }, me, 'http://localhost', far);
+  let r = await room(ctx);
+  const plan = r.plans.find((p) => p.id === planId)!;
+  const old = r.facts.find((f) => f.id === 'closes')!.value;
+  assert.equal(plan.state, 'draft');
+  assert.match(plan.changes[0]!.to, /9:00 pm IST$/);
+  assert.equal(plan.steps.filter((s) => s.kind === 'edit').length, 3);
+  assert.equal(plan.steps.filter((s) => s.kind === 'post').length, 3);
+  assert.ok(plan.steps.some((s) => s.kind === 'hand' && s.channelId === 'campus' && s.before));
+  assert.ok(plan.steps.some((s) => s.channelId === 'page-s1' && s.factId === 'closes'));
+  assert.ok(plan.notes.some((n) => /1 reminder and 2 tasks will move/.test(n)));
+  // Nothing is true and nothing is sent before the organiser says yes.
+  assert.equal(r.posts.length, 4);
+  await act(ctx, { do: 'approve-plan', planId: planId! }, me, 'http://localhost', far);
+  r = await room(ctx);
+  assert.match(r.facts.find((f) => f.id === 'closes')!.value, /9:00 pm IST$/);
+  for (const p of r.posts.filter((p) => p.state === 'sent')) assert.ok(!p.text.includes(old) || p.text.includes('Before'), p.text);
+  assert.equal(r.plans[0]!.state, 'partly');
+  assert.equal(r.posts.find((p) => p.id === 'hello')!.before!.length, 1);
+  assert.equal(r.tasks.filter((t) => t.moved).length, 2);
+  // Pressing the button twice does not send twice.
+  await assert.rejects(act(ctx, { do: 'approve-plan', planId: planId! }, me, 'http://localhost', far), Refusal);
+  for (const s of r.plans[0]!.steps.filter((s) => s.kind === 'hand')) await act(ctx, { do: 'step-done', planId: planId!, stepId: s.id }, me, 'http://localhost', far);
+  assert.equal((await room(ctx)).plans[0]!.state, 'done');
+});
+
+test('changing back corrects the news as well', async () => {
+  const ctx = await practice();
+  const first = (await room(ctx)).facts.find((f) => f.id === 'closes')!.value;
+  const one = await act(ctx, { do: 'set-fact', factId: 'closes', value: '3 hours later' }, me, '', far);
+  await act(ctx, { do: 'approve-plan', planId: one.planId! }, me, '', far);
+  const two = await act(ctx, { do: 'set-fact', factId: 'closes', value: '3 hours earlier' }, me, '', far);
+  await act(ctx, { do: 'approve-plan', planId: two.planId! }, me, '', far);
+  const r = await room(ctx);
+  assert.equal(r.facts.find((f) => f.id === 'closes')!.value, first);
+  const news = r.posts.filter((p) => p.kind === 'announcement' && p.channelId === 'help');
+  assert.match(news[0]!.text, new RegExp(`Update. Entries close: ${first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+});
+
+test('two changes before the button is pressed become one announcement', async () => {
+  const ctx = await practice();
+  const a = await act(ctx, { do: 'set-fact', factId: 'closes', value: '1 hour later' }, me, '', far);
+  const b = await act(ctx, { do: 'set-fact', factId: 'starts', value: '1 hour later' }, me, '', far);
+  assert.equal(a.planId, b.planId);
+  assert.equal((await room(ctx)).plans.at(-1)!.changes.length, 2);
+});
+
+test('a deadline that would fall behind another date is pointed out', async () => {
+  const ctx = await practice();
+  const { planId } = await act(ctx, { do: 'set-fact', factId: 'closes', value: '3 days later' }, me, '', far);
+  assert.ok((await room(ctx)).plans.find((p) => p.id === planId)!.notes.some((n) => /after Results/.test(n)));
+});
+
+const sorted = (groups: object[]): Say => () => ({ groups: groups.map((g) => ({ card: null, title: 'T', why: '', grounds: [], answer: null, kind: 'question', ...g })) });
+const heard = (id: string, text: string, channelId = 'help') => ({ id, channelId, who: 'Zoe', text, at: new Date().toISOString(), remoteId: id, bot: false });
+
+test('an answer goes out alone only when a decided fact proves it', async () => {
+  const m = model(sorted([
+    { messages: ['a'], grounds: [{ id: 'fee', quote: 'Free' }], answer: 'It is Free.' },
+    { messages: ['b'], grounds: [{ id: 'team', quote: '4' }], answer: 'Up to 4 people.' },
+    { messages: ['c'], grounds: [{ id: 'closes', quote: 'x' }], answer: 'You have until 11 pm.' },
+    { messages: ['d'], grounds: [{ id: 'nothing', quote: 'x' }], answer: 'Yes.' },
+  ]));
+  const ctx = await practice(m);
+  const { cards, alone } = await take(ctx, [heard('a', 'cost?'), heard('b', 'team?'), heard('c', 'when?'), heard('d', 'ok?')]);
+  assert.equal(alone, 1);
+  assert.deepEqual(cards.map((c) => c.state), ['done', 'open', 'open', 'open']);
+  assert.ok(cards.slice(1).every((c) => c.answer === undefined));
+  const post = (await room(ctx)).posts.at(-1)!;
+  assert.equal(post.text, 'It is Free.');
+  assert.deepEqual(post.mentions, [{ factId: 'fee', quote: 'Free' }]);
+});
+
+test('the same message is never answered twice, also when two readers meet', async () => {
+  const m = model(sorted([{ messages: ['a'], grounds: [{ id: 'fee', quote: 'Free' }], answer: 'It is Free.' }]));
+  const ctx = await practice(m);
+  const other = context(ctx.id, m);
+  const all = await Promise.all([take(ctx, [heard('a', 'cost?')]), take(other, [heard('a', 'cost?')])]);
+  assert.equal(all.reduce((n, x) => n + x.alone, 0), 1);
+  assert.equal((await room(ctx)).posts.filter((p) => p.kind === 'answer' && p.id !== 'answer-1').length, 1);
+});
+
+test('without a model questions and people in trouble still reach a person', async () => {
+  const ctx = await practice();
+  const { cards } = await take(ctx, [heard('a', 'where is the pond?'), heard('b', 'i feel sick, please help'), heard('c', 'nice')]);
+  assert.deepEqual(cards.map((c) => c.kind).sort(), ['care', 'question']);
+});
+
+test('one answer reaches everybody who asked and is known the next time', async () => {
+  const ctx = await practice(model(sorted([{ messages: ['a', 'b'], title: 'Certificate?' }])));
+  const { cards } = await take(ctx, [heard('a', 'certificate?'), { ...heard('b', 'certificate?', 'group'), who: 'Max' }]);
+  await act(ctx, { do: 'answer', cardId: cards[0]!.id, text: 'Yes, by mail.', keep: true }, me, '', far);
+  const r = await room(ctx);
+  assert.deepEqual(r.posts.slice(-2).map((p) => p.channelId).sort(), ['group', 'help']);
+  assert.equal(r.notes.at(-1)!.text, 'Yes, by mail.');
+  await assert.rejects(act(ctx, { do: 'answer', cardId: cards[0]!.id, text: 'Again', keep: false }, me, '', far), /already answered/);
+});
+
+test('keys are hidden before anything is stored', async () => {
+  const key = ['sk', 'ant', 'api03', 'a'.repeat(30)].join('-');
+  const samples: [string, string][] = [
+    [key, 'Anthropic key'],
+    [`gh${'p'}_${'A1'.repeat(18)}`, 'GitHub token'],
+    [`AI${'za'}${'Sy0'.repeat(11)}ab`, 'Google key'],
+    [`mongodb+srv://bob:${'hunter22'}@db.example.net/x`, 'Database address with a password'],
+  ];
+  for (const [secret, name] of samples) {
+    const got = shield(`help ${secret} fails`);
+    assert.equal(got.key, name);
+    assert.ok(!got.text.includes(secret));
+  }
+  assert.equal(shield(shield(`x ${key}`).text).key, 'Anthropic key');
+  assert.equal(shield('my task-force desk is sk-etchy').key, undefined);
+  const ctx = await practice();
+  await take(ctx, [heard('k', `my key is ${key}`)]);
+  assert.ok(!JSON.stringify(await loadRoom(ctx.id)).includes(key));
+});
+
+test('scams are caught and real Discord links are not', () => {
+  assert.ok(shield('free nitro here https://dlscord-gift.example/x').scam);
+  assert.ok(shield('Pay a small fee to claim your prize').scam);
+  for (const fine of ['https://discord.gg/abc join us', 'https://support.discord.com/hc', 'the prize is free for all'])
+    assert.equal(shield(fine).scam, undefined, fine);
+});
+
+const token = (): string => 'T';
+const reply = (status: number, body: unknown, headers = {}): Response => new Response(JSON.stringify(body), { status, headers });
+const ASK = { service: 'discord', what: 'Post', method: 'POST', path: '/channels/{c}/messages', params: { c: '1' }, body: { content: 'x' }, repeatable: true } as const;
+
+test('Produck first, our own request when the service is not connected there', async () => {
+  const lines: Omit<Line, 'id' | 'at'>[] = [];
+  const calls: RouteCall[] = [];
+  const produck: ProduckPort = { search: async () => [], close: async () => undefined, call: async (c) => (calls.push(c), { status: 401, headers: {}, body: 'access denied, not authenticated' }) };
+  const wire = new Wire({ produck, token, produckId: () => 'my-discord', sleep: quick, onLine: (l) => lines.push(l), fetch: async () => reply(200, { id: '9' }) });
+  assert.deepEqual(await wire.ask(ASK), { id: '9' });
+  assert.equal(calls[0]!.route_id, 'my-discord:post:/channels/{c}/messages');
+  assert.deepEqual(lines.map((l) => [l.via, l.outcome]), [['produck', 'retried'], ['direct', 'ok']]);
+  await wire.ask(ASK);
+  assert.equal(calls.length, 1, 'Produck rests for a while after it said no');
+});
+
+test('a busy service is given the time it asks for', async () => {
+  const waits: number[] = [];
+  let n = 0;
+  const wire = new Wire({ token, produckId: () => undefined, sleep: async (ms) => void waits.push(ms), fetch: async () => (n++ === 0 ? reply(429, { retry_after: 2 }) : reply(200, {})) });
+  await wire.ask(ASK);
+  assert.deepEqual(waits, [2150]);
+});
+
+test('a message that may have arrived is not sent twice', async () => {
+  let n = 0;
+  const wire = new Wire({ token, produckId: () => undefined, sleep: quick, fetch: async () => { n++; throw new Error('The operation was aborted due to timeout'); } });
+  await assert.rejects(wire.ask({ ...ASK, service: 'telegram', repeatable: false }), (e) => e instanceof WireError && e.trouble === 'maybe');
+  assert.equal(n, 1);
+  await assert.rejects(wire.ask(ASK), (e) => e instanceof WireError && e.trouble === 'down');
+  assert.equal(n, 4, 'Discord knows doubles, so it is tried three times');
+});
+
+test('trouble is told in plain words and never shows a key', async () => {
+  const wire = new Wire({ token: () => 'SECRETKEY', produckId: () => undefined, sleep: quick, fetch: async (url) => String(url).includes('telegram') ? Promise.reject(new Error(`failed ${String(url)}`)) : reply(403, { code: 50001, message: 'Missing Access' }) });
+  await assert.rejects(wire.ask(ASK), /not in this channel any more/);
+  const lines: unknown[] = [];
+  const tg = new Wire({ token: () => 'SECRETKEY', produckId: () => undefined, sleep: quick, onLine: (l) => lines.push(l), fetch: async (url) => Promise.reject(new Error(`failed ${String(url)}`)) });
+  await assert.rejects(tg.ask({ ...ASK, service: 'telegram' }), (e) => !String(e).includes('SECRETKEY'));
+  assert.ok(!JSON.stringify(lines).includes('SECRETKEY'));
+});
+
+test('one failed channel does not stop the others, and a retry sends only what is missing', async () => {
+  let broken = true;
+  const sent: string[] = [];
+  const fetcher = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    const u = String(url);
+    if (u.includes('/channels/22222222222222222/') && broken) return reply(500, {});
+    sent.push(u);
+    return reply(200, { id: String(sent.length), content: (JSON.parse(String(init?.body)) as { content: string }).content });
+  };
+  const wire = { token, produckId: () => undefined, sleep: quick, fetch: fetcher as typeof fetch };
+  const { ctx } = await begin({ title: 'Real' }, (id) => context(id, down, wire), '', far);
+  await change(ctx.id, ({ room }) => {
+    for (const n of ['1', '2']) room.channels.push({ id: `c${n}`, kind: 'discord', name: `#c${n}`, mode: 'live', state: 'on', address: n.repeat(17) });
+  });
+  const { planId } = await act(ctx, { do: 'announce', brief: 'Bring scissors' }, me, '', far);
+  await act(ctx, { do: 'approve-plan', planId: planId! }, me, '', far);
+  let r = await room(ctx);
+  assert.deepEqual(r.plans[0]!.steps.map((s) => s.state), ['done', 'failed']);
+  assert.equal(r.plans[0]!.state, 'partly');
+  broken = false;
+  await act(ctx, { do: 'retry-plan', planId: planId! }, me, '', far);
+  r = await room(ctx);
+  assert.equal(r.plans[0]!.state, 'done');
+  assert.equal(sent.length, 2);
+  assert.equal(r.posts.length, 2);
+});
+
+test('a Telegram group connects only with the code, and then its questions arrive', async () => {
+  const wire = { token, produckId: () => undefined, sleep: quick, fetch: async () => reply(200, { ok: true, result: { username: 'duck_bot', message_id: 5, text: 'x' } }) };
+  const m = model(sorted([{ messages: [], kind: 'chatter' }]));
+  process.env.TELEGRAM_BOT_TOKEN = 'x';
+  const { ctx } = await begin({ title: 'Real' }, (id) => context(id, m, wire), '', far);
+  const { link } = await act(ctx, { do: 'connect', kind: 'telegram' }, me, '', far);
+  delete process.env.TELEGRAM_BOT_TOKEN;
+  const channel = (await room(ctx)).channels[0]!;
+  assert.equal(link, `https://t.me/duck_bot?startgroup=${channel.code}`);
+  const make = (id: string): InstanceType<typeof Context> => context(id, m, wire);
+  const say = (text: string, id: number, chat = -1001) => fromTelegram({ message: { message_id: id, date: 1_800_000_000, text, chat: { id: chat, title: 'Hackers', type: 'supergroup' }, from: { first_name: 'Zoe' } } }, make);
+  await say('is it free?', 1);
+  assert.equal((await room(ctx)).cards.length, 0, 'a group that is not connected is not read');
+  await say(`/start@duck_bot ${channel.code}`, 2);
+  const now = (await room(ctx)).channels[0]!;
+  assert.deepEqual([now.state, now.name, now.code], ['on', 'Hackers', undefined]);
+  await say('is it free?', 3);
+  assert.equal((await room(ctx)).cards.length, 1);
+});
+
+test('only Discord can call the command route', () => {
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const hex = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex');
+  const at = String(Math.floor(Date.now() / 1000));
+  const good = sign(null, Buffer.from(`${at}{"type":1}`), privateKey).toString('hex');
+  assert.equal(signed('{"type":1}', good, at, hex), true);
+  assert.equal(signed('{"type":2}', good, at, hex), false);
+  const old = String(Number(at) - 900);
+  assert.equal(signed('{"type":1}', sign(null, Buffer.from(`${old}{"type":1}`), privateKey).toString('hex'), old, hex), false);
+});
+
+test('a key opens one room for one person', async () => {
+  const [a, b] = [await practice(), await practice()];
+  const [ra, rb] = [await room(a), await room(b)];
+  assert.equal(memberBy(ra, keyFor(ra.id, 'owner'))?.role, 'owner');
+  assert.equal(memberBy(rb, keyFor(ra.id, 'owner')), undefined);
+  assert.equal(memberBy(ra, 'owner.wrong'), undefined);
+  await assert.rejects(act(a, { do: 'add-crew', name: 'X' }, { ...me, role: 'crew' }, '', far), Refusal);
+});
+
+test('the event page shows nothing private', async () => {
+  const ctx = await practice();
+  await joinEvent(ctx, { name: 'Kim', email: 'kim@example.org' });
+  const r = await room(ctx);
+  r.facts[0]!.shown = false;
+  const page = eventPage(r);
+  const text = JSON.stringify(page);
+  for (const secret of ['kim@example.org', 'isha@example.org', 'Mira', r.facts[0]!.question]) assert.ok(!text.includes(secret), secret);
+  assert.equal(page.join.taken, 4);
+  const ics = eventCalendar(page, 'http://localhost');
+  assert.match(ics, /DTSTART:\d{8}T123000Z/);
+  assert.ok(ics.split('\r\n').every((l) => Buffer.byteLength(l) <= 75));
+});
+
+test('full means waiting, and a free seat goes to the first in line', async () => {
+  const ctx = await practice();
+  await act(ctx, { do: 'settings', seats: 3 }, me, '', far);
+  assert.deepEqual(await joinEvent(ctx, { name: 'A', email: 'a@example.org' }), { state: 'waiting' });
+  assert.deepEqual(await joinEvent(ctx, { name: 'A', email: 'A@example.org' }), { state: 'waiting' });
+  const r = await room(ctx);
+  assert.equal(r.guests.length, 4);
+  await act(ctx, { do: 'guest', guestId: r.guests[0]!.id, state: 'left' }, me, '', far);
+  assert.equal((await room(ctx)).guests.at(-1)!.state, 'in');
+});
+
+test('a question on the public page gets a proven answer or goes to the organisers', async () => {
+  const ctx = await practice(model((_, prompt) => (sorted(/<messages>[^]*cost/.test(prompt) ? [{ messages: [/"id":"([^"]+)","from"/.exec(prompt)![1]], grounds: [{ id: 'fee', quote: 'Free' }], answer: 'It is Free.' }] : [{ messages: [/"id":"([^"]+)","from"/.exec(prompt)![1]] }])('', ''))));
+  assert.equal((await ask(ctx, 'What does it cost?', 'Kim')).answer, 'It is Free.');
+  assert.deepEqual(await ask(ctx, 'Can my brother come?', 'Kim'), { waiting: true });
+  assert.equal((await room(ctx)).cards.at(-1)!.why.startsWith('Asked on the event page'), true);
+});
+
+test('words may differ a little between pages, dates may not', () => {
+  const text = (t: string) => ({ value: t, typed: { kind: 'text' as const, text: t } });
+  assert.equal(agrees(text('Lakeside College pond'), text('Lakeside College, by the pond')), true);
+  assert.equal(agrees(text('Online'), text('Lakeside College')), false);
+  const at = (iso: string) => ({ value: iso, typed: { kind: 'instant' as const, iso, precision: 'minute' as const } });
+  assert.equal(agrees(at('2027-01-03T12:30:00Z'), at('2027-01-03T15:30:00Z')), false);
+});
+
+test('twenty people change a room at the same moment and nothing is lost', async () => {
+  const ctx = await practice();
+  await Promise.all(Array.from({ length: 20 }, (_, i) => act(context(ctx.id, down), { do: 'add-task', title: `Task ${i}`, when: {} }, me, '', far)));
+  assert.equal((await room(ctx)).tasks.length, 23);
+});

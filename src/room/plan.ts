@@ -164,13 +164,20 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     const f = factOf(room, id);
     return f?.value === told[id]?.value ? f?.history.at(-1)?.from : f?.value;
   };
+  const update = (ids: string[]): string => `Update. ${[...new Set(ids)].map((id) => `${told[id]!.topic}: ${told[id]!.value}`).join('. ')}.`;
   const swapped = new Map<string, { post: Post; text: string }>();
   for (const post of room.posts.filter((p) => p.state !== 'failed')) {
     const hits = post.mentions.filter((m) => told[m.factId] && m.quote !== told[m.factId]!.value);
     // Our own words, copied from the list. Code can swap them everywhere, in any language.
-    const plain = hits.every((m) => m.quote === before(m.factId) && !post.text.includes(told[m.factId]!.value));
+    const plain = hits.every((m) => m.quote === before(m.factId) && !post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
     if (hits.length && plain) {
       swapped.set(post.id, { post, text: hits.reduce((text, m) => text.replaceAll(m.quote, () => told[m.factId]!.value), post.text) });
+      continue;
+    }
+    // "Now 9 pm, before it was 6 pm", and now it is 6 pm again. Swapping the value would make nonsense, so the news is added.
+    const back = hits.some((m) => post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
+    if (back) {
+      swapped.set(post.id, { post, text: `${post.text}\n\n${update(hits.map((m) => m.factId))}` });
       continue;
     }
     for (const m of hits) wrong(m.factId, claimOf(post.id, sentence(post.text, m.quote), m.quote, factOf(room, m.factId)?.typed ?? { kind: 'text', text: m.quote }, post.text));
@@ -229,7 +236,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
       else if (!whole) missing.add(factId);
     }
     // No clean rewrite: leave the old words and say what is true now, rather than break a sentence.
-    if (missing.size && !place.page) text += `\n\nUpdate: ${[...missing].map((f) => `${told[f]!.topic} is now ${told[f]!.value}`).join('. ')}.`;
+    if (missing.size && !place.page) text += `\n\n${update([...missing])}`;
     if (missing.size && place.page) text = [...missing].map((f) => told[f]!.value).join('. ');
     if (text === place.text) continue;
     if (place.noteId) notes[place.noteId] = text;
@@ -248,7 +255,7 @@ const VOICE = `You write short messages for the people who run a community event
 /** "3 Jan 2027, 6:00 pm IST" beside a new time on the same day needs only "6:00 pm". */
 const briefly = (from: string, to: string): string => {
   const [day, time] = from.split(', ');
-  return time && to.startsWith(`${day}, `) ? time.replace(/ [A-Z]{3,4}$/, '') : from;
+  return time && /\d(?::\d\d)? [ap]m/.test(time) && to.startsWith(`${day}, `) ? time.replace(/ [A-Z]{3,4}$/, '') : from;
 };
 
 /** The model writes the sentences and leaves a mark where each value goes. Code puts the values in, so they cannot be wrong. */

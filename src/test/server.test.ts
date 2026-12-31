@@ -151,7 +151,7 @@ test('the shipped sample opens, and watching it makes a copy', async () => {
 test('the clock can only be run by the scheduler', async () => {
   assert.equal((await get('/api/tick')).status, 401);
   assert.equal((await get('/api/tick', { authorization: 'Bearer wrong-secret-here!' })).status, 401);
-  assert.deepEqual(await (await get('/api/tick', { authorization: 'Bearer a-secret-for-tests' })).json(), { checked: 0, changed: 0 });
+  assert.deepEqual(await (await get('/api/tick', { authorization: 'Bearer a-secret-for-tests' })).json(), { rooms: 0, reminders: 0, checked: 0, changed: 0 });
 });
 
 test('other agents can list the tools and read a report', async () => {

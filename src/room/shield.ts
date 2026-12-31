@@ -44,6 +44,9 @@ export function shield(raw: string): Shielded {
       return hide(found);
     });
   }
+  // Hidden before, in a practice chat that is read later.
+  const hidden = /(\S{3,6})…\[hidden\]/.exec(text)?.[1];
+  if (hidden) key ??= KEYS.find(([, pattern]) => pattern.source.includes(hidden))?.[0] ?? 'secret key';
   const scam = SCAMS.find(([, pattern]) => pattern.test(text))?.[0];
   return { text: scam ? text.replace(/\bhttps?:\/\/\S+/gi, '[link hidden]') : text, ...(key && { key }), ...(scam && { scam }) };
 }

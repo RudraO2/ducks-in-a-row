@@ -7,7 +7,6 @@ import { render, setUp } from '../server/practice.js';
 import { store } from '../server/store.js';
 import { Context, Refusal } from './context.js';
 import { retime } from './facts.js';
-import { take } from './inbox.js';
 import { factFrom, pageChannels, readPages, summary } from './pages.js';
 import { shield } from './shield.js';
 import { createRoom, keyFor, newKey, now, type SavedRoom } from './state.js';
@@ -50,13 +49,10 @@ export async function begin(input: Begin, make: (id: string) => Context, home: s
   const key = keyFor(id, 'owner');
   if (input.practice) {
     await practice(saved, home);
-    const heard = saved.room.chat ?? [];
-    // Even in practice a key is never written down.
-    saved.room.chat = heard.map((m) => ({ ...m, text: shield(m.text).text }));
+    // Even in practice a key is never written down. The messages are read by the first sync, the same way as in a live channel.
+    saved.room.chat = (saved.room.chat ?? []).map((m) => ({ ...m, text: shield(m.text).text }));
     await createRoom(saved);
     ctx.emit({ type: 'say', text: 'Paper Boat Weekend is ready. People are already asking things' });
-    // The first messages are handled for real, the same way as in a live channel.
-    await take(ctx, heard.map((m) => ({ ...m, remoteId: m.id, bot: false })));
     return { ctx, key };
   }
 
