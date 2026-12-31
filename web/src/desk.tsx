@@ -1,7 +1,8 @@
-import {useEffect,useRef,useState} from 'preact/hooks'
-import type {Action,Room,RoomEvent} from '../../src/shared/room'
+import {useRef,useState} from 'preact/hooks'
+import type {Action} from '../../src/shared/room'
 import {Brand,CopyText,ErrorLine,Form,val} from './ui'
-import {issue,readRoom,send,path,subscribe} from './room-api'
+import {issue,path,subscribe} from './room-api'
+import {useLiveRoom} from './live-room'
 import {RoomContext,screens,useRoom} from './context'
 import type {Screen} from './context'
 import {Icon} from './art'
@@ -37,11 +38,11 @@ function More(){
     <h2>Event details</h2><Form submit={d=>run({do:'settings',title:val(d,'title'),about:val(d,'about')})}>
       <label>Title<input required name="title" defaultValue={r.title}/></label>
       <label>About<textarea name="about" defaultValue={r.about}/></label>
-      <button class="dark" disabled={busy}>Save details</button>
+      <button class="dark" disabled={busy('settings')}>Save details</button>
     </Form>
     <h2>Crew</h2>{r.crew.map(c=><p key={c.id}>{c.name} · {c.role}</p>)}
     <Form submit={async d=>{const done=await run({do:'add-crew',name:val(d,'name')});if(done)set(done.link||location.origin+path('desk',r.id)+'#key='+encodeURIComponent(done.key||''))}}>
-      <label>Crew member’s name<input required name="name"/></label><button class="sub" disabled={busy}>Create invite</button>
+      <label>Crew member’s name<input required name="name"/></label><button class="sub" disabled={busy('add-crew')}>Create invite</button>
       {link&&<div class="stack"><strong>Only share this private link with your crew member.</strong><code>{link}</code><CopyText text={link} label="Copy invite"/></div>}
     </Form>
     <button class="sub" onClick={async()=>{try{await subscribe(r.id);say('Notifications are on.')}catch(e){say(issue(e))}}}>Turn on notifications</button>
@@ -49,82 +50,49 @@ function More(){
   </div>
 }
 export function Desk({id,shared}:{id:string;shared:string}){
-  const [room,set]=useState<Room>(),[screen,select]=useState<Screen>(shared?'Inbox':'Pond')
-  const [focusId,focus]=useState(''),[status,say]=useState(''),[error,fail]=useState('')
-  const [busy,lock]=useState(false),running=useRef(false),version=useRef(0)
+  const {room,execute,busy,error,fail,notice,reading,toast,priorDue}=useLiveRoom(id)
+  const [screen,select]=useState<Screen>(shared?'Inbox':'Pond')
+  const [focusId,focus]=useState('')
   const title=useRef<HTMLHeadingElement>(null)
-  const priorDue=useRef(new Map<string,string>())
-  const previous=useRef<Room>()
-  useEffect(()=>{
-    const before=previous.current
-    if(before&&room&&before.reminders!==room.reminders){
-      for(const next of room.reminders){
-        const old=before.reminders.find(m=>m.id===next.id)
-        if(old?.due&&old.due!==next.due)priorDue.current.set(next.id,old.due)
-      }
-    }
-    previous.current=room
-  },[room])
+  const navigation=useRef(0)
   function go(view:Screen,target=''){
-    select(view);focus(target);fail('');say('')
-    requestAnimationFrame(()=>{window.scrollTo(0,0);title.current?.focus({preventScroll:true})})
-  }
-  useEffect(()=>{
-    let dead=false
-    async function load(){
-      if(running.current)return
-      const token=++version.current
-      try{
-        const {room}=await readRoom(id)
-        if(dead||token!==version.current)return
-        set(room)
-        localStorage.setItem('last-room',path('desk',id))
-        document.title=room.title+' · Ducks in a Row'
-      }catch(e){if(!dead&&token===version.current)fail(issue(e))}
+    navigation.current++
+    if(view==='Chat'&&matchMedia('(min-width:981px)').matches){
+      document.querySelector<HTMLInputElement>('.side .compose input')?.focus()
+      if(document.querySelector('.side .compose input'))return
     }
-    load()
-    const timer=setInterval(()=>{if(!document.hidden)load()},15000)
-    window.addEventListener('focus',load)
-    return()=>{dead=true;clearInterval(timer);window.removeEventListener('focus',load)}
-  },[id])
-  function update(e:RoomEvent){
-    if(e.type==='say')say(e.text)
-    if(e.type==='step')set(r=>r&&({...r,plans:r.plans.map(p=>p.id===e.planId?{...p,state:'running',steps:p.steps.map(s=>s.id===e.step.id?e.step:s)}:p)}))
-    if(e.type==='error'&&e.room)set(e.room)
+    select(view);focus(target);fail('')
+    requestAnimationFrame(()=>{
+      const el=document.getElementById('focus-'+target)
+      if(el&&target){el.focus();el.scrollIntoView({block:'center'})}
+      else{window.scrollTo(0,0);title.current?.focus({preventScroll:true})}
+    })
   }
   async function run(a:Action){
-    if(running.current)return
-    version.current++;running.current=true;lock(true);fail('');say(['approve-plan','retry-plan','step-done'].includes(a.do)?'':'Working…')
-    if(a.do==='approve-plan')set(r=>r&&({...r,plans:r.plans.map(p=>p.id===a.planId?{...p,state:'running'}:p)}))
-    try{
-      const done=await send(a,update,id)
-      set(done.room);say(a.do==='sync'?'Posts checked.':'')
-      if(a.do==='announce'||a.do==='set-fact'){
-        const draft=done.planId||done.room.plans.find(p=>p.state==='draft'&&!room?.plans.some(old=>old.id===p.id))?.id
-        if(draft)go('Change',draft)
-        else say('Fact saved.')
-      }
-      if(a.do==='ask-for'&&done.cardId)go('Inbox',done.cardId)
-      return done
-    }catch(e){
-      fail(issue(e));say('')
-      if(a.do==='approve-plan'||a.do==='retry-plan')try{set((await readRoom(id)).room)}catch{/* Keep the last confirmed steps visible. */}
+    const from=navigation.current
+    const done=await execute(a)
+    if(!done||from!==navigation.current)return done
+    if(a.do==='announce'||a.do==='set-fact'){
+      const draft=done.planId||done.room.plans.find(p=>p.state==='draft'&&!room?.plans.some(old=>old.id===p.id))?.id
+      if(draft)go('Change',draft)
     }
-    finally{lock(false);running.current=false}
+    if(a.do==='ask-for'&&done.cardId)go('Inbox',done.cardId)
+    return done
   }
   if(!room)return <main class="mast stack"><Brand/>{error?<><ErrorLine text={error}/><button class="sub" onClick={()=>location.reload()}>Try again</button></>:<p role="status">Opening room…</p>}</main>
   const View={Pond,Facts,Change,Inbox,Announce,Plan:Timeline,People,Channels,More,Chat}[screen]
   const currentPlan=room.plans.find(p=>p.id===focusId)
   const heading=currentPlan?.state==='draft'?'Review change':currentPlan?.state==='running'?'Updating places':currentPlan?.state==='done'?'Change complete':'Change progress'
-  return <RoomContext.Provider value={{r:room,go,run,busy,focusId,shared,priorDue:priorDue.current}}>
-    <header class="top"><Brand/><div class="actions">{room.practice&&<strong>Practice event</strong>}<a href={path('e',id)}>Event page <Icon name="external" size={16}/></a></div></header>
+  return <RoomContext.Provider value={{r:room,go,run,busy,focusId,shared,priorDue}}>
+    <header class="top"><Brand/><span class="reading" role="status">{reading}</span><div class="actions">{room.practice&&<strong>Practice event</strong>}<a href={path('e',id)}>Event page <Icon name="external" size={16}/></a></div></header>
+    <div role="status" class={toast?'toast visible':'toast'}>{toast}</div>
     <div class={'desk'+(room.practice?' practice':'')}>
       <Menu screen={screen}/>
       <main class="work stack">
         <div class="between"><h1 tabIndex={-1} ref={title}>{screen==='Pond'?room.title:screen==='Change'?heading:screen==='Chat'?'Practice chat':screen}</h1>
         {screen==='Pond'&&<button class="dark" onClick={()=>go('Announce')}><Icon name="plus" size={17}/>Announce</button>}</div>
         {screen!=='Pond'&&<button class="back" onClick={()=>go('Pond')}>← {room.title}</button>}
-        <div class="feedback" aria-live="polite">{status}<ErrorLine text={error}/></div>
+        <div class="feedback" aria-live="polite">{notice}<ErrorLine text={error}/></div>
         <View key={screen+focusId}/>
       </main>
       {room.practice&&screen!=='Chat'&&<aside class="side"><Chat/></aside>}

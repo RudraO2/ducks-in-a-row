@@ -24,6 +24,10 @@ export function Welcome(){
   }
   const birds:Bird[]=[{id:'d',kind:'discord',name:'Discord',label:'9 pm'},{id:'t',kind:'telegram',name:'Telegram',label:'9 pm'},
     {id:'w',kind:'whatsapp',name:'WhatsApp',label:changed?'9 pm':'8 pm',away:!changed}]
+  const doors=(end=false)=><div class="doors">
+    <button class="cta" disabled={!!status} onClick={()=>{if(end)window.scrollTo(0,0);start({practice:true})}}>Try it on a practice event <Icon name="arrow"/></button>
+    <button class="sub" disabled={!!status} onClick={()=>{show(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.invitation input')?.focus())}}><Icon name="link" size={19}/>Start from my event’s link</button>
+  </div>
   return <main class="landing">
     <header class="mast"><Brand/><div class="actions">
       {last?.startsWith('/desk/')&&<a href={last}>Last room</a>}
@@ -44,10 +48,7 @@ export function Welcome(){
           <details><summary>Add a title or paste a post</summary><label>Event title<input name="title"/></label><label>Post<textarea name="pasted"/></label></details>
           {mock&&<small>Sample mode uses a made-up event.</small>}
           <div class="actions"><button class="cta">Start my room <Icon name="arrow"/></button><button type="button" onClick={()=>{show(false);fail('')}}>Back</button></div>
-        </Form>:<div class="doors">
-          <button class="cta" onClick={()=>start({practice:true})}>Try it on a practice event <Icon name="arrow"/></button>
-          <button class="sub" onClick={()=>show(true)}><Icon name="link" size={19}/>Start from my event’s link</button>
-        </div>}
+        </Form>:doors()}
         <ErrorLine text={error}/>
       </div>
       <div class="illustration"><Water birds={birds} large/></div>
@@ -56,6 +57,30 @@ export function Welcome(){
       <div><h2>One deadline, three places</h2><p>Each duck is a place. {changed?'All three now say 9 pm.':'WhatsApp still says 8 pm.'}</p></div>
       <div class="ticket"><span>Submit by</span><del>8 pm</del><Icon name="arrow"/><b><Roll value="9 pm"/></b></div>
       <button class="dark" onClick={()=>move(!changed)}>{changed?'Reset example':'Update WhatsApp'} <Icon name={changed?'retry':'arrow'}/></button>
+    </section>
+    <section class="story">
+      <div class="opening"><h2>Running an event is a headache.<br/>It is not your fault.</h2>
+        <p>The deadline lives on the event page, the listing, the slides, three chats and in somebody’s memory. Then it moves by one hour, at night, and a hundred people ask the same question.</p>
+      </div>
+      <div class="scene"><div><h3>Change a fact once</h3><p>You see every old post it will correct, and approve once.</p></div>
+        <div class="sceneWords"><b>#announcements · Correct the old post</b>
+          <del>Send your boat by 8 pm.</del><strong>Send your boat by 9 pm.</strong>
+          <b>Paper Boat group · New post</b><p>One more hour to finish. Entries close at 9 pm.</p></div>
+      </div>
+      <div class="scene"><div><h3>People ask, facts answer</h3><p>A reply goes out only when something you decided proves it.</p></div>
+        <div class="sceneWords"><p class="askSample">Isha · What time do entries close?</p>
+          <div class="replySample">Send your boat by 9 pm.<div class="basis">Event page · “Entries close at 9 pm.”</div></div></div>
+      </div>
+      <div class="scene"><div><h3>It never guesses</h3><p>Undecided questions come to you, one card for everybody who asked.</p></div>
+        <div class="sceneWords"><b>Can we have five people in a team?</b>
+          <p>No one has decided yet.</p><strong class="waitingSample">In the organiser’s inbox · 2 people asked</strong></div>
+      </div>
+      <div class="scene"><div><h3>Nothing is lost</h3><p>A failed channel tries again. What only you can edit waits on a list.</p></div>
+        <div class="sceneWords"><div class="between"><b>Telegram</b><del>Send failed</del><strong><Icon name="check"/> Sent on retry</strong></div>
+          <div class="between"><b>WhatsApp</b><span>Waiting for you to paste</span></div>
+          <p>Entries close at 9 pm.</p></div>
+      </div>
+      <div class="closing"><p>WhatsApp has no door for a tool like this. You get the words to paste, and it remembers that you still have to.</p>{doors(true)}</div>
     </section>
   </main>
 }

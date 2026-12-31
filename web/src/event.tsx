@@ -58,7 +58,7 @@ export function PublicEvent({id}:{id:string}){
           }}>
             <label>Ask a question<input name="text" required pattern=".*\S.*" placeholder="When do we submit?"/></label>
             <button class="dark" disabled={!!waiting}>{waiting==='ask'?'Checking…':'Ask'} <Icon name="arrow"/></button>
-            <div role="status">{response&&(response.waiting?'Your question is with the organisers.':<div class="stack"><b>{response.answer}</b><Source basis={response.basis}/></div>)}</div>
+            <div role="status">{response&&(response.waiting?'The organisers have your question. Ask again on this page later to check for an answer.':<div class="stack"><b>{response.answer}</b><Source basis={response.basis}/></div>)}</div>
           </Form>
           <ErrorLine text={error}/>
           {joined?<h2 role="status">{joined==='in'?'You’re on the guest list.':'You’re on the waiting list.'}</h2>:event.join.open&&

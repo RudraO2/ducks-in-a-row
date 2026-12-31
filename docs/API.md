@@ -1,5 +1,25 @@
 # API
 
+## The control room
+
+The types are in [`src/shared/room.ts`](../src/shared/room.ts). A crew member sends the key from the invite link as `x-room-key`.
+
+| Method and path | Body | Returns |
+|---|---|---|
+| `POST /api/room/new` | `{ practice?, link?, title?, pasted? }` | One `RoomEvent` per line, ending with `done` (`room`, `key`) or `error` |
+| `GET /api/room?id=` | | `{ room, me }`. Crew only |
+| `POST /api/room/do` | `{ id, do: "set-fact", … }`, see `Action` | The same stream. Crew only |
+| `GET /api/event?id=` | | `EventPage`, only what everybody may see |
+| `POST /api/event/ask` | `{ id, text, who? }` | `{ answer?, basis?, waiting }` |
+| `POST /api/event/join` | `{ id, name, email, team? }` | `{ state: "in" \| "waiting" }` |
+| `GET /api/event/calendar?id=` | | iCalendar feed that follows the facts |
+| `GET /api/event/card?id=` | | Picture for link previews |
+| `GET /api/push/key`, `POST /api/push/subscribe` | `{ id, subscription }` | Web push. Subscribing is for the crew |
+| `POST /api/telegram` | Telegram update | Needs the secret header that `npm run bots` sets |
+| `POST /api/discord` | Discord interaction | Needs Discord's signature |
+
+## The checker
+
 Bodies are JSON. The types are in [`src/shared/types.ts`](../src/shared/types.ts). Errors use the matching HTTP status and `{ "error": "plain words" }`.
 
 | Method and path | Body | Returns |
@@ -14,8 +34,8 @@ Bodies are JSON. The types are in [`src/shared/types.ts`](../src/shared/types.ts
 | `GET /api/card?id=` | | The answer as a picture, 1200 by 630. Chat apps show it for a shared `/r/<id>` link |
 | `POST /api/practice` | `{ id, page, field, value }` | Changes a practice page |
 | `GET /practice/<id>/<page>` | | The practice pages `event`, `listing` and `slides` |
-| `GET /api/tick` | | Runs the watched checks that are due. Needs `Authorization: Bearer <CRON_SECRET>` |
-| `POST /api/mcp` | MCP, streamable HTTP | The tools `check_link` and `get_report` |
+| `GET /api/tick` | | Sends due reminders, reads the channels, continues plans that were cut off, runs watched checks. Needs `Authorization: Bearer <CRON_SECRET>` |
+| `POST /api/mcp` | MCP, streamable HTTP | `check_link`, `get_report`, `event_facts`, `ask_event`, and for the crew `prepare_change` |
 
 ## Fields of a check
 

@@ -143,3 +143,64 @@ small,.basis{font-size:.875rem;color:#40605a}
   .roll,.tag span{animation:fade .2s ease}
   button:active:not(:disabled),a.sub:active,.cta:hover:not(:disabled){transform:none}
 }
+/* A second, shallower lane keeps ten places legible without expanding the pond. */
+.tag strong .fullName,.tag strong .shortName{font:inherit;animation:none}
+.tag strong .shortName{display:none}
+.water.compact:not(.large) .flock{display:grid;gap:0;padding:52px 2% 24px}
+.compact .lane{display:flex;align-items:flex-start;justify-content:space-evenly}
+.compact .lane+.lane{margin-top:18px}
+.compact .pageBird .tag strong svg{margin-right:3px;vertical-align:-2px}
+.compact.water:not(.large) .swimmer{min-width:0;max-width:165px;flex:1 1 0;display:flex;align-items:center;flex-direction:column}
+.compact .bird{width:min(70px,78%)}
+.compact .tag{padding:0 3px 1px;font-size:.82rem;line-height:1.16}
+.compact .tag{max-width:100%;min-width:0}
+.compact .tag strong{max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
+.compact .tag>span{font-size:.765rem}
+.compact .swimmer.away{transform:translate(6%,17px)}
+.compact .lost .tag{padding-inline:5px}
+.compact .pageBird .tag strong{border-bottom:1px dashed #2e7165}
+.compact .horizon,.compact .weather{height:62px}
+.water.compact:not(.large):before{top:57px}
+.water.compact:not(.large) .glints{top:66px}
+.water.compact:not(.large) .bank{width:11%}
+.water.compact:not(.large) .lily{display:none}
+@container(max-width:560px){
+  .water.compact:not(.large) .flock{padding:43px 1% 20px}
+  .compact .lane+.lane{margin-top:16px}
+  .compact .pageBird .tag strong svg{display:none}
+  .compact .horizon,.compact .weather{height:48px}
+  .water.compact:not(.large):before{top:43px}
+  .compact .bird{width:min(62px,78%)}
+  .compact .tag{font-size:.75rem;padding-inline:1px}
+  .compact .tag>span{font-size:.7rem}
+  .compact .tag strong .fullName{display:none}
+  .compact .tag strong .shortName{display:inline}
+  .compact .swimmer.away{transform:translate(3%,15px)}
+}
+.story{background:#eaf5e9;padding:clamp(46px,7vw,112px) 5%}
+.story>div{max-width:1120px;margin:auto}
+.opening{padding-bottom:clamp(36px,6vw,88px)}
+.opening h2{font-size:clamp(2.15rem,5vw,4.6rem);max-width:17em}
+.opening p,.closing p{max-width:640px;font-size:clamp(1.08rem,1.6vw,1.36rem);margin-top:22px}
+.scene,.closing{display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:7%;padding:42px 0;border-top:1px solid #8db4a1}
+.scene h3{font-size:clamp(1.8rem,3vw,2.8rem)}
+.sceneWords{display:grid;gap:10px;background:var(--paper);padding:22px 26px;border-left:4px solid var(--green)}
+.sceneWords>b:not(:first-child),.sceneWords .between+.between{border-top:1px solid var(--rule);padding-top:14px;margin-top:5px}
+.sceneWords strong{color:var(--green)}
+.scene:has(.askSample) .sceneWords{padding:0;background:none;border:0}
+.askSample,.replySample{padding:16px 22px;background:var(--paper);border-radius:18px 18px 18px 0;justify-self:start}
+.replySample{background:#c6e9d7;border-radius:18px 18px 0 18px;justify-self:end}
+.replySample .basis{margin-top:8px}
+.scene:has(.waitingSample) .sceneWords{border-color:#d39a14}
+.sceneWords .waitingSample{color:#824321}
+.closing{padding-bottom:0}
+.closing p{margin:0}
+.closing .doors{justify-self:end}
+@media(max-width:720px){
+  .scene,.closing{grid-template-columns:1fr;gap:22px;padding:28px 0}
+  .sceneWords{padding:18px}
+}
+.diff del{color:#8c3a22;background:#fbe3d8;border-radius:4px;padding:0 3px;text-decoration-thickness:2px}
+.diff ins{text-decoration:none;font-weight:750;color:#0d5c45;background:#c9f0dc;border-radius:4px;padding:0 3px;white-space:pre-wrap}
+.scene>div:first-child{display:grid;gap:10px}
+.scene>div:first-child p{max-width:32ch}
