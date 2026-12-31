@@ -10,7 +10,8 @@ process.env['DUCKS_VISITOR_LIMIT'] = '0';
 process.env['CRON_SECRET'] = 'a-secret-for-tests';
 delete process.env['BLOB_READ_WRITE_TOKEN'];
 delete process.env['PUBLIC_URL'];
-const { handle, loadReport, saveRecheck, spend, tick } = await import('../server/app.js');
+const { handle, loadReport, saveRecheck, tick } = await import('../server/app.js');
+const { spend } = await import('../server/http.js');
 const { store } = await import('../server/store.js');
 
 test('an old watch moves out of the report and stale writes cannot undo newer work', async () => {

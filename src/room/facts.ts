@@ -30,8 +30,10 @@ export interface Told {
 }
 
 /** The organiser types "tomorrow 8pm" or "₹20k". Code checks what the model made of it, and falls back to the words as typed. */
-export async function readFact(model: Model, room: Pick<Room, 'title' | 'zone'>, given: { topic?: string; question?: string; value: string; old?: string }, today = new Date()): Promise<Told> {
+export async function readFact(model: Model, room: Pick<Room, 'title' | 'zone'>, given: { topic?: string; question?: string; value: string; old?: string; oldTyped?: Value }, today = new Date()): Promise<Told> {
   const words = given.value.trim();
+  const moved = given.topic && given.question && given.oldTyped?.kind === 'instant' ? shifted(words, given.oldTyped) : undefined;
+  if (moved) return { topic: given.topic!, question: given.question!, value: show(moved), typed: moved };
   const local = new Intl.DateTimeFormat('en-GB', { timeZone: room.zone, dateStyle: 'full', timeStyle: 'short' }).format(today);
   const reply = await model
     .ask(
@@ -44,19 +46,40 @@ export async function readFact(model: Model, room: Pick<Room, 'title' | 'zone'>,
   const topic = given.topic?.trim() || reply?.topic || words.slice(0, 24);
   const question = given.question?.trim() || reply?.question || `${topic}?`;
   if (!reply) return { topic, question, value: words };
-  const typed = check(reply.value, words, room.zone, today);
+  const typed = check(reply.value, words, room.zone, today, given.oldTyped);
   return { topic, question, value: typed ? show(typed) || words : words, ...(typed && { typed }) };
 }
 
 /** Relative words name no day, so the usual proof cannot work for them. A person sees the full date before anything is sent. */
 const RELATIVE = /\b(today|tonight|tomorrow|tmrw|midnight|noon|next|this|mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i;
 
-function check(raw: z.infer<typeof Typed>, words: string, zone: string, today: Date): Value | undefined {
+const NUMBER: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, 'half an': 0.5 };
+const SIZE: Record<string, number> = { m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000 };
+/** "2 hours later", "extend by 30 min", "one day earlier". Worked out by code from the old value. */
+export function shifted(words: string, old: Extract<Value, { kind: 'instant' }>): Value | undefined {
+  const m = /^\D*?(half an|\d+(?:\.\d+)?|an?|one|two|three|four|five|six)\s*(m(?:in(?:ute)?s?)?|h(?:(?:ou)?rs?)?|d(?:ays?)?|w(?:eeks?)?)\b\D*$/i.exec(words);
+  if (!m || !/\b(later|more|extra|extend\w*|push\w*|delay\w*|postpone\w*|by|earlier|sooner)\b|^\s*\+/i.test(words)) return undefined;
+  const size = SIZE[m[2]![0]!.toLowerCase()]!;
+  const by = (NUMBER[m[1]!.toLowerCase()] ?? Number(m[1])) * size * (/\b(earlier|sooner)\b/i.test(words) ? -1 : 1);
+  if (old.precision === 'minute') return { ...old, iso: new Date(Date.parse(old.iso) + by).toISOString() };
+  return size >= SIZE['d']! ? { ...old, iso: new Date(Date.parse(`${old.iso}T00:00:00Z`) + by).toISOString().slice(0, 10) } : undefined;
+}
+
+/** "9 pm", "9 pm same day": a time and no day. */
+const ONLY_TIME = /^(?:(?:now|at|till|until|by|to|the|same|day|that|ist|utc|gmt|night|evening|morning|afternoon|sharp|\d{1,2}(?:[:.]\d\d)?|[ap]\.?m\.?)[\s,]*)+$/i;
+
+function check(raw: z.infer<typeof Typed>, words: string, zone: string, today: Date, old?: Value): Value | undefined {
   const fact = { ...raw, zone: raw.type === 'date' ? zoneLabel(readZone(raw.zone) ?? zone) : raw.zone };
   const label = String(fact.zone);
   if (raw.type === 'text') return undefined;
   if (raw.type === 'date') {
     if (!raw.date) return undefined;
+    if (old?.kind === 'instant' && ONLY_TIME.test(words)) {
+      const was = old.precision === 'day' ? old.iso : new Intl.DateTimeFormat('en-CA', { timeZone: old.zone ?? zone }).format(new Date(old.iso));
+      const spelled = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', dateStyle: 'long' }).format(new Date(`${was}T00:00:00Z`));
+      const value = toValue({ ...fact, date: was }, `${spelled}, ${words}`, `${words} ${label}`, `${spelled} ${words} ${label}`);
+      return value?.kind === 'instant' && value.precision === 'minute' ? value : undefined;
+    }
     const day = RELATIVE.test(words) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${raw.date}T00:00:00Z`)) : '';
     if (day && Math.abs(Date.parse(raw.date) - today.getTime()) > 21 * 864e5) return undefined;
     const value = toValue(fact, day || words, `${words} ${label}`, `${words} ${day} ${label}`);

@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Card, Fact, Line, Plan, Room } from '../shared/room.js';
+import { SECRET } from '../server/secret.js';
 import { store } from '../server/store.js';
 
 /** One file per room. Two people and a clock can change it at the same time, so every change is tried again on the newest version. */
@@ -64,7 +65,6 @@ export const logTo = (room: Room, line: Omit<Line, 'id' | 'at'>): Line => {
 };
 
 /** A key opens one room for one person. It can be worked out again from the id, so none is stored. */
-const SECRET = process.env.CRON_SECRET ?? process.env.DUCKS_SECRET ?? randomBytes(32).toString('hex');
 const sign = (text: string): string => createHmac('sha256', SECRET).update(text).digest('base64url').slice(0, 24);
 export const keyFor = (roomId: string, memberId: string): string => `${memberId}.${sign(`room:${roomId}:${memberId}`)}`;
 export function memberBy(room: Room, key: string): Room['crew'][number] | undefined {

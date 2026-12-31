@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ImageResponse } from '@vercel/og';
+import type { EventPage } from '../shared/room.js';
 import type { Question, Report, Row, Source } from '../shared/types.js';
 import { answer, short, topicOf } from '../shared/reply.js';
 import { xml } from './feeds.js';
@@ -43,19 +44,29 @@ export function words(report: Report): { title: string; about: string } {
   return { title: `${report.subject.title} · ${title}`, about: `${pick ? 'Some pages still say' : 'The pages say'} ${others}. ${count(report)}. See the exact words.` };
 }
 
-const PLAIN = { title: 'Ducks in a Row', about: 'One duck per source. See which answers match and what to do when they differ.' };
-
-export function preview(report: Report | undefined, home: string): string {
-  const { title, about } = report ? words(report) : PLAIN;
-  const at = report ? `${home}/r/${report.id}` : home;
-  const image = report ? `${home}/api/card?id=${report.id}&v=${Date.parse(report.checkedAt ?? report.createdAt)}` : `${home}/og.png`;
+const head = (title: string, about: string, at: string, image: string, open: string): string => {
   const tag = (name: string, value: string): string => `<meta ${name.startsWith('og:') ? 'property' : 'name'}="${name}" content="${xml(value)}"/>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>${xml(title)}</title>
 ${[
     tag('description', about), tag('og:type', 'website'), tag('og:site_name', 'Ducks in a Row'), tag('og:url', at), tag('og:title', title), tag('og:description', about),
     tag('og:image', image), tag('og:image:width', '1200'), tag('og:image:height', '630'), tag('og:image:alt', title), tag('twitter:card', 'summary_large_image'), tag('theme-color', '#58c3e4'),
   ].join('\n')}
-</head><body><h1>${xml(title)}</h1><p>${xml(about)}</p><a href="${xml(at)}">Open the report</a></body></html>`;
+</head><body><h1>${xml(title)}</h1><p>${xml(about)}</p><a href="${xml(at)}">${open}</a></body></html>`;
+};
+
+const PLAIN = { title: 'Ducks in a Row', about: 'One duck per source. See which answers match and what to do when they differ.' };
+
+export function preview(report: Report | undefined, home: string): string {
+  const { title, about } = report ? words(report) : PLAIN;
+  const at = report ? `${home}/r/${report.id}` : home;
+  const image = report ? `${home}/api/card?id=${report.id}&v=${Date.parse(report.checkedAt ?? report.createdAt)}` : `${home}/og.png`;
+  return head(title, about, at, image, 'Open the report');
+}
+
+export function eventPreview(page: EventPage | undefined, home: string): string {
+  if (!page) return preview(undefined, home);
+  const known = page.facts.filter((f) => f.value).slice(0, 4).map((f) => `${f.topic}: ${f.value}`).join('. ');
+  return head(page.title, known || page.about || PLAIN.about, `${home}/e/${page.id}`, `${home}/api/event/card?id=${page.id}&v=${Date.parse(page.updatedAt)}`, 'Open the event');
 }
 
 type ReactElement = ConstructorParameters<typeof ImageResponse>[0];
@@ -102,4 +113,27 @@ export function card(report: Report): Response {
     ]),
   ]);
   return new ImageResponse(tree, { width: 1200, height: 630, fonts: tools().fonts, headers: { 'cache-control': 'public, max-age=300, s-maxage=3600' } });
+}
+
+/** The card of an event: its name and the facts people ask for, as they are now. */
+export function eventCard(page: EventPage): Response {
+  const facts = page.facts.filter((f) => f.value).slice(0, 4);
+  const size = page.title.length > 34 ? 60 : page.title.length > 22 ? 76 : 96;
+  const duck = (kind: string, width: number): ReactElement => el('img', {}, undefined, { width, height: Math.round(width * 0.773), src: `data:image/svg+xml;base64,${Buffer.from(tools().ducks[kind] ?? tools().ducks.site!).toString('base64')}` });
+  const tree = el('div', { width: 1200, height: 630, flexDirection: 'column', backgroundImage: 'linear-gradient(#aee4ff, #e6f9ff)', color: '#103552', fontFamily: TEXT }, [
+    el('div', { padding: '48px 60px 0', justifyContent: 'space-between', alignItems: 'flex-start' }, [
+      el('div', { fontFamily: TITLE, fontSize: size, lineHeight: 1.1, maxWidth: 880 }, cut(page.title, 60)),
+      duck('site', 150),
+    ]),
+    el('div', { flexDirection: 'column', marginTop: 'auto', background: '#58c3e4', padding: '10px 60px 18px' }, facts.length
+      ? facts.map((f, i) => el('div', { height: 78, alignItems: 'center', borderTop: i ? '3px solid #d9f5ff' : 'none' }, [
+          el('div', { width: 300, fontSize: 30, color: '#0c3a56' }, cut(f.topic, 20)),
+          el('div', { fontSize: 36 }, cut(f.value, 44)),
+        ]))
+      : [el('div', { height: 90, alignItems: 'center', fontSize: 36 }, 'Dates and rules will be here soon')]),
+    el('div', { background: '#103552', color: '#fff', padding: '14px 60px', justifyContent: 'space-between', fontSize: 26 }, [
+      el('div', {}, 'The dates and rules as they are right now'), el('div', { fontFamily: TITLE }, 'Ducks in a Row'),
+    ]),
+  ]);
+  return new ImageResponse(tree, { width: 1200, height: 630, fonts: tools().fonts, headers: { 'cache-control': 'public, max-age=60, s-maxage=300' } });
 }

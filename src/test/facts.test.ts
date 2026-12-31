@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { Model } from '../engine/model.js';
+import type { Room } from '../shared/room.js';
+import { left, onlyKnownNumbers, readFact, retime, sameValue, shifted } from '../room/facts.js';
+
+const old = { kind: 'instant', iso: '2027-01-03T12:30:00.000Z', precision: 'minute', zone: 'Asia/Kolkata' } as const;
+const room = { title: 'Test', zone: 'Asia/Kolkata' };
+const today = new Date('2026-12-31T06:00:00Z');
+const says = (value: object): Model => ({ ask: async () => ({ topic: 'Closes', question: 'When?', value: { type: 'date', date: null, time: null, zone: null, min: null, max: null, unit: null, currency: null, bound: 'exact', short: '', ...value } }) }) as unknown as Model;
+const none = { ask: async () => Promise.reject(new Error('down')) } as unknown as Model;
+const read = (words: string, model: Model) => readFact(model, room, { topic: 'Closes', question: 'When?', value: words, old: '3 Jan 2027, 6:00 pm IST', oldTyped: old }, today);
+
+test('a shift is worked out by code, without a model', async () => {
+  const cases: [string, string][] = [
+    ['2 hours later', '2027-01-03T14:30:00.000Z'],
+    ['extend by 30 min', '2027-01-03T13:00:00.000Z'],
+    ['one day earlier', '2027-01-02T12:30:00.000Z'],
+    ['+3h', '2027-01-03T15:30:00.000Z'],
+  ];
+  for (const [words, iso] of cases) {
+    const told = await read(words, none);
+    assert.equal(told.typed?.kind === 'instant' && told.typed.iso, iso, words);
+  }
+  assert.equal(shifted('9 pm', old), undefined);
+  assert.equal(shifted('team of 5 people', old), undefined);
+});
+
+test('a time alone keeps the day of the old value, also when the model picks another day', async () => {
+  for (const words of ['9 pm same day', '9 pm', 'till 9:00 pm IST']) {
+    const told = await read(words, says({ date: '2027-01-09', time: '21:00' }));
+    assert.equal(told.typed?.kind === 'instant' && told.typed.iso, '2027-01-03T15:30:00.000Z', words);
+  }
+});
+
+test('a time that was not typed is refused', async () => {
+  const told = await read('4 Jan 9 pm', says({ date: '2027-01-04', time: '22:00' }));
+  assert.equal(told.typed, undefined);
+  const good = await read('4 Jan 9 pm', says({ date: '2027-01-04', time: '21:00' }));
+  assert.equal(good.value, '4 Jan 2027, 9:00 pm IST');
+});
+
+test('without the model the words stay as typed', async () => {
+  assert.deepEqual(await read('to be announced', none), { topic: 'Closes', question: 'When?', value: 'to be announced' });
+});
+
+test('giving the time of a known day is a change', () => {
+  assert.equal(sameValue({ value: '', typed: old }, { value: '', typed: { kind: 'instant', iso: '2027-01-03', precision: 'day' } }), false);
+  assert.equal(sameValue({ value: '', typed: old }, { value: '', typed: { ...old } }), true);
+});
+
+test('reminders and tasks follow their fact, and a sent one goes out again for a later date', () => {
+  const at = Date.now() + 5 * 864e5;
+  const fact = (iso: string) => ({ id: 'f', value: 'x', typed: { kind: 'instant', iso, precision: 'minute' } });
+  const r = {
+    zone: 'Asia/Kolkata', facts: [fact(new Date(at).toISOString())],
+    tasks: [{ id: 't', when: { factId: 'f', offset: -60 }, done: false }],
+    reminders: [{ id: 'a', factId: 'f', offset: -60, state: 'waiting' }],
+  } as unknown as Room;
+  retime(r);
+  assert.equal(r.reminders[0]!.due, new Date(at - 3_600_000).toISOString());
+  r.reminders[0]!.state = 'sent';
+  r.facts = [fact(new Date(at + 7_200_000).toISOString())] as Room['facts'];
+  const moved = retime(r);
+  assert.equal(moved.tasks.length, 1);
+  assert.equal(r.tasks[0]!.moved!.from, new Date(at - 3_600_000).toISOString());
+  assert.equal(r.reminders[0]!.state, 'waiting');
+});
+
+test('numbers in an answer need a source', () => {
+  assert.equal(onlyKnownNumbers('Until 6:00 pm', ['3 Jan 2027, 6:00 pm IST']), true);
+  assert.equal(onlyKnownNumbers('Up to 5 people', ['1 to 4 people']), false);
+  assert.equal(left(3 * 3_600_000), '3 hours');
+});

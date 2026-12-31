@@ -274,6 +274,8 @@ export interface EventPage {
   facts: Pick<Fact, 'id' | 'topic' | 'question' | 'value' | 'typed' | 'state' | 'updatedAt'>[];
   changes: { at: string; topic: string; from: string; to: string }[];
   channels: { kind: ChannelKind; name: string; url: string }[];
+  /** Questions people asked before, with the answer the organisers gave. */
+  answers: { title: string; text: string }[];
   join: { open: boolean; seats?: number; taken: number };
 }
 

@@ -3,16 +3,64 @@
   "installCommand": "npm ci && npm --prefix web ci",
   "buildCommand": "npm --prefix web run build",
   "outputDirectory": "web/dist",
-  "functions": { "api/index.ts": { "maxDuration": 300, "includeFiles": "{samples,card}/**" } },
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 300,
+      "includeFiles": "{samples,card}/**"
+    }
+  },
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api" },
-    { "source": "/practice/:path*", "destination": "/api" },
     {
-      "source": "/r/:id",
-      "has": [{ "type": "header", "key": "user-agent", "value": ".*(Discordbot|WhatsApp|Twitterbot|Slackbot|TelegramBot|LinkedInBot|facebookexternalhit|Pinterest|redditbot|Iframely|SkypeUriPreview|Embedly).*" }],
+      "source": "/api/:path*",
       "destination": "/api"
     },
-    { "source": "/r/:path*", "destination": "/index.html" }
+    {
+      "source": "/practice/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/r/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Discordbot|WhatsApp|Twitterbot|Slackbot|TelegramBot|LinkedInBot|facebookexternalhit|Pinterest|redditbot|Iframely|SkypeUriPreview|Embedly).*"
+        }
+      ],
+      "destination": "/api"
+    },
+    {
+      "source": "/e/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Discordbot|WhatsApp|Twitterbot|Slackbot|TelegramBot|LinkedInBot|facebookexternalhit|Pinterest|redditbot|Iframely|SkypeUriPreview|Embedly).*"
+        }
+      ],
+      "destination": "/api"
+    },
+    {
+      "source": "/r/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/e/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/desk/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/check",
+      "destination": "/index.html"
+    }
   ],
-  "crons": [{ "path": "/api/tick", "schedule": "30 2 * * *" }]
+  "crons": [
+    {
+      "path": "/api/tick",
+      "schedule": "30 2 * * *"
+    }
+  ]
 }
