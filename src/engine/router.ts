@@ -1,4 +1,5 @@
 import type { Call } from '../shared/types.js';
+import { within } from './deadline.js';
 import type { ProduckPort, RouteCall, RouteHit, RouteReply } from './produck.js';
 
 /**
@@ -40,6 +41,7 @@ const READ_ONLY_POSTS = new Set([
 ]);
 
 export interface RouterOptions {
+  deadline?: number;
   unplug?: string[];
   onCall?: (call: Call) => void;
   /** Paid calls allowed in one run. Keeps a confused agent from draining the account. */
@@ -67,8 +69,19 @@ export function classify(status: number): Failure | undefined {
   return 'bad-request';
 }
 
-/** Produck throws some refusals instead of giving them a status. The words tell which kind it is. */
-export function statusOf(problem: string): number {
+/** A provider's status takes precedence over the words in its error. */
+export function statusOf(error: unknown): number {
+  const e = error as Record<string, unknown> | undefined;
+  for (const item of [e, e?.response, e?.error, e?.cause, e?.data]) {
+    if (!item || typeof item !== 'object') continue;
+    const o = item as Record<string, unknown>;
+    for (const status of [o.status, o.statusCode, o.httpStatus, o.code]) {
+      if (/^[45]\d\d$/.test(String(status))) return Number(status);
+    }
+  }
+  const problem = message(error);
+  const http = /(?:\bHTTP(?:\/[\d.]+)?(?: error)?|["']?(?:status(?:Code)?|httpStatus)["']?)[:=\s"']+([45]\d\d)\b/i.exec(problem);
+  if (http) return Number(http[1]);
   if (/tim(e|ed)[ -]?out/i.test(problem)) return 504;
   if (/not authenticated|access denied|unauthori[sz]ed|connect_required|not connected/i.test(problem)) return 401;
   if (/out[ _]of[ _]credits|insufficient[ _]credits/i.test(problem)) return 402;
@@ -90,6 +103,7 @@ const SAYS: Record<Failure, string> = {
 };
 
 export class Router {
+  readonly deadline: number;
   readonly calls: Call[] = [];
   private readonly access = new Map<string, RouteHit['access']>();
   private readonly off: Set<string>;
@@ -101,9 +115,16 @@ export class Router {
     private readonly produck: ProduckPort,
     private readonly options: RouterOptions = {},
   ) {
+    this.deadline = options.deadline ?? Infinity;
     this.off = new Set((options.unplug ?? []).map((p) => p.toLowerCase()));
     this.resting = options.resting ?? outOfCredits;
     this.sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+  }
+
+  remaining(limit: number): number {
+    const left = this.deadline - Date.now();
+    if (left <= 0) throw new RouteError('timeout', 504, SAYS.timeout);
+    return Math.min(left, limit);
   }
 
   private log(call: Omit<Call, 'id' | 'at'>): Call {
@@ -120,36 +141,44 @@ export class Router {
 
   /** Ask Produck which routes can do a job, and remember who can be used without a login. */
   async find(query: string, provider?: string): Promise<RouteHit[]> {
-    const started = Date.now();
+    const route = 'produck:search';
+    const stop = this.unusable(route);
+    if (stop) {
+      this.note(route, query, 0, 0, 'skipped', SAYS[stop]);
+      return [];
+    }
     for (let attempt = 0; ; attempt++) {
+      let started = Date.now();
+      const reconnect = (error: unknown) => {
+        this.note(route, query, statusOf(error), Date.now() - started, 'retried', 'The session ended, connecting again');
+        started = Date.now();
+      };
       try {
-        const hits = await this.produck.search(query, provider);
+        const hits = await within(this.deadline, () => this.produck.search(query, provider, this.remaining(20_000), reconnect));
         for (const hit of hits) this.access.set(hit.routeId, hit.access);
-        this.log({
-          route: 'produck:search',
-          why: query,
-          status: 200,
-          ms: Date.now() - started,
-          outcome: 'ok',
-          note: `${hits.length} routes`,
-        });
+        this.note(route, query, 200, Date.now() - started, 'ok', `${hits.length} routes`);
         return hits;
       } catch (error) {
-        if (attempt === 0) {
-          await this.sleep(400);
-          continue;
+        const status = statusOf(error);
+        const failure = classify(status) ?? 'down';
+        const again = this.retry(failure, attempt, 400);
+        this.note(route, query, status, Date.now() - started, again ? 'retried' : 'failed', SAYS[failure]);
+        if (!again) {
+          this.rest(route, failure);
+          return [];
         }
-        this.log({
-          route: 'produck:search',
-          why: query,
-          status: 0,
-          ms: Date.now() - started,
-          outcome: 'failed',
-          note: message(error),
-        });
-        return [];
+        await this.sleep(400);
       }
     }
+  }
+
+  private retry(failure: Failure, attempt: number, wait: number): boolean {
+    return attempt === 0 && Date.now() + wait < this.deadline && ['busy', 'down', 'timeout'].includes(failure);
+  }
+
+  private rest(route: string, failure: Failure): void {
+    if (failure === 'credits') this.resting.set(providerOf(route), Date.now() + REST_MS);
+    if (failure === 'login') this.resting.set(route, Date.now() + REST_MS);
   }
 
   /** Why a route cannot be used right now, or undefined when it can. */
@@ -201,12 +230,16 @@ export class Router {
 
     for (let attempt = 0; ; attempt++) {
       if (paid) this.paid++;
-      const started = Date.now();
+      let started = Date.now();
+      const reconnect = (error: unknown) => {
+        this.note(route, why, statusOf(error), Date.now() - started, 'retried', 'The session ended, connecting again');
+        started = Date.now();
+      };
       let reply: RouteReply;
       try {
-        reply = await this.produck.call(clean, this.options.timeoutMs ?? 25_000);
+        reply = await within(this.deadline, () => this.produck.call(clean, this.remaining(this.options.timeoutMs ?? 25_000), reconnect));
       } catch (error) {
-        reply = { status: statusOf(message(error)), headers: {}, body: message(error) };
+        reply = { status: statusOf(error), headers: {}, body: message(error) };
       }
       const ms = Date.now() - started;
       const failure = classify(reply.status);
@@ -215,16 +248,14 @@ export class Router {
         return reply;
       }
 
-      const again = !paid && attempt === 0 && (failure === 'busy' || failure === 'down' || failure === 'timeout');
-      if (again) {
-        const wait = retryAfter(reply) ?? 500 + Math.random() * 500;
+      const wait = retryAfter(reply) ?? 500 + Math.random() * 500;
+      if (!paid && this.retry(failure, attempt, wait)) {
         this.log({ route, why, status: reply.status, ms, outcome: 'retried', note: `${SAYS[failure]}, trying once more` });
         await this.sleep(wait);
         continue;
       }
 
-      if (failure === 'credits') this.resting.set(providerOf(route), Date.now() + REST_MS);
-      if (failure === 'login') this.resting.set(route, Date.now() + REST_MS);
+      this.rest(route, failure);
       this.log({ route, why, status: reply.status, ms, outcome: move, note: SAYS[failure] });
       throw new RouteError(failure, reply.status, SAYS[failure]);
     }
@@ -245,5 +276,6 @@ function retryAfter(reply: RouteReply): number | undefined {
 }
 
 export function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  if (error && typeof error === 'object' && 'message' in error) return String(error.message);
+  return String(error);
 }

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Claim, Question, Report } from '../shared/types.js';
 import { emptyReport } from '../engine/check.js';
+import { fixes, matchesReplacement, replacement, sameSentence } from '../engine/fix.js';
+import { headline } from '../engine/verdict.js';
 import type { Model } from '../engine/model.js';
 import type { ProduckPort } from '../engine/produck.js';
 import { changesBetween, keepIds, recheck } from '../engine/recheck.js';
@@ -16,6 +18,12 @@ const question = (id: string, claims: Claim[], more: Partial<Question> = {}): Qu
 const six = (s: string): Claim => claim(`${s}6`, s, '6 pm', '2027-03-14T12:30:00.000Z');
 const nine = (s: string): Claim => claim(`${s}9`, s, '9 pm', '2027-03-14T15:30:00.000Z');
 
+test('headlines count unclear answers separately and recognise one page contradicting itself', () => {
+  const one = question('q1', [six('a')]);
+  assert.equal(headline([one, { ...one, state: 'unclear' }], 2), '2 sources read. 1 answer matches, 1 answer is unclear.');
+  assert.match(headline([question('q1', [six('a'), nine('a')])], 1), /conflicting answers/);
+});
+
 test('a question keeps its id, and a changed page is noted with old and new words', () => {
   const old = report([six('a'), nine('b')], [question('q4', [six('a'), nine('b')])]);
   const now = report([six('a'), { ...six('b'), id: 'new' }], [{ ...question('q1', [six('a')], { state: 'agree' }), rows: [{ display: '6 pm', value: six('a').value, claimIds: ['a6', 'new'] }] }]);
@@ -23,6 +31,47 @@ test('a question keeps its id, and a changed page is noted with old and new word
   assert.equal(now.questions[0]?.id, 'q4');
   const changes = changesBetween(old, now, { a: 'closes 6 pm', b: 'closes 9 pm' });
   assert.deepEqual(changes.map((c) => [c.sourceId, c.from, c.to]), [['b', '9 pm', '6 pm']]);
+});
+
+test('a suggested edit must give the complete chosen value, including its time and zone', async () => {
+  const claims = [six('a'), nine('b')];
+  const r = report(claims, [question('q1', claims)]);
+  const model = { ask: async () => ({ lines: [{ id: 'b9', to: 'Closes at 6 am UTC' }] }) } as unknown as Model;
+  const [fix] = await fixes(r, { q1: 0 }, model);
+  assert.equal(fix?.to, '14 Mar 2027, 6:00 pm IST');
+  assert.equal(replacement({ kind: 'number', unit: 'GB', min: 2, max: 5, bound: 'range' }), '2 to 5 GB');
+  assert.equal(replacement({ kind: 'money', min: 20, max: 20, currency: '?' }), '');
+  assert.equal(replacement({ kind: 'duration', minMinutes: 0, maxMinutes: 120, bound: 'limit' }), 'Up to 2 hours');
+});
+
+test('rewrites must parse to the chosen currency, range, duration and moment', () => {
+  const money = { kind: 'money', min: 19.99, max: 19.99, currency: 'USD' } as const;
+  assert.ok(matchesReplacement('$19.99', money));
+  assert.ok(!matchesReplacement('€19.99', money));
+  assert.ok(!matchesReplacement('$19.99 instead of $10', money));
+  const duration = { kind: 'duration', minMinutes: 0, maxMinutes: 120, bound: 'limit' } as const;
+  assert.ok(matchesReplacement('Up to 2 hours', duration));
+  assert.ok(!matchesReplacement('2 hours', duration));
+  assert.ok(!matchesReplacement('Up to 2 days', duration));
+  assert.ok(matchesReplacement('14 Mar 2027, 6 pm IST', six('a').value));
+  assert.ok(!matchesReplacement('14 Mar 2027, 6 am IST', six('a').value));
+  assert.ok(!matchesReplacement('14 Mar 2027, 6 pm UTC', six('a').value));
+});
+
+test('a sentence stays a sentence when only its value changed', () => {
+  const old = { quote: 'Entries close Sunday 14 March 2027, 9:00 pm IST', display: '14 Mar 2027, 9:00 pm IST' };
+  const truth = '14 Mar 2027, 6:00 pm IST';
+  const fits = (line: string) => sameSentence(line, old, truth, six('a').value);
+  assert.ok(fits('Entries close Sunday 14 March 2027, 6:00 pm IST'));
+  assert.ok(!fits('Entries close Sunday 14 March 2027, 6:00 am IST'), 'morning');
+  assert.ok(!fits('Entries close Sunday 14 March 2027, 6:00 pm UTC'), 'another zone');
+  assert.ok(!fits('Entries do not close Sunday 14 March 2027, 6:00 pm IST'), 'a new word');
+  assert.ok(!fits('Entries close Monday 14 March 2027, 6:00 pm IST'), 'the wrong weekday');
+  assert.ok(!fits('Entries close Sunday 15 March 2027, 6:00 pm IST'), 'the wrong day');
+  const size = { kind: 'number', min: 1, max: 4, unit: 'people', bound: 'range' } as const;
+  const team = { quote: 'Bring a team of 1 to 5 people.', display: '1 to 5 people' };
+  assert.ok(sameSentence('Bring a team of 1 to 4 people.', team, '1 to 4 people', size));
+  assert.ok(!sameSentence('Bring a team of 1 to 5 people.', team, '1 to 4 people', size));
 });
 
 test('words that were on the page before are not a change', () => {
@@ -42,6 +91,17 @@ test('when nothing can be read, the good report stays', async () => {
   assert.equal(next.report.headline, old.headline);
   assert.deepEqual(next.texts, texts);
   assert.equal(next.report.sources[0]?.status, 'read');
+});
+
+test('a failed single-page retry removes the stale pick even if it was the only page requested', async () => {
+  const claims = [six('a'), nine('b')];
+  const old = report(claims, [question('q1', claims, { pick: 1, confidence: 'likely' })]);
+  const down: ProduckPort = { search: async () => [], call: async () => ({ status: 402, headers: {}, body: {} }), close: async () => {} };
+  const model = { usage: {}, ask: () => assert.fail() } as unknown as Model;
+  const next = await recheck(old, { a: 'closes 6 pm', b: 'closes 9 pm' }, { sourceId: 'b', produck: down, model });
+  assert.equal(next.report.questions[0]?.state, 'unclear');
+  assert.equal(next.report.questions[0]?.pick, undefined);
+  assert.equal(next.report.sources[1]?.liveAt, old.createdAt);
 });
 
 test('the calendar shows the earliest date while the pages disagree, and is valid', () => {
@@ -70,6 +130,17 @@ test('a page that cannot be read again is marked as older, and no change is clai
   const text = 'closes 6 pm. '.repeat(12).trim();
   const next = await recheck(old, { a: text, b: 'closes 9 pm' }, { produck: up, model, emit: (e) => e.type === 'say' && said.push(e.text) });
   assert.deepEqual(next.report.sources.map((s) => s.status), ['read', 'cached']);
+  assert.equal(next.report.questions[0]?.state, 'unclear');
+  assert.equal(next.report.questions[0]?.pick, undefined);
+  assert.equal(next.report.sources[1]?.liveAt, old.createdAt);
+  const older: ProduckPort = { ...up, call: async (spec, ms) => {
+    if (JSON.stringify(spec).includes('a.example')) return up.call(spec, ms);
+    return { status: 200, headers: {}, body: { data: { markdown: 'Old answer '.repeat(12), metadata: { cacheState: 'hit' } } } };
+  } };
+  const again = await recheck(next.report, next.texts, { produck: older, model });
+  assert.equal(again.texts.b, 'closes 9 pm');
+  assert.equal(again.report.sources[1]?.liveAt, old.createdAt);
+  assert.match(again.report.sources[1]?.reason ?? '', /last live version/);
   assert.match(next.report.notes?.[0] ?? '', /1 of 2 pages could not be read/);
   assert.match(said.at(-1)!, /the 1 page we could read/);
 });

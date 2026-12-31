@@ -285,11 +285,14 @@ function toClaim(given: RawAnswer, sourceId: string, text: string, today: string
       // A heading that only asks is no evidence for an answer. The answer stands below it.
       value = /\?\s*$/.test(wider.quote) ? undefined : valueOf(raw, wider, text);
       if (value) found = wider;
+      // A different date or price in the next sentence cannot repair this quote.
+      if (!value && ((raw.type === 'date' && raw.date && !matchesDate(at.quote, raw.date))
+        || (raw.type === 'money' && /\d/.test(at.quote)))) break;
     }
   }
   // The words are there, but the value was worked out from them ("one adult and one child" is two).
   // Then the words themselves are the answer, not our sum.
-  if (found && !value && asWords && !/\?\s*$/.test(found.quote) && found.quote.trim().length <= 120) {
+  if (found && !value && (asWords || raw.type !== 'text') && !/\?\s*$/.test(found.quote) && found.quote.trim().length <= 120) {
     value = { kind: 'text', text: found.quote.replace(/\s+/g, ' ').trim() };
     raw.short = value.text;
   }
@@ -362,20 +365,38 @@ function saysTime(time: string, words: string): boolean {
   });
 }
 
+const withoutTime = (quote: string): string => quote.replace(/\b\d{1,2}(?::\d{2}(?:\s*[ap]m)?|\s*[ap]m)\b/gi, '');
+
+function matchesDate(quote: string, date: string): boolean {
+  const [year, month, day] = date.split('-').map(Number);
+  const years = [...quote.matchAll(/\b(?:19|20)\d{2}\b/g)];
+  if (years.length && !years.some((m) => Number(m[0]) === year)) return false;
+  const dates = [...quote.matchAll(/\b(\d{4}|\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{1,2})\b/g)];
+  if (dates.length) return dates.some(([, a, b, c]) => {
+    if (a!.length === 4) return Number(a) === year && Number(b) === month && Number(c) === day;
+    if (Number(c) !== year || (Number(a) <= 12 && Number(b) <= 12 && a !== b)) return false;
+    return (Number(a) === day && Number(b) === month) || (Number(a) === month && Number(b) === day);
+  });
+  const withoutClocks = withoutTime(quote);
+  const months = monthsIn(withoutClocks);
+  if (months.size && (!months.has(month!) || !namesDay(withoutClocks, date))) return false;
+  const days = [...withoutClocks.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\b/gi)];
+  return !days.length || days.some((m) => Number(m[1]) === day);
+}
+
 /** Build the value, and refuse it when its numbers are not in the quote. */
 export function toValue(fact: RawFact, quote: string, near = '', page = `${quote} ${near}`): Value | undefined {
   const text: Value = { kind: 'text', text: fact.short };
   const stated = numbersIn(quote);
-  const has = (n: number): boolean => [...stated].some((s) => Math.abs(s - n) < 1e-6 * Math.max(1, Math.abs(n)));
+  const has = (n: number): boolean => [...stated].some((s) => Math.abs(s - n) <= Number.EPSILON * Math.max(1, Math.abs(n)));
 
   if (fact.type === 'date') {
     if (!fact.date || !isRealDay(fact.date)) return text;
     // "Friday, 8 pm" next to a heading "3 March": the day may stand just beside the quote.
     const day = Number(fact.date.slice(8));
-    if (!has(day) && !numbersIn(near).has(day) && !(fact.time && saysTime(fact.time, quote) && namesDay(page, fact.date))) return undefined;
-    // A month in the quote must be the month of the value.
-    const months = monthsIn(quote);
-    if (months.size > 0 && !months.has(Number(fact.date.slice(5, 7)))) return undefined;
+    const dates = withoutTime(quote);
+    if (!numbersIn(dates).has(day) && !namesDay(near, fact.date) && !(fact.time && saysTime(fact.time, quote) && namesDay(page, fact.date))) return undefined;
+    if (!matchesDate(quote, fact.date)) return undefined;
     if (!fact.time || !saysTime(fact.time, `${quote} ${near}`)) return { kind: 'instant', iso: fact.date, precision: 'day' };
     // A time zone that the page never names is a guess.
     const named = readZone(fact.zone);
@@ -389,6 +410,13 @@ export function toValue(fact: RawFact, quote: string, near = '', page = `${quote
   let [min, max] = [fact.min ?? fact.max, fact.max ?? fact.min];
   if (min === null || max === null) return text;
   if (min > max) [min, max] = [max, min];
+  if (fact.type === 'money') {
+    const amounts = [...quote.matchAll(/(?:[$€£₹¥]|\b(?:INR|USD|GBP|EUR|Rs\.?))\s*\d+(?:[.,]\d+)*(?:\s*(?:k|m|lakh|crore|million|thousand)\b)?/gi)];
+    if (amounts.length) {
+      const values = amounts.flatMap((m) => [...numbersIn(m[0])]);
+      if (!values.some((n) => n === min || n === max)) return undefined;
+    }
+  }
   if (max === 0 && fact.type === 'money' && /\b(free|nothing|no (fee|cost|charge)|without (cost|charge))\b/i.test(quote)) {
     return { kind: 'money', currency: (fact.currency ?? '').toUpperCase() || '?', min: 0, max: 0 };
   }

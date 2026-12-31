@@ -79,6 +79,20 @@ const c=${controls};const bar=document.createElement('div');bar.id='edit';const 
 const open=()=>{go.remove();sessionStorage.setItem('edit','1');const t=document.createElement('p');t.textContent='You run this page. Choose what it says, then go back to Ducks in a Row and check again.';bar.append(t);
 const names={closes:'Entries close',team:'Team size',fee:'Entry fee'};
 for(const f in c.fields){const l=document.createElement('label');l.textContent=names[f];const s=document.createElement('select');c.fields[f].forEach((x,i)=>{const o=new Option(x,i);o.selected=c.now[f]===i;s.add(o)});
-s.onchange=async()=>{s.disabled=true;await fetch('/api/practice',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:c.id,page:c.page,field:f,value:Number(s.value)})});location.reload()};l.append(s);bar.append(l)}
+s.onchange=async()=>{
+  const selects=bar.querySelectorAll('select');
+  selects.forEach(x=>x.disabled=true);
+  t.setAttribute('role','status');
+  t.textContent='Saving…';
+  try {
+    const reply=await fetch('/api/practice',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:c.id,page:c.page,field:f,value:Number(s.value)})});
+    if(!reply.ok || (await reply.json()).ok!==true)throw new Error();
+    location.reload();
+  } catch {
+    s.value=String(c.now[f]);
+    selects.forEach(x=>x.disabled=false);
+    t.textContent='Could not save that change. Please try again.';
+  }
+};l.append(s);bar.append(l)}
 };go.onclick=open;bar.append(go);document.body.append(bar);if(sessionStorage.getItem('edit'))open();</script></body></html>`;
 }

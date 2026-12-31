@@ -61,6 +61,24 @@ test('a value whose number is not in the quote is refused', () => {
   assert.deepEqual(toValue({ ...raw, type: 'money', min: 0, max: 0, currency: 'INR' }, 'Registering and submitting cost nothing'), { kind: 'money', currency: 'INR', min: 0, max: 0 });
 });
 
+test('a year or day in a quote outweighs other numbers nearby', () => {
+  const date = { ...raw, type: 'date', date: '2027-03-06', time: '18:00' } as const;
+  assert.equal(toValue(date, 'Doors close at 6 pm'), undefined);
+  for (const quote of ['6 March 2026', '14 March 2027, 6 pm', '2027-03-14 at 6 pm', '14/03/2027 at 6 pm']) {
+    assert.equal(toValue(date, quote, '6 March 2027'), undefined, quote);
+  }
+});
+
+test('local amounts stay whole and unrelated numbers cannot supply a price', () => {
+  for (const [text, n] of [['1,999', 1999], ['1.999,00', 1999], ['19.99', 19.99], ['1,00,000', 100000]] as const) {
+    assert.deepEqual([...numbersIn(text)], [n]);
+    assert.equal(toValue({ ...raw, type: 'money', min: n, max: n }, '€' + text)?.kind, 'money');
+  }
+  for (const quote of ['2 tickets cost $19.99', '$2,000', '₹2 lakh']) {
+    assert.equal(toValue({ ...raw, type: 'money', min: 2, max: 2 }, quote), undefined);
+  }
+});
+
 test('a day without a year means the closest one', () => {
   assert.equal(nearestYear('2026-01-01', 'Jan 1, 8:00 PM', '2026-12-31'), '2027-01-01');
   assert.equal(nearestYear('2024-01-01', 'Jan 1, 2024', '2026-12-31'), '2024-01-01');

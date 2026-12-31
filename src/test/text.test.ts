@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { partsOf } from '../engine/extract.js';
-import { assertPublic, isPublicAddress } from '../engine/net.js';
+import { assertPublic, isPublicAddress, publicLookup } from '../engine/net.js';
 import { htmlToText, likeness, locate, markdownToText } from '../engine/text.js';
 
 test('a quote must be on the page, whatever the spacing, case and dashes', () => {
@@ -40,6 +40,18 @@ test('only public addresses are opened', async () => {
   for (const ip of ['127.0.0.1', '10.1.2.3', '169.254.169.254', '192.168.1.1', '172.20.0.1', '100.64.0.1', '::1', 'fd00::1', '::ffff:127.0.0.1', '0.0.0.0']) assert.equal(isPublicAddress(ip), false, ip);
   assert.equal(isPublicAddress('8.8.8.8'), true);
   for (const url of ['http://127.0.0.1/', 'http://[::1]/', 'file:///etc/passwd', 'https://user:pw@example.com/', 'http://8.8.8.8:8080/', 'http://2130706433/']) await assert.rejects(assertPublic(url), url);
+});
+
+test('the socket checks each DNS answer, including a name that changes address', async () => {
+  const answers = ['8.8.8.8', '10.0.0.2', 'fd00::1', '::ffff:127.0.0.1', '::ffff:7f00:1'];
+  const lookup = publicLookup(async () => {
+    const address = answers.shift()!;
+    return [{ address, family: address.includes(':') ? 6 : 4 }];
+  });
+  const connect = () => new Promise((resolve, reject) => lookup('boats.invalid', {}, (err, address) => err ? reject(err) : resolve(address)));
+  assert.equal(await connect(), '8.8.8.8');
+  while (answers.length) await assert.rejects(connect(), /public web/);
+  await assert.rejects(assertPublic('http://[::ffff:7f00:1]'));
 });
 
 test('struck words are not read', () => {

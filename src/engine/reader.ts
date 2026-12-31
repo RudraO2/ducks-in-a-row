@@ -104,9 +104,9 @@ const jina: Reader = {
   },
 };
 
-export async function fetchPlain(url: string): Promise<Page | undefined> {
+export async function fetchPlain(url: string, deadline = Infinity): Promise<Page | undefined> {
   try {
-    const res = await fetchPage(url, 8_000);
+    const res = await fetchPage(url, Math.min(8_000, deadline - Date.now()));
     if (res.status >= 400 || !/html/.test(res.type)) return undefined;
     const parsed = htmlToText(res.text);
     return page(url, parsed.title, parsed, 'direct');
@@ -120,7 +120,7 @@ const direct: Reader = {
   async read(url, router, why, more) {
     const started = Date.now();
     try {
-      const res = await fetchPage(url);
+      const res = await fetchPage(url, router.remaining(15_000));
       if (res.status >= 400) throw new RouteError('missing', res.status, `The page answered with ${res.status}`);
       if (!/html|text|json|xml/.test(res.type)) throw new RouteError('bad-request', res.status, 'Not a text page');
       const parsed = /html/.test(res.type) ? htmlToText(res.text) : { text: tidyLines(res.text), title: '', links: [] };
@@ -180,7 +180,7 @@ const googleText: Reader = {
   async read(url, router, why, more) {
     const m = /\/(presentation|document)\/d\/([\w-]+)/.exec(url)!;
     const started = Date.now();
-    const res = await fetchPage(`https://docs.google.com/${m[1]}/d/${m[2]}/export${m[1] === 'document' ? '?format=txt' : '/txt'}`).catch(
+    const res = await fetchPage(`https://docs.google.com/${m[1]}/d/${m[2]}/export${m[1] === 'document' ? '?format=txt' : '/txt'}`, router.remaining(15_000)).catch(
       (error: unknown) => {
         router.note('direct', why, 0, Date.now() - started, more ? 'switched' : 'failed', message(error));
         throw error;
@@ -253,7 +253,7 @@ export async function readPage(url: string, router: Router, why: string, fresh =
   let gone: unknown;
   for (const [i, reader] of known.entries()) {
     try {
-      const witness = reader === firecrawl && known.includes(direct) ? fetchPlain(url) : undefined;
+      const witness = reader === firecrawl && known.includes(direct) ? fetchPlain(url, router.deadline) : undefined;
       const got = steadier(await reader.read(url, router, why, i < known.length - 1, fresh, witness), await witness);
       if (isDoor(got)) throw new RouteError('login', 200, 'The page asks for a login. Paste its text instead');
       if (got.text.length >= 80 || (kindOf(url) === 'social' && got.text.length > 0) || (kindOf(url) === 'video' && got.text.length > 0)) return got;
@@ -272,7 +272,10 @@ export function sameAddress(a: string, b: string): boolean {
   const norm = (u: string): string => {
     try {
       const x = new URL(u);
-      return `${x.hostname.replace(/^www\./, '')}${x.pathname.replace(/\/+$/, '')}`.toLowerCase();
+      const tracking = /^(?:utm_.*|gclid|fbclid|msclkid|dclid|ref|ref_src|igshid|mc_cid|mc_eid)$/i;
+      const query = [...x.searchParams].filter(([key]) => !tracking.test(key));
+      query.sort(([a, b], [c, d]) => a < c ? -1 : a > c ? 1 : b < d ? -1 : b > d ? 1 : 0);
+      return JSON.stringify([x.protocol, x.host.replace(/^www\./, ''), x.pathname.replace(/\/$/, ''), query]);
     } catch {
       return u;
     }
@@ -291,6 +294,7 @@ export function sourceFrom(page: Page, id: string, owner: Source['owner'], kind 
     ...(page.cached && { reason: 'Only an older stored copy could be read' }),
     ...(page.publishedAt && { statedAt: page.publishedAt }),
     readAt: page.readAt,
+    ...(!page.cached && { liveAt: page.readAt }),
     via: page.via,
     hash: page.hash,
   };

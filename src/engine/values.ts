@@ -151,7 +151,7 @@ const MEASURES: Record<string, [string, number]> = {
   mm: ['metre', 1e-3], cm: ['metre', 1e-2], m: ['metre', 1], km: ['metre', 1e3], mile: ['metre', 1609.344],
   g: ['gram', 1], kg: ['gram', 1e3], '%': ['percent', 1], percent: ['percent', 1], word: ['word', 1], page: ['page', 1], character: ['character', 1],
 };
-function measure(unit: string): { name: string; size: number } {
+export function measure(unit: string): { name: string; size: number } {
   const known = MEASURES[unit.trim().toLowerCase().replace(/(?<=..)s$/, '')];
   return known ? { name: known[0], size: known[1] } : { name: 'count', size: 1 };
 }
@@ -173,32 +173,39 @@ const SCALE: Record<string, number> = {
   hundred: 100, k: 1e3, thousand: 1e3, lakh: 1e5, lakhs: 1e5, lac: 1e5, lacs: 1e5, l: 1e5, m: 1e6, mn: 1e6, million: 1e6, crore: 1e7, crores: 1e7, cr: 1e7, bn: 1e9, billion: 1e9,
 };
 
+/** A separator inside an amount never creates a second, smaller amount. */
+export function readAmount(raw: string): number | undefined {
+  const s = raw.replace(/[' \u202f]/g, '');
+  if (/^\d+$/.test(s)) return Number(s);
+  if (/^(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?$/.test(s)) return Number(s.replaceAll(',', ''));
+  if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(s)) return Number(s.replaceAll('.', '').replace(',', '.'));
+  if (/^\d+[.,]\d{1,2}$/.test(s)) return Number(s.replace(',', '.'));
+  return undefined;
+}
+
 /** Every number the text states, in digits or words, with "20k", "1,00,000" and "2 lakh" worked out. */
 export function numbersIn(s: string): Set<number> {
   const out = new Set<number>();
   const low = s.toLowerCase();
-  for (const m of low.matchAll(/(\d[\d,.\u202f' ]*\d|\d)\s*([a-z]+)?/g)) {
-    const raw = m[1]!;
-    const scale = SCALE[m[2] ?? ''];
-    // "20,000" is one number. It does not also say 20 and 0.
-    const grouped = /^\d{1,3}(?:[,'\u202f]\d{2,3})*[,'\u202f]\d{3}(?:\.\d+)?$/.test(raw);
-    const parts = grouped ? [raw] : [raw, ...raw.split(/[ ']/), ...raw.split(/[,.]/)].filter((x) => x === raw || !/^0{2,}$/.test(x));
-    for (const part of parts) {
-      for (const text of [part.replace(/[, '\u202f]/g, ''), ...(grouped ? [] : [part.replace(/[.' \u202f]/g, '').replace(',', '.')])]) {
-        const n = Number(text.replace(/\.$/, ''));
-        if (text !== '' && Number.isFinite(n)) {
-          out.add(n);
-          if (scale) out.add(n * scale);
-        }
-      }
+  for (const m of low.matchAll(/\d+(?:(?:[.,'\u202f]|\s(?=\d{3}\b))\d+)*/g)) {
+    const raw = m[0];
+    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(raw)) {
+      for (const part of raw.split('.')) out.add(Number(part));
+      continue;
     }
+    const n = readAmount(raw);
+    if (n === undefined) continue;
+    const label = /^\s*([a-z]+)\b/.exec(low.slice(m.index! + raw.length))?.[1];
+    const scale = SCALE[label ?? ''];
+    if (!scale || label === 'm' || label === 'l') out.add(n);
+    if (scale) out.add(n * scale);
   }
   const words = low.split(/[^a-z]+/);
   words.forEach((w, i) => {
     const n = WORDS[w];
     if (n === undefined) return;
-    out.add(n);
     const next = words[i + 1] ?? '';
+    if (!SCALE[next]) out.add(n);
     if (n >= 20 && (WORDS[next] ?? 99) < 10) out.add(n + WORDS[next]!);
     if (SCALE[next]) out.add(n * SCALE[next]!);
   });

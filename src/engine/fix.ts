@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import type { Fix, Report } from '../shared/types.js';
+import type { Claim, Fix, Report, Value } from '../shared/types.js';
+import { toValue } from './extract.js';
 import type { Model } from './model.js';
-import { numbersIn } from './values.js';
+import { numbersIn, readAmount, readZone, showInstant, showMoney, toInstant, toMinutes } from './values.js';
 
 const Rewrites = z.object({ lines: z.array(z.object({ id: z.string(), to: z.string() })) });
 
@@ -32,15 +33,115 @@ export async function fixes(report: Report, choices: Record<string, number>, mod
   );
   const byId = new Map(lines.map((l) => [l.id, l.to.trim()]));
   return jobs.map(({ question, claim, truth }) => {
-    const to = byId.get(claim.id);
-    // A rewrite must bring in the true value and nothing else. If it does not, give the plain value.
-    const right = question.rows[choices[question.id]!]!;
-    const old = numbersIn(claim.quote);
-    const needed = [...numbersIn(truth)].filter((n) => n !== 0 && !old.has(n));
-    // A year may be added to a date, because a new date can fall in another one.
-    const year = (n: number): boolean => right.value.kind === 'instant' && n === Number(right.value.iso.slice(0, 4));
-    const allowed = new Set([...old, ...numbersIn(truth), ...report.claims.filter((c) => right.claimIds.includes(c.id)).flatMap((c) => [...numbersIn(c.quote)])]);
-    const clean = to && to !== claim.quote && [...numbersIn(to)].every((n) => allowed.has(n) || year(n)) && (needed.length === 0 || needed.some((n) => numbersIn(to).has(n)));
-    return { sourceId: claim.sourceId, questionId: question.id, claimId: claim.id, from: claim.quote, to: clean ? to : truth };
+    const value = question.rows[choices[question.id]!]!.value;
+    const plain = replacement(value);
+    const line = byId.get(claim.id);
+    // Keep the sentence of the page when only the value in it changed. Otherwise give the plain value.
+    const label = /^[\p{L} ]{1,60}:\s*/u.exec(claim.quote)?.[0] ?? '';
+    const clean = line && line !== claim.quote && ((line.startsWith(label) && matchesReplacement(line.slice(label.length), value)) || sameSentence(line, claim, truth, value));
+    return { sourceId: claim.sourceId, questionId: question.id, claimId: claim.id, from: claim.quote, to: clean ? line : matchesReplacement(plain, value) ? plain : '' };
   });
+}
+
+/** The old sentence with the new value in it: no new words, nothing left of the old value, and it reads as the chosen one. */
+export function sameSentence(line: string, old: Pick<Claim, 'quote' | 'display'>, truth: string, value: Value): boolean {
+  if (value.kind === 'text') return false;
+  const words = (s: string): string[] => s.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const plain = replacement(value);
+  const allowed = new Set([...words(old.quote), ...words(truth), ...words(plain), 'am', 'pm']);
+  let names: string[] = [];
+  let right: number[] = [...numbersIn(truth), ...numbersIn(plain)];
+  if (value.kind === 'instant') {
+    const zone = value.zone ?? 'UTC';
+    const at = new Date(value.precision === 'day' ? `${value.iso}T12:00:00Z` : value.iso);
+    const part = (o: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat('en-GB', { timeZone: value.precision === 'day' ? 'UTC' : zone, ...o }).format(at);
+    const [weekday, month] = [part({ weekday: 'long' }).toLowerCase(), part({ month: 'long' }).toLowerCase()];
+    names = [weekday, weekday.slice(0, 3), month, month.slice(0, 3)];
+    const time = value.precision === 'minute' ? part({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : null;
+    if (time) right = [...right, Number(time.slice(0, 2)), Number(time.slice(3))];
+    const fact = { type: 'date' as const, date: `${part({ year: 'numeric' })}-${part({ month: '2-digit' })}-${part({ day: '2-digit' })}`, time, zone: value.zone && !value.zoneAssumed ? value.zone : null, min: null, max: null, unit: null, currency: null, bound: 'exact' as const, short: truth };
+    const read = toValue(fact, line);
+    if (read?.kind !== 'instant' || read.precision !== value.precision) return false;
+    if (value.precision === 'minute' && !read.zoneAssumed && Date.parse(read.iso) !== Date.parse(value.iso)) return false;
+    // Another weekday or month next to the new date would be a leftover.
+    if (words(line).some((w) => CALENDAR.test(w) && !names.includes(w))) return false;
+  } else if (![...numbersIn(plain)].every((n) => numbersIn(line).has(n))) return false;
+  if (words(line).some((w) => !allowed.has(w) && !names.includes(w))) return false;
+  // A number that belonged to the old value only has no place in the new sentence.
+  const kept = new Set(right);
+  const stale = [...numbersIn(old.display)].filter((n) => !kept.has(n));
+  const known = new Set([...numbersIn(old.quote), ...kept]);
+  return [...numbersIn(line)].every((n) => known.has(n) && !stale.includes(n));
+}
+
+const CALENDAR = /^(mon|tues?|wed(nes)?|thu(rs?)?|fri|sat(ur)?|sun)(day)?$|^(january|february|march|april|june|july|august|september|october|november|december)$/;
+
+/** Accept only a whole answer. A matching number inside a longer sentence is not proof. */
+export function matchesReplacement(words: string, value: Value): boolean {
+  if (value.kind === 'text') return words === value.text.trim();
+  if (value.kind === 'instant') return matchesInstant(words, value);
+  return matchesAmount(words, value);
+}
+
+function matchesInstant(words: string, value: Extract<Value, { kind: 'instant' }>): boolean {
+  if (value.precision === 'day') return words === showInstant(value);
+  const parts = /^(\d{1,2}) ([A-Za-z]{3}) (\d{4}), (\d{1,2})(?::(\d\d))? ([ap]m)(?: (\S+))?$/i.exec(words);
+  if (!parts) return false;
+  const [, d, month, year, h, m, half, label] = parts;
+  const mon = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(month!.toLowerCase()) + 1;
+  const zone = label ? readZone(label) : undefined;
+  if ((label && !zone) || !!zone !== !!(value.zone && !value.zoneAssumed) || Number(h) < 1 || Number(h) > 12) return false;
+  const hour = Number(h) % 12 + (half!.toLowerCase() === 'pm' ? 12 : 0);
+  const day = `${year}-${String(mon).padStart(2, '0')}-${d!.padStart(2, '0')}`;
+  return toInstant(day, `${hour}:${m ?? '00'}`, zone ?? 'UTC')?.getTime() === Date.parse(value.iso);
+}
+
+function matchesAmount(words: string, value: Exclude<Value, { kind: 'instant' | 'text' }>): boolean {
+  if (value.kind === 'money' && !value.max) return /^free$/i.test(words);
+  const match = /^(?:(up to|at least|about) )?([A-Z]{3} |[₹$£€])?([\d.,]+)(?: to (?:\2)?([\d.,]+))?(?: ([\p{L}%]+))?$/iu.exec(words);
+  if (!match) return false;
+  const [, prefix, currency, low, high, unit] = match;
+  const a = readAmount(low!), b = readAmount(high ?? low!);
+  if (a == null || b == null) return false;
+  if (value.kind === 'money') {
+    const code: Record<string, string> = { '₹': 'INR', '$': 'USD', '£': 'GBP', '€': 'EUR' };
+    if (!currency || unit || (code[currency] ?? currency.trim().toUpperCase()) !== value.currency) return false;
+  } else if (currency || !unit || (value.kind === 'number' && unit.toLowerCase() !== value.unit.toLowerCase())) return false;
+  const bound = prefix?.toLowerCase();
+  if ((bound === 'up to' || bound === 'at least') && high) return false;
+  if ((bound === 'about') !== (value.bound === 'about') || (bound === 'at least') !== (value.bound === 'least')) return false;
+  const min = bound === 'up to' ? 0 : a;
+  if (value.kind === 'duration') return toMinutes(min, unit!) === value.minMinutes && (bound === 'at least' || toMinutes(b, unit!) === value.maxMinutes);
+  return min === value.min && (bound === 'at least' || b === value.max);
+}
+
+/** Use the chosen value itself, since the short wording can leave out a unit or a date. */
+export function replacement(value: Value): string {
+  if (value.kind === 'text') return value.text.trim();
+  if (value.kind === 'instant') {
+    if (value.precision === 'day') return showInstant(value);
+    const zone = value.zone === 'Asia/Kolkata' ? 'IST' : value.zone;
+    return showInstant(value) + (zone && !value.zoneAssumed ? ' ' + zone : '');
+  }
+  if (value.kind === 'money') {
+    if (!value.max) return 'Free';
+    if (!/^[A-Z]{3}$/.test(value.currency)) return '';
+    const plain = showMoney(value.currency, value.min, value.max, value.bound);
+    if (matchesReplacement(plain, value)) return plain;
+    const amount = (n: number) => `${value.currency} ${n}`;
+    if (value.bound === 'least') return 'At least ' + amount(value.min);
+    if (value.bound === 'limit' && value.min === 0) return 'Up to ' + amount(value.max);
+    const span = value.min === value.max ? amount(value.min) : amount(value.min) + ' to ' + amount(value.max);
+    return (value.bound === 'about' ? 'About ' : '') + span;
+  }
+  const duration = value.kind === 'duration';
+  const lo = duration ? value.minMinutes : value.min;
+  const hi = duration ? value.maxMinutes : value.max;
+  const hours = duration && lo % 60 === 0 && (value.bound === 'least' || hi % 60 === 0);
+  const unit = duration ? (hours ? 'hours' : 'minutes') : value.unit;
+  const [min, max] = hours ? [lo / 60, hi / 60] : [lo, hi];
+  const amount = value.bound === 'least' ? `At least ${min}`
+    : value.bound === 'limit' && !min ? `Up to ${max}`
+    : min === max ? String(min) : `${min} to ${max}`;
+  return `${value.bound === 'about' ? 'About ' : ''}${amount} ${unit}`.trim();
 }

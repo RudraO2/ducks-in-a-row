@@ -258,7 +258,7 @@ function App() {
         <div class="headline"><div><h1>{report.subject.title}</h1>
           <div class="meta">{read} {read === 1 ? 'source' : 'sources'} compared{report.checkedAt && <time title={time(report.checkedAt)}> · {new Date(report.checkedAt).toLocaleString('en-GB', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time>}</div></div>
           <div class="actions"><Copy label="Copy report link" value={location.origin + reportPath(report.id)}/>
-          <button class="primary" onClick={() => run({id:report.id})}><Icon name="retry" size={18}/>Check again</button></div></div>
+          {report.sources.some(s => s.url && s.status !== 'unused') && <button class="primary" onClick={() => run({id:report.id})}><Icon name="retry" size={18}/>Check again</button>}</div></div>
         {failed.length > 0 && <div class="failedList">Couldn’t read {failed.map((s,i) => <span key={s.id}>{i > 0 && ', '}<button class="link" onClick={() => inspect(s)}>{s.title}</button></span>)}</div>}
         <nav aria-label="Report views">{tabs.map((title,i) => <button key={title} aria-current={i === tab ? 'page' : undefined} onClick={() => switchTab(i)}>{title}</button>)}</nav>
         {tab === 0 && <Findings {...{ report, inspect, joined, unused }} review={() => {

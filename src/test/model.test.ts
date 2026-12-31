@@ -1,7 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
-import { firstOf, patient } from '../engine/model.js';
+import { firstOf, Model, patient } from '../engine/model.js';
+import { z } from 'zod';
+
+test('a delayed second model request gets only the time still left', async () => {
+  const times: number[] = [];
+  const model = new Model({ messages: { parse: async (_: unknown, options: { timeout: number; maxRetries: number }) => {
+    assert.equal(options.maxRetries, 0);
+    times.push(options.timeout);
+    if (times.length === 1) await after(100, null);
+    return { usage: { input_tokens: 0, output_tokens: 0 }, stop_reason: 'end_turn', parsed_output: { ok: true } };
+  } } } as unknown as Anthropic);
+  model.deadline = Date.now() + 8_000;
+  await model.ask(z.object({ ok: z.boolean() }), '', '', { slow: 15 });
+  assert.ok(times[1]! < times[0]!);
+});
 
 const after = <T>(ms: number, value: T): Promise<T> => new Promise((done) => setTimeout(() => done(value), ms));
 

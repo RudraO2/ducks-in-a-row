@@ -1,6 +1,7 @@
 import type { Claim, Question, Row, Source, Value } from '../shared/types.js';
 import type { Draft } from './compare.js';
 import type { Kind } from './extract.js';
+import { measure } from './values.js';
 
 /**
  * Which answer to go with. Plain rules, so that every pick can be explained.
@@ -84,8 +85,8 @@ export function decide(draft: Draft, id: string, evidence: Evidence): Question {
 function weigh(row: Row, evidence: Evidence): Weight {
   const claims = row.claimIds.map((id) => evidence.claims.get(id)!).filter(Boolean);
   const sources = [...new Set(claims.map((c) => evidence.sources.get(c.sourceId)!))];
-  const organiser = sources.filter((s) => s.owner === 'organiser');
-  const announced = claims.find((c) => c.supersedes && evidence.sources.get(c.sourceId)?.owner === 'organiser');
+  const organiser = sources.filter((s) => s.owner === 'organiser' && s.status === 'read');
+  const announced = claims.find((c) => c.supersedes && organiser.some((s) => s.id === c.sourceId));
   const newer = organiser.find((s) => evidence.newer.has(s.id));
   const home = organiser.find((s) => s.url && s.kind !== 'listing' && s.kind !== 'social');
   const dated = organiser.map((s) => s.statedAt).filter((d): d is string => !!d).sort().at(-1);
@@ -109,22 +110,41 @@ function safeAdvice(draft: Draft, rows: Row[], day = ''): { safe?: string } {
     const row = pickBy(when);
     if (row?.value.kind === 'instant' && row.value.iso >= day) return { safe: `Plan for ${row.display}. It is the earliest one.` };
   }
-  if (draft.kind === 'length') {
+  if (draft.kind === 'length' && rows.every((r) => r.value.kind === 'duration' && !r.value.bound)) {
     const row = pickBy((v) => (v.kind === 'duration' ? v.maxMinutes : undefined));
     if (row) return { safe: `Plan for ${lower(row.display)}. If it turns out longer, you lose nothing.` };
   }
-  if (draft.kind === 'size') {
-    const top = (v: Value): number | undefined => (v.kind === 'number' || v.kind === 'money' ? v.max : v.kind === 'duration' ? v.maxMinutes : undefined);
-    const low = (v: Value): number => (v.kind === 'number' || v.kind === 'money' ? v.min : v.kind === 'duration' ? v.minMinutes : 0);
-    const row = pickBy(top);
-    // "1 to 2" and "4 to 5" have nothing in common, so there is no size that fits both.
-    if (row && rows.every((r) => low(r.value) <= top(row.value)!)) return { safe: `Stay within ${lower(row.display)}. That fits both.` };
+  if (draft.kind === 'size' || draft.kind === 'length') {
+    const range = overlap(rows);
+    if (range) return { safe: `Use ${range}. That fits all the limits.` };
   }
   if (draft.kind === 'cost') {
     const row = pickBy((v) => (v.kind === 'money' ? -v.max : undefined));
     if (row) return { safe: `Set aside ${lower(row.display)} until they confirm.` };
   }
   return {};
+}
+
+function overlap(rows: Row[]): string | undefined {
+  const limits = rows.map(({ value: v }) => {
+    if (v.kind === 'text' || v.kind === 'instant' || v.bound === 'about') return;
+    const [min, max] = v.kind === 'duration' ? [v.minMinutes, v.maxMinutes] : [v.min, v.max];
+    const unit = v.kind === 'number' ? v.unit : v.kind === 'money' ? v.currency : 'minutes';
+    const measureOf = v.kind === 'number' ? measure(unit) : { name: unit, size: 1 };
+    const { size } = measureOf;
+    // Two unfamiliar units might count completely different things.
+    const name = measureOf.name === 'count' && !/^(people|persons?|members?|participants?)$/i.test(unit)
+      ? unit.toLowerCase().replace(/s$/, '') : measureOf.name;
+    return { name, size, unit, min: min * size, max: v.bound === 'least' ? Infinity : max * size };
+  });
+  const first = limits[0];
+  if (!first || first.unit === '?' || limits.some((l) => l?.name !== first.name)) return;
+  const scale = limits.reduce((a, b) => b!.size < a!.size ? b : a)!;
+  const min = Math.max(...limits.map((l) => l!.min)) / scale.size;
+  const max = Math.min(...limits.map((l) => l!.max)) / scale.size;
+  if (min > max) return;
+  const span = min === max ? String(min) : !isFinite(max) ? `at least ${min}` : min === 0 ? `up to ${max}` : `${min} to ${max}`;
+  return `${span} ${scale.unit}`.trim();
 }
 
 function question(label: string, rows: Row[], evidence: Evidence): string {
@@ -154,10 +174,16 @@ export const byImportance = (a: Question, b: Question): number =>
 
 export function headline(questions: Question[], read: number): string {
   const bad = questions.filter((q) => q.state === 'disagree').length;
-  const checked = questions.filter((q) => q.state !== 'single').length;
+  const agree = questions.filter((q) => q.state === 'agree').length;
+  const unclear = questions.filter((q) => q.state === 'unclear').length;
   if (read === 0) return 'We could not read any page.';
+  if (read === 1 && bad) return `One source gives conflicting answers to ${bad} ${bad === 1 ? 'question' : 'questions'}.`;
+  const counts = [
+    bad && `${bad} ${bad === 1 ? 'answer does' : 'answers do'} not match`,
+    agree && `${agree} ${agree === 1 ? 'answer matches' : 'answers match'}`,
+    unclear && `${unclear} ${unclear === 1 ? 'answer is' : 'answers are'} unclear`,
+  ].filter(Boolean);
+  if (counts.length) return `${read} ${read === 1 ? 'source' : 'sources'} read. ${counts.join(', ')}.`;
   if (read === 1) return 'Only one source found, so there is nothing to compare it with yet.';
-  if (bad > 0) return `${bad} ${bad === 1 ? 'answer does' : 'answers do'} not match across ${read} sources.`;
-  if (checked === 0) return `${read} sources read. They do not answer the same questions.`;
-  return `${read} sources, one story. ${checked} ${checked === 1 ? 'answer matches' : 'answers match'}.`;
+  return `${read} sources read. They do not answer the same questions.`;
 }

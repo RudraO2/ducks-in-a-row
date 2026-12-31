@@ -205,16 +205,27 @@ function Pond({ report, inspect, q }: View & { q: Question }) {
   </article>
 }
 
+function wordings(q: Question) {
+  return q.rows.length > 2 ? q.rows[0].display + ' · ' + q.rows.length + ' wordings' : q.rows.map(r => r.display).join(' or ')
+}
+
 function Answer({report, inspect, q}: View & {q:Question}) {
   const [open, toggle] = useState(false)
   return <div class="answer">
     <div class="answerMain">
-      <button aria-expanded={open} onClick={() => toggle(!open)}><span>{q.label}</span><b>{q.rows[0]?.display}</b><Icon name="down" size={18}/></button>
+      <button aria-expanded={open} onClick={() => toggle(!open)}><span>{q.label}</span><b>{wordings(q)}</b><Icon name="down" size={18}/></button>
       <Queue small {...{report, inspect, q}} rows={q.rows}/>
     </div>
-    {open && <div class="wordings">{q.rows.map((r,i) => <div key={i}>
-      <b>{r.display}</b>{members(report,[r]).map(s => <button key={s.id} class="link" onClick={() => inspect(s,q)}>{sourceName(s)}</button>)}
-    </div>)}</div>}
+    {open && <div class="wordings">
+      {q.rows.map((r,i) => <section key={i}>
+        <b>{r.display}</b>
+        {members(report,[r]).map(s => <div key={s.id}>
+          <button class="link" onClick={() => inspect(s,q)}>{sourceName(s)}</button>
+          {report.claims.filter(c => c.sourceId === s.id && r.claimIds.includes(c.id)).map(c => <blockquote key={c.id}>{c.quote}</blockquote>)}
+        </div>)}
+      </section>)}
+      {q.reasons.map((reason,i) => <p key={i}>{reason}</p>)}
+    </div>}
   </div>
 }
 
@@ -365,10 +376,10 @@ export function Organiser({ report, run }: Action) {
         const url = safeUrl(s.url)
         return changes.length > 0 && <section key={s.id} class="pageEdits">
           <div><h3>{url && !practice(s) ? <a class="inline" href={url} target="_blank" rel="noopener noreferrer">{sourceName(s)} <Icon name="external" size={17}/></a> : sourceName(s)}</h3>
-            {!practice(s) && <button class="link" onClick={() => run({ id:report.id,sourceId:s.id })}><Icon name="retry" size={17}/>Check this page again</button>}</div>
+            {s.url && !practice(s) && <button class="link" onClick={() => run({ id:report.id,sourceId:s.id })}><Icon name="retry" size={17}/>Check this page again</button>}</div>
           {new Set(changes.map(f => f.from)).size < changes.length && <p class="overlap">Some edits share a line. Combine those changes before you paste.</p>}
           {changes.map(f => <div key={f.claimId} class="edit">
-            <del>{f.from}</del><Icon name="arrow" size={17}/><ins>{f.to}</ins><Copy value={f.to}/>
+            <del>{f.from}</del><Icon name="arrow" size={17}/>{f.to ? <><ins>{f.to}</ins><Copy value={f.to}/></> : <span>We could not verify a replacement.</span>}
           </div>)}
           {practice(s) && <div class="practice">
             {visited.includes(s.id) ? <>Check your changes.<button ref={action} class="primary" onClick={() => run({id:report.id})}>Check again <Icon name="retry" size={17}/></button>
@@ -408,10 +419,10 @@ export function Watch({ report, save }: { report: Report; save: (r: Report) => v
       <p>{mock ? 'This sample shows how a schedule works. It won’t run live checks.' : 'Check for changes automatically and keep your calendar up to date.'}</p>
       <fieldset disabled={!!pending}><legend>Check these sources</legend>
         <div class="options">{(['hour','day','off'] as const).map((v,i) => <label key={v}>
-          <input type="radio" name="frequency" checked={(pending ?? report.watch?.every ?? 'off') === v} onChange={() => change(v)}/>{['Hourly','Daily','Off'][i]}</label>)}</div>
+          <input type="radio" name="frequency" checked={(pending ?? report.watch?.every ?? 'off') === v} onChange={() => change(v)}/>{['About every hour','Daily','Off'][i]}</label>)}</div>
       </fieldset>
       <div role="status">{pending ? 'Saving…' : message}</div>
-      {report.watch?.nextAt && <p>Next check around {time(report.watch.nextAt)}</p>}
+      {report.watch?.nextAt && <p>Next check due from {time(report.watch.nextAt)}</p>}
       {report.watch?.until && <p>Watching until {time(report.watch.until)}</p>}
       <div class="change"><div><h3>Calendar</h3><small>{calendar}</small></div>
         <div class="actions">{!mock && <a class="inline" href={calendar.replace(/^https?/, 'webcal')} rel="noopener noreferrer"><Icon name="calendar" size={18}/>Subscribe</a>}

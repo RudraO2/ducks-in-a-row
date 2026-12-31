@@ -81,6 +81,19 @@ test('what both readers find is one question, not two', async () => {
 const evidence = (facts: Fact[], sources: Source[], newer: [string, string][] = []) => ({ sources: new Map(sources.map((s) => [s.id, s])), claims: new Map(facts.map((f) => [f.claim.id, f.claim])), newer: new Map(newer) });
 const draftOf = (facts: Fact[], kind: Kind = 'length'): Draft => ({ label: 'Q?', kind, state: 'disagree', rows: facts.map((f) => ({ display: f.claim.display, value: f.claim.value, claimIds: [f.claim.id] })) });
 
+test('size advice only offers the common range in matching units', () => {
+  const size = (min: number, max: number, unit: string): Value => ({ kind: 'number', min, max, unit, bound: 'limit' });
+  const advice = (a: Value, b: Value) => {
+    const facts = [fact('a', a, 'first'), fact('b', b, 'second')];
+    return decide(draftOf(facts, 'size'), 'q1', evidence(facts, [source('a'), source('b')])).safe;
+  };
+  assert.match(advice(size(0, 1, 'GB'), size(500, 2000, 'MB'))!, /500 to 1000 MB/);
+  assert.match(advice(size(1, 4, 'people'), size(3, 5, 'members'))!, /3 to 4 people/);
+  assert.equal(advice(size(1, 2, 'GB'), size(3, 5, 'MB')), undefined);
+  assert.equal(advice(size(1, 2, 'GB'), size(1, 5, 'pages')), undefined);
+  assert.equal(advice(size(1, 2, 'entries'), size(1, 5, 'members')), undefined);
+});
+
 test('an announced change settles it, whoever says otherwise', () => {
   const facts = [fact('a', hours(24), '24 hours'), fact('b', hours(48), '48 hours', { supersedes: true, quote: 'extended to 48 hours' })];
   const q = decide(draftOf(facts), 'q1', evidence(facts, [source('a'), source('b')]));

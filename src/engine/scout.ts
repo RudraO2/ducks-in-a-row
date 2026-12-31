@@ -25,10 +25,11 @@ export interface ScoutEvents {
   trouble(): void;
 }
 
-const SELF_WRITTEN = /(^|\.)(unstop|devpost|devfolio|eventbrite|lu\.ma|luma|meetup|townscript|commudle|forms\.gle|docs\.google|notion|github|gitlab)(\.|$)/i;
-
-/** On these sites the organiser writes the text, so it counts as their own statement. */
-export const selfWritten = (url: string): boolean => URL.canParse(url) && SELF_WRITTEN.test(new URL(url).hostname);
+export function pageOwner(owner: Owner, url: string, pages: Found['pages']): Owner {
+  if (owner !== 'unknown') return owner;
+  const linked = pages.some(({ source, page }) => source.owner === 'organiser' && page.links.some((l) => sameAddress(l.url, url)));
+  return linked ? 'organiser' : 'unknown';
+}
 
 const LIMITS = { turns: 9, pages: 7, toolChars: 7_000, ms: 75_000 };
 
@@ -115,7 +116,7 @@ export async function scout(
 ): Promise<Found['pages']> {
   const pages: Found['pages'] = [];
   const tried: string[] = start.map((s) => s.page.url);
-  const deadline = Date.now() + LIMITS.ms;
+  const deadline = Math.min(model.deadline, Date.now() + LIMITS.ms);
   let count = start.length;
 
   const seed = start
@@ -141,9 +142,10 @@ export async function scout(
       return 'That is not a full web address.';
     }
     if (tried.some((t) => t && sameAddress(t, url))) return 'Already read.';
-    if (pages.length >= LIMITS.pages) return 'Enough pages for one check. Finish now.';
+    // Count the requests already in flight as well as the replies.
+    if (tried.length - start.length >= LIMITS.pages) return 'Enough pages for one check. Finish now.';
     tried.push(url);
-    if (selfWritten(url)) input = { ...input, run_by: 'organiser' };
+    input = { ...input, run_by: pageOwner(input.run_by, url, [...start, ...pages]) };
     const id = `s${++count}`;
     const kind: SourceKind = kindOf(url);
     events.source({ id, url, title: input.name, kind, owner: input.run_by, status: 'reading' });
@@ -197,7 +199,7 @@ export async function scout(
         cache_control: { type: 'ephemeral' },
         output_config: { effort: 'low' },
         messages,
-      }, model.timeLeft()), deadline);
+      }, model.timeLeft(deadline)), deadline);
     } catch {
       events.trouble();
       break;

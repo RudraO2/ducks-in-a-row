@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import type { z } from 'zod';
+import { within } from './deadline.js';
 
 export const MODEL = process.env.DUCKS_MODEL ?? 'claude-haiku-5-5';
 
@@ -21,7 +22,7 @@ export class Model {
   deadline = Infinity;
 
   constructor(client?: Anthropic) {
-    this.client = client ?? new Anthropic({ maxRetries: 2, timeout: 60_000 });
+    this.client = client ?? new Anthropic({ maxRetries: 0, timeout: 60_000 });
   }
 
   count(u: Anthropic.Usage): void {
@@ -35,10 +36,10 @@ export class Model {
   }
 
   /** How long the next call may take. */
-  timeLeft(): { timeout: number } {
-    const left = this.deadline - Date.now();
+  timeLeft(deadline = this.deadline): { timeout: number; maxRetries: number } {
+    const left = Math.min(deadline, this.deadline) - Date.now();
     if (left < 2_000) throw new Error('The check took too long');
-    return { timeout: Math.min(60_000, left) };
+    return { timeout: Math.min(60_000, left), maxRetries: 0 };
   }
 
   /** One question, one typed answer. Tries again once when the answer cannot be used. */
@@ -50,17 +51,17 @@ export class Model {
   ): Promise<z.infer<T>> {
     let last = 'no answer';
     for (let attempt = 0; attempt < 2; attempt++) {
-      const time = this.timeLeft();
+      this.timeLeft();
       const began = Date.now();
       try {
-        const send = (signal: AbortSignal) => this.client.messages.parse({
+        const send = async (signal: AbortSignal) => this.client.messages.parse({
           model: MODEL,
           max_tokens: options.maxTokens ?? 16_000,
           system,
           ...(options.think === false && { thinking: { type: 'disabled' as const } }),
           output_config: { effort: options.effort ?? 'low', format: zodOutputFormat(schema) },
           messages: [{ role: 'user', content: prompt }],
-        }, { ...time, signal });
+        }, { ...this.timeLeft(), signal });
         const reply = await patient(() => firstOf(send, options.slow ?? 25_000), this.deadline);
         this.count(reply.usage);
         if (process.env.DUCKS_DEBUG) console.log(`MODEL ${Date.now() - began} ms, ${reply.usage.input_tokens} in, ${reply.usage.output_tokens} out: ${system.slice(0, 24)} ${/about: (.{0,24})/.exec(prompt)?.[1] ?? ''}`);
@@ -76,13 +77,13 @@ export class Model {
   }
 }
 
-/** Many checks at once can fill the account's share of the model. That passes in seconds, so wait for a place. */
+/** Many checks at once can fill the account's share of the model, and servers stumble. That passes in seconds, so wait and ask again. */
 export async function patient<T>(run: () => Promise<T>, deadline = Infinity, wait = 1_500): Promise<T> {
   for (let tries = 0; ; tries++) {
     try {
-      return await run();
+      return await within(deadline, run);
     } catch (error) {
-      const busy = error instanceof Anthropic.APIError && (error.status === 429 || error.status === 529);
+      const busy = error instanceof Anthropic.APIError && (error.status === 429 || (error.status ?? 0) >= 500 || error instanceof Anthropic.APIConnectionError) && !(error instanceof Anthropic.APIConnectionTimeoutError);
       const pause = wait * (tries + 1) * (0.7 + Math.random() * 0.6);
       if (!busy || tries >= 6 || Date.now() + pause + 5_000 > deadline) throw error;
       await new Promise((done) => setTimeout(done, pause));

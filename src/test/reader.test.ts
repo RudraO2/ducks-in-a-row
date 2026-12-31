@@ -1,11 +1,51 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ProduckPort } from '../engine/produck.js';
-import { isDoor, readPage } from '../engine/reader.js';
+import { isDoor, readPage, sameAddress } from '../engine/reader.js';
 import { Router } from '../engine/router.js';
+import { pageOwner, scout } from '../engine/scout.js';
+import { pastedPage } from '../engine/check.js';
+import type { Model } from '../engine/model.js';
+
+test('a host proves nothing and an organiser link only settles unknown ownership', () => {
+  for (const url of ['https://github.com/a/b', 'https://docs.google.com/document/d/ABC', 'https://x.notion.site/page']) {
+    const links = [pastedPage({ label: 'Rules', text: url }, 'p1')];
+    assert.equal(pageOwner('unknown', url, []), 'unknown');
+    assert.equal(pageOwner('unknown', url, links), 'organiser');
+    assert.equal(pageOwner('third-party', url, links), 'third-party');
+    links[0]!.source.owner = 'unknown';
+    assert.equal(pageOwner('unknown', url, links), 'unknown');
+  }
+});
+
+test('parallel reads reserve their page slots before any replies arrive', async () => {
+  const uses = Array.from({ length: 12 }, (_, i) => ({
+    type: 'tool_use', name: 'read_page', id: String(i), input: { url: 'https://x.com/page/' + i, name: 'Post', run_by: 'unknown' },
+  }));
+  let turns = 0;
+  const model = { deadline: Infinity, timeLeft: () => ({}), count: () => {},
+    client: { messages: { create: async () => turns++ ? { stop_reason: 'end_turn' } : { stop_reason: 'tool_use', content: uses } } },
+  } as unknown as Model;
+  const router = new Router({ search: async () => [], close: async () => undefined,
+    call: async () => ({ status: 200, headers: {}, body: { title: 'Post', description: 'Rules' } }),
+  });
+  const pages = await scout(model, router, [], { title: 'Test', about: '' }, '', '', {
+    say: () => {}, page: () => {}, source: () => {}, trouble: () => assert.fail(),
+  });
+  assert.equal(pages.length, 7);
+  assert.equal(router.calls.length, 7);
+});
 
 // An address that does not exist, so that the plain fetch cannot help.
 const url = 'https://boats.invalid/rules';
+
+test('only tracking, fragments, www, a final slash and parameter order are ignored', () => {
+  assert.ok(sameAddress(url + '?v=A&id=3&id=1', 'https://www.boats.invalid/rules/?id=1&ref=x&v=A&utm_source=x&id=3&gclid=y#here'));
+  for (const other of ['/Rules', '/rules?v=A', '/rules?id=1', '/rules?edition=2026']) {
+    assert.ok(!sameAddress(url, 'https://boats.invalid' + other));
+  }
+  assert.ok(!sameAddress(url + '?v=A', url + '?v=a'));
+});
 const words = 'Entries close on 14 March 2027 at 6 pm. '.repeat(4);
 
 function firecrawl(answer: (address: string) => { status?: number; state?: string; text?: string }) {

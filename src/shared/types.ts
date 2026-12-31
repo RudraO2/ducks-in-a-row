@@ -23,6 +23,8 @@ export interface Source {
   /** Date the page itself gives for when it was written or updated. */
   statedAt?: string;
   readAt?: string;
+  /** Last time we saw this text on the live page. */
+  liveAt?: string;
   /** Route that delivered the text, for example "firecrawl:post:/scrape", "direct" or "pasted". */
   via?: string;
   /** Hash of the text, used to notice changes. */

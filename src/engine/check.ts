@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
+import { within } from './deadline.js';
 import type { Call, Claim, Progress, Question, Report, Source, SourceKind, Owner } from '../shared/types.js';
 import { oneOfEach, settleAll } from './compare.js';
 import { findClashes, PAGE_LIMIT, readFacts, type Reading, type Seen } from './extract.js';
@@ -7,7 +8,7 @@ import { Model } from './model.js';
 import { ProduckClient, type ProduckPort } from './produck.js';
 import { kindOf, readPage, sameAddress, sourceFrom, type Page } from './reader.js';
 import { message, Router } from './router.js';
-import { scout, searchWeb, selfWritten } from './scout.js';
+import { pageOwner, scout, searchWeb } from './scout.js';
 import { hashOf, tidyLines } from './text.js';
 import { compare } from './values.js';
 import { byImportance, decide, headline } from './verdict.js';
@@ -20,6 +21,7 @@ export interface CheckInput {
 }
 
 export interface CheckOptions {
+  deadline?: number;
   model?: Model;
   produck?: ProduckPort;
   today?: string;
@@ -37,8 +39,8 @@ export const Subject = z.object({
 });
 
 export const newId = (): string => randomBytes(6).toString('base64url');
-/** The host stops us after five minutes. Keep one of them for saving and answering. */
-const TIME_LIMIT = 240_000;
+/** Leave twenty seconds for saving before the host stops us. */
+export const WORK_MS = 280_000;
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 export function emptyReport(input: CheckInput): Report {
@@ -65,9 +67,10 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
   const emit = options.emit ?? (() => undefined);
   const model = options.model ?? new Model();
   const produck = options.produck ?? new ProduckClient(process.env.PRODUCK_API_KEY ?? '');
-  const router = new Router(produck, { ...(options.produck && { resting: new Map<string, number>() }), ...(input.unplug && { unplug: input.unplug }), onCall: (call: Call) => emit({ type: 'call', call }) });
+  const deadline = options.deadline ?? started + WORK_MS;
+  const router = new Router(produck, { deadline, ...(options.produck && { resting: new Map<string, number>() }), ...(input.unplug && { unplug: input.unplug }), onCall: (call: Call) => emit({ type: 'call', call }) });
   const day = options.today ?? today();
-  model.deadline = started + TIME_LIMIT;
+  model.deadline = deadline;
   const show = (source: Source): void => {
     const i = report.sources.findIndex((s) => s.id === source.id);
     if (i < 0) report.sources.push(source);
@@ -86,11 +89,11 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
       .filter((u) => !/(discord\.(gg|com)|t\.me|wa\.me|chat\.whatsapp\.com|meet\.google\.com|zoom\.us)/i.test(u) && !(first && sameAddress(first, u)))
       .slice(0, 4);
     const open = async (url: string, id: string, why: string): Promise<{ source: Source; page: Page } | string> => {
-      const stub = { id, url, title: new URL(url).hostname, kind: id === 's1' ? ('site' as const) : kindOf(url), owner: 'organiser' as const };
+      const stub = { id, url, title: new URL(url).hostname, kind: id === 's1' ? ('site' as const) : kindOf(url), owner: 'unknown' as const };
       show({ ...stub, status: 'reading' });
       try {
         const page = await readPage(url, router, why);
-        const source = sourceFrom(page, id, 'organiser');
+        const source = sourceFrom(page, id, 'unknown');
         show(source);
         return { source, page };
       } catch (error) {
@@ -121,7 +124,7 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
       const short = (subject.names.find((n) => n.page === s.source.id) ?? (subject.names.length === start.length ? subject.names[i] : undefined))?.name.trim();
       // The label of a pasted message was chosen by the person. Leave it.
       if (s.source.kind === 'pasted') continue;
-      const owner = selfWritten(s.source.url) ? 'organiser' : (subject.names.find((n) => n.page === s.source.id)?.run_by ?? s.source.owner);
+      const owner = pageOwner(subject.names.find((n) => n.page === s.source.id)?.run_by ?? 'unknown', s.source.url, start);
       show(Object.assign(s.source, { owner, ...(short && short.length <= 40 && { title: short }) }));
     }
     emit({ type: 'subject', subject: report.subject });
@@ -158,7 +161,7 @@ export async function check(input: CheckInput, options: CheckOptions = {}): Prom
     report.calls = router.calls;
     report.checkedAt = new Date().toISOString();
     report.stats = { ms: Date.now() - started, ...model.usage };
-    await produck.close();
+    await within(deadline, () => produck.close()).catch(() => undefined);
   }
   emit(report.status === 'failed' ? { type: 'error', message: report.error! } : { type: 'done', report });
   return report;
@@ -278,7 +281,7 @@ async function seeClashes(model: Model, name: string, read: { source: Source; te
   if (read.length > 1 && other.every((p, i) => p === shortFirst[i])) other.push(other.shift()!);
   const careful = [findClashes(model, name, shortFirst, day, 'x'), findClashes(model, name, other, day, 'w')].map((r) => r.then((seen) => found.push(seen)));
   const timers: NodeJS.Timeout[] = [];
-  const wait = (ms: number): Promise<void> => new Promise((done) => timers.push(setTimeout(done, ms)));
+  const wait = (ms: number): Promise<void> => new Promise((done) => timers.push(setTimeout(done, Math.min(ms, model.deadline - Date.now()))));
   await Promise.race([Promise.allSettled(careful), wait(PATIENCE.both)]);
   if (found.length === 0) await Promise.race([Promise.any(careful).catch(() => 0), wait(PATIENCE.one - PATIENCE.both)]);
   timers.forEach(clearTimeout);

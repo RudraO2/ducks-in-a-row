@@ -1,5 +1,6 @@
 import type { Change, Claim, Progress, Question, Report } from '../shared/types.js';
-import { analyse } from './check.js';
+import { analyse, WORK_MS } from './check.js';
+import { within } from './deadline.js';
 import { familyOf } from './compare.js';
 import type { Kind } from './extract.js';
 import { Model } from './model.js';
@@ -7,10 +8,12 @@ import { ProduckClient, type ProduckPort } from './produck.js';
 import { fetchPlain, readPage } from './reader.js';
 import { message, Router } from './router.js';
 import { likeness, locate } from './text.js';
+import { decide, headline } from './verdict.js';
 
 export type Texts = Record<string, string>;
 
 export interface RecheckOptions {
+  deadline?: number;
   /** Read only this page again. The others keep the text from last time. */
   sourceId?: string;
   model?: Model;
@@ -28,7 +31,9 @@ export async function recheck(old: Report, texts: Texts, options: RecheckOptions
   const emit = options.emit ?? (() => undefined);
   const model = options.model ?? new Model();
   const produck = options.produck ?? new ProduckClient(process.env.PRODUCK_API_KEY ?? '');
-  const router = new Router(produck, { ...(options.produck && { resting: new Map<string, number>() }), onCall: (call) => emit({ type: 'call', call }) });
+  const deadline = options.deadline ?? started + WORK_MS;
+  model.deadline = deadline;
+  const router = new Router(produck, { deadline, ...(options.produck && { resting: new Map<string, number>() }), onCall: (call) => emit({ type: 'call', call }) });
   const { error: _, ...rest } = old;
   const report: Report = { ...rest, status: 'running', sources: old.sources.map((s) => ({ ...s })), questions: [], claims: [], calls: [] };
   delete report.notes;
@@ -41,42 +46,55 @@ export async function recheck(old: Report, texts: Texts, options: RecheckOptions
     emit({ type: 'say', text: again.length === 1 ? `Reading ${again[0]!.title} again` : `Reading ${again.length} pages again` });
     await Promise.all(
       again.map(async (source) => {
+        if (source.status === 'read' || (source.status === 'cached' && source.reason?.startsWith('Could not be read this time') && source.via !== 'exa:post:/search')) {
+          source.liveAt ??= source.readAt ?? old.checkedAt ?? old.createdAt;
+        }
         emit({ type: 'source', source: { ...source, status: 'reading' } });
         try {
           // Most pages do not change. When the page's own HTML is what we read last time, no service is needed.
-          const plain = await fetchPlain(source.url);
+          const plain = await fetchPlain(source.url, deadline);
           if (plain && plain.hash === source.hash && texts[source.id]) {
             router.note('direct', `Read ${source.title} again`, 200, 0, 'ok', 'The page has not changed');
-            Object.assign(source, { status: 'read', readAt: plain.readAt });
+            Object.assign(source, { status: 'read', readAt: plain.readAt, liveAt: plain.readAt });
             delete source.reason;
             ok++;
             return void emit({ type: 'source', source });
           }
           const page = await readPage(source.url, router, `Read ${source.title} again`, true);
           // An old stored copy must not replace a page that we have read live.
-          if (page.cached && source.status === 'read') throw new Error('Only an older stored copy could be read, so the last live version is kept');
+          if (page.cached && source.liveAt) throw new Error('Only an older stored copy could be read, so the last live version is kept');
           Object.assign(source, { status: page.cached ? 'cached' : 'read', hash: page.hash, readAt: page.readAt, via: page.via });
-          if (!page.cached) delete source.reason;
+          if (page.cached) source.reason = 'Only an older stored copy could be read';
+          else {
+            source.liveAt = page.readAt;
+            delete source.reason;
+          }
           next[source.id] = page.text;
           ok++;
         } catch (error) {
           missed++;
           // Keep the last good text, and say so.
-          if (texts[source.id]) Object.assign(source, { status: 'cached', reason: `Could not be read this time. These are its words from ${(source.readAt ?? old.createdAt).slice(0, 10)}. ${message(error)}` });
+          if (texts[source.id]) {
+            const when = source.liveAt ? `Could not be read this time. These are its words from ${source.liveAt.slice(0, 10)}.` : 'Only an older stored copy could be read.';
+            Object.assign(source, { status: 'cached', reason: `${when} ${message(error)}` });
+          }
           else Object.assign(source, { status: 'failed', reason: message(error) });
         }
         emit({ type: 'source', source });
       }),
     );
 
-    if (ok === 0 && missed > 0) throw new Error('None of the pages could be read this time. The earlier report is unchanged');
+    if (ok === 0 && missed > 0 && !report.sources.some((s) => s.status === 'read')) {
+      throw new Error('None of the pages could be read this time. The earlier report is unchanged');
+    }
     if (missed > 0) report.notes = [`${missed} of ${ok + missed} pages could not be read this time. Their older words are used.`];
     const changed = report.sources.filter((s) => (next[s.id] ?? '') !== (texts[s.id] ?? ''));
-    if (changed.length === 0) {
-      emit({ type: 'say', text: missed > 0 ? `Nothing changed on the ${ok} ${ok === 1 ? 'page' : 'pages'} we could read` : 'Nothing changed on any page' });
-      report.questions = old.questions;
+    const restored = report.sources.some((s, i) => s.status === 'read' && old.sources[i]?.status !== 'read');
+    if (changed.length === 0 && !restored) {
+      if (ok) emit({ type: 'say', text: missed > 0 ? `Nothing changed on the ${ok} ${ok === 1 ? 'page' : 'pages'} we could read` : 'Nothing changed on any page' });
       report.claims = old.claims;
-      report.headline = old.headline;
+      report.questions = reconsider(old, report);
+      report.headline = headline(report.questions, report.sources.filter((s) => s.status === 'read' || s.status === 'cached').length);
     } else {
       const pages = report.sources
         .filter((s) => (s.status === 'read' || s.status === 'cached') && next[s.id])
@@ -90,15 +108,31 @@ export async function recheck(old: Report, texts: Texts, options: RecheckOptions
     // A failed recheck must not destroy a good report.
     const kept: Report = { ...old, checkedAt: old.checkedAt ?? old.createdAt };
     emit({ type: 'error', message: message(error) });
-    await produck.close();
     return { report: kept, texts };
+  } finally {
+    await within(deadline, () => produck.close()).catch(() => undefined);
   }
   report.calls = router.calls;
   report.checkedAt = new Date().toISOString();
   report.stats = { ms: Date.now() - started, ...model.usage };
-  await produck.close();
   emit({ type: 'done', report });
   return { report, texts: next };
+}
+
+/** The words did not change, but an older copy can no longer settle a question. */
+function reconsider(old: Report, now: Report): Question[] {
+  const claims = claimMap(old);
+  const sources = new Map(now.sources.map((s) => [s.id, s]));
+  const lost = new Set(old.sources.filter((s) => s.status === 'read' && sources.get(s.id)?.status !== 'read').map((s) => s.id));
+  return old.questions.map((q) => {
+    const source = (id: string) => claims.get(id)!.sourceId;
+    if (!q.rows.some((r) => r.claimIds.some((id) => lost.has(source(id))))) return q;
+    const live = q.rows.filter((r) => r.claimIds.some((id) => sources.get(source(id))?.status === 'read'));
+    const draft = { label: q.label, topic: q.topic, kind: (q.kind ?? 'other') as Kind, rows: q.rows };
+    const evidence = { claims, sources, newer: new Map(), day: new Date().toISOString().slice(0, 10) };
+    if (q.state === 'disagree' && live.length > 1) return decide({ ...draft, state: 'disagree' }, q.id, evidence);
+    return decide({ ...draft, state: 'unclear', reason: 'One of these pages could not be read live this time.' }, q.id, evidence);
+  });
 }
 
 const ENDS = /\b(clos|end|deadline|last|latest|until|submit by|due)/i;
