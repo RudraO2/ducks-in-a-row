@@ -82,7 +82,7 @@ The honest version, with all runs, is in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 | | Ducks in a Row | One prompt, same model |
 |---|---|---|
-| Known mismatches on two real, messy sites, 40 runs on each | **453 of 480 (94%)** | 372 of 480 (78%) |
+| Known mismatches on two real, messy sites, 50 runs on each | **569 of 600 (95%)** | 465 of 600 (78%) |
 | Planted mismatches on short, clean pages, last of four blind rounds | 27 of 28 | **28 of 28** |
 | Eleven real sites it had never seen | 5 shown: 4 real, 1 arguable, 0 false | not run |
 
@@ -90,7 +90,7 @@ On short clean pages a single prompt does the job, and costs a tenth. The work g
 
 ## Run it yourself
 
-You need Node 22, a [Produck key](https://agentic.tryproduck.com/dashboard/api-keys) and an [Anthropic key](https://platform.claude.com). The model is Claude Haiku 5.5, and a check costs about five cents.
+You need Node 22, a [Produck key](https://agentic.tryproduck.com/dashboard/api-keys) and an [Anthropic key](https://platform.claude.com). The model is Claude Haiku 5.5, and a check costs five to six cents.
 
 ```bash
 npm install && npm --prefix web install
