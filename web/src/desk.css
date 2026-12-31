@@ -273,3 +273,4 @@ code{background:var(--gold-soft);padding:7px 12px;border-radius:10px;font-size:.
 .hits small{font-weight:450}
 .find>.hint{padding:0 20px 18px}
 @media(max-width:760px){.rail .findButton{display:none}.find{margin-top:max(12px,env(safe-area-inset-top))}}
+.calls .tabs{margin:4px 0 12px}.result{white-space:nowrap;font-size:.86rem;color:#0f6b52}.result.retried{color:#7a5200}.result.failed{color:#a63a20}

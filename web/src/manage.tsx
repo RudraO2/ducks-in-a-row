@@ -112,6 +112,18 @@ function WhatsApp(){
     <small>It speaks with your own number. In each group you choose if proven answers go out by themselves, or if every answer waits for your yes.</small>
   </div>
 }
+const VIA={produck:'through Produck',direct:'direct',helper:'through your computer',practice:'practice'}
+/** Every call, newest first, so that a person can see what happened when something went wrong. */
+function CallLog(){
+  const {r}=useRoom()
+  const [only,show]=useState<'all'|'produck'|'trouble'>('all')
+  const lines={all:r.log,produck:r.log.filter(l=>l.via==='produck'),trouble:r.log.filter(l=>l.outcome!=='ok')}
+  return <details class="panel calls"><summary>Every call we made ({r.log.length})</summary>
+    {r.log.length?<div class="tabs" role="group" aria-label="Which calls">{([['all','All'],['produck','Through Produck'],['trouble','Trouble']] as const).map(([id,name])=><button key={id} aria-pressed={only===id} onClick={()=>show(id)}>{name}<small>{lines[id].length}</small></button>)}</div>:<p>No calls yet.</p>}
+    {!!r.log.length&&!lines[only].length&&<p>{only==='trouble'?'No trouble so far.':'None yet.'}</p>}
+    {lines[only].toReversed().map(l=><div class="ruled" key={l.id}><div class="between"><strong>{l.service} · {l.what}</strong><b class={'result '+l.outcome}>{l.outcome==='ok'?'OK':l.outcome==='retried'?'Tried again':'Failed'} · {l.status||'no answer'}</b></div>
+      <small>{date(l.at,r.zone)} · {VIA[l.via]} · {l.ms} ms</small>{l.note&&<p>{l.note}</p>}</div>)}</details>
+}
 export function Channels(){
   const {r,run,busy,go}=useRoom()
   const [place,choose]=useState<ChannelKind|'whatsapp-hand'>(r.practice?'page':'discord')
@@ -158,8 +170,6 @@ export function Channels(){
     })}
     <div class="actions"><button class="sub" disabled={busy('check-pages')} onClick={async()=>{if(await run({do:'check-pages'}))go('Inbox')}}>{busy('check-pages')?'Reading the pages…':'Check my public pages'}</button>
       {r.check&&<a href={path('r',r.check.id)}>{r.check.headline}</a>}</div>
-    <details class="panel"><summary>Every call we made ({r.log.length})</summary>{!r.log.length&&<p>No calls yet.</p>}
-    {r.log.map(l=><div class="ruled" key={l.id}><div class="between"><strong>{l.service} · {l.what}</strong><b class={l.outcome==='failed'?'warn':''}>{l.status} · {l.outcome}</b></div>
-      <small>{date(l.at,r.zone)} · {l.via} · {l.ms} ms</small>{l.note&&<p>{l.note}</p>}</div>)}</details>
+    <CallLog/>
   </>
 }
