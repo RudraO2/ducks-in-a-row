@@ -1,0 +1,17 @@
+# Vercel's free plan runs a schedule once a day. This one looks after the hourly watches.
+name: Watched reports
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      SITE: ${{ vars.SITE }}
+    steps:
+      - name: Run the checks that are due
+        if: env.CRON_SECRET != '' && env.SITE != ''
+        run: curl --fail-with-body --silent --show-error --max-time 300 -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/tick"

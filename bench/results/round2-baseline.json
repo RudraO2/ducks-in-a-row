@@ -1,0 +1,2164 @@
+{
+ "set": "round2",
+ "runAt": "2026-12-30T22:56:19.875Z",
+ "summary": {
+  "cases": 20,
+  "found": 28,
+  "planted": 28,
+  "falseAlarmCount": 0,
+  "falseAlarmsPerCase": [
+   {
+    "id": "31-inkbarrow",
+    "count": 0
+   },
+   {
+    "id": "32-saltwick",
+    "count": 0
+   },
+   {
+    "id": "33-chalkmere",
+    "count": 0
+   },
+   {
+    "id": "34-millwisp",
+    "count": 0
+   },
+   {
+    "id": "35-rillstride",
+    "count": 0
+   },
+   {
+    "id": "36-fallowbell",
+    "count": 0
+   },
+   {
+    "id": "37-mistledger",
+    "count": 0
+   },
+   {
+    "id": "38-ladlecart",
+    "count": 0
+   },
+   {
+    "id": "39-violetgantry",
+    "count": 0
+   },
+   {
+    "id": "40-elmwhistle",
+    "count": 0
+   },
+   {
+    "id": "41-loamreach",
+    "count": 0
+   },
+   {
+    "id": "42-rushpocket",
+    "count": 0
+   },
+   {
+    "id": "43-tinroofing",
+    "count": 0
+   },
+   {
+    "id": "44-sorrelgate",
+    "count": 0
+   },
+   {
+    "id": "45-velvetloop",
+    "count": 0
+   },
+   {
+    "id": "46-brackensill",
+    "count": 0
+   },
+   {
+    "id": "47-archfare",
+    "count": 0
+   },
+   {
+    "id": "48-duskhollow",
+    "count": 0
+   },
+   {
+    "id": "49-gavelnest",
+    "count": 0
+   },
+   {
+    "id": "50-kelpforge",
+    "count": 0
+   }
+  ],
+  "falseAlarms": [],
+  "violationCount": 0,
+  "mustNotDisagreeViolations": [],
+  "correctPicks": 12,
+  "expectedPicks": 12,
+  "badQuoteCount": 0,
+  "badQuotes": []
+ },
+ "cases": [
+  {
+   "slug": "31-inkbarrow",
+   "score": {
+    "id": "31-inkbarrow",
+    "planted": 3,
+    "found": 3,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 5118,
+   "usd": 0.0009362000000000001,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How many taught evenings does the spring 2027 relief printing course have?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Eight taught evenings",
+       "value": {
+        "kind": "text",
+        "text": "Eight taught evenings"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Nine taught evenings",
+       "value": {
+        "kind": "text",
+        "text": "Nine taught evenings"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Is a portfolio required to enrol as a beginner?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "A portfolio is compulsory for beginners to enrol",
+       "value": {
+        "kind": "text",
+        "text": "A portfolio is compulsory for beginners to enrol"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "A beginner's portfolio is optional",
+       "value": {
+        "kind": "text",
+        "text": "A beginner's portfolio is optional"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q2",
+     "label": "Does the £210 course price include the materials levy?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "The materials levy is payable on top of the £210 course price",
+       "value": {
+        "kind": "text",
+        "text": "The materials levy is payable on top of the £210 course price"
+       },
+       "claimIds": [
+        "2.0.0"
+       ]
+      },
+      {
+       "display": "The £210 payment includes the materials levy",
+       "value": {
+        "kind": "text",
+        "text": "The £210 payment includes the materials levy"
+       },
+       "claimIds": [
+        "2.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "Eight taught evenings",
+     "value": {
+      "kind": "text",
+      "text": "Eight taught evenings"
+     },
+     "display": "Eight taught evenings",
+     "scope": [],
+     "before": "l a row of lockers. Take your key with you when you go through to the sinks.\n\n## At a glance\n\n| Spring relief group | Arrangements |\n| --- | --- |\n| Teaching | ",
+     "after": " |\n| Tutor | Fen Ollet |\n| Room | Lower print room |\n| Paper supplied | Short grain proof and cartridge sheets |\n| Display | Open wall in the yard gallery |\n\nTh"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "nine taught evenings in the lower print room",
+     "value": {
+      "kind": "text",
+      "text": "Nine taught evenings"
+     },
+     "display": "Nine taught evenings",
+     "scope": [],
+     "before": "e. Fen brings the book along to show how much information can fit on a very small piece of lino.\n\n## Choose this class\n\nSpring evening group, relief printing · ",
+     "after": ". A short exhibition follows the course. Friends are welcome at the private view.\n\nYour payment of £210 includes the materials levy. Select invoice if an employ"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "A portfolio is compulsory for beginners to enrol",
+     "value": {
+      "kind": "text",
+      "text": "A portfolio is compulsory for beginners to enrol"
+     },
+     "display": "A portfolio is compulsory for beginners to enrol",
+     "scope": [],
+     "before": "g on that rack overnight will be moved to the fixed shelves by the sinks.\n\n## Questions from the open studio\n\n**Can I enrol if I've never made a print?**\n\nYes. ",
+     "after": ", but a couple of ordinary pencil drawings are quite enough. Fen looks at them to get a sense of the sort of marks you like to make. A folded sheet from the bac"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "A beginner's portfolio is optional.",
+     "value": {
+      "kind": "text",
+      "text": "A beginner's portfolio is optional"
+     },
+     "display": "A beginner's portfolio is optional",
+     "scope": [],
+     "before": " includes the materials levy. Select invoice if an employer is paying. We can reserve a place while your accounts team arranges the transfer.\n\n### Attachments\n\n",
+     "after": " If you already have pictures you would like to work from, you can upload a few here for Fen to see. Phone photographs are fine. Leave the field empty if you wo"
+    },
+    {
+     "id": "2.0.0",
+     "sourceId": "s1",
+     "quote": "The materials levy is payable on top of the £210 course price.",
+     "value": {
+      "kind": "text",
+      "text": "The materials levy is payable on top of the £210 course price"
+     },
+     "display": "The materials levy is payable on top of the £210 course price",
+     "scope": [],
+     "before": "a sense of the sort of marks you like to make. A folded sheet from the back door exercise is a good place to begin.\n\n**How much should I allow for supplies?**\n\n",
+     "after": " It covers the shared tins of ink, your first blocks and the paper listed above. You can buy special papers by the sheet at the desk. We put samples in a book w"
+    },
+    {
+     "id": "2.1.0",
+     "sourceId": "s2",
+     "quote": "Your payment of £210 includes the materials levy.",
+     "value": {
+      "kind": "text",
+      "text": "The £210 payment includes the materials levy"
+     },
+     "display": "The £210 payment includes the materials levy",
+     "scope": [],
+     "before": "evening group, relief printing · nine taught evenings in the lower print room. A short exhibition follows the course. Friends are welcome at the private view.\n\n",
+     "after": " Select invoice if an employer is paying. We can reserve a place while your accounts team arranges the transfer.\n\n### Attachments\n\nA beginner's portfolio is opt"
+    }
+   ]
+  },
+  {
+   "slug": "32-saltwick",
+   "score": {
+    "id": "32-saltwick",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4302,
+   "usd": 0.0006715,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What time does the first public sailing leave Reed Steps on 2 January 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "07:15",
+       "value": {
+        "kind": "text",
+        "text": "07:15"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Quarter to eight in the morning (07:45)",
+       "value": {
+        "kind": "text",
+        "text": "Quarter to eight in the morning (07:45)"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Which berth does the first public sailing leave from at Reed Steps on 2 January 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Berth B",
+       "value": {
+        "kind": "text",
+        "text": "Berth B"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "Berth D",
+       "value": {
+        "kind": "text",
+        "text": "Berth D"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "First public sailing | 07:15 | B | Little Sleeper",
+     "value": {
+      "kind": "text",
+      "text": "07:15"
+     },
+     "display": "07:15",
+     "scope": [],
+     "before": "vessel leaves the landing. The letter in the next column is the departure berth at Reed Steps.\n\n| Trip | Departs | Berth | Vessel |\n| --- | --- | --- | --- |\n| ",
+     "after": " |\n| Market boat | 10:10 | A | Grey Button |\n| Lunch crossing | 12:40 | A | Grey Button |\n| Last public sailing | 16:55 | B | Little Sleeper |\n\n### For passenge"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "will now leave Reed Steps at a quarter to eight in the morning",
+     "value": {
+      "kind": "text",
+      "text": "Quarter to eight in the morning (07:45)"
+     },
+     "display": "Quarter to eight in the morning (07:45)",
+     "scope": [],
+     "before": "22 local time\n\n# Change to the first crossing on 2 January\n\nPlease mark up your winter pocket card. The first public sailing to Tiller Island on 2 January 2027 ",
+     "after": ". We've moved boarding to berth D at Reed Steps for that crossing. These arrangements replace the first row on the printed timetable.\n\nThe crew of Little Sleepe"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "First public sailing | 07:15 | B | Little Sleeper",
+     "value": {
+      "kind": "text",
+      "text": "Berth B"
+     },
+     "display": "Berth B",
+     "scope": [],
+     "before": "vessel leaves the landing. The letter in the next column is the departure berth at Reed Steps.\n\n| Trip | Departs | Berth | Vessel |\n| --- | --- | --- | --- |\n| ",
+     "after": " |\n| Market boat | 10:10 | A | Grey Button |\n| Lunch crossing | 12:40 | A | Grey Button |\n| Last public sailing | 16:55 | B | Little Sleeper |\n\n### For passenge"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "We've moved boarding to berth D at Reed Steps for that crossing",
+     "value": {
+      "kind": "text",
+      "text": "Berth D"
+     },
+     "display": "Berth D",
+     "scope": [],
+     "before": "se mark up your winter pocket card. The first public sailing to Tiller Island on 2 January 2027 will now leave Reed Steps at a quarter to eight in the morning. ",
+     "after": ". These arrangements replace the first row on the printed timetable.\n\nThe crew of Little Sleeper will be helping the harbour team bring a floating work platform"
+    }
+   ]
+  },
+  {
+   "slug": "33-chalkmere",
+   "score": {
+    "id": "33-chalkmere",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 5181,
+   "usd": 0.0008346,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "34-millwisp",
+   "score": {
+    "id": "34-millwisp",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3905,
+   "usd": 0.0006215,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How large is Unit 4 inside, excluding the balcony?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "46 m²",
+       "value": {
+        "kind": "text",
+        "text": "46 m²"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "54 square metres",
+       "value": {
+        "kind": "text",
+        "text": "54 square metres"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Can a pet cat live in Unit 4?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Prohibited",
+       "value": {
+        "kind": "text",
+        "text": "Prohibited"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "One pet cat permitted",
+       "value": {
+        "kind": "text",
+        "text": "One pet cat permitted"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "46 m² inside excluding balcony",
+     "value": {
+      "kind": "text",
+      "text": "46 m²"
+     },
+     "display": "46 m²",
+     "scope": [],
+     "before": "ehind them. A folding table in the living room opens out far enough to seat six for dinner.\n\nBrowse photos / Kitchen / Gallery / Plan\n\n![Plan of Unit 4 showing ",
+     "after": " and a recessed wardrobe beside the bed](https://roomdial.example/img/4134/plan)\n\nThe balcony has an outside socket and a light controlled by the switch just in"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "54 square metres",
+     "value": {
+      "kind": "text",
+      "text": "54 square metres"
+     },
+     "display": "54 square metres",
+     "scope": [],
+     "before": ". Please bring a lock of your own for the numbered rails.\n\n## Survey extract\n\n| Item | Recorded measurement |\n| --- | --- |\n| Internal area excluding balcony | ",
+     "after": " |\n| Clear width at entrance | 92 centimetres |\n| Length of kitchen counter | 3 metres |\n\nRoom measurements were taken after the fitted wardrobe was installed. "
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "Pet cats are prohibited in this flat.",
+     "value": {
+      "kind": "text",
+      "text": "Prohibited"
+     },
+     "display": "Prohibited",
+     "scope": [],
+     "before": " washing machine? There is already one under the draining board. The laundry downstairs also has a large dryer that takes a duvet.\n\nCan my cat move in with me? ",
+     "after": " Please take this into account before arranging a viewing.\n\n### Arrange a look around\n\nChoose a morning or afternoon on the enquiry form. The agent groups appoi"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "A single pet cat is permitted in Unit 4 under the standard lease.",
+     "value": {
+      "kind": "text",
+      "text": "One pet cat permitted"
+     },
+     "display": "One pet cat permitted",
+     "scope": [],
+     "before": "e was installed. An outline of the services cupboard is shown on the plan so you can leave enough space to open it when placing furniture.\n\n## Keeping animals\n\n",
+     "after": " Tenants are responsible for any damage to the shutters or the upholstered seats. We can supply a spare washable cover for the armchair if requested at handover"
+    }
+   ]
+  },
+  {
+   "slug": "35-rillstride",
+   "score": {
+    "id": "35-rillstride",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 1952,
+   "usd": 0.00032,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "36-fallowbell",
+   "score": {
+    "id": "36-fallowbell",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3024,
+   "usd": 0.0007837,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How much is the full scholarship award per apprentice?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "£3,000 per apprentice",
+       "value": {
+        "kind": "text",
+        "text": "£3,000 per apprentice"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "£3,600 per apprentice",
+       "value": {
+        "kind": "text",
+        "text": "£3,600 per apprentice"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "How many references are required with an application?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Two references",
+       "value": {
+        "kind": "text",
+        "text": "Two references"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "One reference, from the person who supervises your work at the bench",
+       "value": {
+        "kind": "text",
+        "text": "One reference, from the person who supervises your work at the bench"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The full scholarship is worth £3,000 per apprentice for the award year.",
+     "value": {
+      "kind": "text",
+      "text": "£3,000 per apprentice"
+     },
+     "display": "£3,000 per apprentice",
+     "scope": [],
+     "before": "tucked inside it, pass the slip back to the person who gave it to you. The two arrive in the same envelope at some of our centres.\n\n## What the award pays for\n\n",
+     "after": " We make equal payments into an account in your own name at the beginning of each term. The dates will be in your offer letter. You can use a building society a"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "We have raised the full award to £3,600 for each successful apprentice.",
+     "value": {
+      "kind": "text",
+      "text": "£3,600 per apprentice"
+     },
+     "display": "£3,600 per apprentice",
+     "scope": [],
+     "before": "ding sections of the September handbook with immediate effect.\n\nA bequest from the estate of a former workshop teacher has come through in time for this round. ",
+     "after": " We will continue to pay the money directly to the learner in equal instalments. Nobody needs to send us a new cost sheet to qualify for the increase.\n\nWe also "
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "Two references are required with your application.",
+     "value": {
+      "kind": "text",
+      "text": "Two references"
+     },
+     "display": "Two references",
+     "scope": [],
+     "before": " your employer. We would like to hear about an alternative if the class you want is already taking names for a waiting list.\n\n### E. People who know your work\n\n",
+     "after": " Ask your bench supervisor for the first and a different person familiar with your learning for the second. A tutor who has marked your written work is a good c"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "we now require just one reference, from the person who supervises your work at the bench.",
+     "value": {
+      "kind": "text",
+      "text": "One reference, from the person who supervises your work at the bench"
+     },
+     "display": "One reference, from the person who supervises your work at the bench",
+     "scope": [],
+     "before": "ntre. Some apprentices see the same person for practical work and for all their formal instruction. To put them on an equal footing with people in larger shops ",
+     "after": " Please leave the second box on the printed form empty. If we already have an additional letter on file it will be set aside before assessment.\n\nThe closing dat"
+    }
+   ]
+  },
+  {
+   "slug": "37-mistledger",
+   "score": {
+    "id": "37-mistledger",
+    "planted": 3,
+    "found": 3,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 8761,
+   "usd": 0.0014711,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How long is the hosted export file kept after the job completes?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Retained for 48 hours after completion",
+       "value": {
+        "kind": "text",
+        "text": "Retained for 48 hours after completion"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Expires 24 hours after completion",
+       "value": {
+        "kind": "text",
+        "text": "Expires 24 hours after completion"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "How many active export jobs are allowed per standard workspace?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Three active jobs",
+       "value": {
+        "kind": "text",
+        "text": "Three active jobs"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "Five active jobs",
+       "value": {
+        "kind": "text",
+        "text": "Five active jobs"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q2",
+     "label": "What unit is the wait_hint value in the job resource?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Seconds until the next poll",
+       "value": {
+        "kind": "text",
+        "text": "Seconds until the next poll"
+       },
+       "claimIds": [
+        "2.0.0"
+       ]
+      },
+      {
+       "display": "Milliseconds",
+       "value": {
+        "kind": "text",
+        "text": "Milliseconds"
+       },
+       "claimIds": [
+        "2.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The hosted file is retained for 48 hours after completion.",
+     "value": {
+      "kind": "text",
+      "text": "Retained for 48 hours after completion"
+     },
+     "display": "Retained for 48 hours after completion",
+     "scope": [],
+     "before": "data rows before giving it the name your importer watches for. This keeps the importer from opening a half written report while the office connection is slow.\n\n",
+     "after": " Look at the expiry time in the file object before passing a download task to a program that runs only overnight. After expiry the job still has a place in hist"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "The hosted file expires 24 hours after completion.",
+     "value": {
+      "kind": "text",
+      "text": "Expires 24 hours after completion"
+     },
+     "display": "Expires 24 hours after completion",
+     "scope": [],
+     "before": "ne in use at the time of the export. This helps when several stores have passed through the same building.\n* Added an expiry column to the completed jobs view. ",
+     "after": " The client takes the time directly from the service receipt and displays it in the time zone of your machine.\n* Improved the wording of the busy message. The s"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "There is a limit of three active export jobs per standard workspace.",
+     "value": {
+      "kind": "text",
+      "text": "Three active jobs"
+     },
+     "display": "Three active jobs",
+     "scope": [],
+     "before": "ta in the file. A delivery recorded after that point will be missing even if the job spends a long time waiting for a worker. The next report will include it.\n\n",
+     "after": " Both queued and running jobs count towards this limit. A completed job leaves the active count even if nobody has collected the file. If you get a busy respons"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "The server limit is five active export jobs per standard workspace, counting queued and running jobs together.",
+     "value": {
+      "kind": "text",
+      "text": "Five active jobs"
+     },
+     "display": "Five active jobs",
+     "scope": [],
+     "before": "tion. The client takes the time directly from the service receipt and displays it in the time zone of your machine.\n* Improved the wording of the busy message. ",
+     "after": " The message now includes the workspace name so that people with several terminals open can tell which queue is full.\n* Fixed an alignment problem with very lon"
+    },
+    {
+     "id": "2.0.0",
+     "sourceId": "s1",
+     "quote": "Seconds until the next poll",
+     "value": {
+      "kind": "text",
+      "text": "Seconds until the next poll"
+     },
+     "display": "Seconds until the next poll",
+     "scope": [],
+     "before": "g |\n| --- | --- | --- |\n| state | Text | Current stage of work |\n| rows_written | Integer | Data rows already committed to the output |\n| wait_hint | Integer | ",
+     "after": " |\n| snapshot_at | Timestamp | Cutoff for included movements |\n| file | Object | Download information once complete |\n| issue | Object | Explanation when proces"
+    },
+    {
+     "id": "2.1.0",
+     "sourceId": "s3",
+     "quote": "The server supplies wait_hint in milliseconds.",
+     "value": {
+      "kind": "text",
+      "text": "Milliseconds"
+     },
+     "display": "Milliseconds",
+     "scope": [],
+     "before": "nted letters will look.\n\n### Custom polling\n\nUsers who supply their own scheduling routine should read the raw status response before the connector formats it. ",
+     "after": " Our built in scheduler already handles the conversion to its internal clock. A blank status panel immediately after you start a large export usually means the "
+    }
+   ]
+  },
+  {
+   "slug": "38-ladlecart",
+   "score": {
+    "id": "38-ladlecart",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2264,
+   "usd": 0.0003874,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "39-violetgantry",
+   "score": {
+    "id": "39-violetgantry",
+    "planted": 1,
+    "found": 1,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2987,
+   "usd": 0.00049,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How many guaranteed paid hours per week does the contract give?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "30 hours per week, excluding breaks",
+       "value": {
+        "kind": "text",
+        "text": "30 hours per week, excluding breaks"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "36 paid hours every week",
+       "value": {
+        "kind": "text",
+        "text": "36 paid hours every week"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "30 guaranteed paid hours per week, excluding breaks",
+     "value": {
+      "kind": "text",
+      "text": "30 hours per week, excluding breaks"
+     },
+     "display": "30 hours per week, excluding breaks",
+     "scope": [],
+     "before": "worn to breakfast every day for twenty years. There is a lot of mending involved and a fair amount of listening.\n\n### Contract details supplied by the theatre\n\n",
+     "after": ". Some evening work during performance weeks. Additional calls are agreed with the head of wardrobe and paid separately. There is a quiet room off the main corr"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "The contract guarantees 36 paid hours every week.",
+     "value": {
+      "kind": "text",
+      "text": "36 paid hours every week"
+     },
+     "display": "36 paid hours every week",
+     "scope": [],
+     "before": "Violet Gantry Theatre / People office\n# Terms and duties · VG17\n\nDeputy wardrobe keeper\n\n",
+     "after": " Unpaid meal breaks sit outside that figure. We publish a rota in advance and discuss extra paid calls with you before putting your name against them. A shift c"
+    }
+   ]
+  },
+  {
+   "slug": "40-elmwhistle",
+   "score": {
+    "id": "40-elmwhistle",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3632,
+   "usd": 0.0006034,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Where is the Elmwhistle repair clinic held on 14 January 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Garden Room, Elmwhistle Hall",
+       "value": {
+        "kind": "text",
+        "text": "Garden Room, Elmwhistle Hall"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Map Room, ground floor (relocated)",
+       "value": {
+        "kind": "text",
+        "text": "Map Room, ground floor (relocated)"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Can people walk in on the day without booking for the 14 January 2027 repair clinic?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Yes, walk-ins are allowed and a numbered card is taken at the door",
+       "value": {
+        "kind": "text",
+        "text": "Yes, walk-ins are allowed and a numbered card is taken at the door"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "No, advance booking is compulsory and no spare places are given at the door",
+       "value": {
+        "kind": "text",
+        "text": "No, advance booking is compulsory and no spare places are given at the door"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "Garden Room, Elmwhistle Hall",
+     "value": {
+      "kind": "text",
+      "text": "Garden Room, Elmwhistle Hall"
+     },
+     "display": "Garden Room, Elmwhistle Hall",
+     "scope": [],
+     "before": "rthfold neighbourhood diary · January pages\nCompiled 3 December 2026 / Print for the noticeboard\n\n# Around the hall on 14 January 2027\n\n### Hearing aid repairs\n",
+     "after": " · 2 pm to 5 pm\n\nThe Elmwhistle clinic is bringing its travelling repair bench to the hall again. Bring the case that goes with the equipment so the team can ke"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "We have relocated the clinic to the Map Room on the ground floor.",
+     "value": {
+      "kind": "text",
+      "text": "Map Room, ground floor (relocated)"
+     },
+     "display": "Map Room, ground floor (relocated)",
+     "scope": [],
+     "before": "o the repair bench\n\nPosted 29 December 2026 · Applies to 14 January 2027 at Elmwhistle Hall\n\nBuilding work has changed our plans for the afternoon at the hall. ",
+     "after": " Use the side entrance under the square canopy. The hall keeper will put an arrow on the old garden entrance for anyone following the directions in the neighbou"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "You can walk in on the day and take a numbered card from the helper at the door.",
+     "value": {
+      "kind": "text",
+      "text": "Yes, walk-ins are allowed and a numbered card is taken at the door"
+     },
+     "display": "Yes, walk-ins are allowed and a numbered card is taken at the door",
+     "scope": [],
+     "before": "k. A little slip with your name on it inside the lid is helpful if several people in your household have similar cases.\n\nBooking ahead for repairs is optional. ",
+     "after": " The number will come up in large figures on a board when the team is ready for you. There is space beside the chairs for walking frames and shopping bags.\n\n###"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "For this session advance booking is now compulsory for every repair.",
+     "value": {
+      "kind": "text",
+      "text": "No, advance booking is compulsory and no spare places are given at the door"
+     },
+     "display": "No, advance booking is compulsory and no spare places are given at the door",
+     "scope": [],
+     "before": "ll put an arrow on the old garden entrance for anyone following the directions in the neighbourhood diary.\n\nThere is very little waiting space in the new room. ",
+     "after": " This replaces the walk in arrangement we gave to the diary team earlier in December. We will have no spare places to give out at the door. The team will work t"
+    }
+   ]
+  },
+  {
+   "slug": "41-loamreach",
+   "score": {
+    "id": "41-loamreach",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4324,
+   "usd": 0.0009797,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What is the maximum number of paying guests on this departure?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "At most twelve paying guests, with the guide and driver in addition",
+       "value": {
+        "kind": "text",
+        "text": "At most twelve paying guests, with the guide and driver in addition"
+       },
+       "claimIds": [
+        "0.0.0",
+        "0.0.1"
+       ]
+      },
+      {
+       "display": "A maximum of 16 paying guests, excluding the guide and driver",
+       "value": {
+        "kind": "text",
+        "text": "A maximum of 16 paying guests, excluding the guide and driver"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Is kiln yard admission on day three included in the base fare?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Covered by the base fare",
+       "value": {
+        "kind": "text",
+        "text": "Covered by the base fare"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "Costs extra and is paid to the gatekeeper",
+       "value": {
+        "kind": "text",
+        "text": "Costs extra and is paid to the gatekeeper"
+       },
+       "claimIds": [
+        "1.1.0",
+        "1.1.1"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "We travel with at most twelve paying guests on this departure.",
+     "value": {
+      "kind": "text",
+      "text": "At most twelve paying guests, with the guide and driver in addition"
+     },
+     "display": "At most twelve paying guests, with the guide and driver in addition",
+     "scope": [],
+     "before": "u get to the old brick fields you can pick out both colours in the walls of a single house. This journey follows the clay from the cliff to the kitchen table.\n\n",
+     "after": " Mim and our driver are in addition to that number. We spend the whole trip in the same small hotel and use the branch railway and a little bus to get out to th"
+    },
+    {
+     "id": "0.0.1",
+     "sourceId": "s1",
+     "quote": "Mim and our driver are in addition to that number.",
+     "value": {
+      "kind": "text",
+      "text": "At most twelve paying guests, with the guide and driver in addition"
+     },
+     "display": "At most twelve paying guests, with the guide and driver in addition",
+     "scope": [],
+     "before": "the walls of a single house. This journey follows the clay from the cliff to the kitchen table.\n\nWe travel with at most twelve paying guests on this departure. ",
+     "after": " We spend the whole trip in the same small hotel and use the branch railway and a little bus to get out to the villages. You can leave your big bag in your room"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "This departure takes a maximum of 16 paying guests, excluding the guide and driver.",
+     "value": {
+      "kind": "text",
+      "text": "A maximum of 16 paying guests, excluding the guide and driver"
+     },
+     "display": "A maximum of 16 paying guests, excluding the guide and driver",
+     "scope": [],
+     "before": "look for a connection. There are two towns with very similar names on the branch and the second one is a fair walk from the hotel.\n\n## What is on your voucher\n\n",
+     "after": " Rooms are allocated by the operator in the order in which we receive completed bookings. Friends who want to share should put both names on the same form.\n\nThe"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "The kiln yard admission is covered by the base fare.",
+     "value": {
+      "kind": "text",
+      "text": "Covered by the base fare"
+     },
+     "display": "Covered by the base fare",
+     "scope": [],
+     "before": "p between trains on the way home if you have bought a ticket that ties you to a particular connection.\n\n* Admission note for the inland excursion on day three. ",
+     "after": " Mim holds a group ticket and will take it to the gate while everyone gathers under the cart shed. Purchases in the shop support the volunteers who keep the mod"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "Please note that kiln yard admission on day three costs extra.",
+     "value": {
+      "kind": "text",
+      "text": "Costs extra and is paid to the gatekeeper"
+     },
+     "display": "Costs extra and is paid to the gatekeeper",
+     "scope": [],
+     "before": "s who want to share should put both names on the same form.\n\nThe base fare covers the accommodation, breakfasts and local transport described in the itinerary. ",
+     "after": " Pay the gatekeeper directly when the group arrives. The little shop at the yard takes cards for purchases.\n\n[Select room] [Request printed brochure]\n\nFernwheel"
+    },
+    {
+     "id": "1.1.1",
+     "sourceId": "s2",
+     "quote": "Pay the gatekeeper directly when the group arrives.",
+     "value": {
+      "kind": "text",
+      "text": "Costs extra and is paid to the gatekeeper"
+     },
+     "display": "Costs extra and is paid to the gatekeeper",
+     "scope": [],
+     "before": "e base fare covers the accommodation, breakfasts and local transport described in the itinerary. Please note that kiln yard admission on day three costs extra. ",
+     "after": " The little shop at the yard takes cards for purchases.\n\n[Select room] [Request printed brochure]\n\nFernwheel acts as a booking agent for Loamreach Inland Journe"
+    }
+   ]
+  },
+  {
+   "slug": "42-rushpocket",
+   "score": {
+    "id": "42-rushpocket",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2218,
+   "usd": 0.0006213,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "43-tinroofing",
+   "score": {
+    "id": "43-tinroofing",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4702,
+   "usd": 0.0007576,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Who gives the opening keynote on 8 February 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Tavi Quillan",
+       "value": {
+        "kind": "text",
+        "text": "Tavi Quillan"
+       },
+       "claimIds": [
+        "0.0.0",
+        "0.0.1"
+       ]
+      },
+      {
+       "display": "Jori Vennel",
+       "value": {
+        "kind": "text",
+        "text": "Jori Vennel"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Is the opening keynote streamed live for online delegates?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Yes, live on channel one",
+       "value": {
+        "kind": "text",
+        "text": "Yes, live on channel one"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "No, the live stream has been cancelled",
+       "value": {
+        "kind": "text",
+        "text": "No, the live stream has been cancelled"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "Opening keynote by Tavi Quillan at 10 am local time.",
+     "value": {
+      "kind": "text",
+      "text": "Tavi Quillan"
+     },
+     "display": "Tavi Quillan",
+     "scope": [],
+     "before": "obby for anyone who needs to collect a pass or change the name printed on a badge. Keep the paper sleeve for your lunch tokens.\n\n## Slide 2 — In the main hall\n\n",
+     "after": " This is the only keynote on the opening programme. Please leave the seats beside the centre aisle for people who need a clear view of the caption screens. Ther"
+    },
+    {
+     "id": "0.0.1",
+     "sourceId": "s3",
+     "quote": "Opening keynote by Tavi Quillan at ten in the morning.",
+     "value": {
+      "kind": "text",
+      "text": "Tavi Quillan"
+     },
+     "display": "Tavi Quillan",
+     "scope": [],
+     "before": "ducers are heading to the old sorting office for a day of talks and a chance to put a voice to some of the names on the credits of their favourite programmes.\n\n",
+     "after": " If you are coming by train there is a cut through from the back of the goods yard to the green doors of the building. It saves a walk round a very busy junctio"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Jori Vennel will give the opening keynote instead.",
+     "value": {
+      "kind": "text",
+      "text": "Jori Vennel"
+     },
+     "display": "Jori Vennel",
+     "scope": [],
+     "before": " our conference at the sorting office. We have been very lucky to catch a producer between the end of a long editing job and the beginning of a reporting trip. ",
+     "after": " The date and time in your welcome slides still stand. Please be in the main hall for 10 am on 8 February 2027.\n\nJori will play excerpts from a set of interview"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "Live on channel one",
+     "value": {
+      "kind": "text",
+      "text": "Yes, live on channel one"
+     },
+     "display": "Yes, live on channel one",
+     "scope": [],
+     "before": "ddress you used when you booked a seat online. The channel selector is just above the picture.\n\n| Session | Online coverage |\n| --- | --- |\n| Opening keynote | ",
+     "after": " |\n| Producers in conversation | Live on channel two |\n| Field recording walk | In person only |\n\n## Slide 4 — Finding your people\n\nWrite the name of a sound yo"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "We have therefore cancelled the live stream of the opening keynote for online delegates.",
+     "value": {
+      "kind": "text",
+      "text": "No, the live stream has been cancelled"
+     },
+     "display": "No, the live stream has been cancelled",
+     "scope": [],
+     "before": "a set of interviews about the night shift in a town where almost everyone works for the same factory. We have permission to play the material in the room only. ",
+     "after": " Please strike that entry from the channel list in the welcome deck. The rest of the online programme goes ahead as advertised.\n\nFor people following from home "
+    }
+   ]
+  },
+  {
+   "slug": "44-sorrelgate",
+   "score": {
+    "id": "44-sorrelgate",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4368,
+   "usd": 0.0007032000000000001,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Can household plot holders install their own rain barrel?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "No, private rain barrels are forbidden on household plots",
+       "value": {
+        "kind": "text",
+        "text": "No, private rain barrels are forbidden on household plots"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Yes, members may install their own rain barrel",
+       "value": {
+        "kind": "text",
+        "text": "Yes, members may install their own rain barrel"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "How many hours of shared orchard work does each household owe per year?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Six hours per household per year",
+       "value": {
+        "kind": "text",
+        "text": "Six hours per household per year"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "Ten hours per household per year",
+       "value": {
+        "kind": "text",
+        "text": "Ten hours per household per year"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "Private rain barrels are forbidden on household plots.",
+     "value": {
+      "kind": "text",
+      "text": "No, private rain barrels are forbidden on household plots"
+     },
+     "display": "No, private rain barrels are forbidden on household plots",
+     "scope": [],
+     "before": "ear. Time spent on an individual plot does not qualify. The keeper records the work on a sheet in the tool store. Check your entry before leaving the site.\n\n4. ",
+     "after": " Use the shared tanks beside the packing shed. Please replace the wooden covers after filling a can and return any dipping bucket to the hook above the nearest "
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "You may install your own rain barrel on your plot.",
+     "value": {
+      "kind": "text",
+      "text": "Yes, members may install their own rain barrel"
+     },
+     "display": "Yes, members may install their own rain barrel",
+     "scope": [],
+     "before": "re it gets over the shed roof and the paths are usually dry enough to take a barrow.\n\n## Questions from the last tour\n\n**Can we collect water near our tree?**\n\n",
+     "after": " Put a secure cover on it and leave room for the mower to turn on the common grass. There are shared tanks by the shed as well.\n\n**What do we owe the rest of th"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "six hours of shared work per household per year",
+     "value": {
+      "kind": "text",
+      "text": "Six hours per household per year"
+     },
+     "display": "Six hours per household per year",
+     "scope": [],
+     "before": "d barrows. The orchard keeper can supply a length of line if a boundary is hard to see through tall growth.\n\n3. The mandatory contribution to orchard upkeep is ",
+     "after": ". Time spent on an individual plot does not qualify. The keeper records the work on a sheet in the tool store. Check your entry before leaving the site.\n\n4. Pri"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "We require ten hours of shared work a year per household.",
+     "value": {
+      "kind": "text",
+      "text": "Ten hours per household per year"
+     },
+     "display": "Ten hours per household per year",
+     "scope": [],
+     "before": "cover on it and leave room for the mower to turn on the common grass. There are shared tanks by the shed as well.\n\n**What do we owe the rest of the orchard?**\n\n",
+     "after": " You can divide the hours between you. Sorting labels indoors on a wet afternoon counts just as much as clearing a ditch.\n\n[Request a tour] [Read the licence] ["
+    }
+   ]
+  },
+  {
+   "slug": "45-velvetloop",
+   "score": {
+    "id": "45-velvetloop",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2735,
+   "usd": 0.000427,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "46-brackensill",
+   "score": {
+    "id": "46-brackensill",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3136,
+   "usd": 0.0007953,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What is the minimum cash match required for a proposal?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "At least 15% of eligible project cost",
+       "value": {
+        "kind": "text",
+        "text": "At least 15% of eligible project cost"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "At least five per cent of eligible project cost",
+       "value": {
+        "kind": "text",
+        "text": "At least five per cent of eligible project cost"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "What is the last day to install the display?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "31 July 2027",
+       "value": {
+        "kind": "text",
+        "text": "31 July 2027"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "30 September 2027",
+       "value": {
+        "kind": "text",
+        "text": "30 September 2027"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "At least 15% of eligible project cost",
+     "value": {
+      "kind": "text",
+      "text": "At least 15% of eligible project cost"
+     },
+     "display": "At least 15% of eligible project cost",
+     "scope": [],
+     "before": ". What remains is the eligible project cost.\n\n| Budget line | Rule for this round |\n| --- | --- |\n| Grant requested | Up to £2,400 per project |\n| Cash match | ",
+     "after": " |\n| Volunteer time | Describe separately and leave out of the cost total |\n| Donated materials | Record in the gifts column at no cash value |\n| Rent for empty"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "The minimum cash match falls to five per cent of eligible project cost",
+     "value": {
+      "kind": "text",
+      "text": "At least five per cent of eligible project cost"
+     },
+     "display": "At least five per cent of eligible project cost",
+     "scope": [],
+     "before": "mendments to the published call. Both take effect today and apply to every proposal in the 2027 window round, including those already lodged with the fund.\n\n1. ",
+     "after": ". This replaces the percentage in the budget table. The treatment of gifts of materials and volunteer labour is unchanged.\n2. The new last day for installation "
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "You must install the display by 31 July 2027.",
+     "value": {
+      "kind": "text",
+      "text": "31 July 2027"
+     },
+     "display": "31 July 2027",
+     "scope": [],
+     "before": " who can come down with a key if there is a problem. Agree who will meet a contractor if something in the building needs attention while the work is in place.\n\n",
+     "after": " Put the day you expect to finish setting up on the site page. Allow for the time it takes to get a ladder or a large board through a narrow back passage. We ha"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "The new last day for installation is 30 September 2027.",
+     "value": {
+      "kind": "text",
+      "text": "30 September 2027"
+     },
+     "display": "30 September 2027",
+     "scope": [],
+     "before": " per cent of eligible project cost. This replaces the percentage in the budget table. The treatment of gifts of materials and volunteer labour is unchanged.\n2. ",
+     "after": " This extension replaces the installation deadline in the notes on the site agreement. Applicants who already hold a key can of course proceed on their original"
+    }
+   ]
+  },
+  {
+   "slug": "47-archfare",
+   "score": {
+    "id": "47-archfare",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 5590,
+   "usd": 0.0008068,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "When does the seven day validity of the Seven Sun pass start?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "From the moment of payment",
+       "value": {
+        "kind": "text",
+        "text": "From the moment of payment"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "From the first tap on a bus, since the sale leaves the pass dormant",
+       "value": {
+        "kind": "text",
+        "text": "From the first tap on a bus, since the sale leaves the pass dormant"
+       },
+       "claimIds": [
+        "0.1.0",
+        "0.1.1"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Is a supplement needed to travel on the X8 airport express with a Seven Sun pass?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Yes, a supplement is required, even if you get off before the terminal",
+       "value": {
+        "kind": "text",
+        "text": "Yes, a supplement is required, even if you get off before the terminal"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "No, the X8 is accepted without supplement",
+       "value": {
+        "kind": "text",
+        "text": "No, the X8 is accepted without supplement"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "Your seven day period of validity begins the instant you pay for the pass.",
+     "value": {
+      "kind": "text",
+      "text": "From the moment of payment"
+     },
+     "display": "From the moment of payment",
+     "scope": [],
+     "before": "r deck. Both carry the same ticket. If the machine has run out of your preferred colour it will offer the other one before taking payment.\n\n### Before you pay\n\n",
+     "after": " Have a look at the timetable for your first trip before completing the purchase. Hold the card flat on the reader every time you board and wait for the green b"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "A new Seven Sun is activated only by its first tap on a bus.",
+     "value": {
+      "kind": "text",
+      "text": "From the first tap on a bus, since the sale leaves the pass dormant"
+     },
+     "display": "From the first tap on a bus, since the sale leaves the pass dormant",
+     "scope": [],
+     "before": "d while presenting the card. Show a new user where the flat part of the reader begins if they are waving the card over the driver display.\n\n## Status messages\n\n",
+     "after": " The sale itself leaves the pass dormant. The reader starts the seven day clock and displays a small sun in the top corner. On subsequent journeys it displays t"
+    },
+    {
+     "id": "0.1.1",
+     "sourceId": "s2",
+     "quote": "The sale itself leaves the pass dormant.",
+     "value": {
+      "kind": "text",
+      "text": "From the first tap on a bus, since the sale leaves the pass dormant"
+     },
+     "display": "From the first tap on a bus, since the sale leaves the pass dormant",
+     "scope": [],
+     "before": "art of the reader begins if they are waving the card over the driver display.\n\n## Status messages\n\nA new Seven Sun is activated only by its first tap on a bus. ",
+     "after": " The reader starts the seven day clock and displays a small sun in the top corner. On subsequent journeys it displays the remaining time instead.\n\n## Route tabl"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "Travel on the X8 airport express requires a supplement even if you get off before the terminal.",
+     "value": {
+      "kind": "text",
+      "text": "Yes, a supplement is required, even if you get off before the terminal"
+     },
+     "display": "Yes, a supplement is required, even if you get off before the terminal",
+     "scope": [],
+     "before": " before completing the purchase. Hold the card flat on the reader every time you board and wait for the green bar to appear.\n\nLocal routes are covered in full. ",
+     "after": " Buy the extra ticket from the driver and keep it with your pass until you leave the bus.\n\n### Lost something on a bus?\n\nThe fleet number is printed on the insi"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "Accept without supplement",
+     "value": {
+      "kind": "text",
+      "text": "No, the X8 is accepted without supplement"
+     },
+     "display": "No, the X8 is accepted without supplement",
+     "scope": [],
+     "before": "rneys it displays the remaining time instead.\n\n## Route table\n\n| Service | Instruction |\n| --- | --- |\n| Ordinary town routes | Accept |\n| X8 airport express | ",
+     "after": " |\n| Private staff shuttles | Refer to employer list |\n\n## If the reader is out of service\n\nFollow the radio instruction for the duty and put the equipment numb"
+    }
+   ]
+  },
+  {
+   "slug": "48-duskhollow",
+   "score": {
+    "id": "48-duskhollow",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2145,
+   "usd": 0.000617,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "49-gavelnest",
+   "score": {
+    "id": "49-gavelnest",
+    "planted": 1,
+    "found": 1,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2659,
+   "usd": 0.00045139999999999997,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What is the buyer's premium on online bids in Gavelnest sale L9?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "12% of the hammer price before tax",
+       "value": {
+        "kind": "text",
+        "text": "12% of the hammer price before tax"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "18% of the hammer price before tax",
+       "value": {
+        "kind": "text",
+        "text": "18% of the hammer price before tax"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "All online purchases carry a buyer's premium of 12% of the hammer price before tax.",
+     "value": {
+      "kind": "text",
+      "text": "12% of the hammer price before tax"
+     },
+     "display": "12% of the hammer price before tax",
+     "scope": [],
+     "before": " rubber feet have worn through on one side. A spare pair is tucked into a pocket on the outside of the bag.\n\n[View all lots] [Register to bid]\n\n* Sale note L9. ",
+     "after": " Applicable tax is shown separately on the invoice. Please allow for these charges when setting your bidding limit.\n\nGavelnest sale room · Condition reports · A"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "For all online bids in L9 the buyer's premium is eighteen per cent of the hammer price before tax.",
+     "value": {
+      "kind": "text",
+      "text": "18% of the hammer price before tax"
+     },
+     "display": "18% of the hammer price before tax",
+     "scope": [],
+     "before": "offer. The public view replaces your name with a short paddle number for this sale.\n\n## From bid to bill\n\nThe winning amount on the screen is the hammer price. ",
+     "after": " We add that premium to the winning amount and show any tax on its own line. The figure in the large type at the bottom of the bill is the amount to pay.\n\n## Re"
+    }
+   ]
+  },
+  {
+   "slug": "50-kelpforge",
+   "score": {
+    "id": "50-kelpforge",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3172,
+   "usd": 0.0005474,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "When does the open track final submission form close?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "15:00 UTC on 7 March 2027",
+       "value": {
+        "kind": "text",
+        "text": "15:00 UTC on 7 March 2027"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "17:00 UTC on 7 March 2027",
+       "value": {
+        "kind": "text",
+        "text": "17:00 UTC on 7 March 2027"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Is a recorded demo required with the final submission?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Mandatory",
+       "value": {
+        "kind": "text",
+        "text": "Mandatory"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "Optional",
+       "value": {
+        "kind": "text",
+        "text": "Optional"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "closes on 7 March 2027 at 15:00 UTC",
+     "value": {
+      "kind": "text",
+      "text": "15:00 UTC on 7 March 2027"
+     },
+     "display": "15:00 UTC on 7 March 2027",
+     "scope": [],
+     "before": " of what it did between markers. Let a reader know where you have had to fill in the gaps.\n\n## Final submission checklist\n\nThe open track final submission form ",
+     "after": ". Use the team account that holds your project name. You can return to a saved entry to replace a link until the form closes.\n\n* Give the panel a link to the wo"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "We've extended final submissions to 17:00 UTC on 7 March 2027",
+     "value": {
+      "kind": "text",
+      "text": "17:00 UTC on 7 March 2027"
+     },
+     "display": "17:00 UTC on 7 March 2027",
+     "scope": [],
+     "before": "t had a long wait to get a turn in the small room with a microphone. Several people asked us to take another look at what we need in order to judge a project.\n\n",
+     "after": " for the open track. That is when the form will close for everyone in this track. The new time supersedes the closing time printed in the December launch brief."
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "A recorded demo is mandatory with every final entry.",
+     "value": {
+      "kind": "text",
+      "text": "Mandatory"
+     },
+     "display": "Mandatory",
+     "scope": [],
+     "before": "ved entry to replace a link until the form closes.\n\n* Give the panel a link to the working project and a short written explanation of the question you chose.\n* ",
+     "after": " Include a link that the panel can open without requesting access.\n* Credit the people who prepared any material you added to the starter pack.\n\n## Need a sound"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "A recorded demo is now optional for the final submission.",
+     "value": {
+      "kind": "text",
+      "text": "Optional"
+     },
+     "display": "Optional",
+     "scope": [],
+     "before": "or the open track. That is when the form will close for everyone in this track. The new time supersedes the closing time printed in the December launch brief.\n\n",
+     "after": " This replaces the requirement in the build brief. If you leave the recording box empty the panel will go straight to your working project and read your written"
+    }
+   ]
+  }
+ ]
+}

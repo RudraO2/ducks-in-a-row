@@ -1,0 +1,2140 @@
+{
+ "set": "round3",
+ "runAt": "2026-12-30T23:32:27.914Z",
+ "summary": {
+  "cases": 20,
+  "found": 28,
+  "planted": 28,
+  "falseAlarmCount": 0,
+  "falseAlarmsPerCase": [
+   {
+    "id": "51-patchport",
+    "count": 0
+   },
+   {
+    "id": "52-harthill",
+    "count": 0
+   },
+   {
+    "id": "53-belltide",
+    "count": 0
+   },
+   {
+    "id": "54-briardock",
+    "count": 0
+   },
+   {
+    "id": "55-saffronrun",
+    "count": 0
+   },
+   {
+    "id": "56-tuckbeam",
+    "count": 0
+   },
+   {
+    "id": "57-vaneleigh",
+    "count": 0
+   },
+   {
+    "id": "58-peartin",
+    "count": 0
+   },
+   {
+    "id": "59-ochreline",
+    "count": 0
+   },
+   {
+    "id": "60-goldrushbay",
+    "count": 0
+   },
+   {
+    "id": "61-nacrepath",
+    "count": 0
+   },
+   {
+    "id": "62-lipcue",
+    "count": 0
+   },
+   {
+    "id": "63-brookpanel",
+    "count": 0
+   },
+   {
+    "id": "64-cairnleaf",
+    "count": 0
+   },
+   {
+    "id": "65-mallowpass",
+    "count": 0
+   },
+   {
+    "id": "66-plumrail",
+    "count": 0
+   },
+   {
+    "id": "67-radiopike",
+    "count": 0
+   },
+   {
+    "id": "68-dunewatch",
+    "count": 0
+   },
+   {
+    "id": "69-coilhouse",
+    "count": 0
+   },
+   {
+    "id": "70-wispwell",
+    "count": 0
+   }
+  ],
+  "falseAlarms": [],
+  "violationCount": 0,
+  "mustNotDisagreeViolations": [],
+  "correctPicks": 12,
+  "expectedPicks": 12,
+  "badQuoteCount": 0,
+  "badQuotes": []
+ },
+ "cases": [
+  {
+   "slug": "51-patchport",
+   "score": {
+    "id": "51-patchport",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4185,
+   "usd": 0.0008577000000000001,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Is a gameplay video required for open division entries?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Optional",
+       "value": {
+        "kind": "text",
+        "text": "Optional"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Compulsory",
+       "value": {
+        "kind": "text",
+        "text": "Compulsory"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "What is the second-place cash prize per open team?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "£750",
+       "value": {
+        "kind": "text",
+        "text": "£750"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "£700",
+       "value": {
+        "kind": "text",
+        "text": "£700"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "A gameplay video is optional for open division entries.",
+     "value": {
+      "kind": "text",
+      "text": "Optional"
+     },
+     "display": "Optional",
+     "scope": [],
+     "before": "us a list of the parts and a picture of the board ready for the first turn. We want to be able to put it back the way you had it if a piece goes on the floor.\n\n",
+     "after": " If you send one, put a short account of the action in the box below the player. A person going through the shelf on the train with the sound off should still b"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s3",
+     "quote": "a gameplay video is compulsory, even for a game made entirely out of paper.",
+     "value": {
+      "kind": "text",
+      "text": "Compulsory"
+     },
+     "display": "Compulsory",
+     "scope": [],
+     "before": "itchen. If you have a good way of making tiny sheets hang like real ones I'd love to hear it.\n\nA bit of admin for the open division. To get your entry accepted ",
+     "after": " I'm bringing a stand for a phone with an arm that reaches across the table. You can borrow it after we've had our turn. Bring something to hold the corners of "
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "Second | £750",
+     "value": {
+      "kind": "text",
+      "text": "£750"
+     },
+     "display": "£750",
+     "scope": [],
+     "before": " the turn they played to help the other readers see what went on at the table.\n\n### Open division cash awards\n\nPlace | Amount per team\n--- | ---\nFirst | £1,200\n",
+     "after": "\nThird | £400\n\nThe captain will get a note from the accounts desk with a link to the payment form. Agree as a group how you want to split the money before you f"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "Runner-up £700",
+     "value": {
+      "kind": "text",
+      "text": "£700"
+     },
+     "display": "£700",
+     "scope": [],
+     "before": " that packs down small, there's a good chance of getting a copy on the lending shelf at the end of the event.\n\n### Cash prizes per open team\n\n* Winner £1,200\n* ",
+     "after": "\n* Third place £400\n\nSave this call • Share by email • Suggest an edit\n\n## More calls in the district\n\nWindow Lettering Sprint • 9 March 2027 • £90 prize for th"
+    }
+   ]
+  },
+  {
+   "slug": "52-harthill",
+   "score": {
+    "id": "52-harthill",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3989,
+   "usd": 0.0008403,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What is the closing date for the winter 2027 oral history scholarship?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "12 February 2027",
+       "value": {
+        "kind": "text",
+        "text": "12 February 2027"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "5 February 2027",
+       "value": {
+        "kind": "text",
+        "text": "5 February 2027"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "What is the equipment allowance per scholar?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "€320",
+       "value": {
+        "kind": "text",
+        "text": "€320"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "€230",
+       "value": {
+        "kind": "text",
+        "text": "€230"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The new closing date is 12 February 2027.",
+     "value": {
+      "kind": "text",
+      "text": "12 February 2027"
+     },
+     "display": "12 February 2027",
+     "scope": [],
+     "before": "material in the rooms before they choose a passage for their application. We have moved the deadline for the winter 2027 oral history scholarship back a week.\n\n",
+     "after": " The form will lock at noon local time that day. This applies to everyone, including people proposing to work entirely with their own recordings. You can reopen"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Applications close on 5 February 2027 at noon local time.",
+     "value": {
+      "kind": "text",
+      "text": "5 February 2027"
+     },
+     "display": "5 February 2027",
+     "scope": [],
+     "before": "s guide is for people closer to the second end of that line. I read applications for the Institute for a while and now run the listening group at the Quarter.\n\n",
+     "after": " Give yourself a bit of time before then to see how your work looks in the form. The box for a sample has a player in it and it can take a while for a long file"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "A gift from the family of the late Evin Dray has allowed us to raise the equipment allowance to €320 per scholar for this intake.",
+     "value": {
+      "kind": "text",
+      "text": "€320"
+     },
+     "display": "€320",
+     "scope": [],
+     "before": "an application you have already sent by using the link in the receipt. Please send it again once you have made your changes.\n\nWe also have news from the board. ",
+     "after": " If you have a saved budget in the portal, open the equipment tab and choose Refresh figures to see the higher amount. The other allowances are unchanged.\n\nEvin"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s3",
+     "quote": "Equipment | €230",
+     "value": {
+      "kind": "text",
+      "text": "€230"
+     },
+     "display": "€230",
+     "scope": [],
+     "before": "l scholar gets the sums in the right hand column in addition to a place in the shared work room.\n\nField allowance | Per scholar\n--- | ---\nLocal journeys | €180\n",
+     "after": "\nCopies for participants | €80\nRoom hire | €120\n\nThere's a loan cupboard at the Institute too. It's worth having a look in there before you spend out on a porta"
+    }
+   ]
+  },
+  {
+   "slug": "53-belltide",
+   "score": {
+    "id": "53-belltide",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2406,
+   "usd": 0.0003618,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "54-briardock",
+   "score": {
+    "id": "54-briardock",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4253,
+   "usd": 0.0006234,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Is water included in the £890 monthly rent?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Included in the rent",
+       "value": {
+        "kind": "text",
+        "text": "Included in the rent"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Billed on top of the rent",
+       "value": {
+        "kind": "text",
+        "text": "Billed on top of the rent"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Which direction does the balcony face?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "East",
+       "value": {
+        "kind": "text",
+        "text": "East"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "West",
+       "value": {
+        "kind": "text",
+        "text": "West"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The £890 monthly rent includes water.",
+     "value": {
+      "kind": "text",
+      "text": "Included in the rent"
+     },
+     "display": "Included in the rent",
+     "scope": [],
+     "before": " shelf above the front door for things you only use once in a while.\n\n![Studio 4B's single east-facing balcony with a folding chair and a pot of mint](4b.jpg)\n\n",
+     "after": " You pay for your own power and internet. The building has a shared wash room on the ground floor with a place to hang sheets and a deep sink for boots and spor"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "For this flat water is billed on top of the £890 monthly rent.",
+     "value": {
+      "kind": "text",
+      "text": "Billed on top of the rent"
+     },
+     "display": "Billed on top of the rent",
+     "scope": [],
+     "before": "as space for a chair and a small table. The door slides all the way back into a pocket so you can use the whole opening in warm weather.\n\n### What will I pay?\n\n",
+     "after": " Electricity and broadband are separate too. Ask the agent for a look at a typical winter bill if you are moving from a place with shared heating.\n\n### Notes fr"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "Studio 4B's single east-facing balcony",
+     "value": {
+      "kind": "text",
+      "text": "East"
+     },
+     "display": "East",
+     "scope": [],
+     "before": "e space into flats. You can work them all from a switch next to the bed. There is a high shelf above the front door for things you only use once in a while.\n\n![",
+     "after": " with a folding chair and a pot of mint](4b.jpg)\n\nThe £890 monthly rent includes water. You pay for your own power and internet. The building has a shared wash "
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "The only balcony faces west and has space for a chair and a small table.",
+     "value": {
+      "kind": "text",
+      "text": "West"
+     },
+     "display": "West",
+     "scope": [],
+     "before": "ified agent / Studio / Lift / Outdoor space\n\n# Briar Dock 4B\n\nA compact studio with a wall of low cupboards and a good view over the roof of the next building. ",
+     "after": " The door slides all the way back into a pocket so you can use the whole opening in warm weather.\n\n### What will I pay?\n\nFor this flat water is billed on top of"
+    }
+   ]
+  },
+  {
+   "slug": "55-saffronrun",
+   "score": {
+    "id": "55-saffronrun",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3580,
+   "usd": 0.0005543999999999999,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What time does the 12 km race start?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "09:40",
+       "value": {
+        "kind": "text",
+        "text": "09:40"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "09:20",
+       "value": {
+        "kind": "text",
+        "text": "09:20"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Where do runners collect race day numbers?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Pump House",
+       "value": {
+        "kind": "text",
+        "text": "Pump House"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "Lime Barn",
+       "value": {
+        "kind": "text",
+        "text": "Lime Barn"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "We've pushed the 12 km start to 09:40",
+     "value": {
+      "kind": "text",
+      "text": "09:40"
+     },
+     "display": "09:40",
+     "scope": [],
+     "before": "wo changes to the arrangements in your entry pack. Please pass this on to the person driving if you are coming up the hill together. All times here are local.\n\n",
+     "after": " to give the long course field more time to get over the stile before the next wave reaches the orchard. The 25 km runners still go at 09:00 and the 5 km field "
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "12 km | 09:20 | £18",
+     "value": {
+      "kind": "text",
+      "text": "09:20"
+     },
+     "display": "09:20",
+     "scope": [],
+     "before": "of the orchard while the longer routes go out onto the open hill above the farm.\n\nDistance | Start time at the farm | Entry\n--- | --- | ---\n25 km | 09:00 | £26\n",
+     "after": "\n5 km | 10:10 | £9\n\nAll runners collect race numbers at Lime Barn on race day. Have your entry receipt handy on your phone or bring a printout. If you booked th"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "Race day number collection has moved to the Pump House for all distances",
+     "value": {
+      "kind": "text",
+      "text": "Pump House"
+     },
+     "display": "Pump House",
+     "scope": [],
+     "before": "hard. The 25 km runners still go at 09:00 and the 5 km field at 10:10. The line for all three races is on the grass just inside the gate to the walled garden.\n\n",
+     "after": ". We had a look inside the barn after the rain and decided to take the offer of a dry room while we had the chance. Follow the signs with a big black pin on a w"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "All runners collect race numbers at Lime Barn on race day.",
+     "value": {
+      "kind": "text",
+      "text": "Lime Barn"
+     },
+     "display": "Lime Barn",
+     "scope": [],
+     "before": "go out onto the open hill above the farm.\n\nDistance | Start time at the farm | Entry\n--- | --- | ---\n25 km | 09:00 | £26\n12 km | 09:20 | £18\n5 km | 10:10 | £9\n\n",
+     "after": " Have your entry receipt handy on your phone or bring a printout. If you booked through a club you can get a copy of the receipt from the person who put the gro"
+    }
+   ]
+  },
+  {
+   "slug": "56-tuckbeam",
+   "score": {
+    "id": "56-tuckbeam",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3966,
+   "usd": 0.0009371000000000001,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What is the maximum weaving width of the standard UK Lark S2?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "40 cm",
+       "value": {
+        "kind": "text",
+        "text": "40 cm"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "45 cm",
+       "value": {
+        "kind": "text",
+        "text": "45 cm"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "How many wooden shuttles come in the standard UK kit?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Two",
+       "value": {
+        "kind": "text",
+        "text": "Two"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "One",
+       "value": {
+        "kind": "text",
+        "text": "One"
+       },
+       "claimIds": [
+        "1.1.0",
+        "1.1.1"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "It has a maximum weaving width of 40 cm.",
+     "value": {
+      "kind": "text",
+      "text": "40 cm"
+     },
+     "display": "40 cm",
+     "scope": [],
+     "before": "ll give when you pull on it, you can work out how long to make the part that goes over your shoulder.\n\nThis lesson is for the standard UK model of the Lark S2. ",
+     "after": " For a strap we will use a narrow band of holes and slots in the middle of the loom. Leave the rest clear so that you can see the path of the yarn from the side"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Maximum weaving width | 45 cm",
+     "value": {
+      "kind": "text",
+      "text": "45 cm"
+     },
+     "display": "45 cm",
+     "scope": [],
+     "before": "g how it feels to lift the reed. We can put the loom on a lower surface for children to try with an adult.\n\nFeature | Measurement\n--- | ---\nFrame width | 58 cm\n",
+     "after": "\nFrame length | 66 cm\nHeight at rest | 17 cm\n\nMeasure the table where you plan to use it as well as the shelf where you plan to keep it. Allow some room to put "
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "Wind the white cotton onto one of the two wooden shuttles supplied in the standard UK kit.",
+     "value": {
+      "kind": "text",
+      "text": "Two"
+     },
+     "display": "Two",
+     "scope": [],
+     "before": "pace, lift the reed out of the rests and draw it towards you to bring the paper down to the knots. Now set the reed in the low rests and put in another strip.\n\n",
+     "after": " I like to go from a notch at one end across the flat face to the opposite notch at the other end and then back along the other face. Leave the edges clear so y"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s3",
+     "quote": "You get exactly one wooden shuttle in the standard UK kit.",
+     "value": {
+      "kind": "text",
+      "text": "One"
+     },
+     "display": "One",
+     "scope": [],
+     "before": "ome.\n\nI'll put the small bits out first. There's the hook in a paper sleeve with a picture of a bird on the front. Here's the clamp and a bag with a peg in it. ",
+     "after": " That's the full count according to the packing list too. I bought a spare for doing stripes and I'll show you that beside the one from the box in a minute.\n\n[S"
+    },
+    {
+     "id": "1.1.1",
+     "sourceId": "s3",
+     "quote": "That's the full count according to the packing list too.",
+     "value": {
+      "kind": "text",
+      "text": "One"
+     },
+     "display": "One",
+     "scope": [],
+     "before": "n a paper sleeve with a picture of a bird on the front. Here's the clamp and a bag with a peg in it. You get exactly one wooden shuttle in the standard UK kit. ",
+     "after": " I bought a spare for doing stripes and I'll show you that beside the one from the box in a minute.\n\n[Sound of paper tearing]\n\nThat's the tape on the end of the"
+    }
+   ]
+  },
+  {
+   "slug": "57-vaneleigh",
+   "score": {
+    "id": "57-vaneleigh",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3632,
+   "usd": 0.0008158,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Which gate do public visitors use to enter Vaneleigh House Museum in March 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Garden Gate, for the whole of March",
+       "value": {
+        "kind": "text",
+        "text": "Garden Gate, for the whole of March"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Court Gate, for the whole of March",
+       "value": {
+        "kind": "text",
+        "text": "Court Gate, for the whole of March"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "What time does the museum close on Sundays in March 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "17:00 on Sundays throughout March",
+       "value": {
+        "kind": "text",
+        "text": "17:00 on Sundays throughout March"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "4 pm on Sundays in March",
+       "value": {
+        "kind": "text",
+        "text": "4 pm on Sundays in March"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "For the whole of March we are switching the public entrance to Garden Gate.",
+     "value": {
+      "kind": "text",
+      "text": "Garden Gate, for the whole of March"
+     },
+     "display": "Garden Gate, for the whole of March",
+     "scope": [],
+     "before": "t work on the stone above the arch in the court a little earlier than planned. Please use this notice in place of the March entry in our printed season guide.\n\n",
+     "after": " This is the way in for everyone coming to the museum, including school parties and visitors using the Vale pass. A member of staff will be at the end of the la"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s3",
+     "quote": "All public visitors enter at Court Gate during March, whether using a pass or buying a ticket on arrival.",
+     "value": {
+      "kind": "text",
+      "text": "Court Gate, for the whole of March"
+     },
+     "display": "Court Gate, for the whole of March",
+     "scope": [],
+     "before": "y rooms upstairs. We like to allow the best part of a morning for a trip through the house, particularly with children who want to try the drawing activities.\n\n",
+     "after": " Meet the rest of your group before going to the desk if there are several people on the same pass. You can show the code on the back of the card or open a copy"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "We're extending our Sunday closing time to 17:00 throughout March.",
+     "value": {
+      "kind": "text",
+      "text": "17:00 on Sundays throughout March"
+     },
+     "display": "17:00 on Sundays throughout March",
+     "scope": [],
+     "before": "ate to the door of the house and seats at the turn by the pond.\n\nThe move gives us the use of the lit path for the walk back to the lane at the end of the day. ",
+     "after": " We are keeping the usual hours on all other days. You can stay in the galleries right up to closing.\n\n### Coming to look at the stonework?\n\nThere will be a dis"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "The museum closes at 4 pm on Sundays in March 2027",
+     "value": {
+      "kind": "text",
+      "text": "4 pm on Sundays in March"
+     },
+     "display": "4 pm on Sundays in March",
+     "scope": [],
+     "before": " yard. You can see how much of the life of a big house went on in full view of the people who lived in it.\n\nI've put this walk together for our spring readers. ",
+     "after": ", so if you want to spend a good part of the day in the house I would do the bit along the water on the way back. You can get to the village quite quickly on th"
+    }
+   ]
+  },
+  {
+   "slug": "58-peartin",
+   "score": {
+    "id": "58-peartin",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3201,
+   "usd": 0.0004904,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "59-ochreline",
+   "score": {
+    "id": "59-ochreline",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3693,
+   "usd": 0.0005891000000000001,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How many guaranteed paid hours per week does the OL17 contract offer?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "32 guaranteed paid hours per week",
+       "value": {
+        "kind": "text",
+        "text": "32 guaranteed paid hours per week"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "36 paid hours a week",
+       "value": {
+        "kind": "text",
+        "text": "36 paid hours a week"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Is a valid driving licence required for the OL17 vacancy?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "No, you can start without a driving licence",
+       "value": {
+        "kind": "text",
+        "text": "No, you can start without a driving licence"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "Yes, a valid driving licence is required by the start date",
+       "value": {
+        "kind": "text",
+        "text": "Yes, a valid driving licence is required by the start date"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The contract for OL17 offers exactly 32 guaranteed paid hours per week.",
+     "value": {
+      "kind": "text",
+      "text": "32 guaranteed paid hours per week"
+     },
+     "display": "32 guaranteed paid hours per week",
+     "scope": [],
+     "before": "earning how to get a clean line on a board that has been out in the weather. Later you will go out with a senior painter to work on doors and windows in town.\n\n",
+     "after": " Any extra shifts depend on the work coming in. There is a place to get changed at the yard and we pay for work clothes. Please tell us at interview if you need"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "The OL17 contract guarantees 36 paid hours a week.",
+     "value": {
+      "kind": "text",
+      "text": "36 paid hours a week"
+     },
+     "display": "36 paid hours a week",
+     "scope": [],
+     "before": "ifferent shades of white. It was for a window over a fish counter where the light changes as the sun comes round the side of the building.\n\n### Contract notes\n\n",
+     "after": " Work clothes come with the job. A valid driving licence is required by the start date for this vacancy. You can use work from a college course for the intervie"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "You can start without a driving licence.",
+     "value": {
+      "kind": "text",
+      "text": "No, you can start without a driving licence"
+     },
+     "display": "No, you can start without a driving licence",
+     "scope": [],
+     "before": "college? Yes, we are happy to see work you did in class. Bring something that shows how you got from a rough idea to the finished letters.\n\nDo I have to drive? ",
+     "after": " We pair people up for trips to a site and plenty of our painters go to local jobs on foot.\n\nApply through the yard office with the job number in the subject li"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "A valid driving licence is required by the start date for this vacancy.",
+     "value": {
+      "kind": "text",
+      "text": "Yes, a valid driving licence is required by the start date"
+     },
+     "display": "Yes, a valid driving licence is required by the start date",
+     "scope": [],
+     "before": "hanges as the sun comes round the side of the building.\n\n### Contract notes\n\nThe OL17 contract guarantees 36 paid hours a week. Work clothes come with the job. ",
+     "after": " You can use work from a college course for the interview, so keep a few of the paper sketches that went into your last project.\n\n### Other jobs on the board\n\nQ"
+    }
+   ]
+  },
+  {
+   "slug": "60-goldrushbay",
+   "score": {
+    "id": "60-goldrushbay",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2205,
+   "usd": 0.0003531,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "61-nacrepath",
+   "score": {
+    "id": "61-nacrepath",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 5083,
+   "usd": 0.0010331,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Where does the group stay on night two of the standard 6 May 2027 departure?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Dipper Inn",
+       "value": {
+        "kind": "text",
+        "text": "Dipper Inn"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Lobster Hall",
+       "value": {
+        "kind": "text",
+        "text": "Lobster Hall"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Is the return ferry fare to the mainland included in the standard tour price?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Included in the standard tour price",
+       "value": {
+        "kind": "text",
+        "text": "Included in the standard tour price"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "Paid separately on top of the standard tour price",
+       "value": {
+        "kind": "text",
+        "text": "Paid separately on top of the standard tour price"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "Night two | Dipper Inn | Solven",
+     "value": {
+      "kind": "text",
+      "text": "Dipper Inn"
+     },
+     "display": "Dipper Inn",
+     "scope": [],
+     "before": " advance. Give us a call before it goes so we can ask the house to look out for it.\n\nStay | House | Ask for\n--- | --- | ---\nNight one | Well Field Farm | Merra\n",
+     "after": "\nNight three | Quay End Rooms | Besset\n\nAll the houses have a warm place to hang a coat and somewhere you can put boots to dry with a bit of paper in the toes. "
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Night 2 — Lobster Hall, in the village at the end of the mill day",
+     "value": {
+      "kind": "text",
+      "text": "Lobster Hall"
+     },
+     "display": "Lobster Hall",
+     "scope": [],
+     "before": "ace to get out the paints if the weather turns.\n\n### Confirmed accommodation for this departure\n\nNight 1 — Well Field Farm, just across the field from the well\n",
+     "after": "\nNight 3 — Quay End Rooms, a short walk from the landing\n\nThe van takes your main bag from house to house. Carry a small pack for lunch, a coat and the things y"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s2",
+     "quote": "the return ferry fare to the mainland is included too",
+     "value": {
+      "kind": "text",
+      "text": "Included in the standard tour price"
+     },
+     "display": "Included in the standard tour price",
+     "scope": [],
+     "before": "d tour price covers\n\nThese are Nacre Path's standard terms for the 6 May departure, whether you book direct or through us. Your outward crossing is covered and ",
+     "after": ". Book your own rail travel to and from Rusk. We can look up a fare for you when we take your booking if you know which station you want to leave from.\n\n### Bef"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s3",
+     "quote": "On this departure you pay the return ferry fare to the mainland separately on top of the standard tour price.",
+     "value": {
+      "kind": "text",
+      "text": "Paid separately on top of the standard tour price"
+     },
+     "display": "Paid separately on top of the standard tour price",
+     "scope": [],
+     "before": "You can see I've cut the corners off so it slides in under the zip.\n\n[The pocket on the front]\n\nThis is where I put my purse and the ticket for the train home. ",
+     "after": " The crossing out is in the price. Keep enough money handy for that last boat and a bite to eat when you get off in Rusk.\n\nI'll put the bag on and turn round so"
+    }
+   ]
+  },
+  {
+   "slug": "62-lipcue",
+   "score": {
+    "id": "62-lipcue",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4575,
+   "usd": 0.0009625,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What unit do bare numbers in the lead field use on import in Lipcue Desktop 4.1 final?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Milliseconds, per the signed-off 27 December release notes",
+       "value": {
+        "kind": "text",
+        "text": "Milliseconds, per the signed-off 27 December release notes"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Frames, per the handbook prepared from the advance pack",
+       "value": {
+        "kind": "text",
+        "text": "Frames, per the handbook prepared from the advance pack"
+       },
+       "claimIds": [
+        "0.1.0",
+        "0.1.1"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "How many data rows per sheet does the Desktop 4.1 final importer allow?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "8,000 data rows per sheet, per the signed-off release notes",
+       "value": {
+        "kind": "text",
+        "text": "8,000 data rows per sheet, per the signed-off release notes"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "5,000 data rows per sheet, per the forum post citing the advance notes",
+       "value": {
+        "kind": "text",
+        "text": "5,000 data rows per sheet, per the forum post citing the advance notes"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "On import, bare numbers in lead now mean milliseconds.",
+     "value": {
+      "kind": "text",
+      "text": "Milliseconds, per the signed-off 27 December release notes"
+     },
+     "display": "Milliseconds, per the signed-off 27 December release notes",
+     "scope": [],
+     "before": "ese notes replace the corresponding entries in the pack. Please check any sheets prepared from the advance instructions before using them at a show.\n\n* Timing. ",
+     "after": " We've switched to the same unit used by the sound desk so that operators can copy an offset straight from a session note. To bring in an older sheet, pick the "
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Frames to bring the cue forward",
+     "value": {
+      "kind": "text",
+      "text": "Frames, per the handbook prepared from the advance pack"
+     },
+     "display": "Frames, per the handbook prepared from the advance pack",
+     "scope": [],
+     "before": " fields.\n\nField | Reading\n--- | ---\nmark | A label for a point in the script\nrole | Name of the person speaking\nline | Words to put on the public screen\nlead | ",
+     "after": "\nhold | Seconds to keep the line on screen in timed play\nmemo | A note for the person at the desk\n\nThe mark goes with the words even if you move a row up or dow"
+    },
+    {
+     "id": "0.1.1",
+     "sourceId": "s2",
+     "quote": "Use bare numbers for the two timing fields.",
+     "value": {
+      "kind": "text",
+      "text": "Frames, per the handbook prepared from the advance pack"
+     },
+     "display": "Frames, per the handbook prepared from the advance pack",
+     "scope": [],
+     "before": "ields in our house sheet\n\nThe names down the left are the ones we choose in the import window. The right side tells you what a plain value in the column means. ",
+     "after": "\n\nField | Reading\n--- | ---\nmark | A label for a point in the script\nrole | Name of the person speaking\nline | Words to put on the public screen\nlead | Frames t"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "We raised the limit to 8,000 data rows per sheet",
+     "value": {
+      "kind": "text",
+      "text": "8,000 data rows per sheet, per the signed-off release notes"
+     },
+     "display": "8,000 data rows per sheet, per the signed-off release notes",
+     "scope": [],
+     "before": "ion note. To bring in an older sheet, pick the frame conversion option in the migration window and enter the frame rate of the rehearsal recording.\n* Capacity. ",
+     "after": " after cutting the memory needed to draw each row. The heading row stays outside that count. You can see the number of data rows in the footer before you apply "
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s3",
+     "quote": "the Desktop 4.1 final importer has a cap of 5,000 data rows per sheet",
+     "value": {
+      "kind": "text",
+      "text": "5,000 data rows per sheet, per the forum post citing the advance notes"
+     },
+     "display": "5,000 data rows per sheet, per the forum post citing the advance notes",
+     "scope": [],
+     "before": "g sheets in Lipcue Desktop 4.1\n\nI have the advance notes for the final release in front of me. For anyone planning to bring in a full day of talks in one file, ",
+     "after": ". The row of headings is free. I asked about the headings because we have a house sheet that goes right up to the limit on the last day of the school festival.\n"
+    }
+   ]
+  },
+  {
+   "slug": "63-brookpanel",
+   "score": {
+    "id": "63-brookpanel",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 1467,
+   "usd": 0.00028910000000000003,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "64-cairnleaf",
+   "score": {
+    "id": "64-cairnleaf",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4435,
+   "usd": 0.0006952999999999999,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Is an advance booking required to get a repair at the East Arcade clinic on 20 March 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Walk-ins without a booking are accepted, with some repair slots kept for them.",
+       "value": {
+        "kind": "text",
+        "text": "Walk-ins without a booking are accepted, with some repair slots kept for them."
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Every repair requires an advance booking.",
+       "value": {
+        "kind": "text",
+        "text": "Every repair requires an advance booking."
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "What is the fitted price for a pair of standard nose pads at the East Arcade clinic?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "£5",
+       "value": {
+        "kind": "text",
+        "text": "£5"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "£8",
+       "value": {
+        "kind": "text",
+        "text": "£8"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "We keep some repair slots for walk-ins without a booking at East Arcade.",
+     "value": {
+      "kind": "text",
+      "text": "Walk-ins without a booking are accepted, with some repair slots kept for them."
+     },
+     "display": "Walk-ins without a booking are accepted, with some repair slots kept for them.",
+     "scope": [],
+     "before": " this stop\n\nJob | Fitted price with parts\n--- | ---\nHinge screw, single | £3\nStandard nose pads, pair | £5\nPlain cord, single | £4\nPlastic ear tips, pair | £9\n\n",
+     "after": " Ask at the side window for the next space when you arrive. You can also choose a time in advance on the booking page and get a reminder on the morning of the v"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Every repair requires an advance booking for this visit.",
+     "value": {
+      "kind": "text",
+      "text": "Every repair requires an advance booking."
+     },
+     "display": "Every repair requires an advance booking.",
+     "scope": [],
+     "before": "East Arcade • Community noticeboard • Print and display\n\n# Bring your specs to the Cairnleaf clinic\n\n20 March 2027 • Glasses repairs at the arcade\n\n",
+     "after": " Pick your time before you come to the arcade. We can help you make a booking at the information desk by the fountain if you are having trouble reading the form"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "Standard nose pads, pair | £5",
+     "value": {
+      "kind": "text",
+      "text": "£5"
+     },
+     "display": "£5",
+     "scope": [],
+     "before": "eading, bring those along so you can see the samples on the counter.\n\n### Prices at this stop\n\nJob | Fitted price with parts\n--- | ---\nHinge screw, single | £3\n",
+     "after": "\nPlain cord, single | £4\nPlastic ear tips, pair | £9\n\nWe keep some repair slots for walk-ins without a booking at East Arcade. Ask at the side window for the ne"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "Fit a pair of standard nose pads £8",
+     "value": {
+      "kind": "text",
+      "text": "£8"
+     },
+     "display": "£8",
+     "scope": [],
+     "before": " reading the form on your phone.\n\n### What the van can do on the day\n\nFitting and parts are both included in these prices.\n\n* Replace a single hinge screw £3\n* ",
+     "after": "\n* Add a plain cord £4\n* Replace a pair of plastic ear tips £9\n\nIf you are coming in to do some shopping at the same time, leave a bit of room in your bag for a"
+    }
+   ]
+  },
+  {
+   "slug": "65-mallowpass",
+   "score": {
+    "id": "65-mallowpass",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3216,
+   "usd": 0.0005682,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Which room is the translation panel in at 11 am?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Birch Room",
+       "value": {
+        "kind": "text",
+        "text": "Birch Room"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Ash Room",
+       "value": {
+        "kind": "text",
+        "text": "Ash Room"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "How many guests may each registered student bring to the fair?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Up to two guests per registered student",
+       "value": {
+        "kind": "text",
+        "text": "Up to two guests per registered student"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "One guest per registered student",
+       "value": {
+        "kind": "text",
+        "text": "One guest per registered student"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The translation panel will now be in Birch Room at 11 am.",
+     "value": {
+      "kind": "text",
+      "text": "Birch Room"
+     },
+     "display": "Birch Room",
+     "scope": [],
+     "before": " offered us the use of its reading rooms now that the summer book sale has a home in the sports hall. Please use the new plan when you mark up your programme.\n\n",
+     "after": " We have moved it upstairs to take advantage of the screen that runs the length of the wall. Everyone should be able to see the two versions of the sample lette"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "11 am | Translation panel | Ash Room",
+     "value": {
+      "kind": "text",
+      "text": "Ash Room"
+     },
+     "display": "Ash Room",
+     "scope": [],
+     "before": "d watch a panel work through a letter in two languages.\n\n### Morning programme\n\nTime | Session | Location\n--- | --- | ---\n10 am | Finding an adviser | Oak Room\n",
+     "after": "\nNoon | Using the appointment calendar | Pine Room\n\nThe welcome desk has printed samples for the talks. There is no need to bring a file of your own papers. Tak"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "We are also increasing the allowance to a maximum of two guests per registered student.",
+     "value": {
+      "kind": "text",
+      "text": "Up to two guests per registered student"
+     },
+     "display": "Up to two guests per registered student",
+     "scope": [],
+     "before": "be able to see the two versions of the sample letter side by side. The sessions on finding an adviser and using the appointment calendar stay where they were.\n\n",
+     "after": " The new limit applies across the fair. If you've already booked, open your confirmation and follow the link to add another visitor. Each guest will have a name"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s3",
+     "quote": "There's a maximum of one guest per registered student at the fair.",
+     "value": {
+      "kind": "text",
+      "text": "One guest per registered student"
+     },
+     "display": "One guest per registered student",
+     "scope": [],
+     "before": " 2027. Quite a few of us will be looking at study visits next year and it would be good to know our way round the international office before the autumn rush.\n\n",
+     "after": " If you want to take a friend or someone from home, add their name when you book your own place. Anyone in the society who is a student at the college can make "
+    }
+   ]
+  },
+  {
+   "slug": "66-plumrail",
+   "score": {
+    "id": "66-plumrail",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 6040,
+   "usd": 0.0010272,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How many calendar days does a Plum Rail standard school hire last?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Ten calendar days counting collection and return",
+       "value": {
+        "kind": "text",
+        "text": "Ten calendar days counting collection and return"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "14 calendar days including pickup and return",
+       "value": {
+        "kind": "text",
+        "text": "14 calendar days including pickup and return"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Can a hem be shortened with temporary hand stitches on a Plum Rail standard school hire?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Yes, temporary hand stitches are allowed for a standard school hire",
+       "value": {
+        "kind": "text",
+        "text": "Yes, temporary hand stitches are allowed for a standard school hire"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "No, temporary hand stitches are forbidden on this hire",
+       "value": {
+        "kind": "text",
+        "text": "No, temporary hand stitches are forbidden on this hire"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "Standard school hire lasts ten calendar days counting both collection and return.",
+     "value": {
+      "kind": "text",
+      "text": "Ten calendar days counting collection and return"
+     },
+     "display": "Ten calendar days counting collection and return",
+     "scope": [],
+     "before": "at this point than on the day you have a lot of people in a line behind a piece of painted board waiting for a turn to go on.\n\n## Choosing a week for the rail\n\n",
+     "after": " Put the last show on a calendar and work back to a day when you can get most of the cast into the hall for a try on. Leave time after the show to go through th"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Standard school hire runs for 14 calendar days including pickup and return.",
+     "value": {
+      "kind": "text",
+      "text": "14 calendar days including pickup and return"
+     },
+     "display": "14 calendar days including pickup and return",
+     "scope": [],
+     "before": "Stage Latch • Suppliers / Clothing / School drama\nSpring term 2027 • Collection available • Delivery by arrangement\n\n# Plum Rail Costume Library\n\n",
+     "after": " The store keeps the clothes on wheeled rails and will let you take a rail away with you if your van has room for it. Check the height of the door before you se"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "For a standard school hire you may shorten a hem with temporary hand stitches.",
+     "value": {
+      "kind": "text",
+      "text": "Yes, temporary hand stitches are allowed for a standard school hire"
+     },
+     "display": "Yes, temporary hand stitches are allowed for a standard school hire",
+     "scope": [],
+     "before": "st one another in a small space. The edge of a sleeve can catch on a cuff on the way by and take a whole row of people round with it.\n\n### What you can change\n\n",
+     "after": " Use a fine needle and a thread you can see against the inside of the cloth when the time comes to take it out. Pick up a tiny bit of cloth at the back of the f"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s3",
+     "quote": "Plum Rail forbids even temporary hand stitches to shorten a hem on this hire.",
+     "value": {
+      "kind": "text",
+      "text": "No, temporary hand stitches are forbidden on this hire"
+     },
+     "display": "No, temporary hand stitches are forbidden on this hire",
+     "scope": [],
+     "before": "me library to sort out our standard school hire for spring term 2027 and I made a few notes on the way back for anyone else putting on a play in the new year.\n\n",
+     "after": " Take a good set of measurements with you and have a look at the length of things before you get them on the van. I took a skirt from our own store that I knew "
+    }
+   ]
+  },
+  {
+   "slug": "67-radiopike",
+   "score": {
+    "id": "67-radiopike",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4263,
+   "usd": 0.0009073,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What is the maximum length of the single audio sample for a summer 2027 application?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "90 seconds (new maximum, set by the 28 December 2026 amendment)",
+       "value": {
+        "kind": "text",
+        "text": "90 seconds (new maximum, set by the 28 December 2026 amendment)"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Two minutes (limit given at the 14 November 2026 launch)",
+       "value": {
+        "kind": "text",
+        "text": "Two minutes (limit given at the 14 November 2026 launch)"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "How many duos will the summer 2027 residency take?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Six duos (amendment of 28 December 2026)",
+       "value": {
+        "kind": "text",
+        "text": "Six duos (amendment of 28 December 2026)"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "Four duos (listing of 20 November 2026)",
+       "value": {
+        "kind": "text",
+        "text": "Four duos (listing of 20 November 2026)"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The single audio sample for each application has a new maximum duration of 90 seconds.",
+     "value": {
+      "kind": "text",
+      "text": "90 seconds (new maximum, set by the 28 December 2026 amendment)"
+     },
+     "display": "90 seconds (new maximum, set by the 28 December 2026 amendment)",
+     "scope": [],
+     "before": " get with a producer.\n\n### Please check your sound file\n\nWe're shortening the listening round to fit the larger shortlist into the time we have with the panel. ",
+     "after": " This replaces the limit given at the launch interview. Please use the new length even if you started editing your recording before the break.\n\nThe upload box o"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "The limit is two minutes for the one sample you send with your application for the summer 2027 duo programme.",
+     "value": {
+      "kind": "text",
+      "text": "Two minutes (limit given at the 14 November 2026 launch)"
+     },
+     "display": "Two minutes (limit given at the 14 November 2026 launch)",
+     "scope": [],
+     "before": "on on a card here about the sound you ask people to send with the form. How long have we got and do you want a little bit from each person in the pair?\n\nOdra • ",
+     "after": " Put in a piece you are happy to have us play from the start right through to the end. It can be the work of one of you if you have yet to make anything togethe"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "We've expanded the intake to six duos for summer 2027.",
+     "value": {
+      "kind": "text",
+      "text": "Six duos (amendment of 28 December 2026)"
+     },
+     "display": "Six duos (amendment of 28 December 2026)",
+     "scope": [],
+     "before": " a date for the last of the work on the ceiling. We can now run a second listening room alongside the main studio for the whole of the summer audio residency.\n\n",
+     "after": " Each pair will have a named producer at the station and time in both rooms over the course of the stay. There is no change to the amount of time each pair will"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s3",
+     "quote": "The station will select four duos for its summer programme.",
+     "value": {
+      "kind": "text",
+      "text": "Four duos (listing of 20 November 2026)"
+     },
+     "display": "Four duos (listing of 20 November 2026)",
+     "scope": [],
+     "before": "Ear Desk • Work together / Studio time / Calls for sound\nListed on 20 November 2026 • Open to new partnerships\n\n# Radio Pike summer 2027 audio residency\n\n",
+     "after": " Put in a joint application with a person you would like to make a piece of radio with. You can apply with someone who has never worked on a show before. Have a"
+    }
+   ]
+  },
+  {
+   "slug": "68-dunewatch",
+   "score": {
+    "id": "68-dunewatch",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2095,
+   "usd": 0.0003705,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "69-coilhouse",
+   "score": {
+    "id": "69-coilhouse",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3467,
+   "usd": 0.0005501,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How far ahead can a Bench member reserve a wheel?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Up to seven days ahead",
+       "value": {
+        "kind": "text",
+        "text": "Up to seven days ahead"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "At most three days in advance",
+       "value": {
+        "kind": "text",
+        "text": "At most three days in advance"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "How much studio clay comes with a Bench month?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "6 kg",
+       "value": {
+        "kind": "text",
+        "text": "6 kg"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "6 lb",
+       "value": {
+        "kind": "text",
+        "text": "6 lb"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "On Bench you can reserve a wheel up to seven days ahead.",
+     "value": {
+      "kind": "text",
+      "text": "Up to seven days ahead"
+     },
+     "display": "Up to seven days ahead",
+     "scope": [],
+     "before": " ask for it and write the weight on the card behind the counter. Bring a bag to keep the cut end of the block covered between visits.\n\n### Can I book a wheel?\n\n",
+     "after": " Pick a start time on the screen at the counter or sign in from home with the number on your tag. The same booking window applies either way.\n\nView the floor pl"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Bench members can reserve a wheel at most three days in advance, both online and at the desk.",
+     "value": {
+      "kind": "text",
+      "text": "At most three days in advance"
+     },
+     "display": "At most three days in advance",
+     "scope": [],
+     "before": "see what you get with a month on the Bench plan. There is a long table with room to spread a piece out and a row of wheels you can book for a turn at throwing. ",
+     "after": "\n\n### How much studio clay comes with a month?\n\nMembership | Weight included per month\n--- | ---\nStool | 2 kg\nBench | 6 lb\nRoom | 12 kg\n\nThe person on the count"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "Bench | 6 kg",
+     "value": {
+      "kind": "text",
+      "text": "6 kg"
+     },
+     "display": "6 kg",
+     "scope": [],
+     "before": "t the counter for a fresh cloth if the one on the board is stiff.\n\n### Clay in your monthly fee\n\nPlan | Monthly allowance of studio clay\n--- | ---\nStool | 2 kg\n",
+     "after": "\nRoom | 12 kg\n\nWe weigh out the clay when you ask for it and write the weight on the card behind the counter. Bring a bag to keep the cut end of the block cover"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "Bench | 6 lb",
+     "value": {
+      "kind": "text",
+      "text": "6 lb"
+     },
+     "display": "6 lb",
+     "scope": [],
+     "before": "hree days in advance, both online and at the desk.\n\n### How much studio clay comes with a month?\n\nMembership | Weight included per month\n--- | ---\nStool | 2 kg\n",
+     "after": "\nRoom | 12 kg\n\nThe person on the counter keeps a card with the amount you have taken so you can get a small piece at a time if you like. We saw a lovely set of "
+    }
+   ]
+  },
+  {
+   "slug": "70-wispwell",
+   "score": {
+    "id": "70-wispwell",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2556,
+   "usd": 0.00037539999999999996,
+   "questions": [],
+   "claims": []
+  }
+ ]
+}

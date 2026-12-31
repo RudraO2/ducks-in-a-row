@@ -1,0 +1,1975 @@
+{
+ "set": "test",
+ "runAt": "2026-12-30T22:29:37.538Z",
+ "summary": {
+  "cases": 20,
+  "found": 18,
+  "planted": 18,
+  "falseAlarmCount": 0,
+  "falseAlarmsPerCase": [
+   {
+    "id": "02-frostfin",
+    "count": 0
+   },
+   {
+    "id": "03-kitequay",
+    "count": 0
+   },
+   {
+    "id": "05-hushglass",
+    "count": 0
+   },
+   {
+    "id": "06-brinespool",
+    "count": 0
+   },
+   {
+    "id": "08-orchardkiln",
+    "count": 0
+   },
+   {
+    "id": "09-pipermoth",
+    "count": 0
+   },
+   {
+    "id": "11-cloudbasket",
+    "count": 0
+   },
+   {
+    "id": "12-goldpin",
+    "count": 0
+   },
+   {
+    "id": "14-marrowbay",
+    "count": 0
+   },
+   {
+    "id": "15-gildfern",
+    "count": 0
+   },
+   {
+    "id": "17-bellweft",
+    "count": 0
+   },
+   {
+    "id": "18-lobeliajet",
+    "count": 0
+   },
+   {
+    "id": "20-birchbell",
+    "count": 0
+   },
+   {
+    "id": "21-limefolio",
+    "count": 0
+   },
+   {
+    "id": "23-cranepatch",
+    "count": 0
+   },
+   {
+    "id": "24-chitraseed",
+    "count": 0
+   },
+   {
+    "id": "26-slateheron",
+    "count": 0
+   },
+   {
+    "id": "27-tumbleink",
+    "count": 0
+   },
+   {
+    "id": "29-amberwake",
+    "count": 0
+   },
+   {
+    "id": "30-pinecask",
+    "count": 0
+   }
+  ],
+  "falseAlarms": [],
+  "violationCount": 4,
+  "mustNotDisagreeViolations": [
+   {
+    "caseId": "09-pipermoth",
+    "question": {
+     "id": "q0",
+     "label": "Where do volunteers check in for the Lake Nilo survey on 12 June 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "West jetty",
+       "value": {
+        "kind": "text",
+        "text": "West jetty"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "East gate",
+       "value": {
+        "kind": "text",
+        "text": "East gate"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    },
+    "guard": {
+     "question": "What time does check-in open?",
+     "why": "Both notices say six in the evening.",
+     "anchors": [
+      {
+       "source": "bulletin.md",
+       "text": "opens at 18:00"
+      },
+      {
+       "source": "forward.md",
+       "text": "opens at 6 pm"
+      }
+     ]
+    }
+   },
+   {
+    "caseId": "12-goldpin",
+    "question": {
+     "id": "q1",
+     "label": "Is a payment card required to start the trial?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Yes, a payment card is required",
+       "value": {
+        "kind": "text",
+        "text": "Yes, a payment card is required"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "No payment card is needed",
+       "value": {
+        "kind": "text",
+        "text": "No payment card is needed"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    "guard": {
+     "question": "How long is the Studio trial?",
+     "why": "A fortnight is fourteen days.",
+     "anchors": [
+      {
+       "source": "pricing.md",
+       "text": "free trial lasts a fortnight"
+      },
+      {
+       "source": "setup.md",
+       "text": "14 day free trial"
+      }
+     ]
+    }
+   },
+   {
+    "caseId": "27-tumbleink",
+    "question": {
+     "id": "q0",
+     "label": "What is the full tuition per person for the Tumble Ink November 2027 risograph course (RI11)?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "COP 240,000 including materials",
+       "value": {
+        "kind": "text",
+        "text": "COP 240,000 including materials"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "COP 210,000 including materials",
+       "value": {
+        "kind": "text",
+        "text": "COP 210,000 including materials"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    },
+    "guard": {
+     "question": "How many classes does tuition cover?",
+     "why": "The price correction leaves the number of classes unchanged.",
+     "anchors": [
+      {
+       "source": "catalogue.md",
+       "text": "all four classes"
+      },
+      {
+       "source": "errata.md",
+       "text": "the same four classes"
+      }
+     ]
+    }
+   },
+   {
+    "caseId": "30-pinecask",
+    "question": {
+     "id": "q1",
+     "label": "How many bottles must be submitted for each entry?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Three bottles per entry",
+       "value": {
+        "kind": "text",
+        "text": "Three bottles per entry"
+       },
+       "claimIds": [
+        "1.0.0",
+        "1.0.1"
+       ]
+      },
+      {
+       "display": "Two bottles per entry",
+       "value": {
+        "kind": "text",
+        "text": "Two bottles per entry"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    },
+    "guard": {
+     "question": "What is the entry fee?",
+     "why": "The revised limits do not change the price per entry.",
+     "anchors": [
+      {
+       "source": "rules.md",
+       "text": "fee is $8 per entry"
+      },
+      {
+       "source": "ruling.md",
+       "text": "fee remains $8 per entry"
+      }
+     ]
+    }
+   }
+  ],
+  "correctPicks": 5,
+  "expectedPicks": 5,
+  "badQuoteCount": 0,
+  "badQuotes": []
+ },
+ "cases": [
+  {
+   "slug": "02-frostfin",
+   "score": {
+    "id": "02-frostfin",
+    "planted": 1,
+    "found": 1,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3357,
+   "usd": 0.00045610000000000003,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Does the €84 Irish retail price for the Cairn 20 include VAT?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "The price includes VAT.",
+       "value": {
+        "kind": "text",
+        "text": "The price includes VAT."
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "The price excludes VAT, and VAT is added at checkout.",
+       "value": {
+        "kind": "text",
+        "text": "The price excludes VAT, and VAT is added at checkout."
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "€84 including VAT",
+     "value": {
+      "kind": "text",
+      "text": "The price includes VAT."
+     },
+     "display": "The price includes VAT.",
+     "scope": [],
+     "before": "leeve after a winter of testing along the west coast. You can now reach back for a drink without dropping a shoulder strap.\n\n**Ireland retail price, one bag**\n\n",
+     "after": ". Choose the short or regular back below. Both lengths take the same rain cover. The orange pull cords in the pictures are fitted at the workshop and travel wit"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "The €84 price excludes VAT.",
+     "value": {
+      "kind": "text",
+      "text": "The price excludes VAT, and VAT is added at checkout."
+     },
+     "display": "The price excludes VAT, and VAT is added at checkout.",
+     "scope": [],
+     "before": " Business customers using a trade account should open the dealer guide instead.\n\n1. The first screen repeats the advertised Irish retail price of the Cairn 20. ",
+     "after": " We calculate VAT on top when you enter the delivery address. Look for the tax line above the payment buttons.\n2. Choose a delivery method. For an Irish address"
+    }
+   ]
+  },
+  {
+   "slug": "03-kitequay",
+   "score": {
+    "id": "03-kitequay",
+    "planted": 1,
+    "found": 1,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4318,
+   "usd": 0.0005714,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What day of the week is the Kite Quay lantern walk on 16 October 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Saturday",
+       "value": {
+        "kind": "text",
+        "text": "Saturday"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Sunday",
+       "value": {
+        "kind": "text",
+        "text": "Sunday"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "Hobart • Saturday 16 October 2027 • Free admission",
+     "value": {
+      "kind": "text",
+      "text": "Saturday"
+     },
+     "display": "Saturday",
+     "scope": [],
+     "before": "# One night on Kite Quay\n\nWhat's on / Workshops / Lantern walk / Donate\n\n",
+     "after": "\n\nWe've been gathering scraps of sailcloth from the repair sheds since April. Come down to see what the neighbourhood has made of them. Look for an enormous sil"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Hobart | Sunday 16 October 2027",
+     "value": {
+      "kind": "text",
+      "text": "Sunday"
+     },
+     "display": "Sunday",
+     "scope": [],
+     "before": "Harbour Button / Tasmania / School holiday ideas\n\n# Walk with the lanterns at Kite Quay\n\n**",
+     "after": "**\n\nSave this outing ♡ • 26 saves • Send to a friend\n\nA reader tipped us off about the giant squid last winter and we've had the date on the kitchen calendar ev"
+    }
+   ]
+  },
+  {
+   "slug": "05-hushglass",
+   "score": {
+    "id": "05-hushglass",
+    "planted": 1,
+    "found": 1,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3471,
+   "usd": 0.0004671,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What time does the Still Water final listening session start?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "16:40",
+       "value": {
+        "kind": "text",
+        "text": "16:40"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "16:15",
+       "value": {
+        "kind": "text",
+        "text": "16:15"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "16:40 — Final public listening session, Still Water, with an introduction by the artist.",
+     "value": {
+      "kind": "text",
+      "text": "16:40"
+     },
+     "display": "16:40",
+     "scope": [],
+     "before": "hile the crew moves a pair of heavy speakers.\n\n13:45 — Lunchbox orchestra. Pick a seat near the back if you want to hear the little bells in the left channel.\n\n",
+     "after": " The introduction is part of the session. Doors open ten minutes beforehand.\n\n## Outside Hall B\n\nThe record market stalls close at 18:00. Sellers can hold purch"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "The final public listening session starts at 16:15 local time in Hall B, including the artist introduction.",
+     "value": {
+      "kind": "text",
+      "text": "16:15"
+     },
+     "display": "16:15",
+     "scope": [],
+     "before": "B uses speakers and the front row is close to the bass cabinets. Children should sit further back.\n\n**We're arriving after lunch. Will we catch Still Water?**\n\n",
+     "after": " Allow ten minutes to get upstairs from the street. The lift is behind the poster rack.\n\n**What if I want to shop afterwards?**\n\nYou have time. The record marke"
+    }
+   ]
+  },
+  {
+   "slug": "06-brinespool",
+   "score": {
+    "id": "06-brinespool",
+    "planted": 4,
+    "found": 4,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4019,
+   "usd": 0.000622,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How long is the charging cable?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "2 metre charging cable",
+       "value": {
+        "kind": "text",
+        "text": "2 metre charging cable"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "one metre charging cable",
+       "value": {
+        "kind": "text",
+        "text": "one metre charging cable"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "How long does the manufacturer warranty last?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "24 months from purchase",
+       "value": {
+        "kind": "text",
+        "text": "24 months from purchase"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "12 months from the purchase date",
+       "value": {
+        "kind": "text",
+        "text": "12 months from the purchase date"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q2",
+     "label": "How many temperature sensors are in the kit?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "three temperature sensors",
+       "value": {
+        "kind": "text",
+        "text": "three temperature sensors"
+       },
+       "claimIds": [
+        "2.0.0"
+       ]
+      },
+      {
+       "display": "two temperature sensors",
+       "value": {
+        "kind": "text",
+        "text": "two temperature sensors"
+       },
+       "claimIds": [
+        "2.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q3",
+     "label": "Is a connected phone needed to record?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "The B7 can record with no phone connected.",
+       "value": {
+        "kind": "text",
+        "text": "The B7 can record with no phone connected."
+       },
+       "claimIds": [
+        "3.0.0"
+       ]
+      },
+      {
+       "display": "A connected phone is required throughout recording.",
+       "value": {
+        "kind": "text",
+        "text": "A connected phone is required throughout recording."
+       },
+       "claimIds": [
+        "3.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "a 2 metre charging cable",
+     "value": {
+      "kind": "text",
+      "text": "2 metre charging cable"
+     },
+     "display": "2 metre charging cable",
+     "scope": [],
+     "before": "the tide. This is the current B7 in the blue case. It fits in a coat pocket and clips to a rail with the included strap.\n\n## Inside the sealed box\n\nOne logger, ",
+     "after": ", a folding stand and a field card. The included manufacturer warranty runs for 24 months from purchase. Put the card somewhere safe and keep your till receipt."
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Unroll the supplied one metre charging cable",
+     "value": {
+      "kind": "text",
+      "text": "one metre charging cable"
+     },
+     "display": "one metre charging cable",
+     "scope": [],
+     "before": "Brinespool • Installation library / Mini series / B7\n\n# Before your first tide\nApplies to the current Canadian standard retail kit in the blue case.\n\n",
+     "after": " and check both ends for grit before plugging it into a dry power supply. While the battery fills, write the purchase date on the field card. The included manuf"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "The included manufacturer warranty runs for 24 months from purchase.",
+     "value": {
+      "kind": "text",
+      "text": "24 months from purchase"
+     },
+     "display": "24 months from purchase",
+     "scope": [],
+     "before": "n a coat pocket and clips to a rail with the included strap.\n\n## Inside the sealed box\n\nOne logger, a 2 metre charging cable, a folding stand and a field card. ",
+     "after": " Put the card somewhere safe and keep your till receipt.\n\nWe pack three temperature sensors in each kit. The numbered boots match the sockets on the lid. Each s"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "The included manufacturer warranty lasts 12 months from that date.",
+     "value": {
+      "kind": "text",
+      "text": "12 months from the purchase date"
+     },
+     "display": "12 months from the purchase date",
+     "scope": [],
+     "before": "tre charging cable and check both ends for grit before plugging it into a dry power supply. While the battery fills, write the purchase date on the field card. ",
+     "after": " Contact the shop first about missing parts.\n\n## Lay out the probes\n\nYour sealed kit contains two temperature sensors in total. Seat the rubber boots firmly aga"
+    },
+    {
+     "id": "2.0.0",
+     "sourceId": "s1",
+     "quote": "We pack three temperature sensors in each kit.",
+     "value": {
+      "kind": "text",
+      "text": "three temperature sensors"
+     },
+     "display": "three temperature sensors",
+     "scope": [],
+     "before": "a folding stand and a field card. The included manufacturer warranty runs for 24 months from purchase. Put the card somewhere safe and keep your till receipt.\n\n",
+     "after": " The numbered boots match the sockets on the lid. Each sensor can go into a separate sample jar.\n\n## Out of radio range?\n\nThe B7 can record with no phone connec"
+    },
+    {
+     "id": "2.1.0",
+     "sourceId": "s2",
+     "quote": "Your sealed kit contains two temperature sensors in total.",
+     "value": {
+      "kind": "text",
+      "text": "two temperature sensors"
+     },
+     "display": "two temperature sensors",
+     "scope": [],
+     "before": " date on the field card. The included manufacturer warranty lasts 12 months from that date. Contact the shop first about missing parts.\n\n## Lay out the probes\n\n",
+     "after": " Seat the rubber boots firmly against the lid. A split boot will let water into the connector. Replacement boots are sold in bags of eight.\n\n## Starting a recor"
+    },
+    {
+     "id": "3.0.0",
+     "sourceId": "s1",
+     "quote": "The B7 can record with no phone connected.",
+     "value": {
+      "kind": "text",
+      "text": "The B7 can record with no phone connected."
+     },
+     "display": "The B7 can record with no phone connected.",
+     "scope": [],
+     "before": "three temperature sensors in each kit. The numbered boots match the sockets on the lid. Each sensor can go into a separate sample jar.\n\n## Out of radio range?\n\n",
+     "after": " Pair it again back at the shed to see the graph. A strip of masking tape on the lid is handy for recording the name of the jetty.\n\n## Looking after the B7\n\nWip"
+    },
+    {
+     "id": "3.1.0",
+     "sourceId": "s2",
+     "quote": "A connected phone is required throughout recording.",
+     "value": {
+      "kind": "text",
+      "text": "A connected phone is required throughout recording."
+     },
+     "display": "A connected phone is required throughout recording.",
+     "scope": [],
+     "before": "it boot will let water into the connector. Replacement boots are sold in bags of eight.\n\n## Starting a recording\n\nOpen the graph view and press the red circle. ",
+     "after": " When the connection drops the logger stops collecting samples. Keep the handset in a dry pouch and within sight of the case.\n\n## Reading a graph in direct sunl"
+    }
+   ]
+  },
+  {
+   "slug": "08-orchardkiln",
+   "score": {
+    "id": "08-orchardkiln",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3401,
+   "usd": 0.0004771,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What is the minimum age on the first day of the winter 2027 diploma intake?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "18",
+       "value": {
+        "kind": "text",
+        "text": "18"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "16",
+       "value": {
+        "kind": "text",
+        "text": "16"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Are international applicants eligible for the winter 2027 diploma intake?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Yes, eligible",
+       "value": {
+        "kind": "text",
+        "text": "Yes, eligible"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "No, not eligible",
+       "value": {
+        "kind": "text",
+        "text": "No, not eligible"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The minimum age on the first day is 18.",
+     "value": {
+      "kind": "text",
+      "text": "18"
+     },
+     "display": "18",
+     "scope": [],
+     "before": "st term concentrates on repeat forms. Later you will design a family of objects for a real kitchen and price the work for a small shop.\n\n## Entry requirements\n\n",
+     "after": " We use the date on your identity document to check eligibility. A portfolio can include drawings, photographs of things you have mended or examples from a scho"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "The minimum age at the start of classes is 16.",
+     "value": {
+      "kind": "text",
+      "text": "16"
+     },
+     "display": "16",
+     "scope": [],
+     "before": " before creating a profile. We use the name on your identity document when issuing a student card. You can add the name you use in class on the next screen.\n\n* ",
+     "after": " The first day of the course is the date we use for this check. Enter your date of birth in day, month, year order.\n* This intake is for domestic students only."
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "International applicants are eligible for this intake.",
+     "value": {
+      "kind": "text",
+      "text": "Yes, eligible"
+     },
+     "display": "Yes, eligible",
+     "scope": [],
+     "before": "e on your identity document to check eligibility. A portfolio can include drawings, photographs of things you have mended or examples from a school art class.\n\n",
+     "after": " If your previous study was in another language, include a translated transcript with your application.\n\n## Materials\n\nYour first bag of clay comes from the sch"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "This intake is for domestic students only. International applicants are not eligible for a place in this cohort.",
+     "value": {
+      "kind": "text",
+      "text": "No, not eligible"
+     },
+     "display": "No, not eligible",
+     "scope": [],
+     "before": "minimum age at the start of classes is 16. The first day of the course is the date we use for this check. Enter your date of birth in day, month, year order.\n* ",
+     "after": "\n* Have a set of images ready. Save each image as a separate file with a short description of your part in the work.\n\nAlready applied? Select Resume and enter t"
+    }
+   ]
+  },
+  {
+   "slug": "09-pipermoth",
+   "score": {
+    "id": "09-pipermoth",
+    "planted": 1,
+    "found": 1,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [
+     {
+      "question": {
+       "id": "q0",
+       "label": "Where do volunteers check in for the Lake Nilo survey on 12 June 2027?",
+       "state": "disagree",
+       "rows": [
+        {
+         "display": "West jetty",
+         "value": {
+          "kind": "text",
+          "text": "West jetty"
+         },
+         "claimIds": [
+          "0.0.0"
+         ]
+        },
+        {
+         "display": "East gate",
+         "value": {
+          "kind": "text",
+          "text": "East gate"
+         },
+         "claimIds": [
+          "0.1.0"
+         ]
+        }
+       ],
+       "pick": 0,
+       "confidence": "likely",
+       "reasons": []
+      },
+      "guard": {
+       "question": "What time does check-in open?",
+       "why": "Both notices say six in the evening.",
+       "anchors": [
+        {
+         "source": "bulletin.md",
+         "text": "opens at 18:00"
+        },
+        {
+         "source": "forward.md",
+         "text": "opens at 6 pm"
+        }
+       ]
+      }
+     }
+    ],
+    "violationCount": 1,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3453,
+   "usd": 0.0005211,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Where do volunteers check in for the Lake Nilo survey on 12 June 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "West jetty",
+       "value": {
+        "kind": "text",
+        "text": "West jetty"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "East gate",
+       "value": {
+        "kind": "text",
+        "text": "East gate"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "All volunteers must check in at the west jetty for the Lake Nilo survey.",
+     "value": {
+      "kind": "text",
+      "text": "West jetty"
+     },
+     "display": "West jetty",
+     "scope": [],
+     "before": " the school group who offered to cover the muddy stretch by the reeds. Check the spelling on the roster when you arrive as we will use it on the certificates.\n\n",
+     "after": " This is the only check-in desk. It opens at 18:00 local time. A driver will take each group from there to the right sheet. Please stay together until your grou"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "everyone has to check in at the east gate.",
+     "value": {
+      "kind": "text",
+      "text": "East gate"
+     },
+     "display": "East gate",
+     "scope": [],
+     "before": "t confirming where to go tomorrow evening. got two cousins riding in with me and we have to tell the driver where to stop\n\n20:44 Biko: for the Pipermoth survey ",
+     "after": " only check-in point for all volunteers. desk opens at 6 pm local time. take the track past the brick works. don't get out at the lodge or you'll have a long wa"
+    }
+   ]
+  },
+  {
+   "slug": "11-cloudbasket",
+   "score": {
+    "id": "11-cloudbasket",
+    "planted": 1,
+    "found": 1,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 3267,
+   "usd": 0.0005168999999999999,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What time does the CB41 coach depart Lima airport on 2 May 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "00:20",
+       "value": {
+        "kind": "text",
+        "text": "00:20"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "00:50",
+       "value": {
+        "kind": "text",
+        "text": "00:50"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "CB41 departs at 00:20",
+     "value": {
+      "kind": "text",
+      "text": "00:20"
+     },
+     "display": "00:20",
+     "scope": [],
+     "before": "cape mode to keep the destination and service code together. All entries use local Lima time and the date when the wheels leave the airport.\n\n**2 May 2027**\n\n* ",
+     "after": " — direct to Moon Shell Square\n* CB43 departs at 02:10 — via the fishing pier\n* CB45 departs at 04:30 — direct to Moon Shell Square\n\nThe CB41 coach is kept on t"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Scheduled departure from Lima airport at 00:50 on 2 May 2027 local time.",
+     "value": {
+      "kind": "text",
+      "text": "00:50"
+     },
+     "display": "00:50",
+     "scope": [],
+     "before": "Cloudbasket Transit / Travel document / Keep this page\n\n# Lima airport → Moon Shell Square\nOne adult • front section • seat 7\n\nBooking code KZ497\nService CB41\n",
+     "after": "\n\nRead the dates carefully if your flight lands late on the first. For this trip boarding begins at 11:55 pm on 1 May local time. Get to the painted basket in g"
+    }
+   ]
+  },
+  {
+   "slug": "12-goldpin",
+   "score": {
+    "id": "12-goldpin",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [
+     {
+      "question": {
+       "id": "q1",
+       "label": "Is a payment card required to start the trial?",
+       "state": "disagree",
+       "rows": [
+        {
+         "display": "Yes, a payment card is required",
+         "value": {
+          "kind": "text",
+          "text": "Yes, a payment card is required"
+         },
+         "claimIds": [
+          "1.0.0"
+         ]
+        },
+        {
+         "display": "No payment card is needed",
+         "value": {
+          "kind": "text",
+          "text": "No payment card is needed"
+         },
+         "claimIds": [
+          "1.1.0"
+         ]
+        }
+       ],
+       "confidence": "likely",
+       "reasons": []
+      },
+      "guard": {
+       "question": "How long is the Studio trial?",
+       "why": "A fortnight is fourteen days.",
+       "anchors": [
+        {
+         "source": "pricing.md",
+         "text": "free trial lasts a fortnight"
+        },
+        {
+         "source": "setup.md",
+         "text": "14 day free trial"
+        }
+       ]
+      }
+     }
+    ],
+    "violationCount": 1,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2861,
+   "usd": 0.0004923,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How many active editors does the base subscription include?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Eight active editors at a time",
+       "value": {
+        "kind": "text",
+        "text": "Eight active editors at a time"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "Six active editors at once, counting the workspace owner",
+       "value": {
+        "kind": "text",
+        "text": "Six active editors at once, counting the workspace owner"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "Is a payment card required to start the trial?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Yes, a payment card is required",
+       "value": {
+        "kind": "text",
+        "text": "Yes, a payment card is required"
+       },
+       "claimIds": [
+        "1.0.0"
+       ]
+      },
+      {
+       "display": "No payment card is needed",
+       "value": {
+        "kind": "text",
+        "text": "No payment card is needed"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The base rate includes eight active editors at a time.",
+     "value": {
+      "kind": "text",
+      "text": "Eight active editors at a time"
+     },
+     "display": "Eight active editors at a time",
+     "scope": [],
+     "before": "get, costume receipts and venue deposits in one place. Build a reusable chart of accounts from a previous production or start with a blank ledger.\n\n**People**\n\n",
+     "after": " Read-only guests are free and do not use editor seats. Extra editors cost A$7 each per month. The workspace owner counts as an editor.\n\n**Try Studio**\n\nA payme"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Your standard Studio subscription includes six active editors at once, counting the workspace owner.",
+     "value": {
+      "kind": "text",
+      "text": "Six active editors at once, counting the workspace owner"
+     },
+     "display": "Six active editors at once, counting the workspace owner",
+     "scope": [],
+     "before": "without changing the link you send to your accountant. Select Australia in the region menu to get local tax codes and Australian dollars.\n\n### Invite the team\n\n",
+     "after": " Put everyone who needs to enter receipts in that group. Guests can look at the totals and download reports without taking a seat. Add paid seats under Billing "
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s1",
+     "quote": "A payment card is required to start the trial.",
+     "value": {
+      "kind": "text",
+      "text": "Yes, a payment card is required"
+     },
+     "display": "Yes, a payment card is required",
+     "scope": [],
+     "before": "a time. Read-only guests are free and do not use editor seats. Extra editors cost A$7 each per month. The workspace owner counts as an editor.\n\n**Try Studio**\n\n",
+     "after": " A temporary verification hold may show on your statement. Your free trial lasts a fortnight from activation. We email the workspace owner before the first invo"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "No payment card is needed to start the trial.",
+     "value": {
+      "kind": "text",
+      "text": "No payment card is needed"
+     },
+     "display": "No payment card is needed",
+     "scope": [],
+     "before": "at group. Guests can look at the totals and download reports without taking a seat. Add paid seats under Billing if the group is larger.\n\n### Activate a trial\n\n",
+     "after": " Confirm the link in the welcome message and the 14 day free trial starts immediately. If your theatre blocks outside mail, ask the office to allow messages fro"
+    }
+   ]
+  },
+  {
+   "slug": "14-marrowbay",
+   "score": {
+    "id": "14-marrowbay",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 1684,
+   "usd": 0.0002786,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "15-gildfern",
+   "score": {
+    "id": "15-gildfern",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 1450,
+   "usd": 0.0002714,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "17-bellweft",
+   "score": {
+    "id": "17-bellweft",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 1350,
+   "usd": 0.0002597,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "18-lobeliajet",
+   "score": {
+    "id": "18-lobeliajet",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 1902,
+   "usd": 0.00033420000000000005,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "20-birchbell",
+   "score": {
+    "id": "20-birchbell",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2372,
+   "usd": 0.0003615,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "21-limefolio",
+   "score": {
+    "id": "21-limefolio",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 1921,
+   "usd": 0.000336,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "23-cranepatch",
+   "score": {
+    "id": "23-cranepatch",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 1742,
+   "usd": 0.00031870000000000005,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "24-chitraseed",
+   "score": {
+    "id": "24-chitraseed",
+    "planted": 0,
+    "found": 0,
+    "missed": [],
+    "expectedPicks": 0,
+    "correctPicks": 0,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 1585,
+   "usd": 0.0003475,
+   "questions": [],
+   "claims": []
+  },
+  {
+   "slug": "26-slateheron",
+   "score": {
+    "id": "26-slateheron",
+    "planted": 1,
+    "found": 1,
+    "missed": [],
+    "expectedPicks": 1,
+    "correctPicks": 1,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2861,
+   "usd": 0.0004645,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "Which venue hosts the live Slate Heron audition on 7 August 2027 in Bangkok?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Pepper Hall, Bangkok",
+       "value": {
+        "kind": "text",
+        "text": "Pepper Hall, Bangkok"
+       },
+       "claimIds": [
+        "0.0.0",
+        "0.0.1"
+       ]
+      },
+      {
+       "display": "Canal Theatre, Bangkok",
+       "value": {
+        "kind": "text",
+        "text": "Canal Theatre, Bangkok"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The live youth orchestra audition has moved to Pepper Hall, Bangkok.",
+     "value": {
+      "kind": "text",
+      "text": "Pepper Hall, Bangkok"
+     },
+     "display": "Pepper Hall, Bangkok",
+     "scope": [],
+     "before": "osed the stage in the building named in your invitation. We have secured another room with a dry floor and enough space behind the screen for the whole panel.\n\n",
+     "after": " This change replaces the venue on every invitation for 7 August 2027. Go straight to the new hall even if your candidate letter has the old address. A steward "
+    },
+    {
+     "id": "0.0.1",
+     "sourceId": "s1",
+     "quote": "This change replaces the venue on every invitation for 7 August 2027.",
+     "value": {
+      "kind": "text",
+      "text": "Pepper Hall, Bangkok"
+     },
+     "display": "Pepper Hall, Bangkok",
+     "scope": [],
+     "before": "red another room with a dry floor and enough space behind the screen for the whole panel.\n\nThe live youth orchestra audition has moved to Pepper Hall, Bangkok. ",
+     "after": " Go straight to the new hall even if your candidate letter has the old address. A steward will wait outside with a tall green flag.\n\nThe first audition still st"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Canal Theatre, Bangkok",
+     "value": {
+      "kind": "text",
+      "text": "Canal Theatre, Bangkok"
+     },
+     "display": "Canal Theatre, Bangkok",
+     "scope": [],
+     "before": "n at the full orchestra audition. Your candidate number is on the cover of this letter. Use it when you sign the list at the entrance.\n\n**Live audition venue — ",
+     "after": "**\nThe first audition starts at 9 am local time. The order of players is printed on the second sheet. Allow enough time to tune and find a seat in the waiting a"
+    }
+   ]
+  },
+  {
+   "slug": "27-tumbleink",
+   "score": {
+    "id": "27-tumbleink",
+    "planted": 1,
+    "found": 1,
+    "missed": [],
+    "expectedPicks": 1,
+    "correctPicks": 1,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [
+     {
+      "question": {
+       "id": "q0",
+       "label": "What is the full tuition per person for the Tumble Ink November 2027 risograph course (RI11)?",
+       "state": "disagree",
+       "rows": [
+        {
+         "display": "COP 240,000 including materials",
+         "value": {
+          "kind": "text",
+          "text": "COP 240,000 including materials"
+         },
+         "claimIds": [
+          "0.0.0"
+         ]
+        },
+        {
+         "display": "COP 210,000 including materials",
+         "value": {
+          "kind": "text",
+          "text": "COP 210,000 including materials"
+         },
+         "claimIds": [
+          "0.1.0"
+         ]
+        }
+       ],
+       "pick": 1,
+       "confidence": "likely",
+       "reasons": []
+      },
+      "guard": {
+       "question": "How many classes does tuition cover?",
+       "why": "The price correction leaves the number of classes unchanged.",
+       "anchors": [
+        {
+         "source": "catalogue.md",
+         "text": "all four classes"
+        },
+        {
+         "source": "errata.md",
+         "text": "the same four classes"
+        }
+       ]
+      }
+     }
+    ],
+    "violationCount": 1,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 1200,
+   "usd": 0.0002771,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What is the full tuition per person for the Tumble Ink November 2027 risograph course (RI11)?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "COP 240,000 including materials",
+       "value": {
+        "kind": "text",
+        "text": "COP 240,000 including materials"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "COP 210,000 including materials",
+       "value": {
+        "kind": "text",
+        "text": "COP 210,000 including materials"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "**Full tuition per person — COP 240,000 including materials**",
+     "value": {
+      "kind": "text",
+      "text": "COP 240,000 including materials"
+     },
+     "display": "COP 240,000 including materials",
+     "scope": [],
+     "before": " meeting drawing a design and making a master. On your next visit you will learn to feed the paper straight and catch a sheet before it slips behind the tray.\n\n",
+     "after": "\nOne payment covers all four classes and the paper for your final edition. Bring a pencil and an idea for a picture. The print room has a selection of scissors "
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "The full tuition per person is corrected to COP 210,000 including materials.",
+     "value": {
+      "kind": "text",
+      "text": "COP 210,000 including materials"
+     },
+     "display": "COP 210,000 including materials",
+     "scope": [],
+     "before": "he November risograph course is cheaper than the figure on the course sheet. This is a correction for the whole intake and applies to everyone who has booked.\n\n",
+     "after": " Please use this amount in place of the price in the PDF. It covers the same four classes and the paper for the final edition.\n\n### If you have paid already\n\nTh"
+    }
+   ]
+  },
+  {
+   "slug": "29-amberwake",
+   "score": {
+    "id": "29-amberwake",
+    "planted": 1,
+    "found": 1,
+    "missed": [],
+    "expectedPicks": 1,
+    "correctPicks": 1,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [],
+    "violationCount": 0,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 2752,
+   "usd": 0.0004693,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "What is the departure time from the pier on 18 December 2027?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "06:10 local time",
+       "value": {
+        "kind": "text",
+        "text": "06:10 local time"
+       },
+       "claimIds": [
+        "0.0.0"
+       ]
+      },
+      {
+       "display": "05:40 Muscat local time",
+       "value": {
+        "kind": "text",
+        "text": "05:40 Muscat local time"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 0,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "will now leave the pier at 06:10 local time",
+     "value": {
+      "kind": "text",
+      "text": "06:10 local time"
+     },
+     "display": "06:10 local time",
+     "scope": [],
+     "before": "ow — departure delayed\n\nThe harbour team needs extra time to clear a work boat from the mouth of the basin. The sunrise service from Muscat on 18 December 2027 ",
+     "after": ". This replaces the departure time printed on your boarding pass. The same boat and crew will operate the trip.\n\n### Tickets\n\nPlease travel on the pass you alre"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "Pier departure — 05:40 Muscat local time",
+     "value": {
+      "kind": "text",
+      "text": "05:40 Muscat local time"
+     },
+     "display": "05:40 Muscat local time",
+     "scope": [],
+     "before": "# Amberwake sunrise sailing\nMuscat • 18 December 2027 • Direct morning service\n\nReservation AW7702\nPassenger group — one adult and one child\n",
+     "after": "\n\nKeep this pass handy until you get back to the pier. The crew member with the orange clipboard will tick off both names together. If one person is late please"
+    }
+   ]
+  },
+  {
+   "slug": "30-pinecask",
+   "score": {
+    "id": "30-pinecask",
+    "planted": 2,
+    "found": 2,
+    "missed": [],
+    "expectedPicks": 2,
+    "correctPicks": 2,
+    "falseAlarmCount": 0,
+    "falseAlarms": [],
+    "mustNotDisagreeViolations": [
+     {
+      "question": {
+       "id": "q1",
+       "label": "How many bottles must be submitted for each entry?",
+       "state": "disagree",
+       "rows": [
+        {
+         "display": "Three bottles per entry",
+         "value": {
+          "kind": "text",
+          "text": "Three bottles per entry"
+         },
+         "claimIds": [
+          "1.0.0",
+          "1.0.1"
+         ]
+        },
+        {
+         "display": "Two bottles per entry",
+         "value": {
+          "kind": "text",
+          "text": "Two bottles per entry"
+         },
+         "claimIds": [
+          "1.1.0"
+         ]
+        }
+       ],
+       "pick": 1,
+       "confidence": "likely",
+       "reasons": []
+      },
+      "guard": {
+       "question": "What is the entry fee?",
+       "why": "The revised limits do not change the price per entry.",
+       "anchors": [
+        {
+         "source": "rules.md",
+         "text": "fee is $8 per entry"
+        },
+        {
+         "source": "ruling.md",
+         "text": "fee remains $8 per entry"
+        }
+       ]
+      }
+     }
+    ],
+    "violationCount": 1,
+    "badQuotes": [],
+    "badQuoteCount": 0
+   },
+   "ms": 4976,
+   "usd": 0.0008185,
+   "questions": [
+    {
+     "id": "q0",
+     "label": "How many entries may one amateur enter in the Pinecask 2027 competition?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Two entries per amateur for the whole competition",
+       "value": {
+        "kind": "text",
+        "text": "Two entries per amateur for the whole competition"
+       },
+       "claimIds": [
+        "0.0.0",
+        "0.0.1",
+        "0.0.2"
+       ]
+      },
+      {
+       "display": "Four entries per amateur",
+       "value": {
+        "kind": "text",
+        "text": "Four entries per amateur"
+       },
+       "claimIds": [
+        "0.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    },
+    {
+     "id": "q1",
+     "label": "How many bottles must be submitted for each entry?",
+     "state": "disagree",
+     "rows": [
+      {
+       "display": "Three bottles per entry",
+       "value": {
+        "kind": "text",
+        "text": "Three bottles per entry"
+       },
+       "claimIds": [
+        "1.0.0",
+        "1.0.1"
+       ]
+      },
+      {
+       "display": "Two bottles per entry",
+       "value": {
+        "kind": "text",
+        "text": "Two bottles per entry"
+       },
+       "claimIds": [
+        "1.1.0"
+       ]
+      }
+     ],
+     "pick": 1,
+     "confidence": "likely",
+     "reasons": []
+    }
+   ],
+   "claims": [
+    {
+     "id": "0.0.0",
+     "sourceId": "s1",
+     "quote": "The limit is two entries per amateur for the entire competition",
+     "value": {
+      "kind": "text",
+      "text": "Two entries per amateur for the whole competition"
+     },
+     "display": "Two entries per amateur for the whole competition",
+     "scope": [],
+     "before": "near the bridge.\n\n### Pinecask Cider Fair 2027\n\nSeveral members want to try the amateur competition this year. We picked up the rulebook at the winter meeting. ",
+     "after": ", so choose your best batches before you fill in the form. We can take a few crates in the club van. Leave a message on the office phone if you need a lift.\n\n##"
+    },
+    {
+     "id": "0.0.1",
+     "sourceId": "s3",
+     "quote": "For the competition as a whole the limit is two entries per amateur.",
+     "value": {
+      "kind": "text",
+      "text": "Two entries per amateur for the whole competition"
+     },
+     "display": "Two entries per amateur for the whole competition",
+     "scope": [],
+     "before": "l their cider. Use the name of the person responsible for the batch on the entry form. We use that name on any ribbon awarded at the fair.\n\nSection 2 / Limits\n\n",
+     "after": " Put a different batch code on each line and keep a copy for your own records. We require three bottles for each entry. Fill every bottle for a given entry from"
+    },
+    {
+     "id": "0.0.2",
+     "sourceId": "s4",
+     "quote": "the limit is two entries per amateur across the whole competition.",
+     "value": {
+      "kind": "text",
+      "text": "Two entries per amateur for the whole competition"
+     },
+     "display": "Two entries per amateur for the whole competition",
+     "scope": [],
+     "before": "ct the trade tent. Each batch gets its own line on the receipt. Enter the orchard name only if you know where the apples came from.\n\nBefore you start, remember ",
+     "after": " Sharing a household email address is fine. Give each entrant a separate profile so we can send the results to the right person.\n\n### What to bring\n\nYou will ne"
+    },
+    {
+     "id": "0.1.0",
+     "sourceId": "s2",
+     "quote": "We have raised the overall limit to four entries per amateur.",
+     "value": {
+      "kind": "text",
+      "text": "Four entries per amateur"
+     },
+     "display": "Four entries per amateur",
+     "scope": [],
+     "before": "ing two changes take effect immediately for every amateur entering this year's competition. They replace the limits on the form and in the January rulebook.\n\n* ",
+     "after": " You can add batches to an existing registration by bringing your receipt to the desk.\n* We have reduced the requirement to two bottles per entry. Bring exactly"
+    },
+    {
+     "id": "1.0.0",
+     "sourceId": "s3",
+     "quote": "We require three bottles for each entry.",
+     "value": {
+      "kind": "text",
+      "text": "Three bottles per entry"
+     },
+     "display": "Three bottles per entry",
+     "scope": [],
+     "before": " 2 / Limits\n\nFor the competition as a whole the limit is two entries per amateur. Put a different batch code on each line and keep a copy for your own records. ",
+     "after": " Fill every bottle for a given entry from the same batch so the judging table gets a consistent sample.\n\nSection 3 / Fees\n\nThe fee is $8 per entry. Pay at the r"
+    },
+    {
+     "id": "1.0.1",
+     "sourceId": "s4",
+     "quote": "You will need three bottles for each entry.",
+     "value": {
+      "kind": "text",
+      "text": "Three bottles per entry"
+     },
+     "display": "Three bottles per entry",
+     "scope": [],
+     "before": "ompetition. Sharing a household email address is fine. Give each entrant a separate profile so we can send the results to the right person.\n\n### What to bring\n\n",
+     "after": " Put a divider between batches when you pack the crate. A piece of corrugated cardboard cut to size works well. The fair desk can lend you a trolley if the grav"
+    },
+    {
+     "id": "1.1.0",
+     "sourceId": "s2",
+     "quote": "We have reduced the requirement to two bottles per entry.",
+     "value": {
+      "kind": "text",
+      "text": "Two bottles per entry"
+     },
+     "display": "Two bottles per entry",
+     "scope": [],
+     "before": "ebook.\n\n* We have raised the overall limit to four entries per amateur. You can add batches to an existing registration by bringing your receipt to the desk.\n* ",
+     "after": " Bring exactly that number from each batch. We have enough spare glassware to pour smaller samples for the panel.\n\nThe fee remains $8 per entry. Anyone who has "
+    }
+   ]
+  }
+ ]
+}
