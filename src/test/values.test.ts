@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Value } from '../shared/types.js';
-import { nearestYear, tellsChange, toValue } from '../engine/extract.js';
+import { namesDay, nearestYear, tellsChange, toValue } from '../engine/extract.js';
 import { compare, namesZone, numbersIn, readZone, showInstant, showMoney, toInstant } from '../engine/values.js';
 
 const at = (day: string, time: string, zone: string): Value => ({ kind: 'instant', iso: toInstant(day, time, zone)!.toISOString(), precision: 'minute', zone });
@@ -158,4 +158,13 @@ test('lengths said without a number', () => {
 test('a stamp that says when a page was saved is no change of plan', () => {
   for (const t of ['Updated On: 29 Dec 26, 10:09 AM EST', 'Last updated: 2026-12-29', 'Page last modified on Monday', 'Updated an hour ago', 'The data on this page gets updated every 15 minutes.']) assert.equal(tellsChange(t), false, t);
   for (const t of ['We moved kickoff by a day', 'Updated: the deadline is extended to 5 Jan', 'The updated deadline is 5 Jan', 'Last updated 29 Dec. The venue has changed']) assert.equal(tellsChange(t), true, t);
+});
+
+test('a span that names its month once gives both of its days', () => {
+  for (const words of ['Application period: March 15–30, 2027, at 18:00 UTC', '15–30 March 2027', 'March 15th through the 30th', 'March 15-30 at 18:00 UTC', 'March 15–30\nApply now'])
+    for (const date of ['2027-03-15', '2027-03-30']) assert.ok(namesDay(words, date), `${words} ${date}`);
+  const end = { ...raw, type: 'date' as const, date: '2027-03-30', time: '18:00', zone: 'UTC' };
+  assert.deepEqual(toValue(end, 'Application period: March 15–30, 2027, at 18:00 UTC'), { kind: 'instant', iso: '2027-03-30T18:00:00.000Z', precision: 'minute', zone: 'UTC' });
+  for (const [words, date] of [['March 15–30', '2027-03-20'], ['March 15 - 18:00 UTC', '2027-03-18'], ['March 1 - 5 pm', '2027-03-05'], ['March 15 to 30 people', '2027-03-30']] as const)
+    assert.equal(namesDay(words, date), false, words);
 });

@@ -328,8 +328,19 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 const monthsIn = (s: string): Set<number> =>
   new Set([...s.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:[a-z]{0,2}\b|uary|ruary|ch|il|ust|tember|ober|ember)/gi)].map((m) => MONTHS.indexOf(m[1]!.toLowerCase()) + 1));
 
+const MONTH_NAME = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
+const DAY = '(?:0?[1-9]|[12]\\d|3[01])(?:st|nd|rd|th)?';
+const TO = '\\s*(?:[-–—]|to|until|till|through|and)\\s*(?:the\\s+)?';
+/** "March 15 to 30 people": the second number counts something. */
+const COUNTED = '[ \\t]+(?!(?:at|in|on|by|and|or|from|for|only|is|are|was|will|this|next|each|every|utc|gmt|ist)\\b)[a-z]';
+const MONTH_FIRST = new RegExp(`\\b(${MONTH_NAME})(\\s+${DAY})(${TO})(${DAY})(?![\\d:]|[.,]\\d|\\s*[ap]\\.?m\\b|${COUNTED})`, 'gi');
+const DAY_FIRST = new RegExp(`(?<![\\d:.,])(${DAY})(${TO})(${DAY}\\s+(?:of\\s+)?)(${MONTH_NAME})`, 'gi');
+/** "March 15–30" names its month once and means two days. Write the month beside both. */
+const spelledOut = (words: string): string => words.replace(MONTH_FIRST, '$1$2$3$1 $4').replace(DAY_FIRST, '$1 $4$2$3$4');
+
 /** Does the page give this day somewhere? "Leaves at 05:40" under a title "Boat trip, 18 December" is about that day. */
-export function namesDay(page: string, date: string): boolean {
+export function namesDay(words: string, date: string): boolean {
+  const page = spelledOut(words);
   const [month, day] = [MONTHS[Number(date.slice(5, 7)) - 1]!, String(Number(date.slice(8)))];
   return new RegExp(`(?<!\\d)0?${day}(st|nd|rd|th)?\\s*(of\\s+)?${month}|\\b${month}[a-z]*\\.?\\s+0?${day}(?!\\d)|${date}`, 'i').test(page);
 }
