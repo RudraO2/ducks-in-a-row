@@ -94,5 +94,5 @@ s.onchange=async()=>{
     t.textContent='Could not save that change. Please try again.';
   }
 };l.append(s);bar.append(l)}
-};go.onclick=open;bar.append(go);document.body.append(bar);if(sessionStorage.getItem('edit'))open();</script></body></html>`;
+};go.onclick=open;bar.append(go);document.body.append(bar);if(sessionStorage.getItem('edit')||self!==top)open();</script></body></html>`;
 }
