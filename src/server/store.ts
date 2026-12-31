@@ -59,6 +59,9 @@ class Files implements Store {
   }
 }
 
+/** Larger files travel compressed, and their version then starts with W/. A write only accepts the plain one. */
+export const strong = (etag: string): string => etag.replace(/^W\//, '');
+
 class Blobs implements Store {
   async read<T>(key: string): Promise<T | undefined> {
     return (await this.entry<T>(key))?.value;
@@ -66,7 +69,7 @@ class Blobs implements Store {
   async entry<T>(key: string): Promise<Entry<T> | undefined> {
     const found = await get(key, { access: 'private', useCache: false });
     if (!found || found.statusCode !== 200) return undefined;
-    return { value: (await new Response(found.stream).json()) as T, version: found.blob.etag };
+    return { value: (await new Response(found.stream).json()) as T, version: strong(found.blob.etag) };
   }
   async remove(key: string, ifMatch?: string): Promise<boolean> {
     return conditional(del(key, { ifMatch }));

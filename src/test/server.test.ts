@@ -207,3 +207,9 @@ test('the clock takes the oldest first and leaves the next batch for later', asy
   assert.equal(result.checked, 3);
   assert.deepEqual(await store.read('watching/due1.json'), { every: 'hour', nextAt: '2020-01-04' });
 });
+
+test('the version of a compressed file is still accepted when it is written back', async () => {
+  const { strong } = await import('../server/store.js');
+  assert.equal(strong('W/"b1ec"'), '"b1ec"');
+  assert.equal(strong('"b1ec"'), '"b1ec"');
+});

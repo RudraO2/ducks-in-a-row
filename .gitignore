@@ -15,3 +15,4 @@ bench/results/*
 !bench/results/round[234]-*
 !bench/results/real-[1-6].txt
 .data/
+!bench/results/inbox-*
