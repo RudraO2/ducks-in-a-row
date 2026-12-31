@@ -62,8 +62,8 @@ export async function send(wire: Wire, channel: Channel, text: string, how: Once
     return { remoteId: str(m.message_id), text: str(m.text), ...link(channel, str(m.message_id)) };
   }
   if (channel.kind === 'slack') {
-    const m = o(await wire.ask({ service: 'slack', what, method: 'POST', path: '/chat.postMessage', repeatable: false, body: { channel: id, text: text.slice(0, 4_000), unfurl_links: false, ...(how.replyTo && { thread_ts: how.replyTo }) } }));
-    return { remoteId: str(m.ts) };
+    const m = o(await wire.ask({ service: 'slack', what, method: 'POST', path: '/chat.postMessage', repeatable: false, body: { channel: id, text: toSlack(text), unfurl_links: false, unfurl_media: false, ...(how.replyTo && { thread_ts: how.replyTo.split('@').at(-1) }) } }));
+    return { remoteId: str(m.ts), text, ...link(channel, str(m.ts)) };
   }
   if (channel.kind === 'whatsapp') return { ...(await helper.ask(wire, channel, what, { id: how.once, do: 'post', text, ...(how.replyTo && { target: how.replyTo }) })), text };
   throw new WireError('off', `${channel.name} is a channel where a person has to paste`);
@@ -87,8 +87,8 @@ export async function edit(wire: Wire, channel: Channel, remoteId: string, text:
     }
   }
   if (channel.kind === 'slack') {
-    await wire.ask({ service: 'slack', what, method: 'POST', path: '/chat.update', repeatable: true, body: { channel: id, ts: remoteId, text: text.slice(0, 4_000) } });
-    return { remoteId };
+    await wire.ask({ service: 'slack', what, method: 'POST', path: '/chat.update', repeatable: true, body: { channel: id, ts: remoteId.split('@')[0], text: toSlack(text) } });
+    return { remoteId, text, ...link(channel, remoteId) };
   }
   if (channel.kind === 'whatsapp') return { ...(await helper.ask(wire, channel, what, { do: 'edit', text, target: remoteId })), text };
   throw new WireError('off', `${channel.name} is a channel where a person has to correct it`);
@@ -100,7 +100,7 @@ export async function remove(wire: Wire, channel: Channel, remoteId: string): Pr
   try {
     if (channel.kind === 'discord') await wire.ask({ service: 'discord', what, method: 'DELETE', path: '/channels/{channel_id}/messages/{message_id}', params: { channel_id: id, message_id: remoteId }, repeatable: true });
     else if (channel.kind === 'telegram') await wire.ask({ service: 'telegram', what, method: 'POST', path: '/deleteMessage', repeatable: true, body: { chat_id: id, message_id: Number(remoteId) } });
-    else if (channel.kind === 'slack') await wire.ask({ service: 'slack', what, method: 'POST', path: '/chat.delete', repeatable: true, body: { channel: id, ts: remoteId } });
+    else if (channel.kind === 'slack') await wire.ask({ service: 'slack', what, method: 'POST', path: '/chat.delete', repeatable: true, body: { channel: id, ts: remoteId.split('@')[0] } });
     else if (channel.kind === 'whatsapp') await helper.ask(wire, channel, what, { do: 'remove', target: remoteId });
     else throw new WireError('off', `Remove it by hand in ${channel.name}`);
   } catch (error) {
@@ -115,7 +115,7 @@ export async function pin(wire: Wire, channel: Channel, remoteId: string): Promi
   const what = `Pin a post in ${channel.name}`;
   if (channel.kind === 'discord') await wire.ask({ service: 'discord', what, method: 'PUT', path: '/channels/{channel_id}/messages/pins/{message_id}', params: { channel_id: id, message_id: remoteId }, repeatable: true });
   else if (channel.kind === 'telegram') await wire.ask({ service: 'telegram', what, method: 'POST', path: '/pinChatMessage', repeatable: true, body: { chat_id: id, message_id: Number(remoteId), disable_notification: true } });
-  else if (channel.kind === 'slack') await wire.ask({ service: 'slack', what, method: 'POST', path: '/pins.add', repeatable: true, body: { channel: id, timestamp: remoteId } });
+  else if (channel.kind === 'slack') await wire.ask({ service: 'slack', what, method: 'POST', path: '/pins.add', repeatable: true, body: { channel: id, timestamp: remoteId.split('@')[0] } });
   else if (channel.kind === 'whatsapp') await helper.ask(wire, channel, what, { do: 'pin', target: remoteId });
 }
 
@@ -182,6 +182,23 @@ export async function endPoll(wire: Wire, channel: Channel, remoteId: string, n:
 
 const names = new Map<string, string>();
 
+/** Slack gives these three signs a meaning of their own. With them, a sentence could ping everybody. */
+const toSlack = (text: string): string => text.slice(0, 3_900).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** And what it sends us is written the same way: links, people and channels stand in angle brackets. */
+const fromSlack = (text: string): string =>
+  text
+    .replace(/<([^<>]+)>/g, (_, inside: string) => {
+      const [target = '', label] = inside.split('|');
+      if (target.startsWith('@')) return `@${label ?? names.get(target.slice(1)) ?? 'somebody'}`;
+      if (target.startsWith('#')) return `#${label || 'channel'}`;
+      if (target.startsWith('!')) return label ?? `@${target.slice(1).split('^')[0]}`;
+      const url = target.replace(/^mailto:/, '');
+      return label && label !== url && !url.endsWith(`//${label}`) ? `${label} (${url})` : url;
+    })
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+
 /** New messages, oldest first. Telegram has no such call: its messages come to us, see telegram.ts. */
 export async function read(wire: Wire, channel: Channel, limit = 100): Promise<{ messages: Heard[]; cursor?: string; joined?: string[] }> {
   const id = address(channel);
@@ -201,20 +218,33 @@ export async function read(wire: Wire, channel: Channel, limit = 100): Promise<{
     };
   }
   if (channel.kind === 'slack') {
-    const got = o(await wire.ask({ service: 'slack', what, method: 'GET', path: '/conversations.history', query: { channel: id, limit: String(limit), ...(channel.cursor && { oldest: channel.cursor }) }, repeatable: true }));
-    const list = (Array.isArray(got.messages) ? got.messages : []).map(o).filter((m) => str(m.ts) !== channel.cursor).reverse();
-    for (const user of new Set(list.map((m) => str(m.user)).filter((u) => u && !names.has(u)))) {
+    // Slack leaves replies out of the list and only says on the first message when the last one came.
+    // So we always look at the newest messages, and ask for the threads that have moved.
+    const since = Number(channel.cursor ?? 0);
+    const get = async (path: string, query: Record<string, string>): Promise<Obj[]> => {
+      const got = o(await wire.ask({ service: 'slack', what, method: 'GET', path, query: { channel: id, limit: String(limit), ...query }, repeatable: true }));
+      return (Array.isArray(got.messages) ? got.messages : []).map(o);
+    };
+    const top = await get('/conversations.history', {});
+    const moved = since ? top.filter((m) => Number(m.latest_reply ?? 0) > since).slice(0, 8) : [];
+    const under = (await Promise.all(moved.map((m) => get('/conversations.replies', { ts: str(m.ts), oldest: channel.cursor! })))).flat().filter((m) => m.thread_ts !== m.ts);
+    const list = [...new Map([...top, ...under].map((m) => [str(m.ts), m])).values()].filter((m) => Number(m.ts) > since).sort((a, b) => Number(a.ts) - Number(b.ts));
+    const named = list.flatMap((m) => [str(m.user), ...[...str(m.text).matchAll(/<@(\w+)>/g)].map((x) => x[1]!)]);
+    for (const user of new Set(named.filter((u) => u && !names.has(u)))) {
       const reply = await wire.ask({ service: 'slack', what: 'Look up a name', method: 'GET', path: '/users.info', query: { user }, repeatable: true }).catch(() => ({}));
       const who = o(o(reply).user);
-      names.set(user, str(who.real_name) || str(who.name) || 'Somebody');
+      names.set(user, str(o(who.profile).display_name) || str(who.real_name) || str(who.name) || 'Somebody');
     }
     return {
       messages: list.flatMap((m): Heard[] => {
-        const text = str(m.text).trim();
-        return text && (!m.subtype || m.subtype === 'thread_broadcast' || m.subtype === 'bot_message') ? [{ id: `${channel.id}-${str(m.ts)}`, remoteId: str(m.ts), channelId: channel.id, who: names.get(str(m.user)) ?? 'Somebody', ...(m.user ? { from: personKey('slack', str(m.user)) } : {}), ...(m.thread_ts && m.thread_ts !== m.ts ? { under: str(m.thread_ts) } : {}), text, at: new Date(Number(m.ts) * 1000).toISOString(), bot: !!m.bot_id }] : [];
+        const text = fromSlack(str(m.text)).trim();
+        const parent = m.thread_ts && m.thread_ts !== m.ts ? str(m.thread_ts) : '';
+        // An answer to a reply has to name the first message of the thread, so we keep both.
+        const remoteId = `${str(m.ts)}${parent && `@${parent}`}`;
+        return text && (!m.subtype || m.subtype === 'thread_broadcast' || m.subtype === 'bot_message') ? [{ id: `${channel.id}-${str(m.ts)}`, remoteId, channelId: channel.id, who: names.get(str(m.user)) ?? 'Somebody', ...(m.user ? { from: personKey('slack', str(m.user)) } : {}), ...(parent && { under: parent }), text, at: new Date(Number(m.ts) * 1000).toISOString(), bot: !!m.bot_id, ...link(channel, remoteId) }] : [];
       }),
       cursor: str(list.at(-1)?.ts) || channel.cursor,
-      ...(channel.cursor && { joined: list.filter((m) => m.subtype === 'channel_join').map((m) => names.get(str(m.user)) ?? 'Somebody') }),
+      ...(channel.cursor && { joined: list.filter((m) => m.subtype === 'channel_join' && !m.bot_id).map((m) => names.get(str(m.user)) ?? 'Somebody') }),
     };
   }
   return { messages: [], cursor: channel.cursor };
@@ -234,7 +264,13 @@ export async function look(wire: Wire, channel: Channel): Promise<{ name: string
   }
   if (channel.kind === 'slack') {
     const c = o(o(await wire.ask({ service: 'slack', what: 'Look at the channel', method: 'GET', path: '/conversations.info', query: { channel: id }, repeatable: true })).channel);
-    return { name: `#${str(c.name)}`, ...(c.is_member === false && { note: 'Add the bot to this channel first' }) };
+    // A public channel can be joined by the bot itself. Into a private one it has to be invited.
+    if (c.is_member === false) {
+      if (c.is_private) throw new WireError('refused', 'This channel is private. Write /invite @Ducks in a Row there first');
+      await wire.ask({ service: 'slack', what: 'Join the channel', method: 'POST', path: '/conversations.join', body: { channel: id }, repeatable: true });
+    }
+    const home = str(o(await wire.ask({ service: 'slack', what: 'Look at the workspace', method: 'POST', path: '/auth.test', body: {}, repeatable: true }).catch(() => ({}))).url);
+    return { name: `#${str(c.name)}`, ...(/^https:\/\/[\w.-]+\.slack\.com\/$/.test(home) && { url: `${home}archives/${id}` }) };
   }
   return { name: channel.name };
 }
@@ -257,6 +293,10 @@ function link(channel: Channel, remoteId: string): { url?: string } {
   if (guild) return { url: `https://discord.com/channels/${guild}/${channel.address}/${remoteId}` };
   const open = channel.kind === 'telegram' && /t\.me\/(\w+)$/.exec(channel.url ?? '')?.[1];
   if (open) return { url: `https://t.me/${open}/${remoteId}` };
+  if (channel.kind === 'slack' && channel.url) {
+    const [ts = '', thread] = remoteId.split('@');
+    return { url: `${channel.url}/p${ts.replace('.', '')}${thread ? `?thread_ts=${thread}&cid=${channel.address}` : ''}` };
+  }
   const inside = channel.kind === 'telegram' && /^-100(\d+)$/.exec(channel.address ?? '')?.[1];
   return inside ? { url: `https://t.me/c/${inside}/${remoteId}` } : {};
 }
