@@ -1,0 +1,6 @@
+{
+  "display_information": { "name": "Ducks in a Row", "description": "Keeps every channel of your event in line", "background_color": "#1f3d3a" },
+  "features": { "bot_user": { "display_name": "Ducks in a Row", "always_online": true } },
+  "oauth_config": { "scopes": { "bot": ["channels:history", "channels:read", "channels:join", "groups:history", "groups:read", "chat:write", "pins:write", "users:read"] } },
+  "settings": { "org_deploy_enabled": false, "socket_mode_enabled": false, "token_rotation_enabled": false }
+}

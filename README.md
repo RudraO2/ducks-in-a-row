@@ -14,7 +14,7 @@ Ducks in a Row is the desk I wanted them to have. You tell it what happened, in 
 
 **One box.** "Entries close at 9 pm now. Tell everyone except WhatsApp and pin it. Dev should check the scoring sheet 2 hours before." You get back what it understood, as a list you can untick: the new time, the message for each channel, the old posts it will correct, the reminders that move, the task for Dev. Type it, say it, or write it in Hinglish. "Who is still waiting?" gets an answer. "Move it" gets a question back.
 
-**One change, every place.** It finds every message and page that repeats the old time and writes the corrections. If one channel fails, the others go out, and you try again only where it is missing. For places only you can edit, you get the exact words, and it reads the page afterwards to see if they are there.
+**One change, every place.** It finds every message and page that repeats the old time and writes the corrections. Not only the value. "Teams can have 1 to 4 people, so a team of 5 is not allowed" becomes "Teams can have up to 5 people, so a team of 5 is fine", in the same Slack thread. News you pin takes the place of the old pin. If one channel fails, the others go out, and you try again only where it is missing. For places only you can edit, you get the exact words, and it reads the page afterwards to see if they are there.
 
 **Or change it where you already write.** Give it the link of your FAQ in Google Docs, a public Notion page, or any web page. Answers come from there, with the link under them. When you edit a date in the document, the desk notices and prepares the corrections for every channel. A shared Google Doc is read every few minutes. I changed one line in a real one, 9 PM to 11 PM. Nine seconds after the next read, the plan was on the desk, and it had even found an older answer in Hindi that still said 9.
 
@@ -58,11 +58,16 @@ flowchart LR
   people[Questions from people] --> inbox[Inbox: proven answer or a card for you]
   inbox --> wire
   wire -- execute --> produck[Produck MCP router]
-  wire -. backup .-> direct[The service itself]
-  produck --> chat[Discord, Telegram, Slack]
+  wire -- own request --> direct[The service itself]
+  produck --> slack[Slack]
+  direct --> chat[Discord, Telegram]
   pages[Check my pages, sponsor search, start from a link] -- search and execute --> produck
   produck --> web[Exa, Tavily, Firecrawl, and routes it finds itself]
 ```
+
+**Slack runs on Produck alone.** The bot is a [custom connection](https://agentic.tryproduck.com/dashboard/connections) with eleven routes: read a channel and its threads, post, correct, pin, take down a pin, remove, join. On the live site every one of these calls goes through `execute`, at about 0.3 to 0.7 seconds each. On 31 December I moved the deadline of a demo event back by half an hour. 15 old messages in Slack, two Discord channels and Telegram were corrected, the news was posted and pinned in all four, and the four old pins came down. From my yes to the last pin: 11 seconds.
+
+**Discord and Telegram go direct.** I tried them through the router first. A custom connection takes only fixed paths, and Discord puts the channel number in the path. Telegram puts the bot's key there, and a key does not belong in a route name or a log. The code asks Produck first as soon as a service is connected there, and Slack is the proof that this works.
 
 ## When things break
 
@@ -133,11 +138,12 @@ npm run dev                       # http://localhost:8787
 
 Tests need no keys: `npm test`.
 
-To host it, import the repo into Vercel, connect a Blob store and set the variables from [`.env.example`](.env.example). For Discord and Telegram, add the bot tokens there and run `npm run bots -- https://your-address`. It adds the slash commands `/ask` and `/facts` and tells both services where you live. For reminders on time, add the secret `CRON_SECRET` and the variable `SITE` to the GitHub repo, and [`tick.yml`](.github/workflows/tick.yml) rings every five minutes.
+To host it, import the repo into Vercel, connect a Blob store and set the variables from [`.env.example`](.env.example). For Discord and Telegram, add the bot tokens there and run `npm run bots -- https://your-address`. It adds the slash commands `/ask` and `/facts` and tells both services where you live. For Slack, create an app from [`docs/slack-app.json`](docs/slack-app.json), add its bot token to Produck as a custom connection with the routes listed in `.env.example`, and put the id of that connection into `PRODUCK_SLACK`. For reminders on time, add the secret `CRON_SECRET` and the variable `SITE` to the GitHub repo, and [`tick.yml`](.github/workflows/tick.yml) rings every five minutes.
 
 ## Limits
 
-- Telegram has run in a real group: answers, news, and corrections of old posts. Discord has run in a real server: questions, `/ask`, and a question nobody has decided yet. Slack is only tested against a stand-in so far.
+- Telegram has run in a real group: answers, news, and corrections of old posts. Discord has run in a real server: questions, `/ask`, and a question nobody has decided yet. Slack has run in a real workspace: questions, a follow-up inside a thread, news, pins and corrections. One vote was counted over Discord, Telegram and the event page. All of these were my own test groups, not a crowd.
+- Slack has no polls of its own, so a vote there is a link to the ballot.
 - A document can only be followed if anyone with the link can read it. Google Docs and Slides are read every few minutes, other pages every three hours or when you press the button.
 - WhatsApp has no bots for groups. A small program in [`helper/`](helper) links to your own WhatsApp, the way WhatsApp Web does. You scan one code and switch on the groups it may read. This is not an official WhatsApp interface, so use it with care: it writes slowly, and a new group waits for your yes before each answer. Without it, you get the text to paste.
 - Event pages and listings are changed by you. It writes the words and checks afterwards.
