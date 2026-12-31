@@ -166,7 +166,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   };
   const update = (ids: string[]): string => `Update. ${[...new Set(ids)].map((id) => `${told[id]!.topic}: ${told[id]!.value}`).join('. ')}.`;
   const swapped = new Map<string, { post: Post; text: string }>();
-  for (const post of room.posts.filter((p) => p.state !== 'failed')) {
+  for (const post of room.posts.filter((p) => p.state !== 'failed' && !p.stuck)) {
     const hits = post.mentions.filter((m) => told[m.factId] && m.quote !== told[m.factId]!.value);
     // Our own words, copied from the list. Code can swap them everywhere, in any language.
     const plain = hits.every((m) => m.quote === before(m.factId) && !post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));

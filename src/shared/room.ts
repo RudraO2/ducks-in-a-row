@@ -77,6 +77,8 @@ export interface Post {
   kind: 'announcement' | 'answer' | 'reminder';
   /** by-hand: a person pasted it, so a person has to correct it. */
   state: 'sent' | 'by-hand' | 'failed';
+  /** Nobody can correct it any more, for example after Telegram gave the group a new id. */
+  stuck?: true;
   remoteId?: string;
   url?: string;
   /** Older versions, newest last. */

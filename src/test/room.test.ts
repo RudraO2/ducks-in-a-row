@@ -268,6 +268,12 @@ test('a Telegram group connects only with the code, and then its questions arriv
   assert.deepEqual([now.state, now.name, now.code], ['on', 'Hackers', undefined]);
   await say('is it free?', 3);
   assert.equal((await room(ctx)).cards.length, 1);
+  await ctx.save(({ room }) => void room.posts.push({ id: 'old', channelId: now.id, at: '2026-12-31T00:00:00Z', text: 'We close at 6 pm', kind: 'announcement', state: 'sent', remoteId: '2', mentions: [{ factId: room.facts[0]!.id, quote: '6 pm' }] }));
+  await fromTelegram({ message: { message_id: 4, date: 1_800_000_000, migrate_to_chat_id: -1002, chat: { id: -1001, title: 'Hackers', type: 'group' } } }, make);
+  await say('is there food?', 5, -1002);
+  const after = await room(ctx);
+  assert.deepEqual([after.channels[0]!.address, after.posts[0]!.stuck], ['-1002', true]);
+  assert.equal(after.cards.length, 3, 'the question after the move arrives, and the organiser hears about the old post');
 });
 
 test('a reminder goes out once, counts the time left, and stays quiet when it is too late', async () => {

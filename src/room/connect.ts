@@ -184,7 +184,7 @@ export async function broken(ctx: Context, channel: Channel, why: string): Promi
 
 interface Update {
   update_id?: number;
-  message?: { message_id: number; date: number; text?: string; caption?: string; chat: { id: number; title?: string; username?: string; type: string }; from?: { first_name?: string; username?: string; is_bot?: boolean } };
+  message?: { message_id: number; date: number; migrate_to_chat_id?: number; text?: string; caption?: string; chat: { id: number; title?: string; username?: string; type: string }; from?: { first_name?: string; username?: string; is_bot?: boolean } };
   my_chat_member?: { chat: { id: number }; new_chat_member?: { status?: string } };
 }
 
@@ -201,6 +201,7 @@ export async function fromTelegram(update: Update, make: (roomId: string) => Con
     return;
   }
   const m = update.message;
+  if (m?.migrate_to_chat_id) return moved(String(m.chat.id), String(m.migrate_to_chat_id), make);
   const text = (m?.text ?? m?.caption ?? '').trim();
   if (!m || !text || m.chat.type === 'private') return;
   const chatId = String(m.chat.id);
@@ -227,6 +228,25 @@ export async function fromTelegram(update: Update, make: (roomId: string) => Con
   const url = m.chat.username ? `https://t.me/${m.chat.username}/${m.message_id}` : inside ? `https://t.me/c/${inside}/${m.message_id}` : undefined;
   const message: Message = { id: `${channel.id}-${m.message_id}`, channelId: channel.id, who: m.from?.first_name || m.from?.username || 'Somebody', text, at: new Date(m.date * 1000).toISOString(), remoteId: String(m.message_id), ...(url && { url }) };
   await take(ctx, [{ ...message, remoteId: String(m.message_id), bot: !!m.from?.is_bot }]);
+  await ctx.finish();
+}
+
+/** A group that becomes public, or shows its history, gets a new id. The bot stays in it, but its older posts are out of reach. */
+async function moved(from: string, to: string, make: (roomId: string) => Context): Promise<void> {
+  const place = await store.read<Place>(group(from));
+  if (!place) return;
+  const ctx = make(place.roomId);
+  await store.write(group(to), place);
+  await ctx.save(({ room }) => {
+    const c = room.channels.find((c) => c.id === place.channelId);
+    if (!c) return;
+    c.address = to;
+    const old = room.posts.filter((p) => p.channelId === c.id && p.remoteId && !p.stuck);
+    for (const p of old) p.stuck = true;
+    if (old.some((p) => p.mentions.length))
+      room.cards.push({ id: newKey(), kind: 'broken', title: `Older posts in ${c.name} can't be corrected any more`, why: 'Telegram gave the group a new id. New posts and answers work as before. If a fact changes, delete the old posts there', state: 'open', at: now(), messages: [] });
+  });
+  await store.remove(group(from));
   await ctx.finish();
 }
 
