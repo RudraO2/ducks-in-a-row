@@ -29,6 +29,7 @@ export function Duck({ kind = 'site', className = '', visitor = false }: { kind?
     <path d="M60 79C69 62 91 67 102 70Q114 74 126 68Q121 80 113 83L117 84Q107 97 82 96Q57 95 60 79Z" fill={wing}/>
     <path d="M78 81q7 5 13 2m2-5q7 4 13 1" stroke={mallard ? '#704433' : head === '#fffdf2' ? '#b5cbd5' : '#ca7716'} stroke-width="3.2" fill="none" stroke-linecap="round"/>
     <path d="M36 62L41 55 70 53 75 63Q61 76 36 62" fill={mallard ? '#fff8d8' : head}/>
+    <g class="duckHead">
     <path d="M20 43C20 24 31 16 48 16C67 16 76 29 74 46C72 62 58 68 42 65Q19 63 20 43" fill={head}/>
     <path d="M23 43Q16 48 5 46Q4 52 12 55L9 57Q18 63 30 54Z" fill={mallard ? '#ffb92e' : '#fa6d23'}/>
     <path d="M11 54Q19 55 23 52" fill="none" stroke="#b84618" stroke-width="1.8" stroke-linecap="round"/>
@@ -68,6 +69,7 @@ export function Duck({ kind = 'site', className = '', visitor = false }: { kind?
     {kind === 'video' && <g fill={ink}><path d="M21 38C16 3 72 4 70 42" stroke={ink} stroke-width="6" fill="none"/><rect x="58" y="30" width="17" height="25" rx="7"/><path d="M63 37l8 5-8 5" fill="#fff"/></g>}
     {kind === 'pasted' && <g transform="rotate(-9 50 21)"><path d="M20 27L36 5 52 13 62 4 76 26Z" fill="#fa7248"/><path d="M20 27L74 25 33 14Z" fill="#fff"/></g>}
     {kind === 'social' && <path d="M32 18Q39 0 50 16Q66-2 68 19L48 18Z" fill="#cf3360"/>}
+    </g>
     <path d="M17 101h30m14 3h47m9-5h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>
   </svg>
 }

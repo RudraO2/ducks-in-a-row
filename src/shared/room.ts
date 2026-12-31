@@ -130,6 +130,8 @@ export interface Step {
   /** edit: correct an old post in place. post: say it as a new message. hand: a person pastes it. */
   kind: 'edit' | 'post' | 'hand';
   postId?: string;
+  /** For a page: the fact this line states. */
+  factId?: string;
   /** For edit and hand: the words now there. */
   before?: string;
   after: string;

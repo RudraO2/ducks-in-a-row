@@ -10,7 +10,7 @@ import { Copy, Evidence, Findings, KeyField, LiveCalls, LiveRows, Log, Organiser
 import { examples } from './examples'
 import type { Inspect } from './report'
 
-const homePath = '/' + (mock ? '?mock=1' : '')
+const homePath = '/check' + (mock ? '?mock=1' : '')
 const reportPath = (id: string) => '/r/' + encodeURIComponent(id) + (mock ? '?mock=1' : '')
 const tabs = ['Report', 'I run this page', 'Keep watch', 'Check log']
 function practiceUrl() {
@@ -242,7 +242,7 @@ function App() {
     {!online && <div class="offline" role="status">You’re offline. Reconnect to check live pages.</div>}
     {screen === 'home' ? <Home run={run}/> : <>
       <header><div class="wrap">
-        <a class="brand" href={homePath}><Duck/>Ducks in a Row</a>
+        <a class="brand" href={mock ? '/?mock=1' : '/'}><Duck/>Ducks in a Row</a>
         {mock && <span class="sample">Sample</span>}
         <a class="inline new" href={homePath}><Icon name="plus" size={18}/>New check</a>
       </div></header>

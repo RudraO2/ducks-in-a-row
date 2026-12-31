@@ -102,7 +102,16 @@ export const sameValue = (a: { value: string; typed?: Value }, b: { value: strin
 /** "1 Jan" and "1 Jan, 8 pm" agree, but giving the time is still a change. */
 const sharp = (v: Value): string => (v.kind === 'instant' ? v.precision : v.kind === 'text' ? '' : v.kind === 'duration' ? `${v.minMinutes}-${v.maxMinutes}` : `${v.min}-${v.max}`);
 
-const Found = z.object({ mentions: z.array(z.object({ post: z.string(), fact: z.string(), quote: z.string().describe('Copied exactly from the post, as short as possible, with the whole value in it') })) });
+/** Models are asked for an id and now and then answer with the words beside it. Both mean the same thing. */
+export function named<T extends { id: string }>(list: T[], said: string, ...words: ((x: T) => string)[]): T | undefined {
+  const plain = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const byId = list.find((x) => x.id === said.trim());
+  if (byId) return byId;
+  const hits = list.filter((x) => words.some((w) => plain(w(x)) === plain(said)));
+  return hits.length === 1 ? hits[0] : undefined;
+}
+
+const Found = z.object({ mentions: z.array(z.object({ post: z.string().describe('The id of the post'), fact: z.string().describe('The id of the fact'), quote: z.string().describe('Copied exactly from the post, as short as possible, with the whole value in it') })) });
 
 /** Which words of which text state which fact. Needed later, when the fact changes. */
 export async function findMentions(model: Model, facts: Fact[], texts: { id: string; text: string }[]): Promise<Map<string, Mention[]>> {
@@ -124,8 +133,9 @@ export async function findMentions(model: Model, facts: Fact[], texts: { id: str
     const text = open.find((t) => t.id === m.post)?.text;
     const at = text && locate(text, m.quote);
     const list = out.get(m.post);
-    if (!at || !list || !known.some((f) => f.id === m.fact) || list.some((x) => x.factId === m.fact && (x.quote.includes(at.quote) || at.quote.includes(x.quote)))) continue;
-    list.push({ factId: m.fact, quote: at.quote });
+    const factId = named(known, m.fact, (f) => f.question, (f) => f.topic)?.id;
+    if (!at || !list || !factId || list.some((x) => x.factId === factId && (x.quote.includes(at.quote) || at.quote.includes(x.quote)))) continue;
+    list.push({ factId, quote: at.quote });
   }
   return out;
 }

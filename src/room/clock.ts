@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Post, Reminder, Room, Task, When } from '../shared/room.js';
 import { Context, Refusal } from './context.js';
 import { broken, clockKey } from './connect.js';
-import { dueOf, left, momentOf } from './facts.js';
+import { dueOf, left, momentOf, named } from './facts.js';
 import { factOf, newKey, now } from './state.js';
 import { store } from '../server/store.js';
 import { WireError } from './wire.js';
@@ -100,8 +100,10 @@ export async function suggestTasks(ctx: Context): Promise<number> {
   );
   return ctx.save(({ room }) => {
     const fresh = reply.tasks.flatMap((t): Task[] => {
-      const when = { factId: t.fact, offset: Math.round(t.hours * 60) };
-      const due = dates.some((f) => f.id === t.fact) ? dueOf(room, when) : undefined;
+      const fact = named(dates, t.fact, (f) => f.topic, (f) => f.question);
+      if (!fact) return [];
+      const when = { factId: fact.id, offset: Math.round(t.hours * 60) };
+      const due = dueOf(room, when);
       return due && Date.parse(due) > Date.now() && !room.tasks.some((x) => x.title.toLowerCase() === t.title.toLowerCase()) ? [{ id: newKey(), title: t.title, when, due, done: false }] : [];
     });
     room.tasks.push(...fresh.slice(0, 9));

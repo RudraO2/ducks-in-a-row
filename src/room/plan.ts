@@ -145,7 +145,7 @@ export function sentence(text: string, quote: string): string {
 /** Old posts, notes and public pages that state a changed fact, with their corrected words. */
 async function places(ctx: Context, { room, own }: SavedRoom, told: Record<string, Told>): Promise<{ steps: Step[]; notes: Record<string, string> }> {
   const report = emptyReport({});
-  const texts = new Map<string, { text: string; post?: Post; noteId?: string; page?: { channelId: string } }>();
+  const texts = new Map<string, { text: string; post?: Post; noteId?: string; page?: { channelId: string; factId: string } }>();
   const questions = new Map<string, Question>();
   const claimOf = (sourceId: string, quote: string, display: string, value: Value, around = ''): Claim => {
     const at = around.indexOf(quote);
@@ -198,7 +198,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
         const copy = claimOf(`${claim.sourceId}@${claim.id}`, claim.quote, row.display, claim.value);
         Object.assign(copy, { before: claim.before, after: claim.after });
         wrong(factId, copy);
-        texts.set(copy.sourceId, { text: claim.quote, page: { channelId: channel.id } });
+        texts.set(copy.sourceId, { text: claim.quote, page: { channelId: channel.id, factId } });
       }
     }
   }
@@ -211,9 +211,9 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   const made = !texts.size ? [] : await fixes(report, Object.fromEntries(report.questions.map((q) => [q.id, 0])), ctx.model).catch(() => []);
   const steps: Step[] = [];
   const notes: Record<string, string> = {};
-  const correct = (channelId: string, before: string, after: string, post?: Post): void => {
+  const correct = (channelId: string, before: string, after: string, post?: Post, factId?: string): void => {
     const channel = room.channels.find((c) => c.id === channelId);
-    if (channel) steps.push({ id: newKey(), channelId, kind: channel.mode === 'hand' || !post?.remoteId ? 'hand' : 'edit', ...(post && { postId: post.id }), before, after, state: 'ready' });
+    if (channel) steps.push({ id: newKey(), channelId, kind: channel.mode === 'hand' || !post?.remoteId ? 'hand' : 'edit', ...(post && { postId: post.id }), ...(factId && { factId }), before, after, state: 'ready' });
   };
   for (const { post, text } of swapped.values()) correct(post.channelId, post.text, text, post);
   for (const [id, place] of texts) {
@@ -233,7 +233,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     if (missing.size && place.page) text = [...missing].map((f) => told[f]!.value).join('. ');
     if (text === place.text) continue;
     if (place.noteId) notes[place.noteId] = text;
-    else correct(place.page?.channelId ?? place.post!.channelId, place.text, text, place.post);
+    else correct(place.page?.channelId ?? place.post!.channelId, place.text, text, place.post, place.page?.factId);
   }
   return { steps, notes };
 }
