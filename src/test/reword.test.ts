@@ -21,6 +21,7 @@ const says = (...answers: (string | Error)[]) => {
 
 test('a value fits into the middle of a sentence, and a name keeps its letter', () => {
   assert.equal(fill('Teams can have {new1}. {new1}!', '{new1}', 'Up to 5 people'), 'Teams can have up to 5 people. Up to 5 people!');
+  assert.equal(fill('{new1} is fine. {new1}', '{new1}', 'up to 5 people'), 'Up to 5 people is fine. Up to 5 people');
   assert.equal(fill('We meet in {new1}', '{new1}', 'Hall B'), 'We meet in Hall B');
   assert.equal(fill('Closes {new1}', '{new1}', '10 Jan, 6 pm'), 'Closes 10 Jan, 6 pm');
   assert.equal(asWritten('Teams can have up to 5 people', 'Up to 5 people'), 'up to 5 people');
@@ -35,7 +36,7 @@ test('what followed from the old value is changed too, and the source line stays
 
 test('a rewrite that can not be trusted is asked for once more, then left to the caller', async () => {
   const good = 'Teams can have {new1}.';
-  for (const bad of ['Teams can have up to 5 people.', 'Teams can have {new1}, not 1 to 4 people.', 'Teams can have {new1}. You have until 9 pm.', 'Teams can have {new1}. See https://other.example', 'Teams can have {new1} and {new2}.', `Teams can have {new1}. ${'Really. '.repeat(30)}`]) {
+  for (const bad of ['{new1}', 'Teams can have up to 5 people.', 'Teams can have {new1}, not 1 to 4 people.', 'Teams can have {new1}. You have until 9 pm.', 'Teams can have {new1}. See https://other.example', 'Teams can have {new1} and {new2}.', `Teams can have {new1}. ${'Really. '.repeat(30)}`]) {
     const m = says(bad, good);
     assert.equal(await m.run(), `Teams can have up to 5 people.\n${source}`, bad);
     assert.equal(m.asked.length, 2);
