@@ -36,18 +36,23 @@ function pages(body: unknown): Page[] {
   });
 }
 
-async function search(router: Router, query: string): Promise<Page[]> {
-  const ways: [string, unknown][] = [
-    ['exa:post:/search', { query, numResults: 8, contents: { text: { maxCharacters: 1_800 } } }],
-    ['tavily:post:/search', { query, max_results: 8 }],
-    ['firecrawl:post:/search', { query, limit: 8 }],
-  ];
-  for (const [i, [route_id, body]] of ways.entries()) {
+type Way = [route: string, body: (query: string) => unknown];
+const WAYS: Way[] = [
+  ['exa:post:/search', (query) => ({ query, numResults: 8, contents: { text: { maxCharacters: 1_800 } } })],
+  ['tavily:post:/search', (query) => ({ query, max_results: 8 })],
+  ['firecrawl:post:/search', (query) => ({ query, limit: 8 })],
+];
+
+/** Each failed service leaves `ways`, so the next question does not knock on the same closed door. */
+async function search(router: Router, query: string, ways: Way[]): Promise<Page[]> {
+  for (const way of [...ways]) {
+    const [route_id, body] = way;
     try {
-      const found = pages((await router.call({ route_id, body }, `Search for ${query}`, i < ways.length - 1)).body);
+      const found = pages((await router.call({ route_id, body: body(query) }, `Search for ${query}`, way !== ways.at(-1))).body);
       if (found.length) return found;
     } catch {
       // The reason is in the log. The next service gets the question.
+      if (ways.includes(way)) ways.splice(ways.indexOf(way), 1);
     }
   }
   return [];
@@ -57,7 +62,7 @@ export async function findLeads(ctx: Context, what: Lead['what'], brief: string,
   const { room } = await ctx.read();
   const produck = ctx.options.wire?.produck ?? new ProduckClient(process.env.PRODUCK_API_KEY ?? '');
   const router = new Router(produck, {
-    deadline, paidLimit: 5,
+    deadline, paidLimit: 7,
     onCall: (c) => ctx.line({ via: 'produck', service: c.route, what: c.why, status: c.status, ms: c.ms, outcome: c.outcome === 'ok' ? 'ok' : c.outcome === 'retried' || c.outcome === 'switched' ? 'retried' : 'failed', ...(c.note && { note: c.note }) }),
   });
   const wish = `Event: ${room.title}. ${room.about}\nLooking for: ${what === 'sponsor' ? 'companies that sponsor events like this' : 'colleges, clubs or communities that could share or co-run it'}\nIn the words of the organiser: ${JSON.stringify(brief)}`;
@@ -66,7 +71,11 @@ export async function findLeads(ctx: Context, what: Lead['what'], brief: string,
     const asked = await ctx.model
       .ask(Queries, 'Write three web searches that find organisations with a public sponsorship, community or partner programme that fits. Name kinds of organisation and places, not the event itself.', wish, { effort: 'low', maxTokens: 1_500, think: false, slow: 8_000 })
       .catch(() => ({ queries: [`${what} programme for hackathons and student tech events ${brief}`] }));
-    const found = (await Promise.all(asked.queries.slice(0, 3).map((q) => search(router, q)))).flat();
+    // The first search finds out who is awake. The others then go straight there.
+    const ways = [...WAYS];
+    const [first = brief, ...others] = asked.queries.slice(0, 3);
+    const found = await search(router, first, ways);
+    found.push(...(await Promise.all(others.map((q) => search(router, q, ways)))).flat());
     const known = new Set(room.leads.map((l) => new URL(l.url).hostname));
     const list = [...new Map(found.map((p) => [new URL(p.url).hostname, p])).values()].filter((p) => !known.has(new URL(p.url).hostname)).slice(0, 18);
     if (!list.length) throw new Refusal(found.length ? 'Nothing new this time. Try other words' : 'No search service answered. Try again in a few minutes');

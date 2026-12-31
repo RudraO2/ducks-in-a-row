@@ -1,6 +1,6 @@
 import type { Call } from '../shared/types.js';
 import { within } from './deadline.js';
-import type { ProduckPort, RouteCall, RouteHit, RouteReply } from './produck.js';
+import { TurnedAway, type ProduckPort, type RouteCall, type RouteHit, type RouteReply } from './produck.js';
 
 /**
  * Everything that can go wrong between us and a provider is handled here, and every
@@ -150,7 +150,7 @@ export class Router {
     for (let attempt = 0; ; attempt++) {
       let started = Date.now();
       const reconnect = (error: unknown) => {
-        this.note(route, query, statusOf(error), Date.now() - started, 'retried', 'The session ended, connecting again');
+        this.note(route, query, statusOf(error), Date.now() - started, 'retried', error instanceof Error && /not authenticated|access denied/i.test(error.message) ? 'Produck did not let us in, asking again' : 'The session ended, connecting again');
         started = Date.now();
       };
       try {
@@ -164,7 +164,7 @@ export class Router {
         const again = this.retry(failure, attempt, 400);
         this.note(route, query, status, Date.now() - started, again ? 'retried' : 'failed', SAYS[failure]);
         if (!again) {
-          this.rest(route, failure);
+          if (!(error instanceof TurnedAway)) this.rest(route, failure);
           return [];
         }
         await this.sleep(400);
@@ -232,14 +232,18 @@ export class Router {
       if (paid) this.paid++;
       let started = Date.now();
       const reconnect = (error: unknown) => {
-        this.note(route, why, statusOf(error), Date.now() - started, 'retried', 'The session ended, connecting again');
+        this.note(route, why, statusOf(error), Date.now() - started, 'retried', error instanceof Error && /not authenticated|access denied/i.test(error.message) ? 'Produck did not let us in, asking again' : 'The session ended, connecting again');
         started = Date.now();
       };
       let reply: RouteReply;
+      let shut = false;
       try {
         reply = await within(this.deadline, () => this.produck.call(clean, this.remaining(this.options.timeoutMs ?? 25_000), reconnect));
       } catch (error) {
+        shut = error instanceof TurnedAway;
         reply = { status: statusOf(error), headers: {}, body: message(error) };
+        // The log of the server keeps the exact words. The log people see has plain ones.
+        console.warn('produck', route, reply.status, message(error).slice(0, 300));
       }
       const ms = Date.now() - started;
       const failure = classify(reply.status);
@@ -255,9 +259,11 @@ export class Router {
         continue;
       }
 
-      this.rest(route, failure);
-      this.log({ route, why, status: reply.status, ms, outcome: move, note: SAYS[failure] });
-      throw new RouteError(failure, reply.status, SAYS[failure]);
+      const says = shut ? 'Produck did not let us in this time' : failure === 'timeout' && ms < 3_000 ? 'The service did not answer' : SAYS[failure];
+      if (shut && paid) this.paid--;
+      if (!shut) this.rest(route, failure);
+      this.log({ route, why, status: reply.status, ms, outcome: move, note: says });
+      throw new RouteError(failure, reply.status, says);
     }
   }
 }

@@ -29,6 +29,17 @@ export interface RouteHit {
   access: 'public' | 'ready' | 'instant' | 'connect_required' | 'unknown';
 }
 
+/** Words of the router itself, not of a service behind it. */
+const TURNED_AWAY = /error posting to endpoint.*(not authenticated|access denied|unauthori[sz]ed)/is;
+
+/** The router did not let us in at all. This says nothing about the service we wanted. */
+export class TurnedAway extends Error {
+  readonly status = 401;
+  constructor(cause: unknown) {
+    super('Produck did not accept our key', { cause });
+  }
+}
+
 type Reconnect = (error: unknown) => void;
 
 export interface ProduckPort {
@@ -75,13 +86,26 @@ export class ProduckClient implements ProduckPort {
       const timeout = left();
       return client.callTool({ name: tool, arguments: { code } }, undefined, { timeout, signal: AbortSignal.timeout(timeout) });
     };
-    const reply = await ask().catch((error: unknown) => {
+    // Now and then the router turns a good key away, mostly with several calls at once. Nothing has run then, so asking again is safe.
+    const patient = async (): ReturnType<typeof ask> => {
+      for (let tries = 0; ; tries++) {
+        try {
+          return await ask();
+        } catch (error) {
+          if (!TURNED_AWAY.test(String(error))) throw error;
+          if (tries === 2 || deadline - Date.now() < 2_000) throw new TurnedAway(error);
+          reconnect?.(error);
+          await new Promise((r) => setTimeout(r, 300 * (tries + 1) + Math.random() * 300));
+        }
+      }
+    };
+    const reply = await patient().catch((error: unknown) => {
       // The router forgets a session after a while. Then nothing has run yet, so start a new one and ask again.
       if (!/session (not found|expired|terminated|has ended)|(no|invalid|unknown) (valid )?session|not initialized/i.test(String(error))) throw error;
       left();
       reconnect?.(error);
       this.client = undefined;
-      return ask();
+      return patient();
     });
     let out = reply.structuredContent as ToolOutput | undefined;
     if (!out) {

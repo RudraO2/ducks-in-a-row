@@ -19,6 +19,7 @@ const { take, ask } = await import('../room/inbox.js');
 const { agrees } = await import('../room/pages.js');
 const { Wire, WireError } = await import('../room/wire.js');
 const { signed, interact, discordPlace } = await import('../room/discord.js');
+const { findLeads } = await import('../room/leads.js');
 const { ring } = await import('../room/clock.js');
 const { store } = await import('../server/store.js');
 const { eventPage, eventCalendar, join: joinEvent } = await import('../room/event.js');
@@ -276,6 +277,21 @@ test('a reminder goes out once, counts the time left, and stays quiet when it is
   await due(120);
   assert.equal(await ring(ctx), 0);
   assert.equal((await room(ctx)).reminders.find((r) => r.id === mine)!.state, 'missed');
+});
+
+test('when search services are down, the next one is asked, and nobody asks a dead one twice', async () => {
+  const asked: string[] = [];
+  const produck = { search: async () => [], close: async () => undefined, call: async ({ route_id }: RouteCall) => {
+    asked.push(route_id.split(':')[0]!);
+    return route_id.startsWith('firecrawl') ? { status: 200, headers: {}, body: { data: { web: [{ url: 'https://maker.example/community', title: 'Maker', description: 'Maker gives free credits to every student hackathon in India that asks two weeks before.' }] } } } : { status: 504, headers: {}, body: '' };
+  } } as unknown as ProduckPort;
+  const { ctx } = await begin({ title: 'Pond Hack' }, (id) => context(id, model((system) => system.startsWith('Write three') ? { queries: ['a', 'b', 'c'] } : { leads: [
+    { page: 0, name: 'Maker', why: 'Gives credits to student hackathons.', quote: 'free credits to every student hackathon in India' },
+    { page: 0, name: 'Maker Gold', why: 'Pays.', quote: 'pays one lakh to every event' },
+  ] }), { produck }), 'http://localhost', far);
+  assert.equal(await findLeads(ctx, 'sponsor', 'tools', far), 1);
+  assert.deepEqual(asked, ['exa', 'tavily', 'firecrawl', 'firecrawl', 'firecrawl']);
+  assert.deepEqual((await room(ctx)).leads.map((l) => l.name), ['Maker']);
 });
 
 test('/facts and /ask answer in Discord, and nobody can be pinged through them', async (t) => {
