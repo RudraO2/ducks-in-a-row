@@ -134,6 +134,7 @@ export function Progress({p}:{p:Plan}){
   const groups=places(p,r)
   const jobs=p.state==='running'?[]:groups.filter(g=>g.hand)
   const failed=groups.filter(g=>g.failed)
+  const loose=groups.filter(g=>g.steps.some(s=>/not pinned/.test(s.note||'')))
   async function checkPages(){
     const done=await run({do:'check-pages'})
     const left=done?.room.plans.find(x=>x.id===p.id)?.steps.filter(s=>s.kind==='hand'&&s.state==='ready'&&r.channels.find(c=>c.id===s.channelId)?.kind==='page')
@@ -144,6 +145,7 @@ export function Progress({p}:{p:Plan}){
     <div class="between" aria-live="polite"><b><Roll value={groups.filter(g=>!g.away).length}/> of {groups.length} places done</b>
       {!!failed.length&&<button class="cta" disabled={busy('retry-plan',p.id)} onClick={()=>run({do:'retry-plan',planId:p.id})}><Icon name="retry" size={18}/>Try {failed.length===1?failed[0]!.name:failed.length+' places'} again</button>}</div>
     {failed.map(g=><p class="warn" key={g.id}>{g.name}: {g.steps.find(s=>s.state==='failed')?.note||'It did not arrive'}</p>)}
+    {!!loose.length&&<p class="hint">Sent, but not pinned in {loose.map(g=>g.name).join(', ')}. {loose.some(g=>g.kind==='telegram')&&'In Telegram, make the bot an admin who may pin. '}{loose.some(g=>g.kind==='discord')&&'In Discord, give its role the right to pin. '}The next one is pinned then.</p>}
     {!!jobs.length&&<section class="yours stack"><div class="between"><h3>Your turn in {jobs.length} {jobs.length===1?'place':'places'}</h3>
       {jobs.some(g=>g.kind==='page')&&<button class="sub" disabled={busy('check-pages')} onClick={checkPages}>{busy('check-pages')?'Looking…':'I did it, check the pages'}</button>}</div>
       {checked&&<p role="status">{checked}</p>}
