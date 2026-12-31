@@ -18,7 +18,9 @@ const { shield } = await import('../room/shield.js');
 const { take, ask } = await import('../room/inbox.js');
 const { agrees } = await import('../room/pages.js');
 const { Wire, WireError } = await import('../room/wire.js');
-const { signed } = await import('../room/discord.js');
+const { signed, interact, discordPlace } = await import('../room/discord.js');
+const { ring } = await import('../room/clock.js');
+const { store } = await import('../server/store.js');
 const { eventPage, eventCalendar, join: joinEvent } = await import('../room/event.js');
 const { fromTelegram } = await import('../room/connect.js');
 
@@ -253,6 +255,49 @@ test('a Telegram group connects only with the code, and then its questions arriv
   assert.deepEqual([now.state, now.name, now.code], ['on', 'Hackers', undefined]);
   await say('is it free?', 3);
   assert.equal((await room(ctx)).cards.length, 1);
+});
+
+test('a reminder goes out once, counts the time left, and stays quiet when it is too late', async () => {
+  const ctx = await practice();
+  await act(ctx, { do: 'add-reminder', factId: 'closes', offset: -60, channelIds: ['announcements'] }, me, '', far);
+  const mine = (await room(ctx)).reminders.at(-1)!.id;
+  const before = (await room(ctx)).posts.length;
+  assert.equal(await ring(ctx), 0);
+  const due = (minutes: number) => change(ctx.id, ({ room }) => void Object.assign(room.reminders.find((r) => r.id === mine)!, { state: 'waiting', due: new Date(Date.now() - minutes * 60_000).toISOString() }));
+  await due(1);
+  // Two clocks at the same moment, as with an open desk and the schedule.
+  const sent = await Promise.all([ring(context(ctx.id, down)), ring(context(ctx.id, down))]);
+  assert.equal(sent[0]! + sent[1]!, 1);
+  const r = await room(ctx);
+  assert.equal(r.posts.length, before + 1);
+  assert.match(r.posts.at(-1)!.text, /^\d+ (day|hour)s? .*left\. Entries close: .*6:00 pm IST$/);
+  // The post holds the date, so a later change corrects it too.
+  assert.equal(r.posts.at(-1)!.mentions[0]!.factId, 'closes');
+  await due(120);
+  assert.equal(await ring(ctx), 0);
+  assert.equal((await room(ctx)).reminders.find((r) => r.id === mine)!.state, 'missed');
+});
+
+test('/facts and /ask answer in Discord, and nobody can be pinged through them', async (t) => {
+  const ctx = await practice();
+  await store.write(discordPlace('123456789012345678'), { roomId: ctx.id });
+  const replies: { url: string; body: any }[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    replies.push({ url, body: JSON.parse(String(init.body)) });
+    return new Response('{}');
+  });
+  const run = async (channel: string, data: unknown): Promise<string> => {
+    let work: Promise<unknown> = Promise.resolve();
+    const first = interact(JSON.stringify({ type: 2, token: 'tok', application_id: '9', channel_id: channel, data, member: { nick: 'Kim' } }), (id) => context(id, down), 'https://ducks.example', (p) => void (work = p));
+    assert.deepEqual(first, { type: 5 });
+    await work;
+    return replies.at(-1)!.body.content;
+  };
+  assert.deepEqual(interact('{"type":1}', () => ctx, '', () => undefined), { type: 1 });
+  assert.match(await run('123456789012345678', { name: 'facts' }), /Entries close: .*6:00 pm IST/);
+  assert.match(await run('123456789012345678', { name: 'ask', options: [{ name: 'question', value: '@everyone can my brother come?' }] }), /passed it on to them/);
+  assert.match(await run('999', { name: 'facts' }), /not connected/);
+  assert.ok(replies.every((r) => r.body.allowed_mentions.parse.length === 0 && r.url.endsWith('/webhooks/9/tok/messages/@original')));
 });
 
 test('only Discord can call the command route', () => {

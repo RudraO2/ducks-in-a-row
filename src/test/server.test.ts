@@ -159,8 +159,26 @@ test('other agents can list the tools and read a report', async () => {
     const res = await handle(new Request('https://ducks.example/api/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }));
     return ((await res.json()) as { result: unknown }).result;
   };
-  assert.deepEqual((await call('tools/list')).tools.map((t: { name: string }) => t.name), ['check_link', 'get_report']);
+  assert.deepEqual((await call('tools/list')).tools.map((t: { name: string }) => t.name), ['check_link', 'get_report', 'event_facts', 'ask_event', 'prepare_change']);
   assert.match((await call('tools/call', { name: 'get_report', arguments: { id: 'quackathon' } })).content[0].text, /go with:/);
+});
+
+test('an agent can read an event, and only the crew can prepare a change', async () => {
+  const made = await handle(new Request('https://ducks.example/api/room/new', { method: 'POST', body: JSON.stringify({ practice: true }) }));
+  const { room, key } = JSON.parse((await made.text()).trim().split('\n').at(-1)!.replace(/^data: /, '')) as { room: { id: string }; key: string };
+  const call = async (name: string, args: unknown, headers = {}): Promise<string> => {
+    const res = await handle(new Request('https://ducks.example/api/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) }));
+    return ((await res.json()) as any).result.content[0].text;
+  };
+  const facts = await call('event_facts', { event: `https://ducks.example/e/${room.id}` });
+  assert.match(facts, /a practice event, not a real one/);
+  assert.match(facts, /Entries close: .*6:00 pm IST/);
+  assert.match(await call('event_facts', { event: 'nothing-here' }), /no room with that address/);
+  const change = { event: room.id, topic: 'entries close', value: '2 hours later' };
+  assert.match(await call('prepare_change', change), /needs the key/);
+  assert.match(await call('prepare_change', change, { 'x-room-key': key }), /Nothing has been posted. Approve it here: https:\/\/ducks.example\/desk\//);
+  // Prepared is not decided.
+  assert.equal(await call('event_facts', { event: room.id }), facts);
 });
 
 test('every example on the home page can be opened', async () => {

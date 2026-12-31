@@ -4,6 +4,7 @@ import { extname, join, normalize } from 'node:path';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeStream } from 'node:stream/web';
 import { handle } from './app.js';
+import { tickRooms } from './room.js';
 
 const port = Number(process.env.PORT ?? 8787);
 process.env.DUCKS_LOCAL = `http://localhost:${port}`;
@@ -31,3 +32,12 @@ createServer(async (req, res) => {
   res.writeHead(200, { 'content-type': TYPES[extname(real)] ?? 'application/octet-stream' });
   createReadStream(real).pipe(res);
 }).listen(port, () => console.log(`Ducks in a Row on http://localhost:${port}`));
+
+// On your own computer this process is the clock. Hosted, a schedule calls /api/tick.
+let busy = false;
+setInterval(async () => {
+  if (busy) return;
+  busy = true;
+  await tickRooms(process.env.PUBLIC_URL ?? `http://localhost:${port}`, Date.now() + 120_000).catch((error: unknown) => console.error(error));
+  busy = false;
+}, 60_000).unref();

@@ -77,7 +77,7 @@ const PAID = new Set<Action['do']>(['check-pages', 'find-leads']);
 
 const WORK_MS = 270_000;
 
-async function roomOf(id: string | null | undefined): Promise<SavedRoom> {
+export async function roomOf(id: string | null | undefined): Promise<SavedRoom> {
   const saved = RoomId.safeParse(id).success ? await loadRoom(id!) : undefined;
   if (!saved) throw new Problem(404, 'There is no room with that address');
   return saved;
@@ -103,7 +103,7 @@ async function tell(ctx: Context, cards: Card[], home: string): Promise<void> {
 }
 
 /** A context for work nobody is watching: a webhook, the clock, a slash command. */
-function quietly(id: string, home: string, deadline: number): Context {
+export function quietly(id: string, home: string, deadline: number): Context {
   const cards: Card[] = [];
   const ctx: Context = new Context(id, 'Ducks', (e) => e.type === 'card' && cards.push(e.card), { deadline });
   const finish = ctx.finish.bind(ctx);
@@ -114,6 +114,9 @@ function quietly(id: string, home: string, deadline: number): Context {
   };
   return ctx;
 }
+
+/** For a crew member who works through an agent. */
+export const crewContext = (id: string, who: string): Context => new Context(id, who, undefined, { deadline: Date.now() + WORK_MS });
 
 /** Telegram repeats this word with every message, so nobody else can speak in its name. */
 export const telegramSecret = (): string => createHmac('sha256', SECRET).update('telegram').digest('base64url');

@@ -1,9 +1,12 @@
-# Vercel's free plan runs a schedule once a day. This one looks after the hourly watches.
-name: Watched reports
+# Vercel's free plan runs a schedule once a day. This one sends reminders and reads the channels.
+# GitHub can start it some minutes late, so an open desk does the same work every 20 seconds.
+name: Clock
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
+concurrency:
+  group: clock
 jobs:
   tick:
     runs-on: ubuntu-latest
