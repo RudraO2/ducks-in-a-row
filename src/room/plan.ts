@@ -8,6 +8,7 @@ import { sample, store } from '../server/store.js';
 import { Context, Refusal } from './context.js';
 import { findMentions, momentOf, onlyKnownNumbers, readFact, retime, sameValue, type Told } from './facts.js';
 import { agrees } from './pages.js';
+import { asWritten, fill, reword } from './reword.js';
 import { withNewSource } from './source.js';
 import { factOf, newKey, now, type SavedRoom } from './state.js';
 import { WireError } from './wire.js';
@@ -126,7 +127,10 @@ export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { 
     title: changes.map((c) => `“${c.topic}”`).join(', ') + (changes.length > 1 ? ' change' : ' changes'),
     changes,
     text: words,
-    mentions: changes.filter((c) => words.includes(c.to)).map((c) => ({ factId: c.factId, quote: c.to })),
+    mentions: changes.flatMap((c) => {
+      const quote = asWritten(words, c.to);
+      return quote ? [{ factId: c.factId, quote }] : [];
+    }),
     steps: [...found.steps, ...postSteps(room, words)],
     state: 'draft',
     notes: [...(from ? [`“${from.doc.title}” says this now`] : []), ...warnings(room, told, found.notes)],
@@ -180,12 +184,23 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   };
   const update = (ids: string[]): string => `Update. ${[...new Set(ids)].map((id) => `${told[id]!.topic}: ${told[id]!.value}`).join('. ')}.`;
   const swapped = new Map<string, { post: Post; text: string }>();
-  for (const post of room.posts.filter((p) => p.state !== 'failed' && !p.stuck)) {
-    const hits = post.mentions.filter((m) => told[m.factId] && m.quote !== told[m.factId]!.value);
+  const stale = (post: Post): Post['mentions'] => post.mentions.filter((m) => told[m.factId] && m.quote !== asWritten(m.quote, told[m.factId]!.value));
+  const swap = (text: string, m: Post['mentions'][number]): string => fill(text, m.quote, told[m.factId]!.value);
+  const posts = room.posts.filter((p) => p.state !== 'failed' && !p.stuck && stale(p).length);
+  // A new time fits where the old one stood. New words may not, and the sentence behind them can be wrong as well.
+  const wordy = posts.filter((p) => p.kind !== 'vote' && stale(p).some((m) => (told[m.factId]!.typed?.kind ?? 'text') === 'text' || m.quote !== asWritten(m.quote, before(m.factId) ?? '')));
+  const reworded = wordy.length ? await reword(ctx.model, room, wordy.map((p) => ({ ...p, mentions: stale(p) })), told, before) : new Map<string, string>();
+  for (const post of posts) {
+    const hits = stale(post);
+    const again = reworded.get(post.id);
+    if (again) {
+      swapped.set(post.id, { post, text: again });
+      continue;
+    }
     // Our own words, copied from the list. Code can swap them everywhere, in any language.
-    const plain = hits.every((m) => m.quote === before(m.factId) && !post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
+    const plain = hits.every((m) => m.quote === asWritten(m.quote, before(m.factId) ?? '') && !post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
     if (hits.length && plain) {
-      swapped.set(post.id, { post, text: hits.reduce((text, m) => text.replaceAll(m.quote, () => told[m.factId]!.value), post.text) });
+      swapped.set(post.id, { post, text: hits.reduce(swap, post.text) });
       continue;
     }
     // "Now 9 pm, before it was 6 pm", and now it is 6 pm again. Swapping the value would make nonsense, so the news is added.
@@ -303,7 +318,7 @@ async function announcement(ctx: Context, room: Room, changes: Plan['changes'], 
       .catch(() => undefined);
     const draft = reply?.text.trim() ?? '';
     const marks = changes.every((c, i) => draft.split(`{new${i + 1}}`).length === 2 && (c.from || !draft.includes(`{old${i + 1}}`)));
-    const text = changes.reduce((t, c, i) => t.replaceAll(`{new${i + 1}}`, () => c.to).replaceAll(`{old${i + 1}}`, () => briefly(c.from, c.to)), draft);
+    const text = changes.reduce((t, c, i) => fill(fill(t, `{new${i + 1}}`, c.to), `{old${i + 1}}`, briefly(c.from, c.to)), draft);
     if (marks && text.length < 700 && !/[{}]/.test(text) && onlyKnownNumbers(draft.replace(/\{(new|old)\d+\}/g, ''), [room.title, wish ?? ''])) return text;
   }
   return plain;
@@ -534,7 +549,7 @@ function record(room: Room, plan: Plan, step: Step, state: Post['state'], sent: 
   const mentions = (text: string, old: Post['mentions']): Post['mentions'] =>
     old.map((m) => {
       const c = plan.changes.find((c) => c.factId === m.factId);
-      return c && !text.includes(m.quote) ? { factId: m.factId, quote: text.includes(c.to) ? c.to : sentence(text, [...numbersIn(c.to)].map(String).find((n) => text.includes(n)) ?? c.to) } : m;
+      return c && !text.includes(m.quote) ? { factId: m.factId, quote: asWritten(text, c.to) ?? sentence(text, [...numbersIn(c.to)].map(String).find((n) => text.includes(n)) ?? c.to) } : m;
     }).filter((m) => text.includes(m.quote));
   const post = step.postId ? room.posts.find((p) => p.id === step.postId) : undefined;
   if (post) {
