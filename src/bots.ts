@@ -46,7 +46,7 @@ if (telegram)
   await job('Telegram', async () => {
     const api = `https://api.telegram.org/bot${telegram}`;
     const me = await call('Telegram', `${api}/getMe`, {});
-    await call('Telegram', `${api}/setWebhook`, json('POST', { url: `${home}/api/telegram`, secret_token: telegramSecret(), allowed_updates: ['message', 'my_chat_member'], max_connections: 10 }));
+    await call('Telegram', `${api}/setWebhook`, json('POST', { url: `${home}/api/telegram`, secret_token: telegramSecret(), allowed_updates: ['message', 'my_chat_member', 'poll'], max_connections: 10 }));
     return `@${me.result.username} sends new messages to ${home}/api/telegram${me.result.can_read_all_group_messages ? '' : '. It cannot read groups yet: tell @BotFather /setprivacy, Disable, then add the bot to the group again'}`;
   });
 if (!discord && !telegram) console.log('No bot tokens are set, see .env.example');

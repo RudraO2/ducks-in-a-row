@@ -13,8 +13,9 @@ export interface Heard {
 }
 export interface Job {
   id: string;
-  do: 'post' | 'edit' | 'remove' | 'pin';
+  do: 'post' | 'edit' | 'remove' | 'pin' | 'poll';
   text?: string;
+  options?: string[];
   target?: string;
 }
 export interface Result {
@@ -48,6 +49,13 @@ export function allowed(sentAt: number[], at = Date.now()): boolean {
 
 /** WhatsApp takes corrections for fifteen minutes. */
 export const canEdit = (sentAt: number, at = Date.now()): boolean => at - sentAt < 14.5 * 60_000;
+
+/** Each person counts once, with their last choice. An empty choice takes the vote back. */
+export function countVotes(options: number, votes: Record<string, number[]>): number[] {
+  const counts = Array<number>(options).fill(0);
+  for (const chosen of Object.values(votes)) for (const i of chosen) if (i >= 0 && i < options) counts[i]!++;
+  return counts;
+}
 
 /** The address of a desk and its key, as they stand in the link of the desk. */
 export function readLink(desk: string, key: string): { site: string; key: string } | undefined {

@@ -8,9 +8,10 @@ The types are in [`src/shared/room.ts`](../src/shared/room.ts). A crew member se
 |---|---|---|
 | `POST /api/room/new` | `{ practice?, link?, title?, pasted? }` | One `RoomEvent` per line, ending with `done` (`room`, `key`) or `error` |
 | `GET /api/room?id=` | | `{ room, me }`. Crew only |
-| `POST /api/room/do` | `{ id, do: "set-fact", … }`, see `Action` | The same stream. Crew only. Living documents are `add-doc` (`url`), `read-docs` and `remove-doc` (`docId`). In your own words: `tell` (`text`) gives an order, `order` (`orderId`, `to`: `go` or `drop`, `skip`) runs the parts you did not untick. In the chats: `reply` (`messageId`, `text`, `keep`), `accept` (`cardId`), `follow` (`followId`, `to`), `ours` (`from`, `who`, `yes`) |
+| `POST /api/room/do` | `{ id, do: "set-fact", … }`, see `Action` | The same stream. Crew only. Living documents are `add-doc` (`url`), `read-docs` and `remove-doc` (`docId`). In your own words: `tell` (`text`) gives an order, `order` (`orderId`, `to`: `go` or `drop`, `skip`) runs the parts you did not untick. In the chats: `reply` (`messageId`, `text`, `keep`), `accept` (`cardId`), `follow` (`followId`, `to`), `ours` (`from`, `who`, `yes`). Votes: `ask-all` (`question`, `options`, `minutes`, `channelIds`, `factId`) and `vote` (`voteId`, `to`: `close`, `retry`, `settle`, `drop` or `pasted`, `option`). `recap` drafts the day for people who missed it |
 | `GET /api/event?id=` | | `EventPage`, only what everybody may see |
 | `POST /api/event/ask` | `{ id, text, who? }` | `{ answer?, basis?, waiting }` |
+| `POST /api/event/vote` | `{ id, voteId, option, voter }` | The counted vote. `voter` is a random word the browser keeps. Voting again changes the vote |
 | `POST /api/event/join` | `{ id, name, email, team? }` | `{ state: "in" \| "waiting" }` |
 | `GET /api/event/calendar?id=` | | iCalendar feed that follows the facts |
 | `GET /api/event/card?id=` | | Picture for link previews |

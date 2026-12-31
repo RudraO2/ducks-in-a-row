@@ -1,4 +1,4 @@
-import type { Channel, Line, Room, RoomEvent } from '../shared/room.js';
+import type { Channel, Line, Room, RoomEvent, Vote } from '../shared/room.js';
 import { Model } from '../engine/model.js';
 import * as channels from './channels.js';
 import { change, loadRoom, newKey, now, type SavedRoom } from './state.js';
@@ -100,6 +100,22 @@ export class Context {
   async pin(channel: Channel, remoteId: string): Promise<void> {
     if (channel.mode !== 'practice') return channels.pin(this.wire, channel, remoteId);
     await this.pretend(channel, `Pin a post in ${channel.name}`, 200, 'ok');
+  }
+
+  async poll(channel: Channel, vote: Pick<Vote, 'question' | 'options' | 'closes'>, once: string): Promise<channels.Sent & { pollId?: string }> {
+    if (channel.mode !== 'practice') return channels.poll(this.wire, channel, vote, once);
+    await this.pretend(channel, `Ask for a vote in ${channel.name}`, 200, 'ok');
+    return { remoteId: `p-${once}` };
+  }
+
+  async count(channel: Channel, remoteId: string, options: number): Promise<channels.Count | undefined> {
+    return channel.mode === 'practice' ? undefined : channels.count(this.wire, channel, remoteId, options);
+  }
+
+  async endPoll(channel: Channel, remoteId: string, options: number): Promise<channels.Count | undefined> {
+    if (channel.mode !== 'practice') return channels.endPoll(this.wire, channel, remoteId, options);
+    await this.pretend(channel, `Close the vote in ${channel.name}`, 200, 'ok');
+    return undefined;
   }
 
   private pause(ms: number): Promise<void> {

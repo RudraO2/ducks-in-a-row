@@ -53,4 +53,12 @@ export async function notify(room: Room, cards: Card[], home: string): Promise<v
   );
   if (gone.length) await change(room.id, ({ own }) => void (own.push = own.push.filter((p) => !gone.includes(p.endpoint))));
 }
+
+/** Anything else the crew should know, such as the end of a vote. */
+export async function tellCrew(id: string, news: { title: string; body: string; url: string; tag: string }, home?: string): Promise<void> {
+  const k = keys();
+  const saved = await loadRoom(id);
+  if (!k || !home?.startsWith('https://') || !saved?.own.push.length || saved.room.practice) return;
+  await Promise.all(saved.own.push.map(({ endpoint, keys }) => sendNotification({ endpoint, keys }, JSON.stringify(news), { vapidDetails: { subject: home, ...k }, TTL: 6 * 3_600, urgency: 'normal', timeout: 8_000 }).catch((error: { statusCode?: number }) => console.error('push', error.statusCode))));
+}
 const rank = (c: Card): number => ['shield', 'care', 'broken', 'question', 'page'].indexOf(c.kind);

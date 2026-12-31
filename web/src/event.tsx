@@ -1,8 +1,9 @@
 import {useEffect,useState} from 'preact/hooks'
 import type {EventPage} from '../../src/shared/room'
 import {endpoint,mock} from './api'
-import {ask,issue,join,page} from './room-api'
+import {ask,issue,join,page,vote} from './room-api'
 import {Brand,date,ErrorLine,Form,Out,Roll,Source,val} from './ui'
+import {left} from './context'
 import {Icon,Keeper} from './art'
 import {Row} from './water'
 import './public.css'
@@ -14,6 +15,19 @@ function Countdown({event}:{event:EventPage}){
   if(!next)return null
   const s=Math.ceil(next.ms/1000)
   return <div class="countdown"><Icon name="clock"/>{next.topic} in {[[Math.floor(s/86400),'d'],[Math.floor(s/3600)%24,'h'],[Math.floor(s/60)%60,'m'],[s%60,'s']].map(([n,u])=><b key={u}><Roll value={n}/>{u}</b>)}</div>
+}
+function Ballot({id,v,update}:{id:string;v:EventPage['votes'][number];update:(e:EventPage)=>void}){
+  const [mine,set]=useState(localStorage.getItem('vote:'+v.id)),[busy,wait]=useState(false),[error,fail]=useState('')
+  const all=v.counts.reduce((a,b)=>a+b,0),most=Math.max(1,...v.counts),show=mine!==null||!v.open
+  return <section class="sheet stack ballot"><div class="between"><h2>{v.question}</h2><span class={'chip '+(v.open?'leaf':'')}>{v.open?'Closes in '+left(v.closes):v.picked!==undefined?'Decided':'Closed'}</span></div>
+    {v.options.map((o,i)=>{
+      const body=<>{show&&<i style={{width:v.counts[i]!/most*100+'%'}}/>}<b>{o}</b>{(v.picked===i||mine===String(i))&&<Icon name="check" size={17}/>}{show&&<span><Roll value={v.counts[i]!}/></span>}</>
+      return v.open?<button key={o} class="option" disabled={busy} aria-pressed={mine===String(i)} onClick={async()=>{
+        wait(true);fail('')
+        try{update(await vote(id,v.id,i));set(String(i))}catch(e){fail(issue(e))}finally{wait(false)}
+      }}>{body}</button>:<div class={'option'+(v.picked===i?' won':'')} key={o}>{body}</div>})}
+    <small>{v.open&&mine===null?'One tap is your vote. If you voted in the chat, that counts already.':all+(all===1?' vote':' votes')+' from every channel together'}</small>
+    <ErrorLine text={error}/></section>
 }
 function calendar(event:EventPage){
   if(!mock)return endpoint('event/calendar',event.id)
@@ -36,6 +50,8 @@ export function PublicEvent({id}:{id:string}){
     return()=>{clearInterval(loop);window.removeEventListener('focus',load)}
   },[id])
   const [error,setError]=useState('')
+  const voting=!!event?.votes?.some(v=>v.open)
+  useEffect(()=>{if(voting&&location.hash==='#vote')document.getElementById('vote')?.scrollIntoView({block:'center'})},[voting])
   return <><header class="mast"><Brand/>{event?.practice&&<strong>Practice event</strong>}</header>
     <main class="public stack"><ErrorLine text={problem}/>
       {!event?!problem&&<p role="status">Opening event…</p>:<>
@@ -43,6 +59,7 @@ export function PublicEvent({id}:{id:string}){
         <section class="stack">
           <h1>{event.title}</h1><p>{event.about}</p>
           <Countdown event={event}/>
+          {event.votes?.some(v=>v.open||v.picked!==undefined)&&<div id="vote" class="stack">{event.votes.filter(v=>v.open||v.picked!==undefined).reverse().slice(0,3).map(v=><Ballot key={v.id} id={id} v={v} update={set}/>)}</div>}
           <div class="sheet flush">{event.facts.map(f=><div class="factLine" key={f.id}><span>{f.topic}</span><strong><Roll value={f.state==='set'?f.value:'To be confirmed'}/></strong></div>)}</div>
           <div class="actions"><a class="sub" download="event.ics" href={calendar(event)}><Icon name="calendar"/>Add to calendar</a>
           {event.link&&<Out url={event.link}>Event site</Out>}</div>

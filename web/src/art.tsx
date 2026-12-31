@@ -5,6 +5,7 @@ export function Icon({ name, size = 21 }: { name: keyof typeof paths; size?: num
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={paths[name]}/></svg>
 }
 const paths = {
+  vote: 'M5 20V10M12 20V4M19 20v-7', find: 'M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0M16 16l5 5',
   link: 'M10 13a5 5 0 0 0 7 .2l4-4a5 5 0 0 0-7-7l-2.2 2.2M14 11a5 5 0 0 0-7-.2l-4 4a5 5 0 0 0 7 7l2-2',
   arrow: 'M4 12h16m-7-7 7 7-7 7', plus: 'M5 12h14M12 5v14', close: 'M5 5l14 14M19 5 5 19',
   copy: 'M9 9h11v12H9zM15 6V3H4v12h2', check: 'M4 12l5 5L20 6',

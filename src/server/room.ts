@@ -15,6 +15,9 @@ import { answer, ask } from '../room/inbox.js';
 import { resume } from '../room/plan.js';
 import { notify, permitted, pushKey, subscribe } from '../room/push.js';
 import { begin } from '../room/start.js';
+import { evening } from '../room/digest.js';
+import { castOnPage, countVotes } from '../room/vote.js';
+import { greet } from '../room/welcome.js';
 import { loadRoom, memberBy, type SavedRoom } from '../room/state.js';
 import { eventCard, eventPreview } from './card.js';
 import { body, json, Problem, spend, stream } from './http.js';
@@ -47,9 +50,13 @@ const Actions = z.discriminatedUnion('do', [
   z.object({ do: z.literal('ours'), from: z.string().min(1).max(200), who: z.string().max(80), yes: z.boolean() }),
   z.object({ do: z.literal('tell'), text: Long }),
   z.object({ do: z.literal('order'), orderId: Id, to: z.enum(['go', 'drop']), skip: z.array(Id).max(40).optional() }),
+  z.object({ do: z.literal('ask-all'), question: Line, options: z.array(z.string().trim().max(120)).min(2).max(12), minutes: z.number().int().min(5).max(43_200).optional(), channelIds: z.array(Id).max(30).optional(), factId: Id.optional() }),
+  z.object({ do: z.literal('vote'), voteId: Id, to: z.enum(['close', 'retry', 'settle', 'drop', 'pasted']), option: z.number().int().min(0).max(11).optional(), channelId: Id.optional() }),
+  z.object({ do: z.literal('recap'), channelIds: z.array(Id).max(30).optional() }),
   z.object({ do: z.literal('remove-message'), cardId: Id }),
   z.object({ do: z.literal('sync') }),
   z.object({ do: z.literal('say'), channelId: Id, who: z.string().max(40), text: Long }),
+  z.object({ do: z.literal('come-in'), channelId: Id, who: z.string().trim().min(1).max(40) }),
   z.object({ do: z.literal('ask-for'), text: Long, channelId: Id.optional() }),
   z.object({ do: z.literal('connect'), kind: Kinds, name: z.string().max(60).optional(), address: z.string().max(500).optional(), live: z.boolean().optional() }),
   z.object({ do: z.literal('channel'), channelId: Id, ask: z.boolean() }),
@@ -70,7 +77,7 @@ const Actions = z.discriminatedUnion('do', [
   z.object({ do: z.literal('read-docs') }),
   z.object({ do: z.literal('remove-doc'), docId: Id }),
   z.object({ do: z.literal('guest'), guestId: Id, state: z.enum(['in', 'waiting', 'left']) }),
-  z.object({ do: z.literal('settings'), auto: z.boolean().optional(), links: z.boolean().optional(), seats: z.number().int().min(1).max(100_000).nullable().optional(), join: z.boolean().optional(), title: z.string().max(120).optional(), about: z.string().max(500).optional() }),
+  z.object({ do: z.literal('settings'), auto: z.boolean().optional(), links: z.boolean().optional(), welcome: z.boolean().optional(), digest: z.number().int().min(0).max(23).nullable().optional(), seats: z.number().int().min(1).max(100_000).nullable().optional(), join: z.boolean().optional(), title: z.string().max(120).optional(), about: z.string().max(500).optional() }),
   z.object({ do: z.literal('add-crew'), name: z.string().trim().min(1).max(40) }),
 ]);
 
@@ -82,10 +89,11 @@ const New = z.object({
 });
 const Ask = z.object({ id: RoomId, text: z.string().trim().min(2).max(1_000), who: z.string().trim().max(40).optional() });
 const Join = z.object({ id: RoomId, name: z.string().trim().min(1).max(80), email: z.email().max(200), team: z.string().trim().max(80).optional() });
+const Ballot = z.object({ id: RoomId, voteId: Id, option: z.number().int().min(0).max(11), voter: z.string().min(12).max(60) });
 const Subscribe = z.object({ id: RoomId, subscription: z.object({ endpoint: z.url().max(1_000).refine((u) => u.startsWith('https://')), keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }) }) });
 
 /** Actions that ask the model or a paid service. The rest is only saved. */
-const THINKS = new Set<Action['do']>(['set-fact', 'announce', 'edit-plan', 'say', 'ask-for', 'suggest-tasks', 'draft-mail', 'answer', 'reply', 'accept', 'tell', 'order', 'sync']);
+const THINKS = new Set<Action['do']>(['set-fact', 'announce', 'edit-plan', 'say', 'ask-for', 'suggest-tasks', 'draft-mail', 'answer', 'reply', 'accept', 'tell', 'order', 'vote', 'recap', 'sync']);
 const PAID = new Set<Action['do']>(['check-pages', 'find-leads', 'add-doc', 'read-docs']);
 
 const WORK_MS = 270_000;
@@ -220,6 +228,20 @@ export async function roomRoutes(req: Request, url: URL, path: string, home: str
         throw error;
       }
     }
+    case 'POST /api/event/vote': {
+      const input = await body(req, Ballot);
+      await roomOf(input.id);
+      // A whole campus can sit behind one address.
+      await spend(req, 'vote');
+      const ctx = new Context(input.id, 'Event page');
+      try {
+        await castOnPage(ctx, input);
+        return json(eventPage(await ctx.finish()));
+      } catch (error) {
+        if (error instanceof Refusal) throw new Problem(409, error.message);
+        throw error;
+      }
+    }
     case 'GET /api/event/calendar':
       return new Response(eventCalendar(eventPage((await roomOf(query)).room), home), { headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="event.ics"', 'cache-control': 'max-age=300' } });
     case 'GET /api/event/card':
@@ -289,13 +311,16 @@ export async function tickRooms(home: string, deadline: number): Promise<{ rooms
       keys.slice(i, i + 4).map(async (key) => {
         const id = key.slice(key.lastIndexOf('/') + 1, -5);
         const saved = await loadRoom(id);
-        const alive = saved && (saved.room.channels.some((c) => c.mode === 'live') || saved.room.reminders.some((r) => r.state === 'waiting') || saved.room.plans.some((p) => p.state === 'running') || !!saved.room.docs?.length);
+        const alive = saved && (saved.room.channels.some((c) => c.mode === 'live') || saved.room.reminders.some((r) => r.state === 'waiting') || saved.room.plans.some((p) => p.state === 'running') || !!saved.room.docs?.length || saved.room.settings.digest !== undefined || !!saved.room.votes?.some((v) => v.state === 'open'));
         if (!alive) return void (await store.remove(key));
         const ctx = quietly(id, home, deadline);
         try {
           totals.reminders += await ring(ctx);
           await sync(ctx);
           await patrol(ctx);
+          await countVotes(ctx);
+          await greet(ctx);
+          await evening(ctx);
           await resume(ctx);
           await readDocs(ctx, deadline);
           totals.rooms++;

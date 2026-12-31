@@ -1,3 +1,4 @@
+import {AskAll,VoteCard} from './vote'
 import {useState} from 'preact/hooks'
 import type {Fact,Plan,Step} from '../../src/shared/room'
 import {Icon,Keeper,Sign} from './art'
@@ -75,14 +76,20 @@ export function Facts(){
   </>
 }
 export function Announce(){
-  const {r,busy,run,go}=useRoom()
+  const {r,busy,run,go,focusId}=useRoom()
+  const [kind,choose]=useState<'say'|'ask'|'sum'>(focusId==='ask'?'ask':'say')
+  const past=(r.votes||[]).filter(v=>v.picked!==undefined).reverse()
   return <>
+    <div class="tabs" role="group" aria-label="What to send">{([['say','Tell'],['ask','Ask for a vote'],['sum','Sum up today']] as const).map(([id,name])=><button key={id} aria-pressed={kind===id} onClick={()=>choose(id)}>{name}</button>)}</div>
+    {kind==='ask'?<AskAll/>:kind==='sum'?<section class="sheet stack"><p>One short message for people who missed the chat: what changed today, what others asked, and what comes next. It uses only your facts and the answers that were given.</p>
+      <button class="cta" disabled={busy('recap')} onClick={()=>run({do:'recap'})}>{busy('recap')?'Writing…':'Draft it'}<Icon name="arrow"/></button></section>:<>
     <p class="hint">A few words are enough. You see the finished post before anybody else does.</p>
     <Form className="sheet stack" submit={d=>run({do:'announce',brief:val(d,'brief')})}>
       <label>What should people know?<textarea name="brief" required placeholder="Demo room opens at six. Bring your laptop."/></label>
       <button class="cta" disabled={busy('announce')}>Draft a post <Icon name="arrow"/></button>
-    </Form>
+    </Form></>}
     {r.plans.filter(p=>p.state==='draft').map(p=><button class="line" key={p.id} onClick={()=>go('Change',p.id)}><b>{p.title}</b><span class="chip gold">Draft</span></button>)}
+    {kind==='ask'&&!!past.length&&<section class="stack"><h2>Earlier votes</h2>{past.map(v=><VoteCard v={v} key={v.id}/>)}</section>}
   </>
 }
 /** Something new to read, and not an old text that gets corrected. */

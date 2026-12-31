@@ -6,7 +6,7 @@ export const screens=['Home','Inbox','Chats','Plan','Facts','People','Channels',
 export type Screen=typeof screens[number]
 export type Work={
   r:Room;busy:(verb:Action["do"],subject?:string)=>boolean;run:(a:Action)=>Promise<Done|undefined>
-  go:(s:Screen,id?:string)=>void;cheer:(text:string)=>void;focusId:string;shared:string;priorDue:Map<string,string>
+  go:(s:Screen,id?:string)=>void;find:()=>void;cheer:(text:string)=>void;focusId:string;shared:string;priorDue:Map<string,string>
 }
 export const RoomContext=createContext<Work>(null!)
 export const useRoom=()=>useContext(RoomContext)
@@ -30,6 +30,8 @@ export const teamQuestion=(c:Card)=>c.kind==='question'&&/team|members|people in
 /** A WhatsApp group that was switched off is not one of the places any more. */
 export const isOff=(c:Channel)=>c.kind==='whatsapp'&&c.mode==='live'&&c.state==='pairing'
 export const byUs=(by?:string)=>by==='Ducks'
+/** "40 min", "3 h". Never "0 min" while there is time. */
+export const left=(iso:string)=>{const m=Math.max(1,Math.round((Date.parse(iso)-Date.now())/60_000));return m<90?m+' min':m<2880?Math.round(m/60)+' h':Math.round(m/1440)+' days'}
 /** "12 min", "3 h". Short, because it stands next to a name. */
 export function ago(iso:string,now=Date.now()){
   const m=Math.max(0,Math.round((now-Date.parse(iso))/60_000))

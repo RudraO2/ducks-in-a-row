@@ -29,7 +29,7 @@ interface Pending {
 }
 const pendingKey = (roomId: string, planId: string): string => `room-plans/${roomId}-${planId}.json`;
 
-export async function setFact(ctx: Context, a: { factId?: string | undefined; topic?: string | undefined; question?: string | undefined; value: string; shown?: boolean | undefined }): Promise<{ planId?: string }> {
+export async function setFact(ctx: Context, a: { factId?: string | undefined; topic?: string | undefined; question?: string | undefined; value: string; shown?: boolean | undefined; wish?: string | undefined }): Promise<{ planId?: string }> {
   const { room } = await ctx.read();
   const old = a.factId ? factOf(room, a.factId) : undefined;
   if (a.factId && !old) throw new Refusal('That fact is not here any more');
@@ -79,7 +79,7 @@ export async function setFact(ctx: Context, a: { factId?: string | undefined; to
     });
     if (!onPages) return {};
   }
-  return { planId: await draft(ctx, { [old.id]: told }) };
+  return { planId: await draft(ctx, { [old.id]: told }, undefined, a.wish) };
 }
 
 /** Make the fact true, move everything that hangs on it, and keep the old value. */
@@ -337,7 +337,7 @@ function warnings(room: Room, told: Record<string, Told>, notes: Record<string, 
 }
 
 /** An announcement from a few words. Facts are filled in from the list, so they are right and stay tied to it. */
-export async function announce(ctx: Context, brief: string, channelIds?: string[]): Promise<string> {
+export async function announce(ctx: Context, brief: string, channelIds?: string[], title?: string): Promise<string> {
   const { room } = await ctx.read();
   if (!chats(room).length) throw new Refusal('Connect a channel first');
   ctx.emit({ type: 'say', text: 'Writing a draft' });
@@ -365,7 +365,7 @@ export async function announce(ctx: Context, brief: string, channelIds?: string[
   });
   const plan: Plan = {
     id: newKey(),
-    title: brief.length > 60 ? `${brief.slice(0, 57).trim()}…` : brief,
+    title: title ?? (brief.length > 60 ? `${brief.slice(0, 57).replace(/\s+\S*$/, '')}…` : brief),
     changes: [],
     text,
     mentions,

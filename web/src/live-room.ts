@@ -16,6 +16,7 @@ function target(a:Action){
   if('planId' in a)return a.planId
   if('cardId' in a)return a.cardId
   if('orderId' in a)return a.orderId
+  if('voteId' in a)return a.voteId
   if('followId' in a)return a.followId
   if('messageId' in a)return a.messageId
   if('from' in a)return a.from
@@ -81,7 +82,7 @@ export function useLiveRoom(id:string){
     if(streams.current.has(key))return
     const stream:Stream={cards:new Map(),steps:new Map()}
     if(a.do==='approve-plan'||a.do==='retry-plan')stream.plan=a.planId
-    if(!background&&!stream.plan&&!['say','step-done','sync','answer','reply','accept','card','follow','ours','channel','settings','task'].includes(a.do))stream.line='Working…'
+    if(!background&&!stream.plan&&!['say','step-done','sync','answer','reply','accept','card','follow','ours','channel','settings','task','vote','come-in'].includes(a.do))stream.line='Working…'
     streams.current.set(key,stream)
     if(!background)fail('')
     publish()
@@ -129,7 +130,7 @@ export function useLiveRoom(id:string){
       if(!r||document.hidden||busy('sync'))return
       const fast=r.channels.some(c=>c.mode==='live')||latest(r)!==syncedChat
       // Made-up people answer back a few seconds after they got help.
-      const listening=r.practice&&r.follows?.some(f=>f.state==='watching')
+      const listening=r.practice&&(r.follows?.some(f=>f.state==='watching')||r.votes?.some(v=>v.state==='open'&&Date.now()-Date.parse(v.at)<60_000))
       if(lastSync&&Date.now()-lastSync<(listening?7000:fast?20000:60000))return
       lastSync=Date.now()
       if(await execute({do:'sync'},true))syncedChat=latest(r)

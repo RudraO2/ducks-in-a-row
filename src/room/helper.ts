@@ -15,8 +15,10 @@ import { type Wire, WireError } from './wire.js';
 
 export interface Job {
   id: string;
-  do: 'post' | 'edit' | 'remove' | 'pin';
+  do: 'post' | 'edit' | 'remove' | 'pin' | 'poll';
   text?: string;
+  /** The answers of a poll. */
+  options?: string[];
   /** The message to answer, edit or remove. */
   target?: string;
 }
@@ -76,6 +78,10 @@ export const Poll = z.object({
     )
     .max(60)
     .default([]),
+  /** How our polls stand. The votes are opened on that computer, and only the numbers come here. */
+  votes: z.array(z.object({ id: z.string().max(120), counts: z.array(z.number().int().min(0).max(5_000)).max(12) })).max(10).default([]),
+  /** How many people came into the group. No names, because WhatsApp only gives a number. */
+  joined: z.number().int().min(0).max(500).default(0),
   /** The messages are from before the program was connected. */
   old: z.boolean().default(false),
   results: z.array(z.object({ id: z.string().max(60), ok: z.boolean(), remoteId: z.string().max(120).optional(), error: z.string().max(200).optional() })).max(50).default([]),
@@ -116,7 +122,7 @@ export async function visit(channelId: string, results: Poll['results']): Promis
       .filter((j) => j.state === 'waiting')
       .map((j): Job => {
         j.state = 'taken';
-        return { id: j.id, do: j.do, ...(j.text && { text: j.text }), ...(j.target && { target: j.target }) };
+        return { id: j.id, do: j.do, ...(j.text && { text: j.text }), ...(j.options && { options: j.options }), ...(j.target && { target: j.target }) };
       });
   });
 }

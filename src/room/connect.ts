@@ -6,6 +6,8 @@ import { Context, Refusal } from './context.js';
 import { discordPlace } from './discord.js';
 import { awake, closeMailbox, deskKey, heardFrom, helperKey, type Job, mailbox, type Poll, type Switch, visit } from './helper.js';
 import { take } from './inbox.js';
+import { fromPoll, tally } from './vote.js';
+import { joined } from './welcome.js';
 import { react } from './start.js';
 import { loadRoom, newKey, now, personKey } from './state.js';
 import { connected, WireError } from './wire.js';
@@ -159,10 +161,12 @@ export async function sync(ctx: Context): Promise<void> {
   const live = room.channels.filter((c) => c.mode === 'live' && c.state !== 'pairing' && c.kind !== 'telegram' && c.kind !== 'whatsapp');
   for (const channel of room.channels.filter((c) => c.kind === 'whatsapp' && c.mode === 'live' && c.state === 'on'))
     if (!awake(await mailbox(channel.id))) await broken(ctx, channel, 'The WhatsApp helper is not running. Start it again on your computer');
+  const arrived: [string, string[]][] = [];
   const heard = await Promise.all(
     live.map(async (channel) => {
       try {
-        const { messages, cursor } = await channels.read(ctx.wire, channel);
+        const { messages, cursor, joined: people } = await channels.read(ctx.wire, channel);
+        if (people?.length) arrived.push([channel.id, people]);
         // Quiet channels are not worth a write each time.
         if (cursor !== channel.cursor || channel.state === 'broken' || Date.now() - Date.parse(channel.readAt ?? '1970-01-01') > 5 * 60_000)
           await ctx.save(({ room }) => {
@@ -182,6 +186,7 @@ export async function sync(ctx: Context): Promise<void> {
   );
   const all = heard.flat();
   if (all.length) await take(ctx, all);
+  for (const [id, people] of arrived) await joined(ctx, id, people);
 }
 
 export async function broken(ctx: Context, channel: Channel, why: string): Promise<void> {
@@ -243,7 +248,7 @@ const OFF = 'Turn it on again in the WhatsApp window on your computer';
 export async function fromHelper(place: Place, poll: Poll, make: (roomId: string) => Context, later: (work: Promise<unknown>) => void): Promise<{ jobs: Job[]; name?: string }> {
   const back = poll.group || !awake(await mailbox(place.channelId));
   let name: string | undefined;
-  if (back || poll.heard.length) {
+  if (back || poll.heard.length || poll.votes.length || poll.joined) {
     const channel = (await loadRoom(place.roomId))?.room.channels.find((c) => c.id === place.channelId && c.mode === 'live' && c.state !== 'pairing');
     if (!channel) throw new Refusal('This group was turned off or removed at the desk');
     name = channel.name;
@@ -258,7 +263,15 @@ export async function fromHelper(place: Place, poll: Poll, make: (roomId: string
     }
     // A long history is read before the next part is sent. New messages must not hold up the answers to old ones.
     const work = (async () => {
+      if (poll.votes.length)
+        await ctx.save(({ room }) => {
+          for (const got of poll.votes) {
+            const vote = room.votes?.find((v) => v.places.some((p) => p.channelId === channel.id && p.remoteId === got.id));
+            if (vote) tally(room, vote.id, channel.id, got);
+          }
+        });
       if (poll.heard.length) await take(ctx, heardFrom(channel, poll.heard, poll.old));
+      if (poll.joined) await joined(ctx, channel.id, Array<string>(poll.joined).fill('Somebody'));
       await ctx.finish();
     })();
     if (poll.old) await work;
@@ -271,11 +284,13 @@ export async function fromHelper(place: Place, poll: Poll, make: (roomId: string
 
 interface Update {
   update_id?: number;
-  message?: { message_id: number; date: number; migrate_to_chat_id?: number; text?: string; caption?: string; chat: { id: number; title?: string; username?: string; type: string }; from?: { id?: number; first_name?: string; username?: string; is_bot?: boolean }; reply_to_message?: { message_id: number } };
+  message?: { message_id: number; date: number; migrate_to_chat_id?: number; new_chat_members?: { first_name?: string; username?: string; is_bot?: boolean }[]; text?: string; caption?: string; chat: { id: number; title?: string; username?: string; type: string }; from?: { id?: number; first_name?: string; username?: string; is_bot?: boolean }; reply_to_message?: { message_id: number } };
+  poll?: { id: string; options?: { voter_count?: number }[] };
   my_chat_member?: { chat: { id: number }; new_chat_member?: { status?: string } };
 }
 
 export async function fromTelegram(update: Update, make: (roomId: string) => Context): Promise<void> {
+  if (update.poll) return fromPoll(update.poll, make);
   const gone = update.my_chat_member;
   if (gone && ['left', 'kicked'].includes(gone.new_chat_member?.status ?? '')) {
     const place = await store.read<Place>(group(String(gone.chat.id)));
@@ -289,6 +304,14 @@ export async function fromTelegram(update: Update, make: (roomId: string) => Con
   }
   const m = update.message;
   if (m?.migrate_to_chat_id) return moved(String(m.chat.id), String(m.migrate_to_chat_id), make);
+  const fresh = m?.new_chat_members?.filter((p) => !p.is_bot) ?? [];
+  if (m && fresh.length) {
+    const place = await store.read<Place>(group(String(m.chat.id)));
+    if (!place) return;
+    const ctx = make(place.roomId);
+    await joined(ctx, place.channelId, fresh.map((p) => p.first_name || p.username || 'Somebody'));
+    return void (await ctx.finish());
+  }
   const text = (m?.text ?? m?.caption ?? '').trim();
   if (!m || !text || m.chat.type === 'private') return;
   const chatId = String(m.chat.id);
@@ -340,7 +363,7 @@ async function moved(from: string, to: string, make: (roomId: string) => Context
 /** On a laptop there is no address that Telegram could call, so ask for the messages. */
 async function pollTelegram(ctx: Context): Promise<void> {
   const at = (await store.read<number>('telegram-offset.json')) ?? 0;
-  const got = await ctx.wire.ask({ service: 'telegram', what: 'Read new messages', method: 'POST', path: '/getUpdates', repeatable: true, body: { offset: at, timeout: 0, allowed_updates: ['message', 'my_chat_member'] } });
+  const got = await ctx.wire.ask({ service: 'telegram', what: 'Read new messages', method: 'POST', path: '/getUpdates', repeatable: true, body: { offset: at, timeout: 0, allowed_updates: ['message', 'my_chat_member', 'poll'] } });
   const list = (Array.isArray(got) ? got : []) as Update[];
   if (!list.length) return;
   await store.write('telegram-offset.json', (list.at(-1)!.update_id ?? at) + 1);

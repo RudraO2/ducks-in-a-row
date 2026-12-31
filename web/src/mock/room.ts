@@ -194,7 +194,7 @@ export function page(id:string):EventPage{
   return {id,title,about,link,practice,zone,updatedAt,
     facts:shown.map(({id,topic,question,value,typed,state,updatedAt})=>({id,topic,question,value,typed,state,updatedAt})),
     changes:shown.flatMap(f=>f.history.map(({at,from,to})=>({at,from,to,topic:f.topic}))).sort((a,b)=>b.at.localeCompare(a.at)),
-    answers:r.cards.filter(c=>c.kind==='question'&&c.state==='done'&&c.answer&&c.by!=='Ducks'&&c.messages.every(m=>m.channelId!=='forward')).map(c=>({title:c.title,text:c.answer!})),
+    votes:[],answers:r.cards.filter(c=>c.kind==='question'&&c.state==='done'&&c.answer&&c.by!=='Ducks'&&c.messages.every(m=>m.channelId!=='forward')).map(c=>({title:c.title,text:c.answer!})),
     channels:r.channels.filter(c=>c.url).map(c=>({name:c.name,kind:c.kind,url:c.url!})),
     join:{open:r.settings.join,seats:r.settings.seats,taken:r.guests.filter(g=>g.state==='in').length}}
 }

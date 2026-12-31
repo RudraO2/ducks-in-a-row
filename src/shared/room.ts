@@ -101,7 +101,7 @@ export interface Post {
   at: string;
   text: string;
   mentions: Mention[];
-  kind: 'announcement' | 'answer' | 'reminder';
+  kind: 'announcement' | 'answer' | 'reminder' | 'vote' | 'welcome';
   /** by-hand: a person pasted it, so a person has to correct it. */
   state: 'sent' | 'by-hand' | 'failed';
   /** Nobody can correct it any more, for example after Telegram gave the group a new id. */
@@ -263,6 +263,35 @@ export interface Plan {
   pin?: true;
 }
 
+/** One question to every channel at once. Each service counts its own votes, and we add them up. */
+export interface Vote {
+  id: string;
+  question: string;
+  options: string[];
+  by: string;
+  at: string;
+  closes: string;
+  closedAt?: string;
+  state: 'open' | 'closed';
+  /** The fact that the winner decides. */
+  factId?: string;
+  places: VotePlace[];
+  /** What the crew decided in the end. */
+  picked?: number;
+}
+export interface VotePlace {
+  /** `public` is the event page, for everybody whose channel has no polls. */
+  channelId: string;
+  /** hand: a person has to paste `text`. */
+  state: 'ready' | 'done' | 'failed' | 'hand';
+  counts: number[];
+  remoteId?: string;
+  url?: string;
+  /** Where the service has no polls: the message with the link to vote. */
+  text?: string;
+  note?: string;
+}
+
 /** Hangs on a fact, so it moves when the fact moves. */
 export interface When {
   factId?: string;
@@ -352,6 +381,7 @@ export interface Room {
   chat?: Said[];
   follows?: Follow[];
   orders?: Order[];
+  votes?: Vote[];
   /** People in the channels who belong to the crew. What they write is never answered, and their replies count as answers. */
   ours?: { from: string; who: string }[];
   cards: Card[];
@@ -368,6 +398,10 @@ export interface Room {
     auto: boolean;
     /** Put the link to the source under each answer. On when it is missing. */
     links?: boolean;
+    /** Greet new people, many at once, with what they need. */
+    welcome?: boolean;
+    /** The hour at which the crew hears about the day, 0 to 23. */
+    digest?: number;
     /** Seats before the waiting list starts. */
     seats?: number;
     join: boolean;
@@ -391,6 +425,7 @@ export interface EventPage {
   channels: { kind: ChannelKind; name: string; url: string }[];
   /** Questions people asked before, with the answer the organisers gave. */
   answers: { title: string; text: string }[];
+  votes: { id: string; question: string; options: string[]; closes: string; open: boolean; counts: number[]; picked?: number }[];
   join: { open: boolean; seats?: number; taken: number };
 }
 
@@ -419,12 +454,20 @@ export type Action =
   /** Say in your own words what should happen. Gives an order to look at. */
   | { do: 'tell'; text: string }
   | { do: 'order'; orderId: string; to: 'go' | 'drop'; skip?: string[] }
+  /** Ask everybody. Every channel gets its own poll. */
+  | { do: 'ask-all'; question: string; options: string[]; minutes?: number; channelIds?: string[]; factId?: string }
+  /** settle: this answer is the fact from now on. Makes a plan. pasted: a person posted the link in `channelId`. */
+  | { do: 'vote'; voteId: string; to: 'close' | 'retry' | 'settle' | 'drop' | 'pasted'; option?: number; channelId?: string }
+  /** A message with what changed and what people asked today. Makes a plan. */
+  | { do: 'recap'; channelIds?: string[] }
   /** Remove a dangerous message from its channel. */
   | { do: 'remove-message'; cardId: string }
   /** Read new messages in every channel. */
   | { do: 'sync' }
   /** Practice rooms only: speak as somebody in the community. */
   | { do: 'say'; channelId: string; who: string; text: string }
+  /** Practice rooms only: somebody new comes in. */
+  | { do: 'come-in'; channelId: string; who: string }
   /** Somebody asked in WhatsApp or anywhere else. Gives a card with the answer to paste back. */
   | { do: 'ask-for'; text: string; channelId?: string }
   /** live: for WhatsApp, through the helper program. Without it a person pastes. */
@@ -450,7 +493,7 @@ export type Action =
   | { do: 'read-docs' }
   | { do: 'remove-doc'; docId: string }
   | { do: 'guest'; guestId: string; state: Guest['state'] }
-  | { do: 'settings'; auto?: boolean; links?: boolean; seats?: number | null; join?: boolean; title?: string; about?: string }
+  | { do: 'settings'; auto?: boolean; links?: boolean; welcome?: boolean; digest?: number | null; seats?: number | null; join?: boolean; title?: string; about?: string }
   | { do: 'add-crew'; name: string };
 
 /** One JSON object per line, for every action and for making a room. The last one is `done` or `error`. */
@@ -463,5 +506,5 @@ export type RoomEvent =
   | { type: 'fact'; fact: Fact }
   | { type: 'line'; line: Line }
   /** `key` comes only with a new room or a new crew member. `link` is a crew invite or a bot invite. */
-  | { type: 'done'; room: Room; key?: string; link?: string; planId?: string; cardId?: string; orderId?: string }
+  | { type: 'done'; room: Room; key?: string; link?: string; planId?: string; cardId?: string; orderId?: string; voteId?: string }
   | { type: 'error'; message: string; room?: Room };

@@ -61,6 +61,18 @@ export async function join(id:string,data:{name:string;email:string;team:string}
   if(mock) return (await import('./mock/room')).join(id,data)
   return (await request('/api/event/join',{id,...data})).json()
 }
+/** A random word that only this browser knows. It lets somebody change their mind, and says nothing about them. */
+function voter(){
+  let word=localStorage.getItem('voter')
+  if(!word)localStorage.setItem('voter',word=crypto.randomUUID())
+  return word
+}
+export async function vote(id:string,voteId:string,option:number):Promise<EventPage>{
+  if(mock) return page(id)
+  const now=await (await request('/api/event/vote',{id,voteId,option,voter:voter()})).json()
+  localStorage.setItem('vote:'+voteId,String(option))
+  return now
+}
 export async function subscribe(id:string){
   if(mock) throw new Error('Notifications are available on the live site.')
   if(!('serviceWorker' in navigator && 'PushManager' in window) || !(await navigator.serviceWorker.getRegistration()))

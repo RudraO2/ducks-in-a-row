@@ -1,10 +1,10 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, jidNormalizedUser, makeCacheableSignalKeyStore, normalizeMessageContent, proto, useMultiFileAuthState, type WAMessage, type WAMessageKey, type WASocket } from 'baileys';
 import QRCode from 'qrcode';
-import { allowed, canEdit, fingerprint, gap, nameOf, personOf, readLink, withoutNumbers, type Heard, type Job, type Result } from './rules.ts';
+import { allowed, canEdit, countVotes, fingerprint, gap, nameOf, personOf, readLink, withoutNumbers, type Heard, type Job, type Result } from './rules.ts';
 import { page } from './page.ts';
 
 /**
@@ -47,19 +47,22 @@ interface Kept {
   paused: boolean;
   /** Messages we sent, by job: never the same job twice. */
   sent: { job: string; id: string; at: number; jid: string; text: string }[];
+  /** Our polls. `message` holds the secret that opens the votes, so it stays here. Who voted for what stays here too. */
+  polls: { id: string; jid: string; at: number; options: string[]; message: string; votes: Record<string, number[]>; told?: string }[];
 }
 
 mkdirSync(HOME, { recursive: true });
 const file = join(HOME, 'state.json');
 const kept: Kept = (() => {
   try {
-    return { secret: randomBytes(24).toString('hex'), on: [], paused: false, sent: [], ...(JSON.parse(readFileSync(file, 'utf8')) as Partial<Kept>) };
+    return { secret: randomBytes(24).toString('hex'), on: [], paused: false, sent: [], polls: [], ...(JSON.parse(readFileSync(file, 'utf8')) as Partial<Kept>) };
   } catch {
-    return { secret: randomBytes(24).toString('hex'), on: [], paused: false, sent: [] };
+    return { secret: randomBytes(24).toString('hex'), on: [], paused: false, sent: [], polls: [] };
   }
 })();
 function keep(): void {
   kept.sent = kept.sent.slice(-500);
+  kept.polls = kept.polls.filter((p) => Date.now() - p.at < 31 * 864e5).slice(-20);
   writeFileSync(`${file}.new`, JSON.stringify(kept));
   renameSync(`${file}.new`, file);
 }
@@ -85,6 +88,8 @@ const recent = new Map<string, Heard[]>();
 /** Needed to answer under a message or to remove one. */
 const originals = new Map<string, WAMessage>();
 const waiting = new Map<Link, Heard[]>();
+/** How many people came into a group since the last visit to the desk. */
+const arrived = new Map<Link, number>();
 
 const quiet = { level: 'silent', trace() {}, debug() {}, info() {}, warn() {}, error() {}, child: () => quiet } as never;
 const me = (): string[] => [sock?.user?.id, sock?.user?.lid].flatMap((x) => (x ? [jidNormalizedUser(x)] : []));
@@ -145,6 +150,8 @@ async function connect(): Promise<void> {
     markOnlineOnConnect: false,
     syncFullHistory: false,
     getMessage: async (key: WAMessageKey) => {
+      const poll = kept.polls.find((x) => x.id === key.id);
+      if (poll) return proto.Message.decode(Buffer.from(poll.message, 'base64'));
       const mine = kept.sent.find((x) => x.id === key.id);
       return mine ? { conversation: mine.text } : (originals.get(key.id ?? '')?.message ?? undefined);
     },
@@ -158,6 +165,24 @@ async function connect(): Promise<void> {
     for (const m of messages) if (Number(m.messageTimestamp ?? 0) * 1000 > since) receive(m);
   });
   s.ev.on('messages.upsert', ({ messages }) => messages.forEach(receive));
+  // Votes arrive locked. The library opens them with the poll we kept, and we only remember the choice.
+  s.ev.on('messages.update', (list) => {
+    for (const { key, update } of list) {
+      const poll = kept.polls.find((p) => p.id === key.id);
+      if (!poll || !update.pollUpdates?.length) continue;
+      const hashes = poll.options.map((o) => createHash('sha256').update(o).digest('base64'));
+      for (const u of update.pollUpdates) {
+        const k = u.pollUpdateMessageKey;
+        const voter = k?.fromMe ? 'me' : jidNormalizedUser(k?.participant ?? k?.remoteJid ?? '');
+        if (voter && u.vote) poll.votes[voter === 'me' ? voter : personOf(voter, kept.secret)] = (u.vote.selectedOptions ?? []).map((x) => hashes.indexOf(Buffer.from(x).toString('base64'))).filter((i) => i >= 0);
+      }
+      keep();
+    }
+  });
+  s.ev.on('group-participants.update', ({ id, participants, action }) => {
+    const link = kept.on.find((l) => l.jid === id);
+    if (link && action === 'add') arrived.set(link, (arrived.get(link) ?? 0) + participants.length);
+  });
   s.ev.on('groups.upsert', (list) => list.forEach((g) => groups.set(g.id, { name: g.subject, size: g.participants?.length ?? g.size ?? 0 })));
   s.ev.on('connection.update', (u) => {
     if (s !== sock) return;
@@ -200,7 +225,7 @@ async function work(link: Link, job: Job): Promise<Result> {
   const { id } = job;
   const no = (error: string): Result => ({ id, ok: false, error });
   const before = kept.sent.find((s) => s.job === id);
-  if (before && job.do === 'post') return { id, ok: true, remoteId: before.id };
+  if (before && (job.do === 'post' || job.do === 'poll')) return { id, ok: true, remoteId: before.id };
   if (!kept.on.includes(link)) return no('This group was just switched off');
   if (kept.paused) return no('Writing is paused in the WhatsApp window on your computer');
   if (!sock || state !== 'on') return no('WhatsApp is not connected on the helper computer');
@@ -233,6 +258,18 @@ async function work(link: Link, job: Job): Promise<Result> {
       return { id, ok: true, remoteId: target.id };
     }
     if (!allowed(kept.sent.map((s) => s.at))) return no('That is a lot of messages for one hour. WhatsApp could block your number, so we wait');
+    if (job.do === 'poll') {
+      const options = job.options ?? [];
+      if (options.length < 2) return no('A poll needs two answers');
+      await pause(gap(text.length));
+      const sent = await sock.sendMessage(jid, { poll: { name: text, values: options, selectableCount: 1 } });
+      if (!sent?.key.id || !sent.message) return no('WhatsApp did not confirm the poll');
+      kept.sent.push({ job: id, id: sent.key.id, at: Date.now(), jid, text });
+      kept.polls.push({ id: sent.key.id, jid, at: Date.now(), options, message: Buffer.from(proto.Message.encode(proto.Message.fromObject(sent.message)).finish()).toString('base64'), votes: {} });
+      keep();
+      say(`Asked: ${text.slice(0, 70)}`);
+      return { id, ok: true, remoteId: sent.key.id };
+    }
     await sock.sendPresenceUpdate('composing', jid).catch(() => undefined);
     await pause(gap(text.length));
     const quoted = job.target ? originals.get(job.target) : undefined;
@@ -277,12 +314,17 @@ async function serve(link: Link): Promise<void> {
     // A computer that slept wakes up with old questions. They are not answered out of the blue.
     const old = heard.length > 0 && Date.now() - Date.parse(heard[0]!.at) > 10 * 60_000;
     const bringing = results;
+    const votes = kept.polls.filter((p) => p.jid === link.jid).map((p) => ({ p, counts: countVotes(p.options.length, p.votes) })).filter(({ p, counts }) => p.told !== String(counts) && counts.some((n) => n > 0 || p.told)).slice(0, 10);
+    const joined = Math.min(500, arrived.get(link) ?? 0);
     try {
-      const ask = { ...(hello && { group: { name: link.name, id: fingerprint(link.jid) } }), ...(heard.length && { heard, old }), ...(bringing.length && { results: bringing }) };
+      const ask = { ...(hello && { group: { name: link.name, id: fingerprint(link.jid) } }), ...(heard.length && { heard, old }), ...(bringing.length && { results: bringing }), ...(votes.length && { votes: votes.map(({ p, counts }) => ({ id: p.id, counts })) }), ...(joined && { joined }) };
       const { jobs = [] } = await call<{ jobs?: Job[] }>(kept.desk.site, link.code, ask, old ? 280_000 : 30_000);
       hello = false;
       failures = 0;
       results = results.slice(bringing.length);
+      for (const { p, counts } of votes) p.told = String(counts);
+      if (votes.length) keep();
+      if (joined) arrived.set(link, (arrived.get(link) ?? 0) - joined);
       waiting.set(link, (waiting.get(link) ?? []).slice(heard.length));
       if (heard.length) {
         link.upTo = Math.max(link.upTo, Date.parse(heard.at(-1)!.at));
@@ -311,6 +353,7 @@ async function serve(link: Link): Promise<void> {
 function off(link: Link): void {
   kept.on = kept.on.filter((l) => l !== link);
   waiting.delete(link);
+  arrived.delete(link);
   keep();
 }
 

@@ -68,7 +68,7 @@ export function Tell(){
   const order=r.orders?.find(o=>o.id===shown)
   const thinking=busy('tell')
   const end=deadline(r)
-  const ideas=[end&&`${end.topic} one hour later. Tell everyone and pin it`,'Who is still waiting?',end&&`Remind everyone 2 hours before ${end.topic.toLowerCase()}`,'What happened today?'].filter((x):x is string=>!!x)
+  const ideas=[end&&'Move the deadline one hour later. Tell everyone and pin it','Ask everyone: pizza or biryani for dinner?','Who is still waiting?','Sum up today for people who missed it'].filter((x):x is string=>!!x)
   useEffect(()=>()=>speech.current?.stop(),[])
   async function send(words=text){
     if(!words.trim()||thinking)return

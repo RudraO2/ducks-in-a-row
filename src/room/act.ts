@@ -10,9 +10,12 @@ import { draftMail, findLeads } from './leads.js';
 import { checkPages } from './pages.js';
 import { announce, approvePlan, dropPlan, editPlan, resume, runPlan, setFact, stepDone } from './plan.js';
 import { shield } from './shield.js';
+import { chooseHour, recap } from './digest.js';
 import { teachPractice } from './start.js';
 import { runOrder, tell } from './tell.js';
 import { keyFor, newKey, now } from './state.js';
+import { countVotes, onVote, startVote } from './vote.js';
+import { greet, joined } from './welcome.js';
 
 export interface Extra {
   key?: string;
@@ -20,6 +23,7 @@ export interface Extra {
   planId?: string;
   cardId?: string;
   orderId?: string;
+  voteId?: string;
 }
 
 /** What only the person who made the room may do. */
@@ -111,6 +115,12 @@ export async function act(ctx: Context, a: Action, me: Room['crew'][number], hom
     case 'order':
       await runOrder(ctx, a, (x) => act(ctx, x, me, home, deadline));
       return { orderId: a.orderId };
+    case 'ask-all':
+      return { voteId: await startVote(ctx, a) };
+    case 'vote':
+      return onVote(ctx, a);
+    case 'recap':
+      return { planId: await recap(ctx, a.channelIds) };
     case 'remove-message':
       await removeMessage(ctx, a.cardId);
       return { cardId: a.cardId };
@@ -118,6 +128,8 @@ export async function act(ctx: Context, a: Action, me: Room['crew'][number], hom
       await ring(ctx);
       await sync(ctx);
       await patrol(ctx);
+      await countVotes(ctx);
+      await greet(ctx);
       await resume(ctx);
       return {};
     case 'say': {
@@ -127,6 +139,15 @@ export async function act(ctx: Context, a: Action, me: Room['crew'][number], hom
       if (!room.channels.some((c) => c.id === a.channelId && c.mode === 'practice')) throw new Refusal('Choose a practice channel');
       const { cards } = await take(ctx, [{ ...message, remoteId: message.id, bot: false }]);
       return cards[0] ? { cardId: cards[0].id } : {};
+    }
+    case 'come-in': {
+      const { room } = await ctx.read();
+      if (!room.channels.some((c) => c.id === a.channelId && c.mode === 'practice')) throw new Refusal('That works in the practice event only');
+      if (!room.settings.welcome) throw new Refusal('Turn on the welcome first, under More');
+      // Nobody wants to wait twenty minutes to see it.
+      await ctx.save(({ own }) => void delete own.arrived?.[a.channelId]);
+      await joined(ctx, a.channelId, [a.who]);
+      return {};
     }
     case 'ask-for':
       return { cardId: await askFor(ctx, a.text, a.channelId) };
@@ -212,9 +233,11 @@ export async function act(ctx: Context, a: Action, me: Room['crew'][number], hom
       });
       return {};
     case 'settings':
+      if (a.digest !== undefined) await chooseHour(ctx, a.digest);
       await ctx.save(({ room }) => {
         if (a.auto !== undefined) room.settings.auto = a.auto;
         if (a.links !== undefined) room.settings.links = a.links;
+        if (a.welcome !== undefined) room.settings.welcome = a.welcome;
         if (a.join !== undefined) room.settings.join = a.join;
         if (a.seats === null) delete room.settings.seats;
         else if (a.seats !== undefined) room.settings.seats = a.seats;

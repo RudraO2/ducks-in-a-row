@@ -23,6 +23,7 @@ function verdict(r:Room,m:Said,reading:boolean):[string,string]|undefined{
   if(!byUs(c.by))return ['Answered by '+(c.by||'you'),'leaf']
   return [sent?'Answered in '+seconds(Date.parse(sent.at)-Date.parse(m.at)):'Answered','leaf']
 }
+const NEW=['Asha','Noor','Vikram','Lena','Farhan','Priya','Joel','Tara']
 type Line={at:string;said:Said}|{at:string;post:Post}
 export function Chats({side=false}:{side?:boolean}){
   const {r,busy,run,go,focusId}=useRoom()
@@ -84,7 +85,7 @@ export function Chats({side=false}:{side?:boolean}){
               <p class="lines" key={p.text}>{p.text}</p>
               {!!p.before?.length&&<details><summary>Corrected</summary><del>{p.before.at(-1)!.text}</del></details>}
               {p.kind==='answer'&&!!card?.basis?.length&&byUs(card.by)&&<Source basis={card.basis.slice(0,1).map(b=>p.before?.length?{...b,quote:r.facts.find(f=>f.id===b.factId)?.value||b.quote}:b)}/>}
-              <small class="when">{p.kind==='announcement'?'Announcement · ':p.kind==='reminder'?'Reminder · ':''}{clock(p.at,r.zone)}{p.url&&<> · <Out url={p.url}>Open</Out></>}</small></div></>
+              <small class="when">{p.kind==='announcement'?'Announcement · ':p.kind==='reminder'?'Reminder · ':p.kind==='vote'?'Vote · ':p.kind==='welcome'?'Welcome · ':''}{clock(p.at,r.zone)}{p.url&&<> · <Out url={p.url}>Open</Out></>}</small></div></>
           }
           const m=l.said,v=verdict(r,m,reading),d=[...draft.values()].find(x=>x.id===m.id)?.c
           const ours=r.ours?.some(o=>o.from===m.from)
@@ -102,7 +103,7 @@ export function Chats({side=false}:{side?:boolean}){
       </div>
       {active.mode==='hand'?<div class="foot"><p class="hint">We can not read this group. When somebody asks there, bring the question here and you get the answer to paste.</p><button class="sub" onClick={()=>go('Inbox','forward')}>Bring a question</button></div>:
       practice?<form class="foot" onSubmit={e=>{e.preventDefault();void speak(text)}}>
-        <div class="ideas">{ideas.map(q=><button key={q} type="button" disabled={busy('say')} onClick={()=>speak(q)}>{q}</button>)}</div>
+        <div class="ideas">{r.settings.welcome&&<button type="button" disabled={busy('come-in')} onClick={()=>run({do:'come-in',channelId:active.id,who:NEW[Math.floor(Math.random()*NEW.length)]!})}><Icon name="plus" size={14}/> Somebody new comes in</button>}{ideas.map(q=><button key={q} type="button" disabled={busy('say')} onClick={()=>speak(q)}>{q}</button>)}</div>
         <div class="compose"><input required value={text} aria-label="Speak as a participant" placeholder="Write as a participant" onInput={e=>edit(e.currentTarget.value)}/><button class="round go" disabled={busy('say')||!text.trim()} aria-label="Send"><Icon name="send" size={20}/></button></div>
       </form>:to?<form class="foot" onSubmit={e=>{e.preventDefault();void reply()}}>
         <div class="between"><small>To {to.who}: “{to.text.slice(0,80)}”</small><button type="button" class="reply" onClick={()=>answerTo(undefined)}>Cancel</button></div>

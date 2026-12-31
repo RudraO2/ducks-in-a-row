@@ -12,6 +12,12 @@ export interface Private {
   push: { endpoint: string; keys: { p256dh: string; auth: string }; who: string }[];
   /** Messages already handled, newest last, so that nothing is answered twice. */
   seen: string[];
+  /** Who voted on the event page, by vote. The names are scrambled words, nobody can be found with them. */
+  ballots?: Record<string, Record<string, number>>;
+  /** New people who are not greeted yet, by channel, and when the last greeting went out. */
+  arrived?: Record<string, { names: string[]; at?: string }>;
+  /** The last day the crew got its summary. */
+  digested?: string;
 }
 export interface SavedRoom {
   room: Room;
@@ -54,6 +60,8 @@ function tidy({ room, own }: SavedRoom): void {
   if (room.chat) room.chat = recent(room);
   if (room.follows) room.follows = [...room.follows.filter((f) => f.state === 'open' || f.state === 'watching'), ...room.follows.filter((f) => f.state === 'solved' || f.state === 'closed').slice(-40)];
   if (room.orders) room.orders = room.orders.filter((o) => o.state !== 'dropped').slice(-12);
+  if (room.votes) room.votes = [...room.votes.filter((v) => v.state === 'closed').slice(-12), ...room.votes.filter((v) => v.state === 'open')];
+  if (own.ballots) for (const id of Object.keys(own.ballots)) if (!room.votes?.some((v) => v.id === id && v.picked === undefined)) delete own.ballots[id];
   room.posts = room.posts.slice(-400);
   room.plans = room.plans.filter((p: Plan) => p.state !== 'dropped').slice(-60);
   own.seen = own.seen.slice(-2_000);

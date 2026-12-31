@@ -1,6 +1,7 @@
 import type { EventPage, Room } from '../shared/room.js';
 import { Refusal, type Context } from './context.js';
 import { newKey, now } from './state.js';
+import { totals } from './vote.js';
 
 /** What everybody may see. Built field by field, so that nothing private slips in. */
 export function eventPage(room: Room): EventPage {
@@ -12,6 +13,7 @@ export function eventPage(room: Room): EventPage {
     changes: facts.flatMap((f) => f.history.filter((h) => h.from && h.to).map((h) => ({ at: h.at, topic: f.topic, from: h.from, to: h.to }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20),
     channels: room.channels.flatMap((c) => (c.url && c.state !== 'pairing' ? [{ kind: c.kind, name: c.name, url: c.url }] : [])),
     answers: room.notes.filter((n) => !n.docId).map((n) => ({ title: n.title, text: n.text })).slice(-30),
+    votes: (room.votes ?? []).slice(-6).map((v) => ({ id: v.id, question: v.question, options: v.options, closes: v.closes, open: v.state === 'open' && Date.parse(v.closes) > Date.now(), counts: totals(v), ...(v.picked !== undefined && { picked: v.picked }) })),
     join: { open: room.settings.join, ...(room.settings.seats !== undefined && { seats: room.settings.seats }), taken },
   };
 }

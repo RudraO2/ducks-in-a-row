@@ -21,6 +21,10 @@ export interface Sent {
   /** The words as the service stored them. */
   text?: string;
 }
+/** How a poll stands. The numbers are in the order of the answers. */
+export interface Count {
+  counts: number[];
+}
 export interface Once {
   /** Same for every try to send the same thing. */
   once: string;
@@ -115,10 +119,71 @@ export async function pin(wire: Wire, channel: Channel, remoteId: string): Promi
   else if (channel.kind === 'whatsapp') await helper.ask(wire, channel, what, { do: 'pin', target: remoteId });
 }
 
+/** A real poll of the service itself, so people vote with one tap where they are. It ends when we say so. */
+export async function poll(wire: Wire, channel: Channel, vote: { question: string; options: string[]; closes: string }, once: string): Promise<Sent & { pollId?: string }> {
+  const id = address(channel);
+  const what = `Ask for a vote in ${channel.name}`;
+  if (channel.kind === 'discord') {
+    // One hour more than needed, because we end it ourselves.
+    const duration = Math.min(768, Math.ceil((Date.parse(vote.closes) - Date.now()) / 3_600_000) + 1);
+    const m = o(
+      await wire.ask({
+        service: 'discord', what, method: 'POST', path: '/channels/{channel_id}/messages', params: { channel_id: id }, repeatable: true,
+        body: { poll: { question: { text: vote.question.slice(0, 300) }, answers: vote.options.map((text) => ({ poll_media: { text } })), duration, allow_multiselect: false }, nonce: once.slice(0, 25), enforce_nonce: true, allowed_mentions: QUIET },
+      }),
+    );
+    return { remoteId: str(m.id), ...link(channel, str(m.id)) };
+  }
+  if (channel.kind === 'telegram') {
+    const m = o(await wire.ask({ service: 'telegram', what, method: 'POST', path: '/sendPoll', repeatable: false, body: { chat_id: id, question: vote.question.slice(0, 300), options: vote.options.map((text) => ({ text })), is_anonymous: true } }));
+    return { remoteId: str(m.message_id), pollId: str(o(m.poll).id), ...link(channel, str(m.message_id)) };
+  }
+  if (channel.kind === 'whatsapp') return helper.ask(wire, channel, what, { id: once, do: 'poll', text: vote.question.slice(0, 250), options: vote.options });
+  throw new WireError('off', `${channel.name} has no polls`);
+}
+
+/** Discord numbers the answers from one, and leaves out those that nobody chose. */
+function countOf(message: unknown, n: number): Count | undefined {
+  const results = o(o(o(message).poll).results);
+  if (!Array.isArray(results.answer_counts)) return undefined;
+  const counts = Array<number>(n).fill(0);
+  for (const a of results.answer_counts.map(o)) if (Number(a.id) >= 1 && Number(a.id) <= n) counts[Number(a.id) - 1] = Number(a.count) || 0;
+  return { counts };
+}
+
+export async function count(wire: Wire, channel: Channel, remoteId: string, n: number): Promise<Count | undefined> {
+  if (channel.kind !== 'discord') return undefined;
+  return countOf(await wire.ask({ service: 'discord', what: `Count the votes in ${channel.name}`, method: 'GET', path: '/channels/{channel_id}/messages/{message_id}', params: { channel_id: address(channel), message_id: remoteId }, repeatable: true }), n);
+}
+
+export async function endPoll(wire: Wire, channel: Channel, remoteId: string, n: number): Promise<Count | undefined> {
+  const id = address(channel);
+  const what = `Close the vote in ${channel.name}`;
+  if (channel.kind === 'discord') {
+    try {
+      return countOf(await wire.ask({ service: 'discord', what, method: 'POST', path: '/channels/{channel_id}/polls/{message_id}/expire', params: { channel_id: id, message_id: remoteId }, repeatable: true }), n);
+    } catch (error) {
+      // It ended by itself in the meantime, so only the numbers are missing.
+      if (error instanceof WireError && /expired/i.test(error.message)) return count(wire, channel, remoteId, n);
+      throw error;
+    }
+  }
+  if (channel.kind === 'telegram') {
+    try {
+      const p = o(await wire.ask({ service: 'telegram', what, method: 'POST', path: '/stopPoll', repeatable: true, body: { chat_id: id, message_id: Number(remoteId) } }));
+      return Array.isArray(p.options) ? { counts: p.options.map((x) => Number(o(x).voter_count) || 0) } : undefined;
+    } catch (error) {
+      if (error instanceof WireError && /already been closed/i.test(error.message)) return undefined;
+      throw error;
+    }
+  }
+  return undefined;
+}
+
 const names = new Map<string, string>();
 
 /** New messages, oldest first. Telegram has no such call: its messages come to us, see telegram.ts. */
-export async function read(wire: Wire, channel: Channel, limit = 100): Promise<{ messages: Heard[]; cursor?: string }> {
+export async function read(wire: Wire, channel: Channel, limit = 100): Promise<{ messages: Heard[]; cursor?: string; joined?: string[] }> {
   const id = address(channel);
   const what = `Read ${channel.name}`;
   if (channel.kind === 'discord') {
@@ -131,6 +196,8 @@ export async function read(wire: Wire, channel: Channel, limit = 100): Promise<{
         return text ? [{ id: `${channel.id}-${str(m.id)}`, remoteId: str(m.id), channelId: channel.id, who: str(author.global_name) || str(author.username) || 'Somebody', ...(author.id ? { from: personKey('discord', str(author.id)) } : {}), text, at: new Date(str(m.timestamp)).toISOString(), bot: !!author.bot, ...(o(m.message_reference).message_id ? { under: str(o(m.message_reference).message_id) } : {}), ...link(channel, str(m.id)) }] : [];
       }),
       cursor: str(list.at(-1)?.id) || channel.cursor,
+      // Discord writes a line of its own when somebody comes in. Before we were connected it is history.
+      ...(channel.cursor && { joined: list.filter((m) => Number(m.type) === 7).map((m) => str(o(m.author).global_name) || str(o(m.author).username)) }),
     };
   }
   if (channel.kind === 'slack') {
@@ -147,6 +214,7 @@ export async function read(wire: Wire, channel: Channel, limit = 100): Promise<{
         return text && (!m.subtype || m.subtype === 'thread_broadcast' || m.subtype === 'bot_message') ? [{ id: `${channel.id}-${str(m.ts)}`, remoteId: str(m.ts), channelId: channel.id, who: names.get(str(m.user)) ?? 'Somebody', ...(m.user ? { from: personKey('slack', str(m.user)) } : {}), ...(m.thread_ts && m.thread_ts !== m.ts ? { under: str(m.thread_ts) } : {}), text, at: new Date(Number(m.ts) * 1000).toISOString(), bot: !!m.bot_id }] : [];
       }),
       cursor: str(list.at(-1)?.ts) || channel.cursor,
+      ...(channel.cursor && { joined: list.filter((m) => m.subtype === 'channel_join').map((m) => names.get(str(m.user)) ?? 'Somebody') }),
     };
   }
   return { messages: [], cursor: channel.cursor };

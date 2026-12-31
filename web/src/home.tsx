@@ -6,6 +6,7 @@ import {Roll} from './ui'
 import {Row} from './water'
 import {CardView} from './inbox'
 import {Tell} from './tell'
+import {needsDecision,VoteCard} from './vote'
 
 const NEXT='tour-dismissed:'
 /** Three things to try, so that the practice event explains itself. */
@@ -54,7 +55,8 @@ export function Home(){
   const people=(r.follows||[]).filter(f=>f.state==='open'||f.state==='watching'||Date.now()-Date.parse(f.doneAt||f.lastAt)<86_400_000)
     .sort((a,b)=>['open','watching','solved','closed'].indexOf(a.state)-['open','watching','solved','closed'].indexOf(b.state)||b.lastAt.localeCompare(a.lastAt))
   const learned=r.notes.filter(n=>n.learned),again=learned.reduce((n,x)=>n+(x.used||0),0)
-  const calm=!open.length&&!pending.length&&!choose.length
+  const votes=(r.votes||[]).filter(v=>v.picked===undefined).sort((a,b)=>Number(needsDecision(b))-Number(needsDecision(a))||b.at.localeCompare(a.at))
+  const calm=!open.length&&!pending.length&&!choose.length&&!votes.some(needsDecision)
   const team=choose.length>0&&open.some(teamQuestion)
   const left=open.length-3
   return <>
@@ -62,6 +64,7 @@ export function Home(){
     {r.practice&&<FirstRun/>}
     {boats.length?<Row boats={boats} open={id=>r.channels.find(c=>c.id===id)?.kind==='page'?go('Channels',id):go('Chats',id)}/>:
       <button class="empty" onClick={()=>go('Channels')}><Keeper pose="carry" size={104}/><span><b>Put your first boat on the water</b>Connect Discord, Telegram, Slack or WhatsApp</span><Icon name="arrow"/></button>}
+    {votes.map(v=><VoteCard v={v} key={v.id}/>)}
     <section><div class="between"><h2>Needs you</h2>{open.length>3&&<button onClick={()=>go('Inbox')}>All {open.length}<Icon name="arrow" size={16}/></button>}</div>
       {pending.map(p=><button key={p.id} class="line" onClick={()=>go('Change',p.id)}><Icon name={p.docId?'note':'send'} size={18}/><b>{p.title}</b><span class="chip gold">{p.state==='draft'?'Waits for your yes':p.steps.filter(s=>s.kind==='hand'&&s.state==='ready').length+' to paste'}</span></button>)}
       {choose.filter(f=>f.options?.length||!team).slice(0,4).map(f=><button class="line" key={f.id} onClick={()=>go('Facts',f.id)}><Icon name="facts" size={18}/><b>{f.topic}</b><span class="chip gold">{f.options?.length?'Pages disagree':'Not decided'}</span></button>)}

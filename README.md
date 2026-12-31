@@ -22,11 +22,17 @@ Ducks in a Row is the desk I wanted them to have. You tell it what happened, in 
 
 **It stays with people until it works.** "My upload keeps failing, I'm thinking of dropping out" is never answered by a machine. It goes to the top, and to your phone. After your answer it keeps listening. "Still stops at the same point" brings it back to you. "It went through!!" closes it. A message that was sent is not the same as a person who was helped.
 
+**One vote, every channel.** "Ask everyone: pizza or biryani for dinner?" becomes a poll in Discord, Telegram and WhatsApp, and a ballot on the event page for channels without polls. The desk counts them as one vote. When it closes, you decide with one press. The winner becomes a fact, so the next person who asks gets the answer, and you see the news before it goes out.
+
+**New people know where they are.** Whoever joins gets one short welcome with the next dates and the rules. It covers everybody who came in, replaces the one before, and is corrected when a date moves. This is off until you switch it on. "Sum up today for people who missed it" drafts one short post: what changed, what others asked, what comes next. And at an hour you choose, your own phone gets the day in two lines.
+
 **You see every decision.** The chats are on the desk as they happened, and every message says what became of it: answered in 5 s, waits for you, left alone, not safe. Friends talking to friends get no bot in the middle, and the plainest small talk never reaches a model.
 
 **Leaked keys and scams.** A participant pastes an API key in a public channel. It is hidden before anything is stored or read by a model, and one press removes the message. Fake prize links are caught too, and real Discord links are not.
 
 **Pages you cannot edit from here.** "Check my pages" reads your event page, listing and slides and compares them with what you decided. Wrong ones get a card with the exact sentence to paste.
+
+**Find it.** Ctrl K searches facts, chats, answers, people and settings. If nothing fits, the same words go to the desk as an order.
 
 **The rest of the day.** Reminders and tasks that hang on a fact, so they move with it. A public page with live facts, a calendar people subscribe to once, a guest list with a waiting list. Sponsor search where every reason is a quote from the sponsor's page, and a first mail you send yourself. An invite link for your crew. It installs on your phone and taps you only when a person is needed.
 
@@ -77,7 +83,7 @@ Every call is in the log of the desk, failures included.
 
 ## What it keeps
 
-Messages from connected channels stay on the desk for three days, with keys already cut out, and only your crew sees them. People are stored under a scrambled id, not their account or phone number. Groups you did not switch on are not read.
+Messages from connected channels stay on the desk for three days, with keys already cut out, and only your crew sees them. People are stored under a scrambled id, not their account or phone number. Groups you did not switch on are not read. A vote on the event page keeps a scrambled random word from the browser, so nobody votes twice, and no name. From WhatsApp polls only the numbers leave your computer.
 
 ## Why it does not make things up
 
