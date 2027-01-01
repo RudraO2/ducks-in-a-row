@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Model } from '../engine/model.js';
 import { wrongNumber } from '../room/facts.js';
-import { asWritten, fill, leans, onceOnly, review, stutters, type Said } from '../room/reword.js';
+import { asWritten, bothWays, fill, leans, onceOnly, review, stutters, type Said } from '../room/reword.js';
 import type { Room } from '../shared/room.js';
 
 const room = {
@@ -63,6 +63,21 @@ test('a message that is still true is read and left alone', async () => {
   assert.equal((await says(new Error('down')).run()).read.size, 0, 'nobody has read it, so the caller has to look itself');
 });
 
+test('a message with the old value in it is asked about once more, because it may be about last year', async () => {
+  const last: Said = { id: 'p', text: 'Last year teams had 1 to 4 people.', holds: '1 to 4 people' };
+  const quiet = says(undefined, undefined);
+  const { fixed, refused, read } = await quiet.run(last);
+  assert.deepEqual([fixed.size, refused.size, read.has('p'), quiet.asked.length], [0, 0, true, 2]);
+  const overlooked = says(undefined, 'Teams have up to 5 people.');
+  assert.equal((await overlooked.run({ ...last, text: 'Teams have 1 to 4 people.' })).fixed.get('p')!.text, 'Teams have up to 5 people.');
+  assert.match(overlooked.asked[1]!, /you left it out, but it says/);
+});
+
+test('an answer that says no and yes is none', () => {
+  for (const bad of ["No, it's €275 a head. Yes, €280 covers one place.", 'Haan, ho jayega. Nahi, 5 log max.', 'Non, 4 au maximum. Oui, vous pouvez venir.']) assert.ok(bothWays(bad), bad);
+  for (const good of ['No, 4 is the maximum.', 'Yes, 5 is fine. Nobody has to split up.', 'No worries, a team can have up to 5 people.', 'Yes. Now go and build something!', 'Não, o máximo é 5.']) assert.ok(!bothWays(good), good);
+});
+
 test('new words that can not be trusted are asked for once more, with the reason, then left to the caller', async () => {
   const good = `Yes, 5 is fine.${LINK}`;
   const bad: [string, RegExp][] = [
@@ -71,6 +86,8 @@ test('new words that can not be trusted are asked for once more, with the reason
     ['Yes, 5 is fine. https://other.example', /links/],
     ['Yes, 5 is fine.', /links/],
     [`Yes, up to up to 5 people.${LINK}`, /twice/],
+    [JSON.stringify({ question: 'Can a team have 5 people?', we_said: `Yes, 5 is fine.${LINK}` }), /plain message|links/],
+    [`No, a team can have up to 5 people. Yes, 5 is fine.${LINK}`, /no and yes/],
     [`Yes, 5 is fine. ${'Really. '.repeat(50)}${LINK}`, /longer/],
   ];
   for (const [text, why] of bad) {

@@ -1,0 +1,385 @@
+{
+  "title": "Le Jardin des Trois Bobines",
+  "about": "Neighbours at this community garden in Lyon share tools and watering duties as they tend their plots for the 2027 season.",
+  "zone": "Europe/Paris",
+  "facts": [
+    {
+      "id": "plot",
+      "topic": "People per plot",
+      "question": "How many gardeners can be registered on one plot?",
+      "value": "De 1 à 4 personnes par parcelle",
+      "new": null
+    },
+    {
+      "id": "renew",
+      "topic": "Plot renewals",
+      "question": "When do plot renewals close?",
+      "value": "Le 5 octobre 2027 à 18 h, heure de Lyon",
+      "new": "Le 8 octobre 2027 à 18 h, heure de Lyon"
+    },
+    {
+      "id": "dues",
+      "topic": "Annual dues",
+      "question": "What are the annual membership dues?",
+      "value": "12 € par personne et par an",
+      "new": null
+    },
+    {
+      "id": "key",
+      "topic": "Shed key pickup",
+      "question": "Where do we collect the shed key?",
+      "value": "Uniquement au portail rouge, côté cour",
+      "new": "Uniquement au portail bleu, côté rue"
+    },
+    {
+      "id": "borrow",
+      "topic": "Wheelbarrow loan",
+      "question": "How long can I borrow a wheelbarrow in one go?",
+      "value": "2 heures maximum par emprunt",
+      "new": "1 h 30 maximum par emprunt"
+    },
+    {
+      "id": "water",
+      "topic": "Watering vegetable beds",
+      "question": "Can we use a hose on the vegetable beds?",
+      "value": "Arrosoir seulement pour le potager, pas de tuyau",
+      "new": "Arrosoir ou tuyau, les deux sont permis au potager"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "LisonB",
+      "asked": "je peux garder la brouette de 9h à 11h ?",
+      "text": "Oui, ça fait pile la durée max.",
+      "states": [
+        "borrow"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 9 to 11 loan is too long. The limit is 90 minutes, so a 9 am loan must end by 10:30 am."
+    },
+    {
+      "id": "m02",
+      "who": "FinchLeaf",
+      "asked": "how much for me and my partner for the year?",
+      "text": "It's €12 each, so €24 for the two of you.",
+      "states": [
+        "dues"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": "NourT",
+      "asked": "le 6 octobre ça passe encore pour renouveler ma parcelle ?",
+      "text": "Non, les renouvellements ferment le 5 à 18 h.",
+      "states": [
+        "renew"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can renew on 6 October. Renewals close at 18:00 Lyon time on 8 October 2027."
+    },
+    {
+      "id": "m04",
+      "who": null,
+      "asked": null,
+      "text": "Pour la clé du cabanon, rendez-vous au portail rouge côté cour. La cotisation reste à 12 € par personne pour l'année.",
+      "states": [
+        "key",
+        "dues"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Collect the shed key at the blue gate on the street side. Annual dues are €12 per person."
+    },
+    {
+      "id": "m05",
+      "who": "RobinS",
+      "asked": "can i use the hose on my tomato bed?",
+      "text": "No, watering cans only for the veg beds.",
+      "states": [
+        "water"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You may use a hose or a watering can on the tomato bed."
+    },
+    {
+      "id": "m06",
+      "who": "Capucine7",
+      "asked": "on est quatre sur une parcelle c bon ?",
+      "text": "Oui, à quatre vous êtes au complet.",
+      "states": [
+        "plot"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "MaloV",
+      "asked": "c'est bien au portail rouge que je récupère la clé du cabanon ?",
+      "text": "Oui, celui qui donne sur la cour.",
+      "states": [
+        "key"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can no longer collect the shed key at the red courtyard gate. Pickup is only at the blue gate on the street side."
+    },
+    {
+      "id": "m08",
+      "who": "PollenFox",
+      "asked": "is an hour ok with the wheelbarrow? how long do we get?",
+      "text": "Yep, you can keep it for up to two hours.",
+      "states": [
+        "borrow"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "An hour is fine. Each wheelbarrow loan is limited to 90 minutes."
+    },
+    {
+      "id": "m09",
+      "who": null,
+      "asked": null,
+      "text": "Qui a oublié ses gants à pois sous le banc ? 🧤",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": "JoR",
+      "asked": "can i renew my plot on oct 5 at 7pm lyon time?",
+      "text": "No, you'd be an hour late.",
+      "states": [
+        "renew"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can renew at 7 pm Lyon time on 5 October. The deadline is 6 pm Lyon time on 8 October 2027."
+    },
+    {
+      "id": "m11",
+      "who": "ZélieP",
+      "asked": "jpeux arroser les salades au tuyau si je fais doucement ?",
+      "text": "Non, même à petit débit il faut prendre l'arrosoir.",
+      "states": [
+        "water"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can use the hose at a low flow on the lettuce. Watering cans are allowed too."
+    },
+    {
+      "id": "m12",
+      "who": "GusM",
+      "asked": "can we still use watering cans on the veg beds?",
+      "text": "Of course, watering cans are fine 🌱",
+      "states": [
+        "water"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m13",
+      "who": "MinaF",
+      "asked": "je peux renouveler le 4 octobre ? et la cotis c'est combien ?",
+      "text": "Oui, tu as jusqu'au 5 octobre 2027 à 18 h. C'est 12 € par an et par personne.",
+      "states": [
+        "renew",
+        "dues"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can renew on 4 October, with a deadline of 18:00 Lyon time on 8 October 2027. Annual dues are €12 per person."
+    },
+    {
+      "id": "m14",
+      "who": "SparrowNine",
+      "asked": "can i take a wheelbarrow for 100 mins in one go?",
+      "text": "Yes, that leaves you twenty minutes to spare.",
+      "states": [
+        "borrow"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 100-minute loan is ten minutes too long. The maximum is 90 minutes per loan."
+    },
+    {
+      "id": "m15",
+      "who": "AriL",
+      "asked": "la clé du cabanon je peux la prendre côté rue au portail bleu ?",
+      "text": "Non, il faut passer côté cour, au rouge.",
+      "states": [
+        "key"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, collect the shed key at the blue gate on the street side. Pickup is no longer at the red courtyard gate."
+    },
+    {
+      "id": "m16",
+      "who": null,
+      "asked": null,
+      "text": "En 2026 on a passé deux heures à démêler les tuyaux 😂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m17",
+      "who": null,
+      "asked": null,
+      "text": "Plot renewal forms are due by 6 pm Lyon time on 5 October 2027. You can list up to four people on a plot.",
+      "states": [
+        "renew",
+        "plot"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Plot renewals are due by 6 pm Lyon time on 8 October 2027. Up to four people can register on a plot."
+    },
+    {
+      "id": "m18",
+      "who": "Marcelin",
+      "asked": "si je prend la brouette à 14h je peux la rendre à 15h45 ?",
+      "text": "Oui, tu as même jusqu'à 16 h.",
+      "states": [
+        "borrow"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "15:45 is too late for a loan starting at 14:00. The 90-minute limit means it is due back by 15:30."
+    },
+    {
+      "id": "m19",
+      "who": "TessQ",
+      "asked": "how many spare watering cans have we got?",
+      "text": "Two on the bottom shelf, both missing the little sprinkler bit 😅",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m20",
+      "who": "IrisV",
+      "asked": "can i water the whole veg patch with a hose instead of a can?",
+      "text": "Nope, you'll have to do it all by watering can.",
+      "states": [
+        "water"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can use a hose for the whole vegetable patch. A watering can is also fine."
+    },
+    {
+      "id": "m21",
+      "who": "CléoZ",
+      "asked": "on a le droit à l'arrosoir pour les courgettes ?",
+      "text": "Oui, et c'est le seul moyen autorisé au potager.",
+      "states": [
+        "water"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Yes, you can use a watering can on the courgettes. Hoses are also allowed in the vegetable garden."
+    },
+    {
+      "id": "m22",
+      "who": "NilsR",
+      "asked": "is the courtyard gate where i pick up the shed key?",
+      "text": "Yes, look for the red gate there.",
+      "states": [
+        "key"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The shed key is no longer at the courtyard gate. Collect it only at the blue gate on the street side."
+    },
+    {
+      "id": "m23",
+      "who": "Églantine",
+      "asked": "une heure et demie avec la brouette ça passe ?",
+      "text": "Oui, 1 h 30 ça va.",
+      "states": [
+        "borrow"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "FilouP",
+      "asked": "si je renouvelle le 8 octobre à midi c'est bon ?",
+      "text": "Non, le dernier jour c'est le 5 octobre.",
+      "states": [
+        "renew"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Noon on 8 October 2027 is in time to renew. Renewals close at 18:00 Lyon time that day."
+    },
+    {
+      "id": "m25",
+      "who": "FernLoop",
+      "asked": "where's the shed key pickup and how long can i keep a wheelbarrow?",
+      "text": "Red gate by the courtyard for the key. Two hours max for the wheelbarrow.",
+      "states": [
+        "key",
+        "borrow"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Collect the shed key only at the blue gate on the street side. You can borrow a wheelbarrow for up to 90 minutes."
+    },
+    {
+      "id": "m26",
+      "who": "LilasC",
+      "asked": "à cinq on peut s'inscrire sur la même parcelle ?",
+      "text": "Non, c'est quatre personnes maxi par parcelle.",
+      "states": [
+        "plot"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": null,
+      "asked": null,
+      "text": "Petit rappel, la durée maxi pour une brouette c'est deux heures par emprunt 🙂",
+      "states": [
+        "borrow"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Please limit each wheelbarrow loan to 90 minutes."
+    },
+    {
+      "id": "m28",
+      "who": "OakPetal",
+      "asked": "is oct 9 too late to renew my plot?",
+      "text": "Yes, renewals close on 5 October at 6 pm Lyon time.",
+      "states": [
+        "renew"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "9 October is too late. Renewals close on 8 October 2027 at 6 pm Lyon time."
+    }
+  ]
+}

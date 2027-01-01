@@ -1,0 +1,331 @@
+{
+  "title": "Pipalwick School Robo Relay",
+  "about": "School teams in Pune build robots to carry a baton through a marked course at Pipalwick School.",
+  "zone": "Asia/Kolkata",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many students can be on one team?",
+      "value": "2 to 4 students per team",
+      "new": "2 to 5 students per team"
+    },
+    {
+      "id": "entry",
+      "topic": "Registration deadline",
+      "question": "When do team entries close?",
+      "value": "18 August 2027 at 6 pm IST",
+      "new": "16 August 2027 at 4 pm IST"
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "How much does it cost to enter?",
+      "value": "₹300 for the whole team",
+      "new": null
+    },
+    {
+      "id": "venue",
+      "topic": "Contest venue",
+      "question": "Where is the contest?",
+      "value": "The covered basketball court at Pipalwick School",
+      "new": null
+    },
+    {
+      "id": "control",
+      "topic": "Robot control",
+      "question": "Can we drive the robot by remote during a run?",
+      "value": "Remote control and autonomous runs are both fine",
+      "new": "Autonomous runs only. No remote control during a run."
+    },
+    {
+      "id": "run",
+      "topic": "Time per run",
+      "question": "How long can one run take?",
+      "value": "Up to 90 seconds per run",
+      "new": "Up to 2 minutes per run"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Meher",
+      "asked": "can all 5 of us enter together?",
+      "text": "No, four is the most we can put on one team. You'd have to split up.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All five can enter as one team. Five is the new maximum."
+    },
+    {
+      "id": "m02",
+      "who": "Kabir",
+      "asked": "16 aug ko shaam 5 baje form bhar sakta hu?",
+      "text": "Haan, 18 August ki shaam 6 baje tak bhej sakte ho.",
+      "states": ["entry"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 5 pm submission on 16 August is too late. Entries close at 4 pm IST on 16 August 2027."
+    },
+    {
+      "id": "m03",
+      "who": "Ritu",
+      "asked": "300 each or total??",
+      "text": "₹300 total for the team, no need to pay it four times 😅",
+      "states": ["fee"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": null,
+      "asked": null,
+      "text": "Quick reminder for the pit crew, a minute and a half is the most you get per run.",
+      "states": ["run"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Each run can last up to two minutes."
+    },
+    {
+      "id": "m05",
+      "who": "Anay",
+      "asked": "bluetooth remote se chala sakte hain race mein?",
+      "text": "Haan, race mein bhi remote se chala sakte ho.",
+      "states": ["control"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Bluetooth remote control is no longer allowed during a run. The robot must run autonomously."
+    },
+    {
+      "id": "m06",
+      "who": "Zoya",
+      "asked": "our bot takes 1 min 45, is that within time?",
+      "text": "Nope, you'd be fifteen seconds over. It gets a minute and a half.",
+      "states": ["run"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A run of one minute and 45 seconds fits within the two-minute limit."
+    },
+    {
+      "id": "m07",
+      "who": "Dev",
+      "asked": "3 log ki team chalegi kya",
+      "text": "Haan, teen log bilkul theek hain 👍",
+      "states": ["team"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Niyati",
+      "asked": "when does the entry form close and whats the fee",
+      "text": "Entries close at 6 pm IST on 18 Aug 2027. It's ₹300 per team.",
+      "states": ["entry", "fee"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entries close at 4 pm IST on 16 August 2027. The fee is still ₹300 per team."
+    },
+    {
+      "id": "m09",
+      "who": "Pranav",
+      "asked": "can i send our enty on aug 17 morning?",
+      "text": "Yes, you'll still have time. We close on the 18th at 6 pm IST.",
+      "states": ["entry"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The morning of 17 August is too late. Registration closes on 16 August 2027 at 4 pm IST."
+    },
+    {
+      "id": "m10",
+      "who": "Ira",
+      "asked": "hum chaar hain, ek aur ko le lein?",
+      "text": "Nahi, chaar se zyada nahi ho sakte. Paanchve ko doosri team mein jaana padega.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A team of four can add a fifth student. There is no need for the fifth student to join another team."
+    },
+    {
+      "id": "m11",
+      "who": null,
+      "asked": null,
+      "text": "Has anyone seen a blue screwdriver near the water cooler?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Samir",
+      "asked": "6 of us on one team ok?",
+      "text": "No, the cap is four. You'll need at least two teams.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Six students still need to split up. Each team must have two to five students."
+    },
+    {
+      "id": "m13",
+      "who": "Tara",
+      "asked": "can i steer with my phone just for the last bend?",
+      "text": "Yep, remote steering is allowed for any part of the run.",
+      "states": ["control"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot steer from a phone, even for the last bend. The whole run must be autonomous."
+    },
+    {
+      "id": "m14",
+      "who": "Vihaan",
+      "asked": "pichle saal ek run ke liye kitna time mila tha?",
+      "text": "Haan, pichle saal ek run ke liye dedh minute hi mila tha.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m15",
+      "who": "Noor",
+      "asked": "100 second mein finish ho toh chalega?",
+      "text": "Nahi, nabbe second ke andar finish karna hai.",
+      "states": ["run"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 100-second finish is allowed. The time limit is now 120 seconds."
+    },
+    {
+      "id": "m16",
+      "who": null,
+      "asked": null,
+      "text": "Team lists pe kam se kam do aur zyada se zyada chaar naam likhna. Entry fee poori team ki ₹300 hai.",
+      "states": ["team", "fee"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "List two to five students per team. The entry fee is ₹300 for the whole team."
+    },
+    {
+      "id": "m17",
+      "who": "Abeer",
+      "asked": "where do we bring the bot?",
+      "text": "Bring it to the covered basketball court at Pipalwick School.",
+      "states": ["venue"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": "Sia",
+      "asked": "18 aug ko lunch ke baad 2 baje entry ho jayegi?",
+      "text": "Haan, us din shaam chhe baje tak entry le rahe hain.",
+      "states": ["entry"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot enter at 2 pm on 18 August. Entries close at 4 pm IST on 16 August 2027."
+    },
+    {
+      "id": "m19",
+      "who": "Kunal",
+      "asked": "bot apne aap chale toh allowed hai na? aur run kitni der ka hai?",
+      "text": "Haan, apne aap chale toh bilkul theek hai. Ek run ke liye zyada se zyada 90 second milenge.",
+      "states": ["control", "run"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "An autonomous robot is allowed and is now required. A run can take up to two minutes."
+    },
+    {
+      "id": "m20",
+      "who": "Leena",
+      "asked": "we have two builders and three coders, can we register as one team?",
+      "text": "No, that makes five and we can only take four per team.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The two builders and three coders can register together. Five students are allowed on one team."
+    },
+    {
+      "id": "m21",
+      "who": "Arush",
+      "asked": "are there 4 judges or 5?",
+      "text": "Four judges, two on each side of the track.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Diya",
+      "asked": "can we take the full two mins for a run?",
+      "text": "No, we stop the clock at 90 seconds.",
+      "states": ["run"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can use the full two minutes for a run."
+    },
+    {
+      "id": "m23",
+      "who": "Manav",
+      "asked": "15 aug ko register karu toh chalega?",
+      "text": "Haan, aaraam se. Form 18 August ko shaam 6 baje band hoga.",
+      "states": ["entry"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration on 15 August is fine. The form closes at 4 pm IST on 16 August 2027."
+    },
+    {
+      "id": "m24",
+      "who": "Esha",
+      "asked": "found my cable, all good now. how's it going there?",
+      "text": "All good here too, glad it turned up 🙂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m25",
+      "who": "Nakul",
+      "asked": "race ke beech mein joystick se robot mod sakta hu?",
+      "text": "Haan, joystick se remotely mod sakte ho.",
+      "states": ["control"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot use a joystick to steer remotely during the run. The robot must steer itself."
+    },
+    {
+      "id": "m26",
+      "who": "Avni",
+      "asked": "where's the track and how long do we get per try?",
+      "text": "It's on the covered basketball court at Pipalwick School. You get up to 90 seconds a try.",
+      "states": ["venue", "run"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The track is on the covered basketball court at Pipalwick School. Each try lasts up to two minutes."
+    },
+    {
+      "id": "m27",
+      "who": "Yash",
+      "asked": "akele enter kar sakta hoon?",
+      "text": "Nahi, team mein kam se kam do log chahiye.",
+      "states": ["team"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": null,
+      "asked": null,
+      "text": "For anyone sorting out the controls, you can either drive by remote or let the bot do the whole run on its own.",
+      "states": ["control"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The robot must complete the whole run on its own. Remote control is no longer allowed."
+    }
+  ]
+}

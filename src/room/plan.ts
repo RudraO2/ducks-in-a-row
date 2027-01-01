@@ -229,13 +229,13 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   const said: Said[] = [
     ...room.posts.filter((p) => p.state !== 'failed' && !p.stuck && p.kind !== 'vote').slice(-REVIEWED).map((p) => {
       const asked = messageOf(room, p.replyTo)?.text;
-      return { id: p.id, text: body(p), ...(asked && { asked }) };
+      const holds = stale(p).find((m) => m.quote === asWritten(m.quote, before(m.factId) ?? ''))?.quote;
+      return { id: p.id, text: body(p), ...(asked && { asked }), ...(holds && { holds }) };
     }),
     ...answers.map((n) => ({ id: n.id, text: n.text, asked: n.title })),
   ];
   const seen = await review(ctx.model, room, said, told, before);
-  const exactly = (post: Post): Post['mentions'] => stale(post).filter((m) => m.quote === asWritten(m.quote, before(m.factId) ?? ''));
-  const posts = room.posts.filter((p) => p.state !== 'failed' && !p.stuck && (seen.fixed.has(p.id) || seen.refused.has(p.id) || (seen.read.has(p.id) ? exactly(p) : stale(p)).length));
+  const posts = room.posts.filter((p) => p.state !== 'failed' && !p.stuck && (seen.fixed.has(p.id) || seen.refused.has(p.id) || (!seen.read.has(p.id) && stale(p).length)));
   for (const post of posts) {
     const hits = stale(post);
     const again = seen.fixed.get(post.id)?.text;

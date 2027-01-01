@@ -185,8 +185,8 @@ const clever: Say = (system, prompt) => {
   }
   if (system.startsWith('You look after the chats')) {
     const value = /"new":"([^"]+)"/.exec(prompt)![1]!;
-    const sent = prompt.split('<messages>\n')[1]!.split('\n</messages>')[0]!.split('\n').map((l) => JSON.parse(l) as { id: string; message: string });
-    return { messages: sent.filter((m) => /maximum|at most|up to/.test(m.message)).map((m) => ({ id: m.id, rules: ['team'], text: `${m.message.startsWith('Update: ') ? 'Update: ' : ''}Yes, teams can have ${value}.`, turned: !/yes/i.test(m.message) })) };
+    const sent = prompt.split('<messages>\n')[1]!.split('\n</messages>')[0]!.split('\n').map((l) => JSON.parse(l) as { id: string; we_said: string });
+    return { messages: sent.filter((m) => /maximum|at most|up to/.test(m.we_said)).map((m) => ({ id: m.id, rules: ['team'], text: `${m.we_said.startsWith('Update: ') ? 'Update: ' : ''}Yes, teams can have ${value}.`, turned: !/yes/i.test(m.we_said) })) };
   }
   throw new Error('down');
 };

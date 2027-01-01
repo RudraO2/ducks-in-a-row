@@ -1,0 +1,331 @@
+{
+  "title": "Maré de Amora Surf Camp",
+  "about": "Maré de Amora runs a residential surf camp for beginners on Portugal’s west coast.",
+  "zone": "Europe/Lisbon",
+  "facts": [
+    {
+      "id": "group",
+      "topic": "Tamanho dos grupos",
+      "question": "Quantas pessoas podem ter aula juntas?",
+      "value": "Até 6 alunos por grupo de surf",
+      "new": "Até 4 alunos por grupo de surf"
+    },
+    {
+      "id": "booking",
+      "topic": "Booking deadline",
+      "question": "When do bookings close?",
+      "value": "12 June 2027 at 5 pm, Lisbon time",
+      "new": null
+    },
+    {
+      "id": "price",
+      "topic": "Preço do campo",
+      "question": "Quanto custa o campo por pessoa?",
+      "value": "320 € por pessoa, preço final",
+      "new": "275 € por pessoa, preço final"
+    },
+    {
+      "id": "pickup",
+      "topic": "Van pick-up",
+      "question": "Where can I get on the camp van on arrival day?",
+      "value": "One pick-up only, at the Farol Velho bus stop",
+      "new": "One pick-up only, in Largo das Conchas"
+    },
+    {
+      "id": "board",
+      "topic": "Pranchas nas aulas",
+      "question": "Posso usar a minha prancha nas aulas?",
+      "value": "Nas aulas só se usam pranchas do campo",
+      "new": "Podes usar a tua prancha ou uma do campo nas aulas"
+    },
+    {
+      "id": "stay",
+      "topic": "Length of stay",
+      "question": "How many nights do we stay at camp?",
+      "value": "Five nights",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Inês",
+      "asked": "somos 5, dá para ficar no mesmo grupo de surf?",
+      "text": "Sim, cabem até seis no mesmo grupo.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five students can no longer take lessons in one group. The maximum is four."
+    },
+    {
+      "id": "m02",
+      "who": "Rowan",
+      "asked": "where do i get the van on arrival day?",
+      "text": "Wait at the Farol Velho bus stop. That's our only pick-up.",
+      "states": ["pickup"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The only place to board the van on arrival day is Largo das Conchas."
+    },
+    {
+      "id": "m03",
+      "who": "Madalena",
+      "asked": "posso fazer as aulas com a minha prancha?",
+      "text": "Não, nas aulas tens de usar uma das nossas.",
+      "states": ["board"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can use your own board or a camp board in lessons."
+    },
+    {
+      "id": "m04",
+      "who": "Tom",
+      "asked": "how many nights are we there for again?",
+      "text": "Five nights 🙂",
+      "states": ["stay"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m05",
+      "who": "Bea",
+      "asked": "tenho 300 euros, chega para pagar o campo?",
+      "text": "Não, faltam-te 20 €. São 320 € por pessoa.",
+      "states": ["price"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "€300 is enough for one person. The camp costs €275, leaving €25."
+    },
+    {
+      "id": "m06",
+      "who": null,
+      "asked": null,
+      "text": "Para quem vem de carrinha, o único ponto de encontro é a paragem do Farol Velho.",
+      "states": ["pickup"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The only van pick-up point is now Largo das Conchas."
+    },
+    {
+      "id": "m07",
+      "who": "Ellis",
+      "asked": "can i get picked up in largo das conchas?",
+      "text": "No, the van only picks people up at the Farol Velho bus stop.",
+      "states": ["pickup"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, the van now picks people up only in Largo das Conchas."
+    },
+    {
+      "id": "m08",
+      "who": "Rui",
+      "asked": "ainda posso reservar dia 12 de junho às 16h?",
+      "text": "Sim, as reservas fecham às 17h de 12 de junho de 2027, hora de Lisboa.",
+      "states": ["booking"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m09",
+      "who": "Alex",
+      "asked": "there's six of us, can we all take lessons as one group?",
+      "text": "Yep, six is exactly the limit.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Six people have to split into separate lesson groups. Each group can have up to four students."
+    },
+    {
+      "id": "m10",
+      "who": "Catarina",
+      "asked": "quanto fica por pessoa e quantas noites são?",
+      "text": "Fica a 320 € por pessoa pelas cinco noites.",
+      "states": ["price", "stay"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The camp costs €275 per person for five nights."
+    },
+    {
+      "id": "m11",
+      "who": "Jamie",
+      "asked": "can i use my own foamie in the lesons?",
+      "text": "Afraid not, it's camp boards only in class.",
+      "states": ["board"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can use your own foam board in lessons. Camp boards are also allowed."
+    },
+    {
+      "id": "m12",
+      "who": "Miro",
+      "asked": "how much was camp last summer?",
+      "text": "Last summer's camp cost €320 per person.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m13",
+      "who": "Luísa",
+      "asked": "a carrinha apanha-me na paragem do farol velho?",
+      "text": "Sim, é a única paragem para entrar na carrinha.",
+      "states": ["pickup"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The van no longer picks anyone up at the Farol Velho bus stop. Board at Largo das Conchas instead."
+    },
+    {
+      "id": "m14",
+      "who": "Finn",
+      "asked": "can seven of us be in one surf group?",
+      "text": "No, we can take up to six per group, so you'll have to split up.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Seven people still need to split up because lesson groups are limited to four."
+    },
+    {
+      "id": "m15",
+      "who": "Nuno",
+      "asked": "há 6 camas no quarto do sótão?",
+      "text": "Sim, são três beliches, seis camas ao todo.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m16",
+      "who": "Skye",
+      "asked": "my budget's €280, will that cover one place?",
+      "text": "No, it's €320 a head. You'd be €40 short.",
+      "states": ["price"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "€280 covers one place at the new price of €275, with €5 to spare."
+    },
+    {
+      "id": "m17",
+      "who": null,
+      "asked": null,
+      "text": "Só um aviso para quem traz prancha própria. Nas aulas só podem usar as pranchas do campo.",
+      "states": ["board"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You may use your own board or a camp board in lessons."
+    },
+    {
+      "id": "m18",
+      "who": "Pilar",
+      "asked": "somos quatro amigas, podemos ter aula juntas?",
+      "text": "Sim, as quatro podem ficar no mesmo grupo 🏄",
+      "states": ["group"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Dinis",
+      "asked": "já somos 4 na aula, pode vir mais um para o nosso grupo?",
+      "text": "Pode, ainda cabem mais dois.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A fifth student cannot join the group. Four is now the maximum."
+    },
+    {
+      "id": "m20",
+      "who": "Morgan",
+      "asked": "can i use a camp board in class? and how much is camp again?",
+      "text": "Yep, you can use one of ours in class. Camp is €320 per person.",
+      "states": ["board", "price"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can use a camp board in class. Camp costs €275 per person."
+    },
+    {
+      "id": "m21",
+      "who": "Filipa",
+      "asked": "posso usar a minha longboard nas aulas em vez de uma vossa?",
+      "text": "Não dá, só aceitamos pranchas do campo nas aulas.",
+      "states": ["board"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can use your own longboard in lessons instead of a camp board."
+    },
+    {
+      "id": "m22",
+      "who": null,
+      "asked": null,
+      "text": "Did anyone leave a pair of green flip-flops by the showers?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m23",
+      "who": "Ollie",
+      "asked": "should i wait at the farol velho bus stop for the camp van?",
+      "text": "Yes, that's the only place you can get on.",
+      "states": ["pickup"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Do not wait at the Farol Velho bus stop. The only boarding point is Largo das Conchas."
+    },
+    {
+      "id": "m24",
+      "who": "Bia",
+      "asked": "com 250 € consigo pagar uma vaga?",
+      "text": "Não, uma vaga custa 320 €. Faltam-te 70 €.",
+      "states": ["price"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "€250 is still not enough for one place. The price is €275, so you are €25 short."
+    },
+    {
+      "id": "m25",
+      "who": "Leonor",
+      "asked": "tudo bem por aí? obrigada pela ajuda!!",
+      "text": "Tudo bem por aqui, de nada 😊",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "Ash",
+      "asked": "we've got €550 between us, enough for 2 spots?",
+      "text": "No, two places come to €640. You're €90 short.",
+      "states": ["price"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "€550 is exactly enough for two places at €275 each."
+    },
+    {
+      "id": "m27",
+      "who": null,
+      "asked": null,
+      "text": "Bookings close at 5 pm Lisbon time on 12 June 2027. Surf groups are capped at six students.",
+      "states": ["booking", "group"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Bookings close at 5 pm Lisbon time on 12 June 2027. Surf groups are now capped at four students."
+    },
+    {
+      "id": "m28",
+      "who": "Isa",
+      "asked": "posso usar uma prancha vossa na aula?",
+      "text": "Sim, podes usar uma das nossas.",
+      "states": ["board"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

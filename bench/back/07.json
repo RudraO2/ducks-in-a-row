@@ -1,0 +1,386 @@
+{
+  "title": "Split Lantern Marathon",
+  "about": "Runners pass the stream from one country to the next in this 2027 online speedrunning marathon with viewers around the world.",
+  "zone": "Etc/UTC",
+  "facts": [
+    {
+      "id": "relay",
+      "topic": "Relay team size",
+      "question": "How many runners can we register on one relay team?",
+      "value": "2 to 4 runners per team",
+      "new": "2 to 6 runners per team"
+    },
+    {
+      "id": "cutoff",
+      "topic": "Relay entries",
+      "question": "When do relay entries close?",
+      "value": "18 July 2027 at 20:00 UTC",
+      "new": "18 July 2027 at 16:00 UTC"
+    },
+    {
+      "id": "fee",
+      "topic": "Relay entry fee",
+      "question": "How much does it cost to enter a relay?",
+      "value": "US$8 for the whole team",
+      "new": "US$5 for the whole team"
+    },
+    {
+      "id": "hardware",
+      "topic": "Relay hardware",
+      "question": "What can I play my relay leg on?",
+      "value": "Original consoles or emulators are both fine",
+      "new": "Original consoles only, no emulators"
+    },
+    {
+      "id": "help",
+      "topic": "Live relay help",
+      "question": "Where do we ask for live relay support?",
+      "value": "In the #relay-desk chat channel",
+      "new": null
+    },
+    {
+      "id": "check",
+      "topic": "Tech check length",
+      "question": "How long is the stream check for each runner?",
+      "value": "10 minutes per runner",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Miro",
+      "asked": "we are 5 runners, one relay possible?",
+      "text": "Nope, four at most. You'd have to split up.",
+      "states": [
+        "relay"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five runners can enter together. The limit is six per team."
+    },
+    {
+      "id": "m02",
+      "who": "Loquat",
+      "asked": "where i ping if relay audio goes bad?",
+      "text": "Drop a line in #relay-desk 👍",
+      "states": [
+        "help"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Relay entries close at 20:00 UTC on 18 July 2027. If the form acts up, ping #relay-desk.",
+      "states": [
+        "cutoff",
+        "help"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Relay entries close at 16:00 UTC on 18 July 2027. For help, post in #relay-desk."
+    },
+    {
+      "id": "m04",
+      "who": "NyxTape",
+      "asked": "can i submit relay 18 july at 18 utc?",
+      "text": "Yep, that's two hours before entries shut.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "An entry at 18:00 UTC on 18 July 2027 is two hours late. Entries close at 16:00 UTC."
+    },
+    {
+      "id": "m05",
+      "who": "Fenn",
+      "asked": "we got 6 usd total, enough for relay?",
+      "text": "No, you're two dollars short.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "US$6 is enough for the team. Entry costs US$5, so you have a dollar left."
+    },
+    {
+      "id": "m06",
+      "who": "Rookery",
+      "asked": "3 on the same relay ok?",
+      "text": "Yeah, three works fine.",
+      "states": [
+        "relay"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "JunoK",
+      "asked": "is emulator ok for just my part of relay?",
+      "text": "Yes, even if the others use original consoles.",
+      "states": [
+        "hardware"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No relay leg may be played on an emulator. Every runner must use an original console."
+    },
+    {
+      "id": "m08",
+      "who": "Tavi",
+      "asked": "can we enter as two? whats the max btw",
+      "text": "Yep, a pair is fine. Four's the cap.",
+      "states": [
+        "relay"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Two runners can enter together. The maximum is six."
+    },
+    {
+      "id": "m09",
+      "who": null,
+      "asked": null,
+      "text": "Anyone else practising the runners' names out loud? 😅",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": "LumaZip",
+      "asked": "six of us can sign up together or no",
+      "text": "No sorry, that's two over the cap.",
+      "states": [
+        "relay"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All six can sign up together. Six is the maximum."
+    },
+    {
+      "id": "m11",
+      "who": "KiteFin",
+      "asked": "how long for my stream test and where to ask help",
+      "text": "Ten minutes for you. Use #relay-desk for help.",
+      "states": [
+        "check",
+        "help"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Solri",
+      "asked": "relay entry 18 july 2027 at 22:30 india time still open?",
+      "text": "Yes, that's 17:00 UTC so you're good.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "22:30 in India is 17:00 UTC on 18 July, too late to enter. Entries close at 16:00 UTC that day."
+    },
+    {
+      "id": "m13",
+      "who": "Peb",
+      "asked": "we have 10 us dollars, covers everyone on relay?",
+      "text": "Yep, it's eight bucks for the whole team.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "US$10 covers everyone. The fee is US$5 for the whole team."
+    },
+    {
+      "id": "m14",
+      "who": "Bramble",
+      "asked": "can i use pc emulater in relay if my console died",
+      "text": "Sure, an emulator is fine for the relay.",
+      "states": [
+        "hardware"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A PC emulator is not allowed in the relay, even if your console broke. You need an original console."
+    },
+    {
+      "id": "m15",
+      "who": null,
+      "asked": null,
+      "text": "The 2026 relay winners ran as a team of four. Still love that finish.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m16",
+      "who": "UmaQ",
+      "asked": "is five us dollars enough to enter our relay team?",
+      "text": "Afraid not, entry is eight per team.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "US$5 is exactly enough to enter the whole relay team."
+    },
+    {
+      "id": "m17",
+      "who": null,
+      "asked": null,
+      "text": "For the relay you can run on an original console or an emulator. Each runner gets ten minutes for a stream check.",
+      "states": [
+        "hardware",
+        "check"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Relay runners must use original consoles and cannot use emulators. The stream check is ten minutes per runner."
+    },
+    {
+      "id": "m18",
+      "who": "DriftTea",
+      "asked": "got 4 for relay already can one more join us?",
+      "text": "No room, you're at the limit already.",
+      "states": [
+        "relay"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A fifth runner can join. A relay team can have up to six runners."
+    },
+    {
+      "id": "m19",
+      "who": "MintArc",
+      "asked": "how many ppl reading donations on stream?",
+      "text": "We've got four readers 🙂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m20",
+      "who": "IvoB",
+      "asked": "18 july 2027 15:00 utc ok to send relay form?",
+      "text": "Yep, entries stay open until 8 pm UTC that day.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "15:00 UTC on 18 July 2027 is in time. Entries close at 16:00 UTC that day."
+    },
+    {
+      "id": "m21",
+      "who": "Piko",
+      "asked": "can all of us run relay on emu? nobody has console",
+      "text": "Yep, the whole team can use emulators.",
+      "states": [
+        "hardware"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The team cannot run on emulators. Everyone needs an original console."
+    },
+    {
+      "id": "m22",
+      "who": "Vela",
+      "asked": "is it ok to do relay on my original console?",
+      "text": "Yep, original hardware is fine.",
+      "states": [
+        "hardware"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m23",
+      "who": null,
+      "asked": null,
+      "text": "Relay reminder, two to four runners per team and US$8 per team, not per runner.",
+      "states": [
+        "relay",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Each relay team needs two to six runners. Entry costs US$5 per team, not per runner."
+    },
+    {
+      "id": "m24",
+      "who": "Orin",
+      "asked": "would 19:45 utc july 18 be too late for relay entry?",
+      "text": "No, you'd have a quarter of an hour left.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 19:45 UTC on 18 July 2027 is too late. Entries close at 16:00 UTC."
+    },
+    {
+      "id": "m25",
+      "who": "Zaz",
+      "asked": "my stream check is 10 min or 10 for all team?",
+      "text": "Ten minutes each.",
+      "states": [
+        "check"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "BeeLine",
+      "asked": "we both put in 3.50 usd each, enough for relay entry?",
+      "text": "No, that's seven between you. Still need one more dollar.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Two contributions of US$3.50 make US$7, enough to pay the US$5 entry fee."
+    },
+    {
+      "id": "m27",
+      "who": "AzulQ",
+      "asked": "solo relay allowed?",
+      "text": "No, you need at least two runners, four max.",
+      "states": [
+        "relay"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A solo entry is not allowed. A relay team needs two to six runners."
+    },
+    {
+      "id": "m28",
+      "who": "RinByte",
+      "asked": "where do i go for live relay help and how much is entry",
+      "text": "Ask in #relay-desk. It's US$8 for your team.",
+      "states": [
+        "help",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Ask for live relay help in #relay-desk. Entry costs US$5 per team."
+    }
+  ]
+}

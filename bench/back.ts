@@ -111,7 +111,10 @@ const hash = (x: Item): number => [...`${x.id}${x.text}`].reduce((h, ch) => (h *
 
 const runs = Number(process.argv[2] ?? 1);
 const dir = new URL('./back/', import.meta.url);
-const cases = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as Case);
+/** `-- 3 05 06` takes only these files. */
+const only = process.argv.slice(3);
+const files = readdirSync(dir).filter((f) => f.endsWith('.json') && (!only.length || only.some((x) => f.startsWith(x))));
+const cases = files.map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as Case);
 const ways = { ours, 'one prompt': onePrompt, 'find and replace': replace };
 const all = (await Promise.all(Object.entries(ways).flatMap(([who, way]) => cases.flatMap((c) => Array.from({ length: who === 'find and replace' ? 1 : runs }, async (_, run) => {
   const started = Date.now();
@@ -143,4 +146,4 @@ for (const [name, ok] of Object.entries(LINES)) {
 }
 console.table(table);
 console.log('slowest', Object.keys(ways).map((w) => `${w} ${(Math.max(...all.filter((r) => r.who === w).map((r) => r.ms)) / 1000).toFixed(1)} s`).join(', '));
-writeFileSync(new URL(`./results/back-${new Date().toISOString().slice(0, 19).replaceAll(':', '')}.json`, import.meta.url), JSON.stringify({ runs, table, rows }, null, 1) + '\n');
+writeFileSync(new URL(`./results/back-${new Date().toISOString().slice(0, 19).replaceAll(':', '')}.json`, import.meta.url), JSON.stringify({ runs, files, table, rows }, null, 1) + '\n');
