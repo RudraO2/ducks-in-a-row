@@ -323,8 +323,10 @@ async function work(link: Link, job: Job): Promise<Result> {
 
 async function call<T>(site: string, key: string, ask: unknown, ms = 30_000): Promise<T> {
   const res = await fetch(`${site}/api/helper`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-helper-key': key }, body: JSON.stringify(ask), signal: AbortSignal.timeout(ms) });
-  const body = (await res.json().catch(() => ({}))) as T & { error?: string };
-  if (!res.ok) throw Object.assign(new Error(body.error ?? `The desk answered ${res.status}`), { gone: res.status === 403 || res.status === 410 });
+  const body = (await res.json().catch(() => ({}))) as T & { error?: unknown };
+  // Only the desk itself can send this program away. A server in front of it also says 403, when it wants to see a browser.
+  const why = typeof body.error === 'string' ? body.error : undefined;
+  if (!res.ok) throw Object.assign(new Error(why ?? `The desk answered ${res.status}`), { gone: !!why && (res.status === 403 || res.status === 410) });
   return body;
 }
 interface Known {
