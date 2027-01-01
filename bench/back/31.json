@@ -1,0 +1,382 @@
+{
+  "title": "Porto à Jogada",
+  "about": "A weekend of board games in Porto on 23 and 24 October 2027, with bookable tables and guided games.",
+  "zone": "Europe/Lisbon",
+  "facts": [
+    {
+      "id": "mesa",
+      "topic": "Reservas de mesa",
+      "question": "Quantas pessoas podem ficar na mesma reserva de mesa?",
+      "value": "De 2 a 6 pessoas por reserva.",
+      "new": "De 2 a 4 pessoas por reserva."
+    },
+    {
+      "id": "prazo",
+      "topic": "Fim das inscrições",
+      "question": "Quando fecham as inscrições para o encontro?",
+      "value": "12 de outubro de 2027 às 18h, hora do Porto.",
+      "new": "14 de outubro de 2027 às 20h, hora do Porto."
+    },
+    {
+      "id": "passe",
+      "topic": "Passe de fim de semana",
+      "question": "Quanto custa a entrada para os dois dias?",
+      "value": "Preço único de 18 € por pessoa pelos dois dias, já com tudo incluído.",
+      "new": "Preço único de 12 € por pessoa pelos dois dias, já com tudo incluído."
+    },
+    {
+      "id": "jogos",
+      "topic": "Jogos de casa",
+      "question": "Podemos jogar com jogos nossos nas mesas do encontro?",
+      "value": "Podem jogar com jogos de casa ou com os da nossa ludoteca.",
+      "new": "Nas mesas do encontro só se pode jogar com jogos da nossa ludoteca."
+    },
+    {
+      "id": "local",
+      "topic": "Levantamento dos passes",
+      "question": "Onde se levantam os passes?",
+      "value": "No balcão do átrio da Casa dos Sete Dados, no Porto.",
+      "new": null
+    },
+    {
+      "id": "sessao",
+      "topic": "Partidas guiadas",
+      "question": "Quanto tempo dura uma partida guiada?",
+      "value": "Cada partida guiada dura 90 minutos.",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Inês",
+      "asked": "somos 5, dá p reservar uma mesa só?",
+      "text": "Dá, podem ficar os cinco na mesma reserva.",
+      "states": [
+        "mesa"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five people can no longer share one booking. The limit is four per booking."
+    },
+    {
+      "id": "m02",
+      "who": "Eli",
+      "asked": "how long are the guided games?",
+      "text": "An hour and a half each.",
+      "states": [
+        "sessao"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "As inscrições fecham a 12 de outubro de 2027 às 18h, hora do Porto.",
+      "states": [
+        "prazo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes on 14 October 2027 at 20:00 Porto time."
+    },
+    {
+      "id": "m04",
+      "who": "Joana",
+      "asked": "só recebo no dia 13 de outubro, ainda me consigo inscrever nesse dia?",
+      "text": "Não, dia 13 já vais tarde. Fechamos às seis da tarde de dia 12.",
+      "states": [
+        "prazo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Registration is open on 13 October. It closes on 14 October 2027 at 20:00 Porto time."
+    },
+    {
+      "id": "m05",
+      "who": "Sam",
+      "asked": "can we play my homemade card game at our table?",
+      "text": "Yes, games from home are fine 🙂",
+      "states": [
+        "jogos"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot play your homemade game at the table. Only games from the event library are allowed."
+    },
+    {
+      "id": "m06",
+      "who": "Marta",
+      "asked": "qual é o mínimo e o máximo por reserva?",
+      "text": "Duas pessoas no mínimo e seis no máximo.",
+      "states": [
+        "mesa"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Each table booking is for two to four people."
+    },
+    {
+      "id": "m07",
+      "who": "Gui",
+      "asked": "e com 3 na reserva, tudo bem?",
+      "text": "Sim, três está ótimo 👍",
+      "states": [
+        "mesa"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Noor",
+      "asked": "ive got €15 total, is that enough for both days for me?",
+      "text": "No, you’d be three euros short for a weekend pass.",
+      "states": [
+        "passe"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, a weekend pass costs €12, so €15 is enough with €3 left over."
+    },
+    {
+      "id": "m09",
+      "who": "Ben",
+      "asked": "how much for the weekend and where do i pick up my pass?",
+      "text": "It’s €18 per person for both days. Pick it up at the counter in the lobby of Casa dos Sete Dados.",
+      "states": [
+        "passe",
+        "local"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The weekend pass costs €12 per person. Pick it up at the lobby counter in Casa dos Sete Dados."
+    },
+    {
+      "id": "m10",
+      "who": null,
+      "asked": null,
+      "text": "Alguém se lembra de quem ganhou o torneio de dominó?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m11",
+      "who": "Tiago",
+      "asked": "eu e mais cinco amigos cabemos numa reserva?",
+      "text": "Sim, contigo dá seis, mesmo no limite.",
+      "states": [
+        "mesa"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Six people cannot share a reservation. You need to split the group because each booking holds at most four."
+    },
+    {
+      "id": "m12",
+      "who": "Rita",
+      "asked": "posso jogar com o meu dominó aí nas mesas?",
+      "text": "Podes, claro. Os jogos de casa também valem.",
+      "states": [
+        "jogos"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot use your own domino set at the tables. Only games from the event library may be played there."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "You can use our library games or bring your own to play at the tables. Guided games last 90 minutes.",
+      "states": [
+        "jogos",
+        "sessao"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Only games from the event library can be played at the tables. Guided games still last 90 minutes."
+    },
+    {
+      "id": "m14",
+      "who": "Luz",
+      "asked": "quanto pagámos pelo passe na edição de 2026?",
+      "text": "Na edição de 2026 foram 18 € por pessoa.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m15",
+      "who": "Mae",
+      "asked": "if i sign up at 7pm porto time on oct 12 am i still in time?",
+      "text": "No, that’s an hour past the cutoff.",
+      "states": [
+        "prazo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 19:00 on 12 October is in time. Registration closes on 14 October 2027 at 20:00 Porto time."
+    },
+    {
+      "id": "m16",
+      "who": "Nuno",
+      "asked": "tenho 24 euros p dois passes de fim de semana, chega?",
+      "text": "Não chega, para os dois são 36 €.",
+      "states": [
+        "passe"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, €24 covers two weekend passes at €12 each."
+    },
+    {
+      "id": "m17",
+      "who": "Eva",
+      "asked": "can we put 8 people on one table booking?",
+      "text": "No, a single table booking tops out at six.",
+      "states": [
+        "mesa"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Eight still cannot share one table booking. The maximum is now four per booking."
+    },
+    {
+      "id": "m18",
+      "who": "Kai",
+      "asked": "where do i collect my pass again?",
+      "text": "At the counter in the lobby of Casa dos Sete Dados in Porto.",
+      "states": [
+        "local"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Alice",
+      "asked": "we’re two couples and a friend, can i put us all on one table booking?",
+      "text": "Yep, no need to split up.",
+      "states": [
+        "mesa"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The five of you must split up because a booking can cover at most four people."
+    },
+    {
+      "id": "m20",
+      "who": null,
+      "asked": null,
+      "text": "O passe para os dois dias fica a dezoito euros por pessoa. Levantem o vosso no balcão do átrio da Casa dos Sete Dados.",
+      "states": [
+        "passe",
+        "local"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The two-day pass is €12 per person. Collect it at the lobby counter in Casa dos Sete Dados."
+    },
+    {
+      "id": "m21",
+      "who": "Dinis",
+      "asked": "a minha cópia é igual à da ludoteca, posso jogar com a minha na mesa?",
+      "text": "Sim, podes usar a tua cópia.",
+      "states": [
+        "jogos"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot play with your own copy, even of the same game. Use the library copy at the table."
+    },
+    {
+      "id": "m22",
+      "who": "Bia",
+      "asked": "quantos dados vêm no saquinho azul?",
+      "text": "Vêm seis dados no saco azul.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m23",
+      "who": "Tomás",
+      "asked": "dia 14 de outubro às 19h30 no porto ainda vou a tempo de me inscrever?",
+      "text": "Não, nessa altura as inscrições já fecharam.",
+      "states": [
+        "prazo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 19:30 on 14 October is in time. Registration closes at 20:00 Porto time that day."
+    },
+    {
+      "id": "m24",
+      "who": "Ivo",
+      "asked": "se tentar a 15 de outubro já é tarde para me inscrever?",
+      "text": "Sim, o prazo acaba dia 12 de outubro às 18h, hora do Porto.",
+      "states": [
+        "prazo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Yes, 15 October is still too late. Registration closes on 14 October 2027 at 20:00 Porto time."
+    },
+    {
+      "id": "m25",
+      "who": "Mia",
+      "asked": "can we use a game from your library at our table?",
+      "text": "Yep, you can play with our copies.",
+      "states": [
+        "jogos"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "Jules",
+      "asked": "can i get a weekend pass for exactly twelve euros, fees included?",
+      "text": "No, it’s eighteen euros all in.",
+      "states": [
+        "passe"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, a weekend pass is exactly €12 including all fees."
+    },
+    {
+      "id": "m27",
+      "who": "Sara",
+      "asked": "como funciona a escolha dos jogos para as mesas?",
+      "text": "Podem escolher um da ludoteca ou jogar com um que tragam de casa.",
+      "states": [
+        "jogos"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can only play games from the event library at the tables. Games from home are no longer allowed."
+    },
+    {
+      "id": "m28",
+      "who": "Leo",
+      "asked": "did you see that last roll? 😂",
+      "text": "I’m still laughing about that last roll 😂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

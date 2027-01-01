@@ -1,0 +1,384 @@
+{
+  "title": "Kem Robotik Gear Pelangi – Johor Bahru",
+  "about": "Gear Pelangi runs a robotics camp in Johor Bahru, Malaysia, where school teams build and demonstrate a robot.",
+  "zone": "Asia/Kuala_Lumpur",
+  "facts": [
+    {
+      "id": "pupils",
+      "topic": "Students per team",
+      "question": "How many students must each school team have?",
+      "value": "Exactly 4 students per team",
+      "new": null
+    },
+    {
+      "id": "cutoff",
+      "topic": "Closing date",
+      "question": "When do school entries close?",
+      "value": "12 June 2027 at 5 pm Malaysian time",
+      "new": "15 June 2027 at 8 pm Malaysian time"
+    },
+    {
+      "id": "cost",
+      "topic": "Camp fee",
+      "question": "How much does camp cost for each student?",
+      "value": "RM65 per student",
+      "new": null
+    },
+    {
+      "id": "workshop",
+      "topic": "Build workshop venue",
+      "question": "Where is the robot building workshop?",
+      "value": "Dewan Komet at Sekolah Tunas Awan, Johor Bahru",
+      "new": "Makmal Orbit at Sekolah Tunas Awan, Johor Bahru"
+    },
+    {
+      "id": "device",
+      "topic": "Coding devices",
+      "question": "Which devices can students use for coding at camp?",
+      "value": "Laptops and tablets are both allowed for coding",
+      "new": "Laptops only for coding, no tablets"
+    },
+    {
+      "id": "demo",
+      "topic": "Demo length",
+      "question": "How long can each team demonstrate its robot?",
+      "value": "Up to 5 minutes per team",
+      "new": "Up to 3 minutes per team"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Aina",
+      "asked": "boleh guna tablet je utk coding masa kem?",
+      "text": "Boleh, guna tablet pun tak apa 👍",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Tablets are not allowed for coding. Students must use laptops."
+    },
+    {
+      "id": "m02",
+      "who": "Ben",
+      "asked": "how much for our whole team of four?",
+      "text": "Each team needs exactly four students. At RM65 each, that's RM260 for the team.",
+      "states": [
+        "pupils",
+        "cost"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Bengkel bina robot di Dewan Komet, Sekolah Tunas Awan, Johor Bahru. Setiap pasukan mesti ada empat murid.",
+      "states": [
+        "workshop",
+        "pupils"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The robot building workshop is in Makmal Orbit at Sekolah Tunas Awan, Johor Bahru. Each team must have exactly four students."
+    },
+    {
+      "id": "m04",
+      "who": "Min",
+      "asked": "can our teacher register us on 13 june 2027?",
+      "text": "No, entries close on 12 June at 5 pm Malaysian time. The 13th is too late.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The teacher can register the team on 13 June 2027. Entries close on 15 June 2027 at 8 pm Malaysian time."
+    },
+    {
+      "id": "m05",
+      "who": "Haziq",
+      "asked": "demo kami 4 minit setengah, lepas tak?",
+      "text": "Lepas, ada baki setengah minit lagi.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A four-and-a-half-minute demo is too long. Cut at least a minute and a half to fit the three-minute limit."
+    },
+    {
+      "id": "m06",
+      "who": "Yin",
+      "asked": "which room do we go to for the robot build?",
+      "text": "Head to Dewan Komet at Sekolah Tunas Awan in Johor Bahru.",
+      "states": [
+        "workshop"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Go to Makmal Orbit at Sekolah Tunas Awan in Johor Bahru for the build workshop."
+    },
+    {
+      "id": "m07",
+      "who": "Suri",
+      "asked": "kalau guna laptop untuk coding boleh kan?",
+      "text": "Boleh, laptop memang dibenarkan untuk coding.",
+      "states": [
+        "device"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Priya",
+      "asked": "is makmal orbit the right place for the build workshop?",
+      "text": "No, go to Dewan Komet instead. It's at Sekolah Tunas Awan in Johor Bahru.",
+      "states": [
+        "workshop"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, Makmal Orbit at Sekolah Tunas Awan in Johor Bahru is the correct room for the build workshop."
+    },
+    {
+      "id": "m09",
+      "who": "Azim",
+      "asked": "bila tarikh tutup penyertaan sekolah ya?",
+      "text": "Pendaftaran ditutup pada 12 Jun 2027, pukul 5 petang waktu Malaysia.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "School entries close on 15 June 2027 at 8 pm Malaysian time."
+    },
+    {
+      "id": "m10",
+      "who": "Joey",
+      "asked": "do we have to fill all the time? ours is 2 mins",
+      "text": "Two minutes is fine, you can finish early 🙂",
+      "states": [
+        "demo"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m11",
+      "who": "Fara",
+      "asked": "nak daftar 15 jun 2027 jam 7 malam waktu malaysia, sempat tak?",
+      "text": "Tak sempat, pendaftaran dah tutup pada 12 Jun pukul 5 petang.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Registration at 7 pm Malaysian time on 15 June 2027 is in time. The deadline is 8 pm that evening."
+    },
+    {
+      "id": "m12",
+      "who": "Cal",
+      "asked": "can i do the coding on my ipad if i bring a keyboard?",
+      "text": "Yes, an iPad is fine for coding with a keyboard.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "An iPad is a tablet and cannot be used for coding even with a keyboard. Coding requires a laptop."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "Anyone got a spare roll of masking tape?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Luqman",
+      "asked": "enam minit boleh ke untuk demo robot?",
+      "text": "Tak boleh, hadnya lima minit satu pasukan. Kena potong sekurang-kurangnya seminit.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Six minutes is still too long. The limit is three minutes per team, so cut at least three minutes."
+    },
+    {
+      "id": "m15",
+      "who": "May",
+      "asked": "can we take the full five minutes for our robot demo?",
+      "text": "Yep, five minutes exactly is fine.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A five-minute demo is no longer allowed. Each team gets at most three minutes."
+    },
+    {
+      "id": "m16",
+      "who": "Intan",
+      "asked": "bengkel bina robot edisi 2026 kat mana dulu?",
+      "text": "Masa kem 2026, bengkel tu di Dewan Komet.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m17",
+      "who": "Ravi",
+      "asked": "will the school entry form still be open at 6 pm malaysia time on 12 june 2027?",
+      "text": "No, that's an hour past the cutoff.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The form will still be open at 6 pm Malaysian time on 12 June 2027. It closes on 15 June 2027 at 8 pm Malaysian time."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "For coding you can use either a laptop or a tablet. Robot demos are capped at five minutes per team.",
+      "states": [
+        "device",
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Only laptops are allowed for coding. Robot demos are limited to three minutes per team."
+    },
+    {
+      "id": "m19",
+      "who": "Devi",
+      "asked": "betul ke kena pergi dewan komet utk bengkel bina robot?",
+      "text": "Betul, terus ke Dewan Komet di Sekolah Tunas Awan, Johor Bahru.",
+      "states": [
+        "workshop"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Dewan Komet is no longer the workshop venue. Go to Makmal Orbit at Sekolah Tunas Awan, Johor Bahru."
+    },
+    {
+      "id": "m20",
+      "who": "Mika",
+      "asked": "how many practice tables are there?",
+      "text": "We've got five tables for practice.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": "Irfan",
+      "asked": "yuran sorang berapa dan bengkel bina robot kat mana?",
+      "text": "RM65 seorang. Bengkel tu di Dewan Komet, Sekolah Tunas Awan, Johor Bahru.",
+      "states": [
+        "cost",
+        "workshop"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The fee is RM65 per student. The build workshop is in Makmal Orbit at Sekolah Tunas Awan, Johor Bahru."
+    },
+    {
+      "id": "m22",
+      "who": "Nisa",
+      "asked": "demo 3 minit 20 saat ok tak?",
+      "text": "Ok, masih bawah had lima minit.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Three minutes and twenty seconds is over the three-minute limit. Cut at least twenty seconds."
+    },
+    {
+      "id": "m23",
+      "who": "Zack",
+      "asked": "can we enter with just 3 students?",
+      "text": "No, you need exactly four students on the team.",
+      "states": [
+        "pupils"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Jia",
+      "asked": "kalau sekolah hantar borang 14 jun 2027 masih boleh masuk?",
+      "text": "Tak boleh, tarikh tutup 12 Jun 2027. Dah terlambat kalau hantar pada 14 Jun.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The school can submit its form on 14 June 2027. Registration closes on 15 June 2027 at 8 pm Malaysian time."
+    },
+    {
+      "id": "m25",
+      "who": "Ray",
+      "asked": "can we still regsiter on june 16 2027? how much per kid?",
+      "text": "No, the last day to register is 12 June. It's RM65 per student.",
+      "states": [
+        "cutoff",
+        "cost"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "16 June 2027 is still too late because registration closes on 15 June 2027 at 8 pm Malaysian time. The fee is RM65 per student."
+    },
+    {
+      "id": "m26",
+      "who": "Ayu",
+      "asked": "robot korang ada nama tak?",
+      "text": "Ada, kami panggil dia Si Oren 🍊",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": "Dan",
+      "asked": "can two of us code on tablets while the others use laptops?",
+      "text": "Sure, you can mix laptops and tablets for coding.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The team cannot mix tablets and laptops for coding. Everyone coding must use a laptop."
+    },
+    {
+      "id": "m28",
+      "who": null,
+      "asked": null,
+      "text": "Jangan lupa daftar sebelum penyertaan ditutup pada 12 Jun 2027, pukul 5 petang waktu Malaysia.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes on 15 June 2027 at 8 pm Malaysian time."
+    }
+  ]
+}

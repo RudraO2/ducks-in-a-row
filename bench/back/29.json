@@ -1,0 +1,382 @@
+{
+  "title": "Klub Szachowy Krzywy Goniec – Kraków Team Open",
+  "about": "Krzywy Goniec is a chess club in Kraków that hosts an open team tournament for players of all ages.",
+  "zone": "Europe/Warsaw",
+  "facts": [
+    {
+      "id": "roster",
+      "topic": "Team size",
+      "question": "How many players can we register on one team?",
+      "value": "2 to 4 players per team",
+      "new": "3 to 6 players per team"
+    },
+    {
+      "id": "entries",
+      "topic": "Registration deadline",
+      "question": "When does team registration close?",
+      "value": "18 October 2027 at 20:00, Kraków time",
+      "new": "16 October 2027 at 18:00, Kraków time"
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "How much is the entry fee per player?",
+      "value": "40 zł per player",
+      "new": "30 zł per player"
+    },
+    {
+      "id": "hall",
+      "topic": "Venue",
+      "question": "Where are we playing?",
+      "value": "Sala Bursztynowa at Dom Pod Skośną Wieżą in Kraków",
+      "new": null
+    },
+    {
+      "id": "watch",
+      "topic": "Spectators",
+      "question": "Can spectators watch games in the playing hall?",
+      "value": "Spectators are welcome in the playing hall during games",
+      "new": "No spectators in the playing hall during games"
+    },
+    {
+      "id": "clock",
+      "topic": "Time control",
+      "question": "How much time does each player get for a game?",
+      "value": "15 minutes each, plus 5 seconds per move",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Ola",
+      "asked": "jest nas pięcioro, zmieścimy się w jednej drużynie?",
+      "text": "Nie, w jednej ekipie mogą być najwyżej cztery osoby. Musicie się podzielić.",
+      "states": [
+        "roster"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five players can enter together. The maximum is six, so there is no need to split up."
+    },
+    {
+      "id": "m02",
+      "who": "Leon",
+      "asked": "which room are the boards in?",
+      "text": "We're playing in Sala Bursztynowa at Dom Pod Skośną Wieżą in Kraków.",
+      "states": [
+        "hall"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": "Tomek",
+      "asked": "mogę wysłać zgłoszenie 17 października 2027 rano?",
+      "text": "Tak, zapisy trwają do 18 października do 20:00 czasu krakowskiego.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A submission on the morning of 17 October 2027 is too late. Registration closes on 16 October 2027 at 18:00 Kraków time."
+    },
+    {
+      "id": "m04",
+      "who": null,
+      "asked": null,
+      "text": "Entry fees are 40 zł a head. Games are in Sala Bursztynowa at Dom Pod Skośną Wieżą in Kraków.",
+      "states": [
+        "fee",
+        "hall"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entry costs 30 zł per player. Games are in Sala Bursztynowa at Dom Pod Skośną Wieżą in Kraków."
+    },
+    {
+      "id": "m05",
+      "who": "Mira",
+      "asked": "can my dad sit in the hall just to watch me play?",
+      "text": "Sure, spectators can sit in the playing hall during games 🙂",
+      "states": [
+        "watch"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Her dad cannot sit in the playing hall to watch her game. Spectators are barred during play."
+    },
+    {
+      "id": "m06",
+      "who": "Paweł",
+      "asked": "a trzech graczy w składzie jest ok?",
+      "text": "Tak, trójka może grać razem 👍",
+      "states": [
+        "roster"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Iga",
+      "asked": "ile wpisowego za osobę i jakie tempo?",
+      "text": "Cztery dychy od osoby. Na zegarze po 15 minut i 5 sekund za każdy ruch.",
+      "states": [
+        "fee",
+        "clock"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The fee is 30 zł per player. Each player gets 15 minutes plus 5 seconds per move."
+    },
+    {
+      "id": "m08",
+      "who": "Drew",
+      "asked": "i've got 35 zł for my own entry, enough?",
+      "text": "No, you're five złoty short. It's forty per player.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "35 zł covers one entry at 30 zł, with 5 zł left over."
+    },
+    {
+      "id": "m09",
+      "who": "Ada",
+      "asked": "czy we dwójkę z siostrą możemy wystawić drużyne?",
+      "text": "Jasne, dwie osoby wystarczą.",
+      "states": [
+        "roster"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Ada and her sister cannot enter as a team of two. They need at least one more player."
+    },
+    {
+      "id": "m10",
+      "who": null,
+      "asked": null,
+      "text": "Kto ma zdjęcie z rozdania nagród z poprzedniej edycji? 📷",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m11",
+      "who": "Finn",
+      "asked": "what's the cutoff for signing up? local time pls",
+      "text": "Entries close at 8 pm on 18 October 2027, Kraków time.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entries close at 18:00 on 16 October 2027, Kraków time."
+    },
+    {
+      "id": "m12",
+      "who": "Emil",
+      "asked": "jak będę cicho, mogę oglądać partie na sali jako kibic?",
+      "text": "Tak, kibice mogą zostać na sali w trakcie gry.",
+      "states": [
+        "watch"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Spectators cannot stay in the playing hall during games, even if they are quiet."
+    },
+    {
+      "id": "m13",
+      "who": "Basia",
+      "asked": "ilu sędziów będzie na miejscu?",
+      "text": "Na miejscu będzie czterech sędziów.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Jo",
+      "asked": "can we get all six of us on the same roster?",
+      "text": "Afraid not, six is two over the limit.",
+      "states": [
+        "roster"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Six players can register together. Six is the new maximum."
+    },
+    {
+      "id": "m15",
+      "who": null,
+      "asked": null,
+      "text": "Przypominam o zapisach do turnieju. Zamykamy listę 18 października 2027 o 20:00 czasu krakowskiego.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Team registration closes on 16 October 2027 at 18:00 Kraków time."
+    },
+    {
+      "id": "m16",
+      "who": "Maks",
+      "asked": "16 października 2027 o 19 czasu krakowskiego jeszcze zdążę zgłosić ekipę?",
+      "text": "Tak, o tej porze zapisy będą jeszcze otwarte.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "At 19:00 Kraków time on 16 October 2027 registration will already be closed. The cutoff is 18:00 that day."
+    },
+    {
+      "id": "m17",
+      "who": "Ewa",
+      "asked": "ile było wpisowego na turnieju w 2026?",
+      "text": "W edycji z 2026 roku płaciliśmy po 40 zł za osobę.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": "Kit",
+      "asked": "would seven on one team work?",
+      "text": "No, the cap is four. Seven is too many for one team.",
+      "states": [
+        "roster"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Seven players still cannot enter as one team. The limit is six."
+    },
+    {
+      "id": "m19",
+      "who": "Nina",
+      "asked": "mamy 90 zł na wpisowe za naszą trójkę, wystarczy?",
+      "text": "Nie, za trzy osoby wychodzi 120 zł. Brakuje wam trzydziestu.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "90 zł is exactly enough for three entries at 30 zł each."
+    },
+    {
+      "id": "m20",
+      "who": "Ash",
+      "asked": "is it 15 mins for both players to share?",
+      "text": "No, you get 15 minutes each, plus five seconds every move.",
+      "states": [
+        "clock"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": null,
+      "asked": null,
+      "text": "Spectators are welcome in the playing hall during games. That's Sala Bursztynowa at Dom Pod Skośną Wieżą in Kraków.",
+      "states": [
+        "watch",
+        "hall"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Spectators cannot be in the playing hall during games. The venue is Sala Bursztynowa at Dom Pod Skośną Wieżą in Kraków."
+    },
+    {
+      "id": "m22",
+      "who": "Sam",
+      "asked": "can i put our team in at noon on oct 18 2027 kraków time?",
+      "text": "Yep, noon works. The form closes at eight that evening.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Noon on 18 October 2027 is too late. The form closes on 16 October 2027 at 18:00 Kraków time."
+    },
+    {
+      "id": "m23",
+      "who": "Witek",
+      "asked": "zdążymy z zapisami 15 października 2027?",
+      "text": "Tak, 15 października to jeszcze przed końcem zapisów.",
+      "states": [
+        "entries"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Lena",
+      "asked": "jaki jest najmniejszy możliwy skład?",
+      "text": "Minimum to dwie osoby.",
+      "states": [
+        "roster"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The smallest team has three players."
+    },
+    {
+      "id": "m25",
+      "who": "Rae",
+      "asked": "just watching, can i come into the playing room for one game?",
+      "text": "Yes, you can watch a game in there.",
+      "states": [
+        "watch"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Even for a single game, spectators cannot enter the playing hall during play."
+    },
+    {
+      "id": "m26",
+      "who": "Kuba",
+      "asked": "ktoś jeszcze zawsze gubi długopis?",
+      "text": "Ja 😅 Mam już cały zapas w plecaku.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": "Noel",
+      "asked": "just me and my mate, can we enter as a team of two?",
+      "text": "Yes, a pair is enough to enter.",
+      "states": [
+        "roster"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A pair cannot enter on its own. A team needs at least three players."
+    },
+    {
+      "id": "m28",
+      "who": "Zosia",
+      "asked": "ile w sumie zapłacimy za czterech graczy?",
+      "text": "Za cztery osoby wychodzi 160 zł, po 40 zł od gracza.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The fee is 30 zł per player, so four entries cost 120 zł."
+    }
+  ]
+}

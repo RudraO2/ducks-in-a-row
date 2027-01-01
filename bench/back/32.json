@@ -1,0 +1,382 @@
+{
+  "title": "Byte Monsoon Bengaluru",
+  "about": "A 24-hour student hackathon in Bengaluru where teams build tools for campus life on 16–17 January 2027.",
+  "zone": "Asia/Kolkata",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many students can enter as one team?",
+      "value": "Teams of 2 to 4 students.",
+      "new": "Teams of 3 to 5 students."
+    },
+    {
+      "id": "signup",
+      "topic": "Registration deadline",
+      "question": "When does team registration close?",
+      "value": "8 January 2027 at 9 pm IST.",
+      "new": "6 January 2027 at 5 pm IST."
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "How much does it cost to enter?",
+      "value": "₹300 per student, including meals.",
+      "new": null
+    },
+    {
+      "id": "desk",
+      "topic": "Check-in room",
+      "question": "Where do teams check in on arrival?",
+      "value": "Only in the Mango Room, ground floor of Kite Hall.",
+      "new": "Only in the Indigo Room, first floor of Kite Hall."
+    },
+    {
+      "id": "device",
+      "topic": "Coding devices",
+      "question": "Which devices can we use to write code during the hackathon?",
+      "value": "Laptops only for coding. No tablets or phones.",
+      "new": "Laptops and tablets are fine for coding. Phones are still out."
+    },
+    {
+      "id": "build",
+      "topic": "Build time",
+      "question": "How long do we get to build our project?",
+      "value": "You get 24 straight hours to build.",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Navi",
+      "asked": "bhai 4 log ki team chalegi na?",
+      "text": "Haan, chaar log bilkul theek hain.",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m02",
+      "who": "Meher",
+      "asked": "bas main aur meri dost hain, hum dono ki team chal jayegi?",
+      "text": "Haan, do log kaafi hain. Kisi aur ko dhoondhne ki zaroorat nahi hai.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Two people are no longer enough. You need at least one more student to reach the minimum of three."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Check in at the Mango Room on the ground floor of Kite Hall. The entry fee is ₹300 per student, meals included.",
+      "states": [
+        "desk",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Check in at the Indigo Room on the first floor of Kite Hall. Entry is ₹300 per student including meals."
+    },
+    {
+      "id": "m04",
+      "who": "Dev",
+      "asked": "can i do all my coding on a tablt?",
+      "text": "No, you’ll need a laptop to write code.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, you can do all your coding on a tablet. A laptop is no longer required."
+    },
+    {
+      "id": "m05",
+      "who": "Tara",
+      "asked": "7 jan ko team register kar sakte hain kya?",
+      "text": "Haan, 7 ko kar lena. Registration 8 Jan ko raat 9 baje band hoga.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, 7 January is too late. Registration closes on 6 January 2027 at 5 pm IST."
+    },
+    {
+      "id": "m06",
+      "who": "Kiran",
+      "asked": "is food extra on top of the 300?",
+      "text": "Nope, the ₹300 per person covers meals too.",
+      "states": [
+        "fee"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Zoya",
+      "asked": "ek team mein kitne log ho sakte hain?",
+      "text": "Kam se kam do aur zyada se zyada chaar.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Each team needs at least three students and can have up to five."
+    },
+    {
+      "id": "m08",
+      "who": "Arun",
+      "asked": "is the check-in desk on the ground floor of kite hall?",
+      "text": "Yep, head to the Mango Room on the ground floor.",
+      "states": [
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, check-in is only in the Indigo Room on the first floor of Kite Hall."
+    },
+    {
+      "id": "m09",
+      "who": null,
+      "asked": null,
+      "text": "Kisi ko neeli bottle mili kya? Uspe ek chhota sa sticker hai.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": "Nila",
+      "asked": "we have 5 including me, can we all enter as one team?",
+      "text": "No, the fifth person would put you over the limit.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, all five of you can enter together. Five is the new maximum."
+    },
+    {
+      "id": "m11",
+      "who": "Kabir",
+      "asked": "9 jan ko form bharna late ho jayega kya?",
+      "text": "Haan, last date 8 Jan hai, raat 9 baje tak.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Yes, 9 January is still too late. The deadline is 6 January 2027 at 5 pm IST."
+    },
+    {
+      "id": "m12",
+      "who": "Pari",
+      "asked": "indigo room mein check-in ho jayega na?",
+      "text": "Nahi, sirf Mango Room mein hoga, Kite Hall ke ground floor pe.",
+      "states": [
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, check-in is now only in the Indigo Room on the first floor of Kite Hall."
+    },
+    {
+      "id": "m13",
+      "who": "Omi",
+      "asked": "kitna waqt milega banane ke liye?",
+      "text": "Poore chaubees ghante milenge, lagataar.",
+      "states": [
+        "build"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Rhea",
+      "asked": "can we submit our registration at 6pm ist on jan 6?",
+      "text": "Yes, that’s well before registration closes.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, 6 pm IST on 6 January is an hour too late. Registration closes at 5 pm IST that day."
+    },
+    {
+      "id": "m15",
+      "who": null,
+      "asked": null,
+      "text": "Coding ke liye sirf laptop use karna. Project banane ke liye poore 24 ghante milenge.",
+      "states": [
+        "device",
+        "build"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can code on a laptop or tablet, but not on a phone. You still get 24 hours to build."
+    },
+    {
+      "id": "m16",
+      "who": "Yash",
+      "asked": "laptop nahi hai, tablet pe code likh sakta hu?",
+      "text": "Nahi yaar, tablet pe coding allowed nahi hai.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, you can write code on a tablet without a laptop."
+    },
+    {
+      "id": "m17",
+      "who": "Adi",
+      "asked": "how many mentors are on the design panel?",
+      "text": "Four mentors on that panel.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": "Lina",
+      "asked": "one of the three of us dropped out, can we still compete as a duo?",
+      "text": "Yes, a pair is the smallest team we take.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, a pair cannot compete on its own. The minimum team size is three."
+    },
+    {
+      "id": "m19",
+      "who": "Neil",
+      "asked": "are phones ok for coding?",
+      "text": "No, you can only code on a laptop.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "No, phones are still excluded. You can code on a laptop or a tablet."
+    },
+    {
+      "id": "m20",
+      "who": "Ira",
+      "asked": "8 jan ko subah 10 baje india time pe registration kar du, chalega?",
+      "text": "Haan, usi din raat ke nau baje tak time hai.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, the morning of 8 January is too late. Registration closes on 6 January 2027 at 5 pm IST."
+    },
+    {
+      "id": "m21",
+      "who": "Rohit",
+      "asked": "pichli baar check-in kidhar hua tha, 2026 mein?",
+      "text": "2026 mein Mango Room mein hua tha, ground floor pe.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Uma",
+      "asked": "which room do we go to for check in?",
+      "text": "Mango Room, ground floor of Kite Hall.",
+      "states": [
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Go to the Indigo Room on the first floor of Kite Hall for check-in."
+    },
+    {
+      "id": "m23",
+      "who": "Manu",
+      "asked": "kite hall ke mango room mein hi check-in karna hai kya?",
+      "text": "Haan, wahin aana. Aur kahin check-in nahi hoga.",
+      "states": [
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, the Mango Room is no longer the check-in room. Check in only at the Indigo Room on the first floor of Kite Hall."
+    },
+    {
+      "id": "m24",
+      "who": "Esha",
+      "asked": "can i write my code on my phone?",
+      "text": "No, phones aren’t allowed for coding.",
+      "states": [
+        "device"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m25",
+      "who": null,
+      "asked": null,
+      "text": "Team registration closes at 9 pm IST on 8 January 2027. Teams can have up to four students.",
+      "states": [
+        "signup",
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Team registration closes at 5 pm IST on 6 January 2027. Teams may have up to five students."
+    },
+    {
+      "id": "m26",
+      "who": "Sid",
+      "asked": "hum 4 hain, ek aur dost ko team mein le sakte hain?",
+      "text": "Nahi, chaar se zyada nahi ho sakte.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, you can add a fifth student. The team limit is now five."
+    },
+    {
+      "id": "m27",
+      "who": "Veer",
+      "asked": "yaar woh demo dekha? 😂",
+      "text": "Haan, abhi bhi hansi aa rahi hai 😂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": "Asha",
+      "asked": "agar 6 log hain toh ek hi team bana sakte hain?",
+      "text": "Nahi, ek team mein chaar se zyada nahi le sakte.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "No, six people still cannot enter as one team. The maximum is five students per team."
+    }
+  ]
+}
