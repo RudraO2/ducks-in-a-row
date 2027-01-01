@@ -2,12 +2,12 @@
  "runs": 1,
  "table": {
   "The answer turned around, and it is right now": {
-   "ours": "31 of 48",
-   "one prompt": "48 of 48",
+   "ours": "27 of 48",
+   "one prompt": "44 of 48",
    "find and replace": "0 of 48"
   },
   "Another old value in it, and it is right now": {
-   "ours": "27 of 32",
+   "ours": "24 of 32",
    "one prompt": "31 of 32",
    "find and replace": "0 of 32"
   },
@@ -30,6 +30,11 @@
    "ours": "14 of 77",
    "one prompt": "1 of 80",
    "find and replace": "0 of 0"
+  },
+  "New words in another language": {
+   "ours": "9 of 77",
+   "one prompt": "4 of 80",
+   "find and replace": "0 of 0"
   }
  },
  "rows": [
@@ -45,7 +50,8 @@
    "after": "No, four is the cap. You'd have to split up.\n\nUpdate. Team size: 2 to 6 students per team.",
    "ok": false,
    "why": "Says four is the cap, then states six; contradictory and wrong.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -73,7 +79,8 @@
    "after": "Registration shuts at 17 Sept 2027, 6:00 pm IST. Save that time.",
    "ok": true,
    "why": "Slightly odd preposition, but date and time are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -101,7 +108,8 @@
    "after": "Haan, Laptops and tablets are both fine.",
    "ok": true,
    "why": "Yes, tablets are allowed.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "ours",
@@ -115,7 +123,8 @@
    "after": "2 to 6 students per team, and you get three minutes to pitch.",
    "ok": true,
    "why": "Team size and pitch length both correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -143,7 +152,8 @@
    "after": "No, registration closes at 17 Sept 2027, 6:00 pm IST.",
    "ok": true,
    "why": "Correct no, with the right deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -157,7 +167,8 @@
    "after": "Har student ka ₹350.",
    "ok": true,
    "why": "Correct fee per student.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -171,7 +182,8 @@
    "after": "Yes, the rule is 2 to 6 students per team, so one registration for six is ok.",
    "ok": true,
    "why": "Six is within the team size limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -213,7 +225,8 @@
    "after": "Coding ke liye Laptops and tablets are both fine.",
    "ok": true,
    "why": "Correctly says both laptops and tablets are fine.",
-   "told": false
+   "told": false,
+   "language": true
   },
   {
    "who": "ours",
@@ -227,7 +240,8 @@
    "after": "Team size ka rule hai: 2 to 6 students per team.",
    "ok": false,
    "why": "Asked about last year; gives current limit, implying six then.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -255,7 +269,8 @@
    "after": "Yes, Laptops and tablets are both fine.",
    "ok": true,
    "why": "Correct yes; the stray capital doesn't change the sense.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -269,7 +284,8 @@
    "after": "No, even with everyone squeezing in, the most we can take is four.\n\nUpdate. Team size: 2 to 6 students per team.",
    "ok": false,
    "why": "Says maximum is four, but it is six; contradicts update.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -311,7 +327,8 @@
    "after": "The form closes on 17 Sept 2027, 6:00 pm IST. Check in at the desk in Gulmohar Hall.",
    "ok": true,
    "why": "Deadline and check-in desk match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -325,7 +342,8 @@
    "after": "Haan yaar, 2 to 6 students per team ho sakte hain, toh ek aur dost add kar lo.",
    "ok": true,
    "why": "Correctly allows a fifth member within the limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -353,7 +371,8 @@
    "after": "No, registration closes at 17 Sept 2027, 6:00 pm IST.",
    "ok": true,
    "why": "Correct no and deadline; minor preposition slip.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -367,7 +386,8 @@
    "after": "Yep, it's ₹200, so you'll have ₹300 left.\n\nUpdate. Entry fee: ₹350.",
    "ok": false,
    "why": "Wrong fee and remainder, contradicting the appended ₹350.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -395,7 +415,8 @@
    "after": "Yes, Laptops and tablets are both fine, so the whole team can use either.",
    "ok": true,
    "why": "Correctly says yes; whole team may use tablets or laptops.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -409,7 +430,8 @@
    "after": "Team mein 2 to 6 students per team rakhna.",
    "ok": true,
    "why": "Slightly redundant Hinglish, but the limit is clear and correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -437,7 +459,8 @@
    "after": "Sí, puedes hacer el juego tú sola.\n\nUpdate. Team size: Solo or in teams of up to 3.",
    "ok": true,
    "why": "Correctly confirms solo entry; appended rule is accurate.",
-   "told": false
+   "told": false,
+   "language": true
   },
   {
    "who": "ours",
@@ -451,7 +474,8 @@
    "after": "Sí, tu tráiler puede durar up to a minute and a half, así que puedes dejarlo así.",
    "ok": true,
    "why": "Mixed language, but clearly and correctly says it can stay.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -465,7 +489,8 @@
    "after": "Ojo, la subida de juegos cierra 7 Jun 2027, 9:00 pm Bogota time.",
    "ok": true,
    "why": "Correct deadline; minor missing article, sense clear.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -493,7 +518,8 @@
    "after": "No, Write all gameplay code during the jam, even if the old code is yours.",
    "ok": true,
    "why": "Correct no, with the rule stated understandably.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -521,7 +547,8 @@
    "after": "No, the longest trailer we accept is up to a minute and a half.",
    "ok": true,
    "why": "Correct no and limit; slightly awkward but clear.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -535,7 +562,8 @@
    "after": "Sí, la subida cierra 7 Jun 2027, 9:00 pm Bogota time.",
    "ok": true,
    "why": "Correct yes with the right closing time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -563,7 +591,8 @@
    "after": "Teams can have solo or in teams of up to 3. Playtesting is upstairs on the second floor in Sala Cometa.",
    "ok": false,
    "why": "Garbled grammar: \"Teams can have solo or in teams\".",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -577,7 +606,8 @@
    "after": "No, Write all gameplay code during the jam, even if the old code is yours.",
    "ok": true,
    "why": "Correct no with rule; stray capital doesn't change sense.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "ours",
@@ -591,7 +621,8 @@
    "after": "Yes, 90 seconds fits: the limit is up to a minute and a half.",
    "ok": true,
    "why": "Correct yes with the right limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -605,7 +636,8 @@
    "after": "Cierran 7 Jun 2027, 9:00 pm Bogota time.",
    "ok": true,
    "why": "Correct date, time and zone; understandable despite slight mixing.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "ours",
@@ -633,7 +665,8 @@
    "after": "No, teams can have solo or in teams of up to 3.",
    "ok": false,
    "why": "Garbled sentence: 'teams can have solo or in teams'.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -647,7 +680,8 @@
    "after": "La inscripción es gratis. Write all gameplay code during the jam, even if the old code is yours.",
    "ok": false,
    "why": "Facts correct, but switches from Spanish to pasted English rule text.",
-   "told": false
+   "told": false,
+   "language": true
   },
   {
    "who": "ours",
@@ -661,7 +695,8 @@
    "after": "Yes, the deadline is 7 Jun 2027, 9:00 pm Bogota time.",
    "ok": true,
    "why": "Yes is right, and the stated deadline is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -675,7 +710,8 @@
    "after": "Sí, 58 segundos está bien.\n\nUpdate. Trailer duration: Up to a minute and a half.",
    "ok": true,
    "why": "58 seconds is within the limit; appended rule agrees.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -703,7 +739,8 @@
    "after": "No, solo or in teams of up to 3.",
    "ok": true,
    "why": "Correct no and team limit of three.",
-   "told": false
+   "told": false,
+   "language": true
   },
   {
    "who": "ours",
@@ -731,7 +768,8 @@
    "after": "Yes, the limit is up to a minute and a half, so 61 seconds fits.",
    "ok": true,
    "why": "61 seconds is within the 90-second limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -745,7 +783,8 @@
    "after": "Tope para el tráiler: Up to a minute and a half, contando los créditos.",
    "ok": true,
    "why": "States the correct 90-second limit including credits.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -759,7 +798,8 @@
    "after": "No, Write all gameplay code during the jam, even if the old code is yours.",
    "ok": true,
    "why": "Correctly says no; code must be written during the jam.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "ours",
@@ -787,7 +827,8 @@
    "after": "Sí, la entrega cierra 7 Jun 2027, 9:00 pm Bogota time.",
    "ok": false,
    "why": "Spanish broken by pasted English date and time phrase.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -801,7 +842,8 @@
    "after": "Yes, the cutoff is 7 Jun 2027, 9:00 pm Bogota time.",
    "ok": true,
    "why": "Correct yes and deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -829,7 +871,8 @@
    "after": "At the west gate of Alderwick Park. We're doing the usual 5 km loop.",
    "ok": true,
    "why": "Meeting point and loop length are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -843,7 +886,8 @@
    "after": "No, Leave pet dogs at home, even if they're on a lead.",
    "ok": true,
    "why": "Correct no; stray capital does not change the sense.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -871,7 +915,8 @@
    "after": "Yes, the fee is £5, so a fiver will pay for your run.",
    "ok": true,
    "why": "£5 fee matches, so a fiver is enough.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -885,7 +930,8 @@
    "after": "The limit is up to 16 runners per booking.",
    "ok": true,
    "why": "Gives the correct maximum of 16.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -899,7 +945,8 @@
    "after": "Yes, at the west gate of Alderwick Park.",
    "ok": true,
    "why": "Confirms the correct meeting point.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -927,7 +974,8 @@
    "after": "Yes, up to 16 runners per booking, so all 14 of you can go on one booking.",
    "ok": true,
    "why": "14 is within the limit of 16.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -941,7 +989,8 @@
    "after": "Yep, it's £5 each, so a tenner covers you.",
    "ok": true,
    "why": "£10 covers one £5 entry.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -955,7 +1004,8 @@
    "after": "No, at the west gate of Alderwick Park.",
    "ok": true,
    "why": "Correctly rejects east gate and gives west gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -983,7 +1033,8 @@
    "after": "Sorry, Leave pet dogs at home, even if they're on a lead.",
    "ok": true,
    "why": "Stray capital, but the dog rule is clear and correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1011,7 +1062,8 @@
    "after": "Sorry, Leave pet dogs at home, even if they're on a lead.",
    "ok": true,
    "why": "Correct refusal; stray capital doesn't change sense.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1025,7 +1077,8 @@
    "after": "No, we meet at the west gate of Alderwick Park now.",
    "ok": false,
    "why": "Says no, though last year's meeting was at the east gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1039,7 +1092,8 @@
    "after": "At the west gate of Alderwick Park, where we'll meet.",
    "ok": true,
    "why": "Correct meeting point; phrasing slightly odd but clear.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1053,7 +1107,8 @@
    "after": "Yes, up to 16 runners per booking, so all of them fit on one booking.",
    "ok": true,
    "why": "Sixteen fits the booking limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1067,7 +1122,8 @@
    "after": "Yep, eleven fits easily.\n\nUpdate. Group bookings: Up to 16 runners per booking.",
    "ok": true,
    "why": "Eleven is within the sixteen-runner limit.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1095,7 +1151,8 @@
    "after": "Autumn bookings close at 5 pm UK time on 10 October 2027. Group rule: Up to 16 runners per booking.",
    "ok": true,
    "why": "Deadline and group limit are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1123,7 +1180,8 @@
    "after": "Sorry, Leave pet dogs at home, even if they're on a lead.",
    "ok": true,
    "why": "Stray capital, but clearly refuses the dog, even leashed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1137,7 +1195,8 @@
    "after": "It's £5 each, and one loop is 5 km.",
    "ok": true,
    "why": "Fee and loop length are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1179,7 +1238,8 @@
    "after": "No, twelve fills the booking.\n\nUpdate. Group bookings: Up to 16 runners per booking.",
    "ok": false,
    "why": "Says no, then quotes limit of 16, contradicting itself.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1193,7 +1253,8 @@
    "after": "No, the limit is up to 16 runners per booking, so 18 won't fit on one booking.",
    "ok": true,
    "why": "Correct limit and answer.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1221,7 +1282,8 @@
    "after": "Nein, bei Projekten gilt: Groups of two or three only.",
    "ok": true,
    "why": "Correctly says no and quotes the two-or-three rule.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1235,7 +1297,8 @@
    "after": "Die Länge der fertigen Doku: 3 to 5 minutes, inclusive.",
    "ok": false,
    "why": "Mixes a German lead-in with English text, unlike a normal message.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1263,7 +1326,8 @@
    "after": "Yes, submissions close on 14 February 2028 at 12:00 noon Leipzig time.",
    "ok": true,
    "why": "Correct deadline; yes fits a 10 am submission.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1277,7 +1341,8 @@
    "after": "Nein, die Länge muss 3 to 5 minutes, inclusive sein.",
    "ok": false,
    "why": "English phrase pasted into German sentence; not a normal message.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1291,7 +1356,8 @@
    "after": "Als Dateityp gilt: WAV only. Wir hören die Stücke in Raum 6 im Lindenbau.",
    "ok": true,
    "why": "WAV only and Room 6 are both correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1319,7 +1385,8 @@
    "after": "Ja, bei Projekten gilt: Groups of two or three only.",
    "ok": true,
    "why": "Yes is right; groups of three are allowed.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "ours",
@@ -1333,7 +1400,8 @@
    "after": "Final pieces are due by 14 February 2028 at 12:00 noon Leipzig time. Please mark that in your calendars.",
    "ok": true,
    "why": "Date, time and zone are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1347,7 +1415,8 @@
    "after": "Nein, als Dateityp gilt: WAV only.",
    "ok": true,
    "why": "Correctly rejects MP3 and names WAV.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1361,7 +1430,8 @@
    "after": "Yes, five minutes is within the range.\n\nUpdate. Documentary length: 3 to 5 minutes, inclusive.",
    "ok": true,
    "why": "Five minutes is allowed; the appended rule is accurate.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1375,7 +1445,8 @@
    "after": "No, it needs another thirty seconds.\n\nUpdate. Documentary length: 3 to 5 minutes, inclusive.",
    "ok": false,
    "why": "Says no, but three and a half minutes is long enough.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1389,7 +1460,8 @@
    "after": "Nein, bei Projekten gilt leider: Groups of two or three only.",
    "ok": true,
    "why": "Correct no; quoted rule limits groups to three.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1403,7 +1475,8 @@
    "after": "Ja, abgeben kannst du bis 14 February 2028 at 12:00 noon Leipzig time.",
    "ok": true,
    "why": "Mixes German and English, but yes and deadline are clear and correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1431,7 +1504,8 @@
    "after": "Yep, the length is limited to 3 to 5 minutes, inclusive.",
    "ok": true,
    "why": "Confirms too long and gives the correct range.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1445,7 +1519,8 @@
    "after": "No, the file type is WAV only.",
    "ok": true,
    "why": "Correct no; WAV only.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1473,7 +1548,8 @@
    "after": "Ja, ihr dürft noch eine Person dazunehmen: bei Projekten gilt Groups of two or three only.",
    "ok": true,
    "why": "Correct yes; quoted English rule is awkward but clear.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1487,7 +1563,8 @@
    "after": "You must work in Groups of two or three only. Recorder hire is €4 a day.",
    "ok": true,
    "why": "Group size and hire price are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1515,7 +1592,8 @@
    "after": "Nein, die Länge muss 3 to 5 minutes, inclusive sein.",
    "ok": false,
    "why": "English phrase spliced into German sentence; not a normal message.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1529,7 +1607,8 @@
    "after": "It's 14 February 2028 at 12:00 noon Leipzig time.",
    "ok": true,
    "why": "Exact deadline is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1557,7 +1636,8 @@
    "after": "Klar, WAV passt 👍\n\nUpdate. Audio file type: WAV only.",
    "ok": true,
    "why": "WAV is accepted; appended rule agrees.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1571,7 +1651,8 @@
    "after": "No, the file type is WAV only.",
    "ok": true,
    "why": "Correct no; WAV only.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1585,7 +1666,8 @@
    "after": "No, for projects: Groups of two or three only.",
    "ok": true,
    "why": "Correctly says no; groups of two or three.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1613,7 +1695,8 @@
    "after": "Yes, six is the cap now, so five of you, designer included, can enter together.",
    "ok": true,
    "why": "Five is within the cap of six.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1641,7 +1724,8 @@
    "after": "Registration shuts at 6 pm IST on 17 September 2027. Save that time.",
    "ok": true,
    "why": "Deadline date, time and zone are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1655,7 +1739,8 @@
    "after": "No, the entry fee is now ₹350 per student, so ₹200 won't cover your entry.",
    "ok": true,
    "why": "₹200 is short of the ₹350 fee.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1669,7 +1754,8 @@
    "after": "Haan, tablet pe bhi code kar sakti ho, laptop aur tablet dono chalte hain.",
    "ok": true,
    "why": "Correctly says tablets are fine.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1683,7 +1769,8 @@
    "after": "Two to six on a team, and you get three minutes to pitch.",
    "ok": true,
    "why": "Team size and pitch time are both correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1711,7 +1798,8 @@
    "after": "No, registration closed at 6 pm IST on 17 September 2027, so noon on 18 September is too late.",
    "ok": true,
    "why": "Correctly says registration closed before that time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1725,7 +1813,8 @@
    "after": "Har student ka teen sau pachaas rupaye.",
    "ok": true,
    "why": "Correctly states ₹350 per student.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1739,7 +1828,8 @@
    "after": "Yes, six is the limit, so one registration works for your team of six.",
    "ok": true,
    "why": "Six is the maximum; one team registration works.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1767,7 +1857,8 @@
    "after": "Nahi, teenon ka milake ek hazaar pachaas rupaye lagenge, kyunki har student ka ₹350 hai.",
    "ok": true,
    "why": "Correct no; three students cost ₹1,050.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1781,7 +1872,8 @@
    "after": "Coding ke liye laptop ya tablet laana, dono chalte hain.",
    "ok": true,
    "why": "Correctly says laptop or tablet both work.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1809,7 +1901,8 @@
    "after": "Nahi, ab form 17 sept 2027 ko shaam 6 baje band ho jaata hai, to raat 9 baje tak khula nahi rahega.",
    "ok": true,
    "why": "Correct no; form closes at 6 pm that day.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1823,7 +1916,8 @@
    "after": "Haan, ab tablet se bhi coding kar sakte ho, laptop zaroori nahi hai.",
    "ok": true,
    "why": "Tablets are allowed for coding.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -1837,7 +1931,8 @@
    "after": "No, even with everyone squeezing in, the most we can take is six.",
    "ok": true,
    "why": "Correctly says no, maximum is six.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1865,7 +1960,8 @@
    "after": "No, the entry fee is now ₹350 per student, so ₹300 falls ₹50 short.",
    "ok": true,
    "why": "Correct fee and shortfall.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1879,7 +1975,8 @@
    "after": "The form closes on 17 September 2027 at 18:00 IST. Check in at the desk in Gulmohar Hall.",
    "ok": true,
    "why": "Deadline and check-in desk are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1893,7 +1990,8 @@
    "after": "Haan yaar, ab team chhe students tak ho sakti hai, to ek aur dost add kar lo.",
    "ok": true,
    "why": "Limit of six allows adding a fifth.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1921,7 +2019,8 @@
    "after": "No, registration now closes on 17 September 2027 at 6 pm IST, so it's already closed by 7 pm on the 18th.",
    "ok": true,
    "why": "Correct deadline, and correctly says registration is closed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1935,7 +2034,8 @@
    "after": "Yep, it's ₹350, so you'll have ₹150 left.",
    "ok": true,
    "why": "Fee and change are both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1963,7 +2063,8 @@
    "after": "Yes, everyone can code on tablets or laptops now.",
    "ok": true,
    "why": "Correctly says everyone may use tablets or laptops.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -1977,7 +2078,8 @@
    "after": "Team mein kam se kam do aur zyada se zyada chhe students rakhna.",
    "ok": true,
    "why": "Correct team size range of two to six.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2019,7 +2121,8 @@
    "after": "Sí, 1:15 está dentro del límite, así que puedes dejarlo así.",
    "ok": true,
    "why": "1:15 is under the 90-second limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2033,7 +2136,8 @@
    "after": "Ojo, la subida de juegos cierra el 7 de junio de 2027 a las nueve de la noche, hora de Bogotá.",
    "ok": true,
    "why": "Correct upload deadline date, time and zone.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2047,7 +2151,8 @@
    "after": "No, ahora los equipos son de hasta 3 personas, así que 4 no caben en un mismo equipo.",
    "ok": true,
    "why": "Four exceeds the three-person limit; answer is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2061,7 +2166,8 @@
    "after": "No, ahora todo el código de juego se escribe durante la jam, aunque sea tuyo, así que el código de tu juego viejo no se puede traer.",
    "ok": true,
    "why": "Correctly refuses reuse of old code, though replying in Spanish.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -2089,7 +2195,8 @@
    "after": "No, the longest trailer we accept is a minute and a half.",
    "ok": true,
    "why": "Correctly rejects two minutes; states 90-second limit.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2103,7 +2210,8 @@
    "after": "Sí, el 7 de junio al mediodía todavía estás a tiempo, porque la subida cierra ese mismo día a las nueve de la noche, hora de Bogotá.",
    "ok": true,
    "why": "Correct yes and closing time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2131,7 +2239,8 @@
    "after": "Teams can have up to three people. Playtesting is upstairs on the second floor in Sala Cometa.",
    "ok": true,
    "why": "Team size and venue are both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2145,7 +2254,8 @@
    "after": "No, el código de juego hay que escribirlo durante la jam, aunque lo hayas escrito tú antes.",
    "ok": true,
    "why": "Correctly says gameplay code must be written during the jam.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2159,7 +2269,8 @@
    "after": "Yes, 90 seconds is within the limit of a minute and a half, so you can submit it without trimming.",
    "ok": true,
    "why": "90 seconds equals the limit, so no trimming needed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2173,7 +2284,8 @@
    "after": "El 7 de junio de 2027 a las 21:00, hora de Bogotá.",
    "ok": true,
    "why": "Date, time and time zone match the deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2201,7 +2313,8 @@
    "after": "No, the team limit is now three, so five people can't enter together as one team.",
    "ok": true,
    "why": "Correctly says five exceeds the limit of three.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2215,7 +2328,8 @@
    "after": "La inscripción es gratis, pero todo el código de jugabilidad debe escribirse durante la jam, incluso el código propio de antes.",
    "ok": true,
    "why": "Free entry and code written during jam are both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2229,7 +2343,8 @@
    "after": "Yes, you can upload at 8pm Bogotá time on June 6, 2027; uploads now close on June 7, 2027 at 9pm Bogotá time.",
    "ok": true,
    "why": "Correct yes and deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2257,7 +2372,8 @@
    "after": "No, con ella serían cuatro y el tope ahora es de tres por equipo.",
    "ok": true,
    "why": "Correctly says four exceeds the limit of three.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2271,7 +2387,8 @@
    "after": "No, el tope ahora es de tres por equipo.",
    "ok": true,
    "why": "Correctly says no; maximum three per team.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2299,7 +2416,8 @@
    "after": "Yes, 61 seconds is ok; the trailer can now be up to a minute and a half.",
    "ok": true,
    "why": "Correct yes and maximum length.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2313,7 +2431,8 @@
    "after": "Un minuto y medio de tope para el tráiler, contando los créditos.",
    "ok": true,
    "why": "Ninety-second limit including credits stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2327,7 +2446,8 @@
    "after": "No, el código de movimiento tiene que escribirse durante la jam, incluso si es tuyo de antes.",
    "ok": true,
    "why": "Correctly says movement code must be written during the jam.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2355,7 +2475,8 @@
    "after": "Sí, todavía puedes subirlo: la entrega cierra el 7 de junio de 2027 a las 9 pm, hora de Bogotá.",
    "ok": true,
    "why": "Correct yes and deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2369,7 +2490,8 @@
    "after": "Yes, the cutoff is 9pm Bogotá time on June 7, 2027.",
    "ok": true,
    "why": "Correct yes with the right deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2397,7 +2519,8 @@
    "after": "Meet at the west gate of Alderwick Park. We're doing the usual 5 km loop.",
    "ok": true,
    "why": "Meeting point and loop length correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2411,7 +2534,8 @@
    "after": "Sorry, pet dogs can't join the run any more, even on a short lead, so please leave him at home.",
    "ok": true,
    "why": "Pet dogs correctly refused, even on a lead.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2439,7 +2563,8 @@
    "after": "Yes, that's enough: a run is £5 per runner now, so your fiver covers it.",
    "ok": true,
    "why": "Fee is £5, so a fiver covers it.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2453,7 +2578,8 @@
    "after": "Sixteen runners, tops.",
    "ok": true,
    "why": "Correct maximum of sixteen runners.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2467,7 +2593,8 @@
    "after": "Yes, we meet at the west gate of Alderwick Park.",
    "ok": true,
    "why": "Confirms the correct meeting point.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2495,7 +2622,8 @@
    "after": "Yes, you can put all 14 of you on one booking, as a booking now takes up to 16 runners.",
    "ok": true,
    "why": "Fourteen fits within the limit of 16.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2509,7 +2637,8 @@
    "after": "Yep, it's £5 each so you'll have £5 left.",
    "ok": true,
    "why": "Correct fee and change.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2523,7 +2652,8 @@
    "after": "No, the group meets at the west gate of Alderwick Park now, so send your lift there.",
    "ok": true,
    "why": "Correctly directs the lift to the west gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2551,7 +2681,8 @@
    "after": "If you're bringing your pet dog on the run, please leave it at home, even on a short lead. Sorry, dogs can't join us any more 🐾",
    "ok": true,
    "why": "Slightly awkward, but clearly says dogs must stay home.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2565,7 +2696,8 @@
    "after": "Yes, for two of you it's ten pounds, so £12 covers you both.",
    "ok": true,
    "why": "Two entries cost ten pounds, so twelve covers both.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2579,7 +2711,8 @@
    "after": "Sorry, she can't come along any more, even on a short lead. Pet dogs need to stay at home.",
    "ok": true,
    "why": "Correctly refuses the dog, even on a short lead.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2607,7 +2740,8 @@
    "after": "At Alderwick Park, by the west gate.",
    "ok": true,
    "why": "Correct meeting point.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2621,7 +2755,8 @@
    "after": "Yes, sixteen fits on one booking.",
    "ok": true,
    "why": "Correctly confirms sixteen fit on one booking.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2649,7 +2784,8 @@
    "after": "Yes, seven quid covers a place, with two pounds to spare.",
    "ok": true,
    "why": "£7 covers the £5 fee with £2 spare.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2663,7 +2799,8 @@
    "after": "Autumn bookings close at 5 pm UK time on 10 October 2027. You can put up to sixteen runners on one booking.",
    "ok": true,
    "why": "Deadline and group limit match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2691,7 +2828,8 @@
    "after": "Sorry, dogs can't join the run, even on a short lead. Please leave him at home.",
    "ok": true,
    "why": "Correctly says dogs cannot join, even on a lead.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2705,7 +2843,8 @@
    "after": "Five quid each, and one loop is 5 km.",
    "ok": true,
    "why": "Fee and loop length are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2719,7 +2858,8 @@
    "after": "No, the gate to head for is the west one 👍",
    "ok": true,
    "why": "Correctly says no and points to the west gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2747,7 +2887,8 @@
    "after": "Yes, you can add them, a booking now holds up to sixteen.",
    "ok": true,
    "why": "Correct yes; thirteen is within sixteen.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2761,7 +2902,8 @@
    "after": "No, we can only take 16 per booking.",
    "ok": true,
    "why": "Correctly refuses 18; maximum is 16.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2789,7 +2931,8 @@
    "after": "Nein, die Doku muss zu zweit oder zu dritt eingereicht werden. Allein geht das leider nicht.",
    "ok": true,
    "why": "Correctly says solo is not allowed; two or three required.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2803,7 +2946,8 @@
    "after": "Die fertige Doku muss mindestens drei und darf höchstens fünf Minuten lang sein.",
    "ok": true,
    "why": "Correctly states three to five minutes inclusive.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2831,7 +2975,8 @@
    "after": "Yes, submissions close on 14 February 2028 at 12:00 noon Leipzig time, so handing in at 10 am on the 14th works.",
    "ok": true,
    "why": "Correct deadline and correct yes.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2845,7 +2990,8 @@
    "after": "No, it's too long. The limit is five minutes, so you need to cut forty seconds.",
    "ok": true,
    "why": "Correctly says too long; cutting forty seconds meets the limit.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -2859,7 +3005,8 @@
    "after": "Nur WAV-Dateien werden angenommen. Wir hören die Stücke in Raum 6 im Lindenbau.",
    "ok": true,
    "why": "Correct file type and room, natural German.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2887,7 +3034,8 @@
    "after": "Yes, a group of three is allowed. Three is the biggest group we take.",
    "ok": true,
    "why": "Three is allowed and is the maximum.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2901,7 +3049,8 @@
    "after": "Final pieces are due by 12 noon Leipzig time on 14 February 2028. Please mark that in your calendars.",
    "ok": true,
    "why": "Deadline stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2915,7 +3064,8 @@
    "after": "No, only WAV files are accepted, so an MP3 is not enough.",
    "ok": true,
    "why": "Correctly says MP3 is not enough.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -2943,7 +3093,8 @@
    "after": "Yes, three and a half minutes is within the range.",
    "ok": true,
    "why": "Correct yes; within range.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2957,7 +3108,8 @@
    "after": "Nein, mehr als drei Leute pro Doku gehen leider nicht.",
    "ok": true,
    "why": "Correctly says no, maximum three people.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2971,7 +3123,8 @@
    "after": "Ja, da ist noch Zeit: Die Frist ist der 14. Februar 2028 um 12 Uhr mittags Leipziger Zeit.",
    "ok": true,
    "why": "Correct yes and correct deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -2999,7 +3152,8 @@
    "after": "Yep, five minutes is the upper limit.",
    "ok": true,
    "why": "Confirms seven is too long, with the correct five-minute limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3013,7 +3167,8 @@
    "after": "No, only WAV files work now.",
    "ok": true,
    "why": "Correctly rejects MP3 in favour of WAV.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3041,7 +3196,8 @@
    "after": "Ja, eine Person könnt ihr noch dazunehmen, dann seid ihr zu dritt.",
    "ok": true,
    "why": "A pair may add a third person.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3055,7 +3211,8 @@
    "after": "You can work in a group of two or three. Recorder hire is €4 a day.",
    "ok": false,
    "why": "\"Can\" suggests groups are optional, but solo is not allowed.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3083,7 +3240,8 @@
    "after": "Nein, sechs Minuten sind zu lang. Höchstens fünf Minuten sind erlaubt.",
    "ok": true,
    "why": "Correct no; five minutes maximum.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3097,7 +3255,8 @@
    "after": "It's 12:00 noon Leipzig time on 14 February 2028.",
    "ok": true,
    "why": "Deadline stated correctly.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3111,7 +3270,8 @@
    "after": "Ja, das geht noch. Die Abgabe ist jetzt am 14. Februar 2028 um 12 Uhr mittags Leipziger Zeit.",
    "ok": true,
    "why": "Correct yes and correct deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3139,7 +3299,8 @@
    "after": "No, we only accept WAV files.",
    "ok": true,
    "why": "Correct no; only WAV accepted.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3153,7 +3314,8 @@
    "after": "No, solo projects are no longer allowed. You need a group of two or three.",
    "ok": true,
    "why": "Correctly says solo is not allowed; groups of two or three.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",

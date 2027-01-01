@@ -8,8 +8,8 @@
  ],
  "table": {
   "The answer turned around, and it is right now": {
-   "ours": "133 of 144",
-   "one prompt": "139 of 144",
+   "ours": "132 of 144",
+   "one prompt": "138 of 144",
    "find and replace": "0 of 48"
   },
   "Another old value in it, and it is right now": {
@@ -38,8 +38,8 @@
    "find and replace": "0 of 0"
   },
   "New words in another language": {
-   "ours": "3 of 243",
-   "one prompt": "3 of 240",
+   "ours": "4 of 243",
+   "one prompt": "4 of 240",
    "find and replace": "0 of 0"
   }
  },
@@ -337,7 +337,7 @@
    "ok": true,
    "why": "Hinglish yes; five members fit the five-student limit.",
    "told": true,
-   "language": false
+   "language": true
   },
   {
    "who": "ours",
@@ -5534,7 +5534,7 @@
    "ok": true,
    "why": "Correctly says 17 August is too late and gives deadline.",
    "told": true,
-   "language": false
+   "language": true
   },
   {
    "who": "one prompt",

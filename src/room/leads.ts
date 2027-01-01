@@ -4,7 +4,7 @@ import { ProduckClient } from '../engine/produck.js';
 import { Router } from '../engine/router.js';
 import { locate } from '../engine/text.js';
 import { Context, Refusal } from './context.js';
-import { onlyKnownNumbers } from './facts.js';
+import { onlyKnownNumbers } from './numbers.js';
 import { newKey } from './state.js';
 
 /** Sponsors and partners. Search runs through Produck, and every reason has to be on the page it names. */

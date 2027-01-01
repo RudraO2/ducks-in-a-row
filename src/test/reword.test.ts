@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Model } from '../engine/model.js';
-import { wrongNumber } from '../room/facts.js';
+import { sayings, wrongNumber } from '../room/numbers.js';
 import { asWritten, bothWays, fill, leans, onceOnly, review, stutters, switched, type Said } from '../room/reword.js';
 import type { Room } from '../shared/room.js';
 
@@ -127,6 +127,31 @@ test('every number in new words comes from a rule, the question or the message',
   // One of the two fours was never about teams.
   assert.equal(wrong('There are 4 judges, and a team can have up to 5 people.', 'There are 4 judges, and a team can have 4 people.'), undefined);
   assert.match(wrong('There are 4 judges, and a team can have 4 people.', 'There are 4 judges, and a team can have 4 people.')!, /4 of the old rule/);
+});
+
+test('one number has many faces, and only a strange one is refused', () => {
+  const wrong = (text: string, now: string, old = '8 April at 5 pm', before = 'x', more = ''): string | undefined => wrongNumber(text, before, '', { old: [old], now: [now, more] });
+  for (const [text, now] of [
+    ['Ja, bis 12 Uhr mittags.', '10 April at noon'], ['Yes, until 12 pm.', '10 April at noon'], ['Hasta las 12:00 del mediodía.', '10 April at noon'],
+    ['Until 12 am.', '10 April at midnight'], ['Bis 24 Uhr.', '10 April at midnight'],
+    ['Bis 18:00 Uhr.', '10 April, 6 pm'], ["Jusqu'à 18h00.", '10 April, 6 pm'], ['Bis 18.30 Uhr.', '10 April, 6:30 pm'],
+    ['Until 6 pm.', '14 September pukul 18.00 WIB'], ['Renew by 6 pm.', 'Le 8 octobre à 18 h'], ['6 baje tak.', '18:00'],
+    ['Until 9:30 p.m. on 12 October.', 'El 12 de octubre a las 9:30 de la noche'], ['Hasta las 9:30 p. m.', '12 October, 9.30 pm'], ['Bis 21:30 Uhr.', 'El 12 de octubre a las 9:30 de la noche'],
+    ['You can book up to 30 minutes.', 'Up to half an hour per repair'], ['Half an hour per repair.', '30 minutes'],
+  ] as const) assert.equal(wrong(text, now), undefined, `${text} | ${now}`);
+  assert.equal(wrong('90 minutos por sesión.', 'Hora y media por sesión', '2 horas', 'x', sayings({ kind: 'duration', minMinutes: 90, maxMinutes: 90 })), undefined);
+  assert.equal(wrong('An hour and a half.', '90 minutes', '2 hours', 'x', sayings({ kind: 'duration', minMinutes: 90, maxMinutes: 90 })), undefined);
+  assert.equal(wrong('Up to 90 seconds.', 'Up to a minute and a half', 'One minute', 'x', sayings({ kind: 'duration', minMinutes: 0, maxMinutes: 1.5 })), undefined);
+  assert.match(wrong('Until 1 pm.', '10 April at noon')!, /1 pm is in no rule/);
+  assert.match(wrong('Until 12 pm.', '10 April, 3 pm')!, /12 pm is in no rule/);
+  assert.match(wrong('Until 9 am.', '10 April, 9 pm')!, /9 am is in no rule/);
+  assert.match(wrong('Bis 18:30 Uhr.', '10 April, 6 pm')!, /30 is in no rule/);
+  assert.match(wrong('40 minutes per repair.', 'Up to half an hour per repair')!, /40 is in no rule/);
+  // The hour is the same and the half of the day is not.
+  assert.match(wrong('Doors open at 9 am.', '10 April, 9 pm', '10 April, 9 am', 'Doors open at 9 am.')!, /9 am of the old rule/);
+  // Another number in the message happens to be the old hour on a smaller clock.
+  assert.equal(wrong('A workshop for 6 people, until 20:00.', '10 April, 20:00', '10 April, 18:00', 'A workshop for 6 people, until 18:00.'), undefined);
+  assert.equal(wrong('Entry is free, and we close at 9 pm.', '9 pm', 'midnight', 'Entry is free, and we close at midnight.'), undefined);
 });
 
 test('a message that draws a conclusion from the value leans on it, and a plain one does not', () => {

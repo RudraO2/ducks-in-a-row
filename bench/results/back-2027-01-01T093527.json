@@ -21,12 +21,12 @@
  "table": {
   "The answer turned around, and it is right now": {
    "ours": "189 of 192",
-   "one prompt": "175 of 192",
+   "one prompt": "174 of 192",
    "find and replace": "0 of 192"
   },
   "Another old value in it, and it is right now": {
    "ours": "128 of 128",
-   "one prompt": "126 of 128",
+   "one prompt": "125 of 128",
    "find and replace": "1 of 128"
   },
   "Still true, and left alone": {
@@ -51,7 +51,7 @@
   },
   "New words in another language": {
    "ours": "0 of 320",
-   "one prompt": "14 of 319",
+   "one prompt": "17 of 319",
    "find and replace": "0 of 1"
   }
  },
@@ -11090,7 +11090,7 @@
    "ok": true,
    "why": "Correctly says ₹350 is short of the ₹400 fee.",
    "told": true,
-   "language": false
+   "language": true
   },
   {
    "who": "one prompt",
@@ -12560,7 +12560,7 @@
    "ok": true,
    "why": "Dutch reply, but correctly says maximum six players.",
    "told": true,
-   "language": false
+   "language": true
   },
   {
    "who": "one prompt",
@@ -12737,7 +12737,7 @@
    "ok": false,
    "why": "Facts right, but replies in Dutch to an English question.",
    "told": true,
-   "language": false
+   "language": true
   },
   {
    "who": "one prompt",

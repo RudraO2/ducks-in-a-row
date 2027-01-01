@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Model } from '../engine/model.js';
 import type { Fact, Room } from '../shared/room.js';
-import { findMentions, left, onlyKnownNumbers, readFact, retime, sameValue, shifted } from '../room/facts.js';
+import { findMentions, left, readFact, retime, sameValue, shifted } from '../room/facts.js';
+import { onlyKnownNumbers } from '../room/numbers.js';
 
 const old = { kind: 'instant', iso: '2027-01-03T12:30:00.000Z', precision: 'minute', zone: 'Asia/Kolkata' } as const;
 const room = { title: 'Test', zone: 'Asia/Kolkata' };
@@ -80,6 +81,14 @@ test('numbers in an answer need a source', () => {
 
 test('an answer may repeat what is known, and never a time or price that only the question said', () => {
   const ok = (answer: string, fact: string, asked = '') => onlyKnownNumbers(answer, [fact], asked);
+  assert.ok(ok('Ja, bis 12 Uhr mittags.', '10 April 2027 at noon'));
+  assert.ok(ok('Yes, until 12 pm.', '10 April 2027 at noon'));
+  assert.ok(ok('Bis 18:00 Uhr.', '10 April 2027, 6 pm'));
+  assert.ok(ok("Jusqu'à 18h00.", '10 April 2027, 6 pm'));
+  assert.ok(ok('Until 12 am.', 'midnight'));
+  assert.ok(!ok('Until 1 pm.', '10 April 2027 at noon'));
+  assert.ok(!ok('Until 12 pm.', '10 April 2027, 3 pm'));
+  assert.ok(!ok('Bis 18:30 Uhr.', '10 April 2027, 6 pm'));
   assert.equal(ok('Yes, the venue is step-free. A quiet room is available.', 'The venue is step-free; quiet room on request.'), true);
   assert.equal(ok('Arranca el 15 de enero de 2027 a las 18:00.', 'Starts 15 Jan 2027, 6:00 pm CET'), true);
   assert.equal(ok('Yes, 4 is fine. Teams have 1 to 5 people.', '1 to 5 people', 'we are 4, ok?'), true);

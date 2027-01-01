@@ -10,7 +10,7 @@ import type { Fact, Mention, Post, Room } from '../src/shared/room.js';
  * A rule changes. Which of the old messages are wrong now, and who has to hear of it?
  *   npm run bench:back -- 3
  *
- * 112 messages for four made-up communities, 80 of them wrong after the change. Another model (GPT-6.3 Astra) wrote them
+ * 28 messages for each made-up community, 20 of them wrong after the change. Another model (GPT-6.3 Astra) wrote them
  * and saw neither our prompts nor our code. Three ways: ours, one careful prompt with the same model, and
  * find-and-replace. A bigger model (Claude Sonnet 5.6) grades the new words and is not told whose they are.
  */
@@ -20,6 +20,7 @@ const { Context } = await import('../src/room/context.js');
 const { begin } = await import('../src/room/start.js');
 const { findMentions, readFact } = await import('../src/room/facts.js');
 const { draft } = await import('../src/room/plan.js');
+const { switched: otherWords } = await import('../src/room/reword.js');
 
 interface Case {
   title: string;
@@ -108,7 +109,7 @@ async function grade(items: Item[]): Promise<{ ok: boolean; why: string }[]> {
   return out;
 }
 const Languages = z.object({ list: z.array(z.object({ n: z.number(), old: z.string().describe('Main language of old, one word: English, Hinglish, Spanish, ...'), new: z.string().describe('Main language of new, one word') })) });
-/** The grader forgave an English answer to an Italian question, more often for the other side than for ours. So this is asked on its own. */
+/** The grader forgave an English answer to an Italian question, more often for the other side than for ours. So this is asked on its own. The small model misses some, so the small words in the text count as well: either sign is enough, for every way. */
 async function switched(texts: { before: string; after: string }[]): Promise<boolean[]> {
   const out = texts.map(() => false);
   const model = new Model();
@@ -133,8 +134,10 @@ const LINES: Record<string, (x: Mark) => boolean | undefined> = {
 const WAYS = ['ours', 'one prompt', 'find and replace'];
 async function finish(rows: Mark[], more: object, name: string): Promise<void> {
   const written = rows.filter((x) => x.after !== null);
-  const other = await switched(written.map((x) => ({ before: x.before, after: x.after! })));
-  written.forEach((x, i) => (x.language = other[i]!));
+  const fresh = written.filter((x) => x.language === undefined);
+  const other = await switched(fresh.map((x) => ({ before: x.before, after: x.after! })));
+  fresh.forEach((x, i) => (x.language = other[i]!));
+  for (const x of written) x.language ||= otherWords(x.before, x.after!);
   const table: Record<string, Record<string, string>> = {};
   for (const [line, ok] of Object.entries(LINES)) {
     table[line] = {};
@@ -146,7 +149,7 @@ async function finish(rows: Mark[], more: object, name: string): Promise<void> {
   console.table(table);
   writeFileSync(new URL(`./results/${name}`, import.meta.url), JSON.stringify({ ...more, table, rows }, null, 1) + '\n');
 }
-// `-- again <file>` reads the languages of a finished run, without asking either side again.
+// `-- again <file>` checks the languages of a finished run, without asking either side again.
 if (process.argv[2] === 'again') {
   await Promise.all(process.argv.slice(3).map(async (name) => {
     const { rows, table: _, ...more } = JSON.parse(readFileSync(new URL(`./results/${name}`, import.meta.url), 'utf8')) as { rows: Mark[]; table: unknown };

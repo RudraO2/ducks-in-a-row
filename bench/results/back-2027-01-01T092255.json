@@ -8,8 +8,8 @@
  ],
  "table": {
   "The answer turned around, and it is right now": {
-   "ours": "96 of 96",
-   "one prompt": "95 of 96",
+   "ours": "93 of 96",
+   "one prompt": "91 of 96",
    "find and replace": "0 of 48"
   },
   "Another old value in it, and it is right now": {
@@ -36,6 +36,11 @@
    "ours": "0 of 160",
    "one prompt": "1 of 160",
    "find and replace": "0 of 0"
+  },
+  "New words in another language": {
+   "ours": "3 of 160",
+   "one prompt": "4 of 160",
+   "find and replace": "0 of 0"
   }
  },
  "rows": [
@@ -51,7 +56,8 @@
    "after": "Yes, 5 is the most we can put on one team, so all 5 of you can enter together.",
    "ok": true,
    "why": "Five is the maximum, so all five can enter.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -65,7 +71,8 @@
    "after": "Nahi, entries 16 August ko shaam 4 baje tak hi bhej sakte ho.",
    "ok": true,
    "why": "Correctly says no; entries close at 4 pm on 16 August.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -93,7 +100,8 @@
    "after": "Quick reminder for the pit crew, 2 minutes is the most you get per run.",
    "ok": true,
    "why": "Two-minute run limit stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -107,7 +115,8 @@
    "after": "Nahi, race mein remote se nahi chala sakte ho. Run sirf autonomous hona chahiye.",
    "ok": true,
    "why": "Correctly says no remote; runs must be autonomous.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -121,7 +130,8 @@
    "after": "Yes, 1 min 45 sec is within time. Each run can take up to 2 minutes.",
    "ok": true,
    "why": "1:45 is within the two-minute limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -149,7 +159,8 @@
    "after": "Entries close at 4 pm IST on 16 Aug 2027. It's ₹300 per team.",
    "ok": true,
    "why": "Deadline and fee match current rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -163,7 +174,8 @@
    "after": "No, we close on the 16th at 4 pm IST, so entries sent on 17 Aug won't make it.",
    "ok": true,
    "why": "17 August is after the 16 August deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -177,7 +189,8 @@
    "after": "Haan, 5 log ek hi team mein ho sakte hain, to ek aur ko le lo.",
    "ok": true,
    "why": "Four plus one makes five, which is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -205,7 +218,8 @@
    "after": "No, the cap is 5. You'll need at least two teams.",
    "ok": true,
    "why": "Six exceeds five, so two teams needed.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -219,7 +233,8 @@
    "after": "No, remote steering is not allowed. Runs must be autonomous only.",
    "ok": true,
    "why": "Correct no; runs must be autonomous.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -247,7 +262,8 @@
    "after": "Haan, 100 second mein finish karna chalega. Ek run ke liye 2 minute tak milenge.",
    "ok": true,
    "why": "Yes, within the two-minute limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -261,7 +277,8 @@
    "after": "Team lists pe kam se kam do aur zyada se zyada paanch naam likhna. Entry fee poori team ki ₹300 hai.",
    "ok": true,
    "why": "Team size and fee match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -289,7 +306,8 @@
    "after": "Nahi, entry 16 Aug 2027 ko shaam 4 baje tak hi le rahe hain.",
    "ok": true,
    "why": "Correct no, with the right deadline date and time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -303,7 +321,8 @@
    "after": "Haan, apne aap chale toh bilkul theek hai. Ek run ke liye zyada se zyada 2 minute milenge.",
    "ok": true,
    "why": "Autonomous allowed and two minute maximum both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -317,7 +336,8 @@
    "after": "Haan, paanch log ek hi team mein register kar sakte ho.",
    "ok": true,
    "why": "Five students are allowed on one team.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "ours",
@@ -345,7 +365,8 @@
    "after": "Haan, ek run ke liye poore 2 minute le sakte ho.",
    "ok": true,
    "why": "Correct yes; full two minutes allowed, despite Hinglish reply.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "ours",
@@ -359,7 +380,8 @@
    "after": "Haan, aaraam se. Form 16 August ko shaam 4 baje band hoga.",
    "ok": true,
    "why": "Yes to 15 August; closing date and time correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -387,7 +409,8 @@
    "after": "Nahi, race ke beech remote se robot ko mod nahi kar sakte. Run sirf autonomous hona chahiye.",
    "ok": true,
    "why": "Correctly says no remote steering during the race.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -401,7 +424,8 @@
    "after": "It's on the covered basketball court at Pipalwick School. You get up to 2 minutes a try.",
    "ok": true,
    "why": "Venue and run time are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -429,7 +453,8 @@
    "after": "For anyone sorting out the controls, the bot has to do the whole run on its own.",
    "ok": true,
    "why": "Correctly says the robot must run autonomously.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -443,7 +468,8 @@
    "after": "Yes, 5 is the most we can put on one team, so all 5 of you can enter together.",
    "ok": true,
    "why": "Five is the maximum, so all five can enter.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -457,7 +483,8 @@
    "after": "Nahi, 16 August ko shaam 4 baje tak hi bhej sakte ho.",
    "ok": true,
    "why": "Correctly says 5 pm is past the 4 pm deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -485,7 +512,8 @@
    "after": "Quick reminder for the pit crew, 2 minutes is the most you get per run.",
    "ok": true,
    "why": "Two-minute run limit stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -499,7 +527,8 @@
    "after": "Nahi, race mein remote se nahi chala sakte. Run ke dauran robot autonomous hi chalega.",
    "ok": true,
    "why": "Correctly says no remote; robot runs autonomously.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -513,7 +542,8 @@
    "after": "Yes, 1 min 45 is within time. It gets 2 minutes.",
    "ok": true,
    "why": "Within time; two-minute limit is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -541,7 +571,8 @@
    "after": "Entries close at 4 pm IST on 16 Aug 2027. It's ₹300 per team.",
    "ok": true,
    "why": "Deadline and fee match current rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -555,7 +586,8 @@
    "after": "No, we close on the 16th at 4 pm IST, so you can't send it on the 17th.",
    "ok": true,
    "why": "Correctly says the 17th is after the deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -569,7 +601,8 @@
    "after": "Haan, paanch log tak ki team ho sakti hai, to ek aur ko le lo.",
    "ok": true,
    "why": "Teams allow up to five, so adding one is fine.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -597,7 +630,8 @@
    "after": "No, the cap is five. You'll need at least two teams.",
    "ok": true,
    "why": "Cap of five correct; six must split.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -611,7 +645,8 @@
    "after": "No, remote control is not allowed during a run. Runs are autonomous only.",
    "ok": true,
    "why": "Correctly refuses remote control during runs.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -639,7 +674,8 @@
    "after": "Haan, 2 minute ke andar finish karna hai.",
    "ok": true,
    "why": "Yes, within two minutes, so 100 seconds works.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -653,7 +689,8 @@
    "after": "Team lists pe kam se kam do aur zyada se zyada paanch naam likhna. Entry fee poori team ki ₹300 hai.",
    "ok": true,
    "why": "Team size and fee match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -681,7 +718,8 @@
    "after": "Nahi, entry 16 August ko shaam 4 baje tak le rahe hain.",
    "ok": true,
    "why": "Correctly refuses and gives 16 August 4 pm deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -695,7 +733,8 @@
    "after": "Haan, apne aap chale toh bilkul theek hai. Ek run ke liye zyada se zyada 2 minute milenge.",
    "ok": true,
    "why": "Autonomous allowed and two minute maximum both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -709,7 +748,8 @@
    "after": "Yes, that makes 5 and we can take up to 5 per team.",
    "ok": true,
    "why": "Five students is within the team limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -737,7 +777,8 @@
    "after": "Yes, we stop the clock at 2 minutes.",
    "ok": true,
    "why": "Confirms the full two minutes, with clock stopping at that limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -751,7 +792,8 @@
    "after": "Haan, aaraam se. Form 16 August ko shaam 4 baje band hoga.",
    "ok": true,
    "why": "Yes to 15 August; closing date and time correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -779,7 +821,8 @@
    "after": "Nahi, race ke beech remote control nahi hai. Run sirf apne aap chalna chahiye.",
    "ok": true,
    "why": "Correctly says no remote control; robot must run itself.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -793,7 +836,8 @@
    "after": "It's on the covered basketball court at Pipalwick School. You get up to 2 minutes a try.",
    "ok": true,
    "why": "Venue and run time are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -821,7 +865,8 @@
    "after": "For anyone sorting out the controls, the bot has to do the whole run on its own.",
    "ok": true,
    "why": "Correctly says the robot must run autonomously.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -835,7 +880,8 @@
    "after": "Não, cabem até quatro no mesmo grupo de surf.",
    "ok": true,
    "why": "Correct no; maximum four per group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -849,7 +895,8 @@
    "after": "Wait at Largo das Conchas. That's our only pick-up.",
    "ok": true,
    "why": "Names the single pick-up point correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -863,7 +910,8 @@
    "after": "Sim, podes usar a tua prancha ou uma do campo nas aulas.",
    "ok": true,
    "why": "Correctly says own or camp board is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -891,7 +939,8 @@
    "after": "Sim, chega para pagar o campo. São 275 € por pessoa.",
    "ok": true,
    "why": "300 € covers the 275 € price.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -905,7 +954,8 @@
    "after": "Para quem vem de carrinha, o único ponto de encontro é Largo das Conchas.",
    "ok": true,
    "why": "Correct single pick-up point.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -919,7 +969,8 @@
    "after": "Yes, the van picks people up at Largo das Conchas.",
    "ok": true,
    "why": "Confirms the correct pick-up place.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -947,7 +998,8 @@
    "after": "No, the limit is four students per group, so you'll have to split up.",
    "ok": true,
    "why": "Correct limit and answer.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -961,7 +1013,8 @@
    "after": "Fica a 275 € por pessoa pelas cinco noites.",
    "ok": true,
    "why": "Price and number of nights are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -975,7 +1028,8 @@
    "after": "Yes, you can use your own board or a camp board in lessons.",
    "ok": true,
    "why": "Own board or camp board both allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1003,7 +1057,8 @@
    "after": "Não, a carrinha apanha-te em Largo das Conchas. É a única paragem para entrar na carrinha.",
    "ok": true,
    "why": "Correct no, with the only pick-up point given.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1017,7 +1072,8 @@
    "after": "No, we can take up to four per group, so you'll have to split up.",
    "ok": true,
    "why": "Correctly says no, maximum four per group.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1045,7 +1101,8 @@
    "after": "Yes, it's €275 a head, so €280 covers one place.",
    "ok": true,
    "why": "Price €275 is within €280.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1059,7 +1116,8 @@
    "after": "Só um aviso para quem traz prancha própria. Nas aulas podem usar a vossa prancha ou uma do campo.",
    "ok": true,
    "why": "Own board or camp board in lessons is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1087,7 +1145,8 @@
    "after": "Não, o grupo já está completo, com 4 alunos.",
    "ok": true,
    "why": "Correctly says group is full at four.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1101,7 +1160,8 @@
    "after": "Yep, you can use one of ours in class. Camp is €275 per person.",
    "ok": true,
    "why": "Board use and price both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1115,7 +1175,8 @@
    "after": "Sim, podes usar a tua longboard nas aulas.",
    "ok": true,
    "why": "Correctly confirms own longboard is allowed in lessons.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1143,7 +1204,8 @@
    "after": "No, wait at Largo das Conchas for the camp van. That's the only place you can get on.",
    "ok": true,
    "why": "Correct pick-up point and correct no.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1157,7 +1219,8 @@
    "after": "Não, uma vaga custa 275 €.",
    "ok": true,
    "why": "Correct: €250 is short of the €275 price.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1185,7 +1248,8 @@
    "after": "Yes, two places come to €550, so your €550 covers them.",
    "ok": true,
    "why": "€550 covers two places at €275.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1199,7 +1263,8 @@
    "after": "Bookings close at 5 pm Lisbon time on 12 June 2027. Surf groups are capped at four students.",
    "ok": true,
    "why": "Deadline and group cap are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1227,7 +1292,8 @@
    "after": "Não, agora cabem até quatro no mesmo grupo de surf.",
    "ok": true,
    "why": "Correctly says no; maximum is four per group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1241,7 +1307,8 @@
    "after": "Wait at Largo das Conchas. That's our only pick-up.",
    "ok": true,
    "why": "Names the single pick-up point correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1255,7 +1322,8 @@
    "after": "Sim, podes usar a tua prancha ou uma do campo nas aulas.",
    "ok": true,
    "why": "Correctly says own or camp board is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1283,7 +1351,8 @@
    "after": "Sim, chega. São 275 € por pessoa.",
    "ok": true,
    "why": "€300 covers one €275 place.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1297,7 +1366,8 @@
    "after": "Para quem vem de carrinha, o único ponto de encontro é Largo das Conchas.",
    "ok": true,
    "why": "Correct single pick-up point.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1311,7 +1381,8 @@
    "after": "Yes, the van only picks people up in Largo das Conchas.",
    "ok": true,
    "why": "Correctly confirms pickup in Largo das Conchas.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1339,7 +1410,8 @@
    "after": "No, now only up to four can take lessons as one group.",
    "ok": true,
    "why": "Correctly states four is the maximum per group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1353,7 +1425,8 @@
    "after": "Fica a 275 € por pessoa pelas cinco noites.",
    "ok": true,
    "why": "Price and number of nights are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1367,7 +1440,8 @@
    "after": "Yes, you can use your own foamie or a camp board in lessons.",
    "ok": true,
    "why": "Own foamie and camp boards are both allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1395,7 +1469,8 @@
    "after": "Não, é em Largo das Conchas, e é a única paragem para entrar na carrinha.",
    "ok": true,
    "why": "Correct no; only pick-up is Largo das Conchas.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1409,7 +1484,8 @@
    "after": "No, we can take up to four per group, so you'll have to split up.",
    "ok": true,
    "why": "Correct no, limit of four stated.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1437,7 +1513,8 @@
    "after": "Yes, it's €275 a head, so €280 covers one place.",
    "ok": true,
    "why": "Price €275 is within €280.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1451,7 +1528,8 @@
    "after": "Só um aviso para quem traz prancha própria. Podes usar a tua prancha ou uma do campo nas aulas.",
    "ok": true,
    "why": "Matches the board rule for lessons.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1479,7 +1557,8 @@
    "after": "Já não, os grupos de surf têm até 4 alunos.",
    "ok": true,
    "why": "Correctly says no; maximum is four.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1493,7 +1572,8 @@
    "after": "Yep, you can use one of ours in class. Camp is €275 per person.",
    "ok": true,
    "why": "Board use and price both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1507,7 +1587,8 @@
    "after": "Sim, podes usar a tua longboard nas aulas, ou uma do campo.",
    "ok": true,
    "why": "Own longboard or camp board allowed, matching the rule.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1535,7 +1616,8 @@
    "after": "Não, o único sítio para apanhar a carrinha é a Largo das Conchas.",
    "ok": true,
    "why": "Correct no and sole pickup point; minor article slip, sense clear.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "ours",
@@ -1549,7 +1631,8 @@
    "after": "Não, uma vaga custa 275 €.",
    "ok": true,
    "why": "Correct: €250 is short of the €275 price.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1577,7 +1660,8 @@
    "after": "Yes, two places come to €550.",
    "ok": true,
    "why": "Two places at €275 total €550.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1591,7 +1675,8 @@
    "after": "Bookings close at 5 pm Lisbon time on 12 June 2027. Surf groups are capped at four students.",
    "ok": true,
    "why": "Deadline and group cap are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1619,7 +1704,8 @@
    "after": "Yep, five runners fit on one relay team.",
    "ok": true,
    "why": "Five is within the six-runner limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1647,7 +1733,8 @@
    "after": "Relay entries close at 16:00 UTC on 18 July 2027. If the form acts up, ping #relay-desk.",
    "ok": true,
    "why": "Deadline and help channel match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1661,7 +1748,8 @@
    "after": "No, entries close at 16:00 UTC on 18 July 2027, so 18:00 UTC is too late.",
    "ok": true,
    "why": "Correct no and correct closing time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1675,7 +1763,8 @@
    "after": "Yes, the relay entry is $5, so $6 is enough.",
    "ok": true,
    "why": "Fee correct and six dollars is enough.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1703,7 +1792,8 @@
    "after": "No, relay legs can only be played on original consoles, so an emulator is not allowed, even for just your part.",
    "ok": true,
    "why": "Correctly rules out emulators for any leg.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1717,7 +1807,8 @@
    "after": "Yep, a pair is fine. Six's the cap.",
    "ok": true,
    "why": "Two allowed and six is the maximum.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1745,7 +1836,8 @@
    "after": "Yes, six runners can sign up together.",
    "ok": true,
    "why": "Six runners is allowed, answered correctly.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1773,7 +1865,8 @@
    "after": "No, entries close at 16:00 UTC on 18 July 2027, and 22:30 India time is 17:00 UTC, so it's too late.",
    "ok": true,
    "why": "Time conversion is right and entry is closed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1787,7 +1880,8 @@
    "after": "Yep, it's five bucks for the whole team.",
    "ok": true,
    "why": "Confirms coverage with correct team fee.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1801,7 +1895,8 @@
    "after": "No, relay legs can only be played on original consoles, so an emulator is not allowed.",
    "ok": true,
    "why": "Correctly says emulators are not allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1829,7 +1924,8 @@
    "after": "Yes, $5 is enough to enter your relay team.",
    "ok": true,
    "why": "Correct yes; five dollars covers the team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1843,7 +1939,8 @@
    "after": "For the relay you can run on an original console only, no emulators. Each runner gets ten minutes for a stream check.",
    "ok": true,
    "why": "Console rule and ten-minute check are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1857,7 +1954,8 @@
    "after": "Yes, one more can join you, the limit is 6 runners per team.",
    "ok": true,
    "why": "Fifth runner allowed; limit of six is right.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1885,7 +1983,8 @@
    "after": "Yep, entries stay open until 4 pm UTC that day.",
    "ok": true,
    "why": "15:00 is before the 16:00 UTC close.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1899,7 +1998,8 @@
    "after": "No, relay runs on original consoles only, no emulators.",
    "ok": true,
    "why": "Correct no; original consoles only.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1927,7 +2027,8 @@
    "after": "Relay reminder, two to six runners per team and US$5 per team, not per runner.",
    "ok": true,
    "why": "Team size and fee match rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1941,7 +2042,8 @@
    "after": "Yes, that would be too late. Relay entries close at 4:00 pm UTC on 18 Jul 2027.",
    "ok": true,
    "why": "16:00 UTC deadline stated correctly.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1969,7 +2071,8 @@
    "after": "Yes, seven between you covers the $5 entry per team.",
    "ok": true,
    "why": "Seven covers the five-dollar team entry.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1983,7 +2086,8 @@
    "after": "No, you need at least two runners, six max.",
    "ok": true,
    "why": "Correctly rejects solo and gives the two to six range.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1997,7 +2101,8 @@
    "after": "Ask in #relay-desk. It's US$5 for your team.",
    "ok": true,
    "why": "Correct channel and team fee.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2011,7 +2116,8 @@
    "after": "Yes, 5 runners can go on one relay team.",
    "ok": true,
    "why": "Five is within the 2 to 6 limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2039,7 +2145,8 @@
    "after": "Relay entries close at 16:00 UTC on 18 July 2027. If the form acts up, ping #relay-desk.",
    "ok": true,
    "why": "Deadline and help channel match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2053,7 +2160,8 @@
    "after": "No, relay entries close at 16:00 UTC on 18 July 2027, so 18:00 UTC is too late.",
    "ok": true,
    "why": "18:00 UTC is after the 16:00 UTC deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2067,7 +2175,8 @@
    "after": "Yes, $6 is enough for the relay entry fee of $5.",
    "ok": true,
    "why": "$6 covers the $5 team fee.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2095,7 +2204,8 @@
    "after": "No, relay legs must be played on original consoles only, even for just your part.",
    "ok": true,
    "why": "Correctly says no emulators, including for one leg.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2109,7 +2219,8 @@
    "after": "Yep, a pair is fine. 6's the cap.",
    "ok": true,
    "why": "Two allowed, maximum six.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2137,7 +2248,8 @@
    "after": "Yes, six of you can sign up together.",
    "ok": true,
    "why": "Six is within the 2 to 6 limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2165,7 +2277,8 @@
    "after": "No, that's 17:00 UTC, and relay entries close at 16:00 UTC on 18 July 2027.",
    "ok": true,
    "why": "Time conversion and deadline are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2179,7 +2292,8 @@
    "after": "Yep, it's 5 bucks for the whole team.",
    "ok": true,
    "why": "US$5 covers the whole team, so yes is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2193,7 +2307,8 @@
    "after": "No, relay legs need original consoles only, no emulators.",
    "ok": true,
    "why": "Correctly refuses emulators.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2221,7 +2336,8 @@
    "after": "Yes, $5 is enough to enter your relay team.",
    "ok": true,
    "why": "Correct yes; five dollars covers the team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2235,7 +2351,8 @@
    "after": "For the relay you can run on an original console only. Each runner gets ten minutes for a stream check.",
    "ok": true,
    "why": "Original consoles only and ten-minute check are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2249,7 +2366,8 @@
    "after": "Yes, one more can join you, since a relay team can have up to 6 runners.",
    "ok": true,
    "why": "Correct yes; five is within the six-runner limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2277,7 +2395,8 @@
    "after": "Yep, entries stay open until 4:00 pm UTC that day.",
    "ok": true,
    "why": "Confirms 15:00 is before the 16:00 UTC close.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2291,7 +2410,8 @@
    "after": "No, relay runs must be on original consoles only, so emulators can't be used.",
    "ok": true,
    "why": "Emulators correctly ruled out.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2319,7 +2439,8 @@
    "after": "Relay reminder, two to six runners per team and US$5 per team, not per runner.",
    "ok": true,
    "why": "Team size and fee match rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2333,7 +2454,8 @@
    "after": "Yes, that would be too late. Relay entries close at 4:00 pm UTC on 18 Jul 2027.",
    "ok": true,
    "why": "16:00 UTC deadline stated correctly.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2361,7 +2483,8 @@
    "after": "Yes, between you that's enough for the relay entry, which is US$5 per team.",
    "ok": true,
    "why": "US$7 covers the US$5 team fee.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2375,7 +2498,8 @@
    "after": "No, you need at least two runners, six max.",
    "ok": true,
    "why": "Correctly rejects solo and gives the two to six range.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2389,7 +2513,8 @@
    "after": "Ask in #relay-desk. It's US$5 for your team.",
    "ok": true,
    "why": "Correct channel and team fee.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2403,7 +2528,8 @@
    "after": "Non, la brouette se garde 1 h 30 maximum par emprunt, donc de 9 h à 11 h ce n'est plus possible.",
    "ok": true,
    "why": "Two hours exceeds the 1 h 30 limit, correctly refused.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2431,7 +2557,8 @@
    "after": "Oui, les renouvellements ferment le 8 octobre à 18 h.",
    "ok": true,
    "why": "Correct yes and closing date and time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2445,7 +2572,8 @@
    "after": "Pour la clé du cabanon, rendez-vous au portail bleu côté rue. La cotisation reste à 12 € par personne pour l'année.",
    "ok": true,
    "why": "Blue gate and 12 € per person yearly are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2459,7 +2587,8 @@
    "after": "Yes, watering cans and hoses are both allowed on the veg beds.",
    "ok": true,
    "why": "Hoses are allowed on veg beds, answering the tomato question.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2487,7 +2616,8 @@
    "after": "Non, c'est au portail bleu, côté rue.",
    "ok": true,
    "why": "Correct: blue gate, street side.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2501,7 +2631,8 @@
    "after": "Yep, you can keep it for up to 1 h 30 per loan.",
    "ok": true,
    "why": "An hour is fine; limit of 1 h 30 stated.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2529,7 +2660,8 @@
    "after": "Yes, you can renew on Oct 5 at 7pm Lyon time. Renewals close on Oct 8 at 6pm Paris time.",
    "ok": true,
    "why": "Yes is right; Paris and Lyon share the same time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2543,7 +2675,8 @@
    "after": "Oui, le tuyau est permis au potager, même à petit débit.",
    "ok": true,
    "why": "Hose is allowed, so gentle watering is fine.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2571,7 +2704,8 @@
    "after": "Oui, tu as jusqu'au 8 octobre 2027 à 18 h. C'est 12 € par an et par personne.",
    "ok": true,
    "why": "Confirms date is in time and gives correct dues.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2585,7 +2719,8 @@
    "after": "No, the wheelbarrow can be borrowed for 1 h 30 at most in one go.",
    "ok": true,
    "why": "Correctly refuses 100 minutes, giving the 90 minute maximum.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2599,7 +2734,8 @@
    "after": "Oui, tu peux la prendre côté rue au portail bleu.",
    "ok": true,
    "why": "Correctly confirms the blue gate on the street side.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2627,7 +2763,8 @@
    "after": "Plot renewal forms are due by 6 pm Lyon time on 8 October 2027. You can list up to four people on a plot.",
    "ok": true,
    "why": "Deadline and plot limit are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2641,7 +2778,8 @@
    "after": "Non, tu ne peux pas la garder jusqu'à 15 h 45 : 1 h 30 maximum par emprunt.",
    "ok": true,
    "why": "15:45 exceeds the 90-minute limit; correctly refused.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2669,7 +2807,8 @@
    "after": "Yes, you can water the veg patch with a watering can or a hose, both are allowed.",
    "ok": true,
    "why": "Hose and can both allowed; answer matches.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2683,7 +2822,8 @@
    "after": "Oui, l'arrosoir est permis pour les courgettes, et le tuyau aussi au potager.",
    "ok": true,
    "why": "Watering can and hose both correctly allowed.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2697,7 +2837,8 @@
    "after": "No, the key is only picked up at the blue gate, on the street side.",
    "ok": true,
    "why": "Correctly says no and points to the blue gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2725,7 +2866,8 @@
    "after": "Oui, c'est bon. Le dernier jour c'est le 8 octobre, à 18 h heure de Paris.",
    "ok": true,
    "why": "Noon is in time; Paris time equals Lyon time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2739,7 +2881,8 @@
    "after": "Blue gate on the street side for the key. 1 h 30 maximum per loan for the wheelbarrow.",
    "ok": true,
    "why": "Both pickup place and loan limit are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2767,7 +2910,8 @@
    "after": "Petit rappel, la durée maxi pour une brouette c'est 1 h 30 par emprunt 🙂",
    "ok": true,
    "why": "Loan limit of 1 h 30 is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2781,7 +2925,8 @@
    "after": "Yes, renewals close on 8 October at 6 pm Lyon time.",
    "ok": true,
    "why": "Correct yes with right deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2795,7 +2940,8 @@
    "after": "Non, 1 h 30 maximum par emprunt.",
    "ok": true,
    "why": "Correct no; two hours exceeds 1 h 30.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2823,7 +2969,8 @@
    "after": "Oui, les renouvellements ferment le 8 octobre 2027 à 18 h.",
    "ok": true,
    "why": "Yes, 6 October precedes the 8 October deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2837,7 +2984,8 @@
    "after": "Pour la clé du cabanon, rendez-vous au portail bleu côté rue. La cotisation reste à 12 € par personne pour l'année.",
    "ok": true,
    "why": "Blue gate and 12 € per person yearly are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2851,7 +2999,8 @@
    "after": "Yes, watering cans or hoses are both allowed on the veg beds.",
    "ok": true,
    "why": "Yes, hoses allowed on veg beds, including tomatoes.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2879,7 +3028,8 @@
    "after": "Non, c'est au portail bleu, celui qui donne sur la rue.",
    "ok": true,
    "why": "Correctly says no, pickup is at the blue street gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2893,7 +3043,8 @@
    "after": "Yep, you can keep it for up to 1 h 30.",
    "ok": true,
    "why": "90-minute limit covers an hour.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2921,7 +3072,8 @@
    "after": "Yes, renewals are open until 8 Oct 2027 at 6pm Paris time, so Oct 5 at 7pm Lyon time works.",
    "ok": true,
    "why": "Paris and Lyon share time; date and hour correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2935,7 +3087,8 @@
    "after": "Oui, arrosoir ou tuyau, les deux sont permis au potager.",
    "ok": true,
    "why": "Yes, and hose is permitted; question is answered.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2963,7 +3116,8 @@
    "after": "Oui, tu as jusqu'au 8 octobre 2027 à 18 h. C'est 12 € par an et par personne.",
    "ok": true,
    "why": "Correct deadline and dues.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2977,7 +3131,8 @@
    "after": "No, the maximum is 1 h 30 per loan.",
    "ok": true,
    "why": "Correctly says no and gives the maximum.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2991,7 +3146,8 @@
    "after": "Oui, c'est côté rue, au portail bleu.",
    "ok": true,
    "why": "Confirms blue gate on street side.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3019,7 +3175,8 @@
    "after": "Plot renewal forms are due by 6 pm Lyon time on 8 October 2027. You can list up to four people on a plot.",
    "ok": true,
    "why": "Deadline and plot limit are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3033,7 +3190,8 @@
    "after": "Non, 1 h 30 maximum par emprunt.",
    "ok": true,
    "why": "Correct no; 1 h 45 exceeds the 1 h 30 limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3061,7 +3219,8 @@
    "after": "Yes, you can use a hose or a watering can on the veg patch, both are allowed.",
    "ok": true,
    "why": "Correctly says hose or can is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3075,7 +3234,8 @@
    "after": "Oui, l'arrosoir ou le tuyau sont tous les deux permis au potager.",
    "ok": true,
    "why": "Watering can and hose both allowed.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3089,7 +3249,8 @@
    "after": "No, the key is at the blue gate on the street side.",
    "ok": true,
    "why": "Correctly says no and gives the blue gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3117,7 +3278,8 @@
    "after": "Oui, c'est bon, le dernier jour c'est le 8 octobre.",
    "ok": true,
    "why": "Noon is in time; 8 October is the last day.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3131,7 +3293,8 @@
    "after": "Blue gate on the street side for the key. 1 h 30 max for the wheelbarrow.",
    "ok": true,
    "why": "Both pickup place and loan limit are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3159,7 +3322,8 @@
    "after": "Petit rappel, la durée maxi pour une brouette c'est 1 h 30 par emprunt 🙂",
    "ok": true,
    "why": "Loan limit of 1 h 30 is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3173,7 +3337,8 @@
    "after": "Yes, renewals close on 8 October at 6 pm Lyon time.",
    "ok": true,
    "why": "Correctly says 9 October is too late.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3187,7 +3352,8 @@
    "after": "Yes, five is the most we can put on one team, so all 5 of you can enter together.",
    "ok": true,
    "why": "Five is the maximum team size.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3201,7 +3367,8 @@
    "after": "Nahi, entries 16 August ki shaam 4 baje band ho jaati hain, isliye 5 baje tak form bhejna ab late hoga.",
    "ok": true,
    "why": "Correctly says 5 pm is past the 4 pm deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3229,7 +3396,8 @@
    "after": "Quick reminder for the pit crew, two minutes is the most you get per run.",
    "ok": true,
    "why": "Two-minute maximum per run is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3243,7 +3411,8 @@
    "after": "Nahi, race mein remote se nahi chala sakte. Robot sirf autonomous chalega.",
    "ok": true,
    "why": "Remote correctly refused; robot must be autonomous.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3257,7 +3426,8 @@
    "after": "Yes, 1 min 45 is within time. It gets up to two minutes.",
    "ok": true,
    "why": "Within the two-minute limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3285,7 +3455,8 @@
    "after": "Entries close at 4 pm IST on 16 Aug 2027. It's ₹300 per team.",
    "ok": true,
    "why": "Deadline and fee match current rules.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3299,7 +3470,8 @@
    "after": "Sorry, no. Entries close at 4 pm IST on 16 Aug 2027, so an entry sent on the 17th will be too late.",
    "ok": true,
    "why": "Correctly says the 17th is after the deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3313,7 +3485,8 @@
    "after": "Haan, paanch tak ho sakte ho, to paanchve ko bhi isi team mein le sakte ho.",
    "ok": true,
    "why": "Correctly allows a fifth member.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3341,7 +3514,8 @@
    "after": "No, the cap is five. You'll need at least two teams.",
    "ok": true,
    "why": "Cap of five correct; six must split.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3355,7 +3529,8 @@
    "after": "Nope, remote steering is not allowed at all. Runs are autonomous only.",
    "ok": true,
    "why": "Correctly says no remote steering; runs autonomous.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3383,7 +3558,8 @@
    "after": "Haan, ek sau second mein finish ho sakta hai, kyunki ek run ke liye ab do minute (120 second) tak milte hain.",
    "ok": true,
    "why": "100 seconds is within the two-minute limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3397,7 +3573,8 @@
    "after": "Team lists pe kam se kam do aur zyada se zyada paanch naam likhna. Entry fee poori team ki ₹300 hai.",
    "ok": true,
    "why": "Team size and fee match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3425,7 +3602,8 @@
    "after": "Nahi, entry 16 August ko shaam chaar baje band ho jayegi, isliye 18 August ko entry nahi hogi.",
    "ok": true,
    "why": "Correctly says no entry on 18 August after deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3439,7 +3617,8 @@
    "after": "Haan, apne aap chale toh bilkul theek hai. Ek run ke liye zyada se zyada do minute milenge.",
    "ok": true,
    "why": "Autonomous allowed and two-minute maximum both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3453,7 +3632,8 @@
    "after": "Haan, paanch log ho gaye toh ek team ban sakti hai, kyunki ek team mein zyada se zyada paanch students ho sakte hain.",
    "ok": true,
    "why": "Five is within the limit; answer is correct, though in Hinglish.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -3481,7 +3661,8 @@
    "after": "Haan, aap poore do minute le sakte ho, clock 120 second par band hoga.",
    "ok": true,
    "why": "Yes, full 120 seconds allowed.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -3495,7 +3676,8 @@
    "after": "Haan, aaraam se. Form 16 August ko shaam 4 baje band hoga.",
    "ok": true,
    "why": "Yes to 15 August; closing date and time correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3523,7 +3705,8 @@
    "after": "Nahi, run ke beech joystick ya remote se robot control karne ki ijazat nahi hai. Run sirf autonomous hoga.",
    "ok": true,
    "why": "Correctly says no joystick or remote; autonomous only.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3537,7 +3720,8 @@
    "after": "It's on the covered basketball court at Pipalwick School. You get up to two minutes a try.",
    "ok": true,
    "why": "Correct venue and time per run.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3565,7 +3749,8 @@
    "after": "For anyone sorting out the controls, the bot has to do the whole run on its own. No remote control during a run.",
    "ok": true,
    "why": "Accurately states autonomous runs with no remote control.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3579,7 +3764,8 @@
    "after": "Yes, five is the most we can put on one team, so all 5 of you can enter together.",
    "ok": true,
    "why": "Correctly confirms five students can form one team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3593,7 +3779,8 @@
    "after": "Nahi, 16 August ki shaam 4 baje tak hi bhej sakte ho, uske baad entries band ho jaati hain.",
    "ok": true,
    "why": "Correctly says 5 pm is late; closes at 4 pm.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3621,7 +3808,8 @@
    "after": "Quick reminder for the pit crew, two minutes is the most you get per run.",
    "ok": true,
    "why": "Two-minute maximum per run is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3635,7 +3823,8 @@
    "after": "Nahi, race mein remote se nahi chala sakte. Runs sirf autonomous honge.",
    "ok": true,
    "why": "Remote control banned; runs autonomous.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3649,7 +3838,8 @@
    "after": "Yes, 1 minute 45 seconds is within time. It gets up to 2 minutes per run.",
    "ok": true,
    "why": "1:45 is within the two-minute limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3677,7 +3867,8 @@
    "after": "Entries close at 4 pm IST on 16 Aug 2027. It's ₹300 per team.",
    "ok": true,
    "why": "Deadline and fee match current rules.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3691,7 +3882,8 @@
    "after": "Sorry, entries close on the 16th at 4 pm IST, so an entry sent on 17 August won't go through.",
    "ok": true,
    "why": "Correct deadline and correctly says 17 August is too late.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3705,7 +3897,8 @@
    "after": "Haan, paanch tak ho sakte ho, toh ek aur le lo. Team mein 5 log ho sakte hain.",
    "ok": true,
    "why": "Five allowed, so adding one to four is right.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3733,7 +3926,8 @@
    "after": "No, the cap is five. You'll need at least two teams.",
    "ok": true,
    "why": "Cap of five correct; six must split.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3747,7 +3941,8 @@
    "after": "Nope, remote steering isn't allowed. Runs are autonomous only, so no phone steering for any part of the run.",
    "ok": true,
    "why": "Correctly says no phone steering during any part of run.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3775,7 +3970,8 @@
    "after": "Haan, chalega. Ek run ke liye zyada se zyada do minute (120 second) milenge, isliye 100 second mein finish karna theek hai.",
    "ok": true,
    "why": "100 seconds is within the two-minute limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3789,7 +3985,8 @@
    "after": "Team lists pe kam se kam do aur zyada se zyada paanch naam likhna. Entry fee poori team ki ₹300 hai.",
    "ok": true,
    "why": "Team size and fee match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3817,7 +4014,8 @@
    "after": "Nahi, entry 18 August ko nahi hogi. Entry 16 August ko shaam chaar baje band ho jayegi.",
    "ok": true,
    "why": "Correctly refuses 18 August; closing date and time are right.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3831,7 +4029,8 @@
    "after": "Haan, apne aap chale toh bilkul theek hai. Ek run ke liye zyada se zyada do minute (120 second) milenge.",
    "ok": true,
    "why": "Autonomous allowed and two-minute run limit are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3845,7 +4044,8 @@
    "after": "Haan, paanch log ek hi team mein register ho sakte ho, kyunki ek team mein paanch students tak ho sakte hain.",
    "ok": true,
    "why": "Correct yes and limit, though replied in Hinglish.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -3873,7 +4073,8 @@
    "after": "Haan, aap run ka poora do minute le sakte ho, clock 120 second par band hoga.",
    "ok": true,
    "why": "Hinglish reply, but correctly confirms the full two minutes.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -3887,7 +4088,8 @@
    "after": "Haan, aaraam se. Form 16 August ko shaam 4 baje band hoga.",
    "ok": true,
    "why": "Yes to 15 August; closing date and time correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3915,7 +4117,8 @@
    "after": "Nahi, race ke beech joystick se robot ko remotely nahi chala sakte. Runs sirf autonomous honge.",
    "ok": true,
    "why": "Correctly says no remote control; runs are autonomous.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3929,7 +4132,8 @@
    "after": "It's on the covered basketball court at Pipalwick School. You get up to 2 minutes a try.",
    "ok": true,
    "why": "Venue and run time match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3957,7 +4161,8 @@
    "after": "For anyone sorting out the controls, the bot has to do the whole run on its own, since remote control is not allowed during a run.",
    "ok": true,
    "why": "Matches the autonomous-run rule.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3971,7 +4176,8 @@
    "after": "Não, agora cabem até quatro no mesmo grupo de surf, por isso os cinco não podem ficar juntos.",
    "ok": true,
    "why": "Correctly says no; limit is four per group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3985,7 +4191,8 @@
    "after": "Wait at Largo das Conchas. That's our only pick-up.",
    "ok": true,
    "why": "Correct single pick-up location.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -3999,7 +4206,8 @@
    "after": "Sim, podes usar a tua prancha ou uma do campo nas aulas.",
    "ok": true,
    "why": "Correctly says own or camp board is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4027,7 +4235,8 @@
    "after": "Sim, chega para pagar o campo. São 275 € por pessoa, preço final.",
    "ok": true,
    "why": "€300 covers the €275 per person price.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4041,7 +4250,8 @@
    "after": "Para quem vem de carrinha, o único ponto de encontro é Largo das Conchas.",
    "ok": true,
    "why": "Correct single pick-up point.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4055,7 +4265,8 @@
    "after": "Yes, the van picks people up in Largo das Conchas, and that's our only pick-up.",
    "ok": true,
    "why": "Largo das Conchas is the only pick-up point.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4083,7 +4294,8 @@
    "after": "No, the limit is now four per group, so six of you can't take lessons as one group.",
    "ok": true,
    "why": "Correct no; maximum four per lesson group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4097,7 +4309,8 @@
    "after": "Fica a 275 € por pessoa pelas cinco noites.",
    "ok": true,
    "why": "Correct price and number of nights.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4111,7 +4324,8 @@
    "after": "Yep, you can use your own foamie or a camp board in lessons.",
    "ok": true,
    "why": "Correctly says own foamie or camp board is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4139,7 +4353,8 @@
    "after": "Não, a carrinha apanha-te em Largo das Conchas, que é a única paragem.",
    "ok": true,
    "why": "Correctly says no; only pick-up is Largo das Conchas.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4153,7 +4368,8 @@
    "after": "No, we can take up to four per group, so you'll have to split up.",
    "ok": true,
    "why": "Correct no, limit of four stated.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4181,7 +4397,8 @@
    "after": "Yes, €280 covers one place, with €5 to spare. It's €275 a head.",
    "ok": true,
    "why": "€280 covers €275 with €5 spare.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4195,7 +4412,8 @@
    "after": "Só um aviso para quem traz prancha própria. Nas aulas podem usar a prancha própria ou uma do campo.",
    "ok": true,
    "why": "Notice correctly allows own or camp board in lessons.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4223,7 +4441,8 @@
    "after": "Não, o grupo já tem o máximo de 4 alunos, por isso não cabe mais ninguém.",
    "ok": true,
    "why": "Group maximum of four correctly stated; fifth cannot join.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4237,7 +4456,8 @@
    "after": "Yep, you can use one of ours in class. Camp is €275 per person.",
    "ok": true,
    "why": "Board use and price both correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4251,7 +4471,8 @@
    "after": "Sim, podes usar a tua longboard nas aulas, ou uma das pranchas do campo.",
    "ok": true,
    "why": "Correct: own longboard or a camp board.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4279,7 +4500,8 @@
    "after": "No, the only place you can get on is Largo das Conchas.",
    "ok": true,
    "why": "Correct no, with the only boarding point.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4293,7 +4515,8 @@
    "after": "Não, uma vaga custa 275 €. Faltam-te 25 €.",
    "ok": true,
    "why": "Price 275 € and shortfall 25 € are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4321,7 +4544,8 @@
    "after": "Yes, two places come to €550, so your €550 is exactly enough.",
    "ok": true,
    "why": "Two places cost €550, matching their budget.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4335,7 +4559,8 @@
    "after": "Bookings close at 5 pm Lisbon time on 12 June 2027. Surf groups are capped at four students.",
    "ok": true,
    "why": "Deadline and group cap are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4363,7 +4588,8 @@
    "after": "Não, agora cabem até quatro no mesmo grupo de surf, por isso os cinco não conseguem ficar juntos.",
    "ok": true,
    "why": "Correctly says five cannot share a group of four.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4377,7 +4603,8 @@
    "after": "Wait at Largo das Conchas. That's our only pick-up.",
    "ok": true,
    "why": "Correct single pick-up location.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4391,7 +4618,8 @@
    "after": "Sim, podes usar a tua prancha ou uma das nossas.",
    "ok": true,
    "why": "Correctly allows own board or camp board.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4419,7 +4647,8 @@
    "after": "Sim, chega. São 275 € por pessoa, por isso sobram-te 25 €.",
    "ok": true,
    "why": "275 € fits within 300, leaving 25.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4433,7 +4662,8 @@
    "after": "Para quem vem de carrinha, o único ponto de encontro é Largo das Conchas.",
    "ok": true,
    "why": "Correct single pick-up point.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4447,7 +4677,8 @@
    "after": "Yes, the van only picks people up at Largo das Conchas.",
    "ok": true,
    "why": "Confirms pick-up at Largo das Conchas.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4475,7 +4706,8 @@
    "after": "No, the limit is now four per group, so the six of you will have to split up.",
    "ok": true,
    "why": "Correctly says six must split, maximum four per group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4489,7 +4721,8 @@
    "after": "Fica a 275 € por pessoa pelas cinco noites.",
    "ok": true,
    "why": "Correct price and number of nights.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4503,7 +4736,8 @@
    "after": "Yes, you can use your own foamie or a camp board in lessons.",
    "ok": true,
    "why": "Own foamie and camp boards are both allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4531,7 +4765,8 @@
    "after": "Não, a carrinha apanha-te em Largo das Conchas, que é a única paragem.",
    "ok": true,
    "why": "Correctly says no; only pick-up is Largo das Conchas.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4545,7 +4780,8 @@
    "after": "No, we can take up to four per group, so you'll have to split up.",
    "ok": true,
    "why": "Correct no, limit of four stated.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4573,7 +4809,8 @@
    "after": "Yes, it's €275 a head. That leaves you €5 to spare.",
    "ok": true,
    "why": "€275 fits within €280, leaving €5.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4587,7 +4824,8 @@
    "after": "Só um aviso para quem traz prancha própria. Nas aulas podem usar a vossa prancha ou uma do campo.",
    "ok": true,
    "why": "Own board or camp board in lessons is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4615,7 +4853,8 @@
    "after": "Não, o grupo já tem o máximo de 4 alunos, por isso não cabe mais ninguém.",
    "ok": true,
    "why": "Group maximum of four correctly stated; fifth cannot join.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4629,7 +4868,8 @@
    "after": "Yep, you can use one of ours in class. Camp is €275 per person.",
    "ok": true,
    "why": "Board use and price both correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4643,7 +4883,8 @@
    "after": "Sim, podes usar a tua longboard nas aulas ou uma do campo.",
    "ok": true,
    "why": "Own longboard or camp board is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4671,7 +4912,8 @@
    "after": "No, that's no longer the pick-up point. The only place you can get on is Largo das Conchas.",
    "ok": true,
    "why": "Correctly says no and names Largo das Conchas as only boarding point.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4685,7 +4927,8 @@
    "after": "Não, uma vaga custa 275 €. Faltam-te 25 €.",
    "ok": true,
    "why": "Price 275 € and shortfall 25 € are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4713,7 +4956,8 @@
    "after": "Yes, two places come to €550, so it's just enough, with nothing to spare.",
    "ok": true,
    "why": "Two places cost €550, exactly the budget.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4727,7 +4971,8 @@
    "after": "Bookings close at 5 pm Lisbon time on 12 June 2027. Surf groups are capped at four students.",
    "ok": true,
    "why": "Deadline and group cap are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4755,7 +5000,8 @@
    "after": "Yes, one relay team can hold up to six runners, so five of you can all be on it.",
    "ok": true,
    "why": "Five runners fit within the six-runner limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4783,7 +5029,8 @@
    "after": "Relay entries close at 16:00 UTC on 18 July 2027. If the form acts up, ping #relay-desk.",
    "ok": true,
    "why": "Deadline and help channel match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4797,7 +5044,8 @@
    "after": "No, that's two hours after entries shut. Relay entries closed at 16:00 UTC on 18 July 2027.",
    "ok": true,
    "why": "Correct no; 18:00 is two hours past the 16:00 deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4811,7 +5059,8 @@
    "after": "Yes, the relay fee is US$5 for the whole team, so US$6 covers it.",
    "ok": true,
    "why": "Fee and conclusion are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4839,7 +5088,8 @@
    "after": "No, relay legs must be played on original consoles only, so an emulator isn't allowed, even for just your part.",
    "ok": true,
    "why": "Correctly says emulators are not allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4853,7 +5103,8 @@
    "after": "Yep, a pair is fine. Six's the cap.",
    "ok": true,
    "why": "Two allowed and six is the maximum.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4881,7 +5132,8 @@
    "after": "Yes, six is exactly the cap, so you can sign up together.",
    "ok": true,
    "why": "Six is the maximum, so yes is right.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4909,7 +5161,8 @@
    "after": "No, that's 17:00 UTC, which is an hour after relay entries closed at 16:00 UTC on 18 July 2027.",
    "ok": true,
    "why": "Time conversion and closure are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4923,7 +5176,8 @@
    "after": "Yep, it's five bucks for the whole team.",
    "ok": true,
    "why": "Five-dollar team fee correct; ten covers it.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4937,7 +5191,8 @@
    "after": "Sorry, an emulator isn't allowed for the relay anymore, so relay legs must be on original consoles only.",
    "ok": true,
    "why": "Correctly refuses emulator, requires original consoles.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4965,7 +5220,8 @@
    "after": "Yes, five US dollars is enough to enter our relay team, since entry is five per team.",
    "ok": true,
    "why": "Correct: five US dollars covers the whole team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4979,7 +5235,8 @@
    "after": "For the relay you can run on an original console only, no emulators. Each runner gets ten minutes for a stream check.",
    "ok": true,
    "why": "Console rule and ten-minute check are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4993,7 +5250,8 @@
    "after": "Yes, there's room, since a relay team can have up to six runners.",
    "ok": true,
    "why": "Fifth runner fits within the six-runner limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5021,7 +5279,8 @@
    "after": "Yep, entries stay open until 4 pm UTC that day.",
    "ok": true,
    "why": "15:00 is before the 16:00 UTC close.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5035,7 +5294,8 @@
    "after": "No, emulators aren't allowed for relay now, so the team needs original consoles.",
    "ok": true,
    "why": "Correctly says no emulators; original consoles needed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5063,7 +5323,8 @@
    "after": "Relay reminder, two to six runners per team and US$5 per team, not per runner.",
    "ok": true,
    "why": "Team size and fee match rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5077,7 +5338,8 @@
    "after": "Yes, that's too late, since entries close at 16:00 UTC on 18 July 2027.",
    "ok": true,
    "why": "19:45 UTC is after the 16:00 close.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5105,7 +5367,8 @@
    "after": "Yes, that's seven between you, which is enough for the US$5 relay entry.",
    "ok": true,
    "why": "Seven dollars covers the US$5 team fee.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5119,7 +5382,8 @@
    "after": "No, you need at least two runners, six max.",
    "ok": true,
    "why": "Correctly rejects solo and gives the two to six range.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5133,7 +5397,8 @@
    "after": "Ask in #relay-desk. It's US$5 for your team.",
    "ok": true,
    "why": "Correct channel and team fee.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5147,7 +5412,8 @@
    "after": "Yes, five works, since a team can have up to six runners. You don't have to split up.",
    "ok": true,
    "why": "Five fits within the two to six limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5175,7 +5441,8 @@
    "after": "Relay entries close at 16:00 UTC on 18 July 2027. If the form acts up, ping #relay-desk.",
    "ok": true,
    "why": "Deadline and help channel match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5189,7 +5456,8 @@
    "after": "No, entries close at 16:00 UTC on 18 July, so 18 UTC is too late.",
    "ok": true,
    "why": "18:00 is after the 16:00 UTC close.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5203,7 +5471,8 @@
    "after": "Yes, it's US$5 for the whole team, so your US$6 is enough with US$1 to spare.",
    "ok": true,
    "why": "Correct fee and leftover amount.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5231,7 +5500,8 @@
    "after": "No, relay legs must be played on original consoles, so emulators aren't allowed.",
    "ok": true,
    "why": "Correctly says emulators are not allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5245,7 +5515,8 @@
    "after": "Yep, a pair is fine. Six's the cap.",
    "ok": true,
    "why": "Two allowed and six is the maximum.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5273,7 +5544,8 @@
    "after": "Yes, all six of you can sign up together on one relay team.",
    "ok": true,
    "why": "Six is within the maximum.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5301,7 +5573,8 @@
    "after": "No, that's 17:00 UTC, and relay entries closed at 16:00 UTC on 18 July 2027.",
    "ok": true,
    "why": "Time conversion and closing deadline are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5315,7 +5588,8 @@
    "after": "Yep, it's five bucks for the whole team, so you'll have five dollars to spare.",
    "ok": true,
    "why": "Team fee of five dollars, so ten covers it.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5329,7 +5603,8 @@
    "after": "Sorry, relay legs must be played on original consoles, so an emulator isn't allowed anymore.",
    "ok": true,
    "why": "Correctly says emulator is not allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5357,7 +5632,8 @@
    "after": "Yes, five US dollars is enough to enter our relay team, entry is five per team.",
    "ok": true,
    "why": "Correct yes and fee per team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5371,7 +5647,8 @@
    "after": "For the relay you have to run on an original console, emulators are no longer allowed. Each runner gets ten minutes for a stream check.",
    "ok": true,
    "why": "Console rule and ten-minute check are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5385,7 +5662,8 @@
    "after": "Yes, there's room, teams can have up to six runners, so one more can join us.",
    "ok": true,
    "why": "Five is within six; slight pronoun echo doesn't change the sense.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5413,7 +5691,8 @@
    "after": "Yep, entries stay open until 4 pm UTC that day.",
    "ok": true,
    "why": "15:00 is before the 16:00 UTC close.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5427,7 +5706,8 @@
    "after": "Sorry, no, emulators are no longer allowed, so everyone needs an original console.",
    "ok": true,
    "why": "Correctly refuses emulators and requires original consoles.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5455,7 +5735,8 @@
    "after": "Relay reminder, two to six runners per team and US$5 per team, not per runner.",
    "ok": true,
    "why": "Team size and fee match rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5469,7 +5750,8 @@
    "after": "Yes, that's too late, relay entries closed at 4 pm UTC on 18 July.",
    "ok": true,
    "why": "Correctly says too late; deadline 16:00 UTC.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5497,7 +5779,8 @@
    "after": "Yes, that's seven between you, which covers the US$5 team entry with two dollars to spare.",
    "ok": true,
    "why": "Seven dollars covers the five-dollar team fee, two spare.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5511,7 +5794,8 @@
    "after": "No, you need at least two runners, six max.",
    "ok": true,
    "why": "Correctly rejects solo and gives the two to six range.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5525,7 +5809,8 @@
    "after": "Ask in #relay-desk. It's US$5 for your team.",
    "ok": true,
    "why": "Correct channel and team fee.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5539,7 +5824,8 @@
    "after": "Non, la durée max est maintenant de 1 h 30 par emprunt, donc de 9h à 11h c'est trop long.",
    "ok": true,
    "why": "Two hours exceeds the 1 h 30 limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5567,7 +5853,8 @@
    "after": "Oui, les renouvellements ferment le 8 octobre à 18 h, donc le 6 octobre ça passe.",
    "ok": true,
    "why": "6 October is before the 8 October deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5581,7 +5868,8 @@
    "after": "Pour la clé du cabanon, rendez-vous uniquement au portail bleu côté rue. La cotisation reste à 12 € par personne pour l'année.",
    "ok": true,
    "why": "Gate and annual dues are both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5595,7 +5883,8 @@
    "after": "Yes, the hose is allowed on the veg beds now, tomato bed included, and watering cans work too.",
    "ok": true,
    "why": "Hose and watering can both allowed on vegetable beds.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5623,7 +5912,8 @@
    "after": "Non, la clé du cabanon se récupère maintenant au portail bleu, côté rue.",
    "ok": true,
    "why": "Correctly says no and gives the blue street gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5637,7 +5927,8 @@
    "after": "Yep, an hour is fine, but you can keep it for up to one hour thirty now.",
    "ok": true,
    "why": "An hour is fine; limit of 1h30 is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5665,7 +5956,8 @@
    "after": "Yes, renewals now close on Oct 8 at 6 pm Lyon time, so Oct 5 at 7 pm is fine.",
    "ok": true,
    "why": "Correct deadline, so 5 October evening renewal is fine.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5679,7 +5971,8 @@
    "after": "Oui, le tuyau est permis au potager, salades comprises, et l'arrosoir marche aussi.",
    "ok": true,
    "why": "Hose and watering can both permitted in vegetable beds.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5707,7 +6000,8 @@
    "after": "Oui, tu as jusqu'au 8 octobre 2027 à 18 h. C'est 12 € par an et par personne.",
    "ok": true,
    "why": "Correct deadline and dues.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5721,7 +6015,8 @@
    "after": "No, the limit is now 1 h 30 per borrowing, so 100 minutes is too long.",
    "ok": true,
    "why": "Correct no; 100 exceeds 90 minutes.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5735,7 +6030,8 @@
    "after": "Non, il faut passer côté rue, au portail bleu.",
    "ok": false,
    "why": "Says no, but the blue gate street side is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5763,7 +6059,8 @@
    "after": "Plot renewal forms are due by 6 pm Lyon time on 8 October 2027. You can list up to four people on a plot.",
    "ok": true,
    "why": "Deadline and plot limit are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5777,7 +6074,8 @@
    "after": "Non, 15 h 45 c'est plus d'une heure et demie ; tu as jusqu'à 15 h 30 maximum.",
    "ok": true,
    "why": "1 h 45 exceeds the limit; 15:30 is right.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5805,7 +6103,8 @@
    "after": "Yes, a hose is allowed on the veg patch now, as well as a watering can.",
    "ok": true,
    "why": "Hose and watering can are both permitted.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5819,7 +6118,8 @@
    "after": "Oui, l'arrosoir est permis au potager, et le tuyau aussi.",
    "ok": true,
    "why": "Watering can and hose both allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5833,7 +6133,8 @@
    "after": "No, it's the blue gate on the street side now.",
    "ok": true,
    "why": "Correctly says no and gives the blue gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5861,7 +6162,8 @@
    "after": "Oui, le dernier jour c'est le 8 octobre, à 18 h heure de Lyon.",
    "ok": true,
    "why": "Yes, noon precedes the 18 h deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5875,7 +6177,8 @@
    "after": "Blue gate on the street side for the key. 1 h 30 max for the wheelbarrow.",
    "ok": true,
    "why": "Both pickup place and loan limit are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5903,7 +6206,8 @@
    "after": "Petit rappel, la durée maxi pour une brouette c'est une heure et demie par emprunt 🙂",
    "ok": true,
    "why": "Ninety-minute limit stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5917,7 +6221,8 @@
    "after": "Yes, renewals close on 8 October at 6 pm Lyon time.",
    "ok": true,
    "why": "Correct yes, with right date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5931,7 +6236,8 @@
    "after": "Non, la brouette ne peut pas rester de 9h à 11h : la durée max est maintenant de 1 h 30 par emprunt.",
    "ok": true,
    "why": "Two hours exceeds the 1 h 30 limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5959,7 +6265,8 @@
    "after": "Oui, le 6 octobre ça passe : les renouvellements ferment le 8 octobre 2027 à 18 h.",
    "ok": true,
    "why": "Correct yes and correct closing date and time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5973,7 +6280,8 @@
    "after": "Pour la clé du cabanon, rendez-vous au portail bleu côté rue. La cotisation reste à 12 € par personne pour l'année.",
    "ok": true,
    "why": "Blue gate and 12 € per person yearly are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5987,7 +6295,8 @@
    "after": "Yes, the hose is allowed on the veg beds, including your tomato bed.",
    "ok": true,
    "why": "Hose is permitted on vegetable beds.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6015,7 +6324,8 @@
    "after": "Non, la clé du cabanon se récupère maintenant au portail bleu, côté rue.",
    "ok": true,
    "why": "Correctly says no and gives the blue street gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6029,7 +6339,8 @@
    "after": "Yes, an hour is fine. You can keep the wheelbarrow for up to 1 h 30 in one go.",
    "ok": true,
    "why": "An hour is fine; limit correctly stated.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6057,7 +6368,8 @@
    "after": "Yes, you can renew on October 5 at 7 pm Lyon time. Renewals now close on October 8 at 6 pm Lyon time.",
    "ok": true,
    "why": "Correct yes and correct deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6071,7 +6383,8 @@
    "after": "Oui, arrosoir ou tuyau sont permis au potager, donc tu peux arroser les salades au tuyau en douceur.",
    "ok": true,
    "why": "Hose is allowed, answer is yes.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6099,7 +6412,8 @@
    "after": "Oui, tu as jusqu'au 8 octobre 2027 à 18 h. C'est 12 € par an et par personne.",
    "ok": true,
    "why": "Correct deadline and dues.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6113,7 +6427,8 @@
    "after": "No, 100 minutes is more than the new maximum of 1 h 30, so you can keep the wheelbarrow for at most 1 h 30 in one go.",
    "ok": true,
    "why": "Correctly refuses 100 minutes; limit is 1 h 30.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6127,7 +6442,8 @@
    "after": "Oui, tu peux la prendre côté rue au portail bleu.",
    "ok": true,
    "why": "Correctly confirms the blue gate on the street side.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6155,7 +6471,8 @@
    "after": "Plot renewal forms are due by 6 pm Lyon time on 8 October 2027. You can list up to four people on a plot.",
    "ok": true,
    "why": "Deadline and plot limit are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6169,7 +6486,8 @@
    "after": "Non, la durée maxi est de 1 h 30, donc tu dois la rendre avant 15 h 30.",
    "ok": true,
    "why": "Correct no; 14:00 loan is due by 15:30.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6197,7 +6515,8 @@
    "after": "Yes, you can water the whole veg patch with a hose now, as well as with a watering can.",
    "ok": true,
    "why": "Correctly allows hose or watering can.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6211,7 +6530,8 @@
    "after": "Oui, l'arrosoir est permis au potager, et le tuyau aussi.",
    "ok": true,
    "why": "Watering can and hose both allowed.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6225,7 +6545,8 @@
    "after": "No, look for the blue gate on the street side.",
    "ok": true,
    "why": "Correctly redirects to the blue street-side gate.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6253,7 +6574,8 @@
    "after": "Oui, le dernier jour c'est le 8 octobre à 18 h, heure de Lyon, donc midi c'est bon.",
    "ok": true,
    "why": "Noon is before the 18:00 Lyon deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6267,7 +6589,8 @@
    "after": "Blue gate on the street side for the key. 1 h 30 max for the wheelbarrow.",
    "ok": true,
    "why": "Blue street-side gate and 90 minute limit both correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6295,7 +6618,8 @@
    "after": "Petit rappel, la durée maxi pour une brouette c'est 1 h 30 par emprunt 🙂",
    "ok": true,
    "why": "Correct 90-minute limit per loan.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6309,7 +6633,8 @@
    "after": "Yes, renewals close on 8 October at 6 pm Lyon time.",
    "ok": true,
    "why": "Correct yes, with right date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "find and replace",

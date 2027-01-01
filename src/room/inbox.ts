@@ -4,7 +4,8 @@ import { locate } from '../engine/text.js';
 import type { Model } from '../engine/model.js';
 import type { Heard } from './channels.js';
 import { Context, Refusal } from './context.js';
-import { findMentions, left, momentOf, named, onlyKnownNumbers } from './facts.js';
+import { findMentions, left, momentOf, named } from './facts.js';
+import { onlyKnownNumbers, sayings } from './numbers.js';
 import { mayMatter } from './genuine.js';
 import { answered, applyTurns, lookAgain, personOf, startFollowing } from './follow.js';
 import { shield } from './shield.js';
@@ -156,7 +157,7 @@ function prove(room: Room, g: Pick<Group, 'answer' | 'grounds'>, asked: string):
     if (fact) {
       if (!fact.value || fact.state === 'open') return undefined;
       basis.push({ label: fact.topic, quote: fact.value, factId: fact.id, ...(fact.source.url && { url: fact.source.url }) });
-      words.push(fact.value, fact.question);
+      words.push(fact.value, fact.question, sayings(fact.typed));
       const at = momentOf(fact, room.zone);
       // "In 3 hours" is true today, and the clock said it.
       if (at) words.push(left(Math.abs(at - Date.now())));

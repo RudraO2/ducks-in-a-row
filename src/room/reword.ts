@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import type { Room } from '../shared/room.js';
 import type { Model } from '../engine/model.js';
-import { wrongNumber, type Told } from './facts.js';
+import type { Told } from './facts.js';
+import { sayings, wrongNumber } from './numbers.js';
 
 /**
  * Our own messages, made true again after a change. Swapping the value is not enough for words:
@@ -87,7 +88,7 @@ const SMALL_WORDS: Record<string, string> = {
   en: 'the is are you your can be to of in and for at it we not that this with up i yes on have',
   es: 'el los las que de en y es son para por con un una puede pueden no sí del se hasta la lo te',
   pt: 'o os as que de em e é são para por com um uma pode podem não sim do da até no na',
-  fr: 'le les des que de en et est sont pour par avec un une peut vous pas oui du la au non',
+  fr: 'le les des que de en et est sont pour par avec un une peut vous pas oui du la au non il faut à ce être tu on ou même plus',
   de: 'der die das und ist sind ihr ein eine nicht ja nein bis zu mit für könnt kann um auf',
   it: 'il gli le che di in e è sono per con un una può potete non sì del della fino la al',
   nl: 'de het en is zijn een niet ja nee tot met voor je jullie kan om van die dat',
@@ -145,7 +146,7 @@ export async function review(model: Model, room: Room, said: Said[], told: Recor
     if (now) return [{ id: f.id, about: now.topic, question: now.question, old: was(f.id) || 'nobody had decided it', new: now.value }];
     return f.value && f.state === 'set' ? [{ id: f.id, about: f.topic, question: f.question, still: f.value }] : [];
   });
-  const values = { old: Object.keys(told).map((id) => was(id) ?? ''), now: rules.map((r) => r.new ?? r.still ?? '') };
+  const values = { old: Object.keys(told).map((id) => was(id) ?? ''), now: [...rules.map((r) => r.new ?? r.still ?? ''), ...room.facts.map((f) => sayings((told[f.id] ?? f).typed))] };
   const ask = (some: (Said & { refused?: string })[]): Promise<z.infer<typeof Reviewed> | undefined> => model
     .ask(
       Reviewed,

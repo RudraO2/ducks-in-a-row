@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import type { Card, Follow, Message, Room } from '../shared/room.js';
 import type { Context } from './context.js';
-import { left, onlyKnownNumbers } from './facts.js';
+import { left } from './facts.js';
+import { onlyKnownNumbers } from './numbers.js';
 import { newKey, now } from './state.js';
 
 /**
