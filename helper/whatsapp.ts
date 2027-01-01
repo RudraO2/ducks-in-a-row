@@ -531,10 +531,19 @@ if (address) {
     say('This address is not complete. Copy the whole line from your desk, under Channels, WhatsApp');
     process.exit(1);
   }
-  await open(got.site, got.key).catch((error: unknown) => {
-    say(`Your desk did not take this address: ${(error as Error).message}`);
-    process.exit(1);
-  });
+  for (let tries = 1; ; tries++) {
+    try {
+      await open(got.site, got.key);
+      break;
+    } catch (error) {
+      if ((error as { gone?: boolean }).gone) {
+        say(`Your desk did not take this address: ${(error as Error).message}`);
+        process.exit(1);
+      }
+      say(`Your desk did not answer: ${(error as Error).message}. Trying again`);
+      await pause(Math.min(30_000, 2_000 * tries));
+    }
+  }
 }
 for (const link of kept.on) void serve(link);
 void mirror();
