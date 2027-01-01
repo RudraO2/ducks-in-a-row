@@ -159,7 +159,7 @@ export async function ask(wire: Wire, channel: Channel, what: string, job: Omit<
     }
     const why = slot.result?.error || 'WhatsApp refused it';
     log(400, 'failed', why);
-    throw new WireError('refused', why, 400);
+    throw new WireError(/^Their question is gone/.test(why) ? 'gone' : 'refused', why, 400);
   }
   const taken = await edit(channel.id, (m) => {
     const slot = m.jobs.find((j) => j.id === id);

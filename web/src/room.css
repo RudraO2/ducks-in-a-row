@@ -108,7 +108,7 @@ del{color:#8b6a5f}
 .wake{position:absolute;inset:72% -12% -6%;border:2.5px solid #fff;border-radius:50%;opacity:0}
 .row.large{padding:clamp(28px,4vw,52px) 2% 30px;border-radius:28px;gap:2%}
 .large .waves{top:58%}
-.large .float{width:clamp(84px,10vw,142px);margin-bottom:12px}
+.large .float{width:min(92%,142px);margin-bottom:12px}
 .large .sail{flex-basis:0;max-width:190px}
 .large strong{font-size:clamp(.86rem,1.2vw,1rem)}
 .large .sail small{font-size:clamp(1rem,1.5vw,1.25rem);font-weight:650}
@@ -165,9 +165,8 @@ del{color:#8b6a5f}
   .proof ul{grid-template-columns:1fr}
 }
 @media(max-width:520px){
-  .float{width:58px}.sail{flex-basis:76px}
+  .row:not(.large) .float{width:58px}.sail{flex-basis:76px}
   .row{padding-inline:4px}.waves{inset:50px 0 0}
-  .large .float{width:78px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

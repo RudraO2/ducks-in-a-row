@@ -9,6 +9,8 @@ The types are in [`src/shared/room.ts`](../src/shared/room.ts). A crew member se
 | `POST /api/room/new` | `{ practice?, link?, title?, pasted? }` | One `RoomEvent` per line, ending with `done` (`room`, `key`) or `error` |
 | `GET /api/room?id=` | | `{ room, me }`. Crew only |
 | `POST /api/room/do` | `{ id, do: "set-fact", … }`, see `Action` | The same stream. Crew only. Living documents are `add-doc` (`url`), `read-docs` and `remove-doc` (`docId`). In your own words: `tell` (`text`) gives an order, `order` (`orderId`, `to`: `go` or `drop`, `skip`) runs the parts you did not untick. In the chats: `reply` (`messageId`, `text`, `keep`), `accept` (`cardId`), `follow` (`followId`, `to`), `ours` (`from`, `who`, `yes`). Votes: `ask-all` (`question`, `options`, `minutes`, `channelIds`, `factId`) and `vote` (`voteId`, `to`: `close`, `retry`, `settle`, `drop` or `pasted`, `option`). `recap` drafts the day for people who missed it |
+| `GET /api/room/phone?id=` | | `Phone`: your own WhatsApp, with the line that starts the program, the code to scan and your groups. Every crew member sees only their own |
+| `POST /api/room/phone` | `{ id, press }`, see `PhonePress` | The same. `press` switches a group on or off, pauses, refreshes the list or unlinks. The program does it within seconds |
 | `GET /api/event?id=` | | `EventPage`, only what everybody may see |
 | `POST /api/event/ask` | `{ id, text, who? }` | `{ answer?, basis?, waiting }` |
 | `POST /api/event/vote` | `{ id, voteId, option, voter }` | The counted vote. `voter` is a random word the browser keeps. Voting again changes the vote |
@@ -17,6 +19,7 @@ The types are in [`src/shared/room.ts`](../src/shared/room.ts). A crew member se
 | `GET /api/event/card?id=` | | Picture for link previews |
 | `GET /api/push/key`, `POST /api/push/subscribe` | `{ id, subscription }` | Web push. Subscribing is for the crew |
 | `POST /api/push/send` | `{ id, cardId, permit }` | The "Send it" button of a notification. The permit belongs to one member and to exactly the answer that was shown. If anything changed since, nothing is sent |
+| `POST /api/helper` | Results, new messages and votes, see `Poll`, or what the program shows, see `Shown` | Jobs for the WhatsApp program in [`helper`](../helper). Needs its key as `x-helper-key` |
 | `POST /api/telegram` | Telegram update | Needs the secret header that `npm run bots` sets |
 | `POST /api/discord` | Discord interaction | Needs Discord's signature |
 

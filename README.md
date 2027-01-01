@@ -2,7 +2,7 @@
 
 **A team of five asked if they could enter. The bot said no. Then the rule changed, so it went back, turned its own no into a yes, and told them.**
 
-Most bots answer and forget. Ducks in a Row is a community manager for Slack, Discord and Telegram that remembers what it told whom. When a plan changes, it finds the answers that are wrong now, shows you the new words, and fixes them after your yes. When nobody has decided something, it asks you instead of guessing. When somebody is stuck, it stays until they write that it works.
+Most bots answer and forget. Ducks in a Row is a community manager for Slack, Discord, Telegram and WhatsApp that remembers what it told whom. When a plan changes, it finds the answers that are wrong now, shows you the new words, and fixes them after your yes. When nobody has decided something, it asks you instead of guessing. When somebody is stuck, it stays until they write that it works.
 
 I watched this go wrong during this hackathon. The kickoff moved by a day, the event page, the listing and the slides each gave a different closing time, and people kept asking in the chat. Nobody was careless. A few people were running a whole event, and no tool could tell them who had already been given the old answer.
 
@@ -39,7 +39,7 @@ If a decided fact proves the answer, the reply goes out within seconds, in the l
 |---|---|
 | **One box** | "Entries close at 9 pm now. Tell everyone except WhatsApp and pin it. Dev should check the scoring sheet 2 hours before." You get back what it understood, as a list you can untick. Type it, say it, or write it in Hinglish. "Who is still waiting?" gets an answer, "Move it" gets a question back |
 | **Your documents** | Give it the link of your FAQ in Google Docs, a public Notion page or any web page. Answers come from there. When you edit the document, the desk notices and prepares the corrections. I changed 9 PM to 11 PM in a real one. Nine seconds after the next read the plan was on the desk, and it had found an older answer in Hindi that still said 9 |
-| **Votes** | "Ask everyone: pizza or biryani?" becomes a poll in Discord and Telegram, and a ballot on the event page for channels without polls. It counts as one vote, and the winner becomes a fact with one press |
+| **Votes** | "Ask everyone: pizza or biryani?" becomes a poll in Discord, Telegram and WhatsApp, and a ballot on the event page for channels without polls. It counts as one vote, and the winner becomes a fact with one press |
 | **New people** | Whoever joins gets one short welcome with the next dates and the rules. It is corrected when a date moves. Off until you switch it on |
 | **Summaries** | "Sum up today for people who missed it" drafts a short post. Your own phone can get the day in two lines |
 | **Keys and scams** | A pasted API key is hidden before anything is stored or read by a model, and one press removes the message. Fake prize links are caught, real Discord links are not |
@@ -82,6 +82,7 @@ flowchart LR
   wire -- own request --> direct[The service itself]
   produck --> slack[Slack]
   direct --> chat[Discord, Telegram]
+  wire -- program on your computer --> wa[WhatsApp]
   pages[Start from a link, check my pages, sponsors] -- search and execute --> produck
   produck --> web[Firecrawl, Exa, Tavily, Parallel, GitHub, Supadata, and routes it finds itself]
 ```
@@ -91,6 +92,8 @@ flowchart LR
 That evening the router answered four of these calls with a 504. Each one was tried again, and then the desk asked Slack directly with its own token. In the log of the desk, "Trouble" shows what failed, and "Through Produck" shows only the router's calls.
 
 **Discord and Telegram go direct.** I tried them through the router first. A custom connection takes only fixed paths, and Discord puts the channel number in the path. Telegram puts the bot's key there, and a key does not belong in a route name or a log. The code asks Produck first as soon as a service is connected there, and Slack is the proof that this works.
+
+**WhatsApp goes through your own computer.** It has no bots for groups. A small program in [`helper/`](helper) links to your WhatsApp, the way WhatsApp Web does, and you control it from the desk, on any device: scan the code, switch on the groups it may read, pause it. On 1 January, in a real group, it answered a question after 11 seconds. Then I changed the rule in one sentence. 19 seconds after my yes the old answer was corrected, the reply stood under the question, and the news was posted and pinned.
 
 ## When things break
 
@@ -113,7 +116,7 @@ Every call is in the log of the desk, newest first, failures included.
 
 ## What it keeps
 
-Messages from connected channels stay on the desk for three days, with keys already cut out, and only your crew sees them. Its own answers stay longer, each with the question and the name it belongs to, because that is how it finds the person again. After 400 newer posts they go too. People are stored under a scrambled id, not their account or phone number. Groups you did not switch on are not read. A vote on the event page keeps a scrambled random word from the browser, so nobody votes twice, and no name. From WhatsApp polls only the numbers leave your computer.
+Messages from connected channels stay on the desk for three days, with keys already cut out, and only your crew sees them. Its own answers stay longer, each with the question and the name it belongs to, because that is how it finds the person again. After 400 newer posts they go too. People are stored under a scrambled id, not their account or phone number. Groups you did not switch on are not read. A vote on the event page keeps a scrambled random word from the browser, so nobody votes twice, and no name. From WhatsApp polls only the numbers leave your computer. The names of your WhatsApp groups reach the desk only while you have that list open. Nobody else in the crew sees them, and they are deleted after you close it.
 
 ## Why it does not make things up
 
@@ -176,7 +179,7 @@ npm --prefix web run build
 npm run dev                       # http://localhost:8787
 ```
 
-The 262 tests need no keys: `npm test`.
+The 266 tests need no keys: `npm test`.
 
 To host it, import the repo into Vercel, connect a Blob store and set the variables from [`.env.example`](.env.example). For Discord and Telegram, add the bot tokens there and run `npm run bots -- https://your-address`. It adds the slash commands `/ask` and `/facts` and tells both services where you live. For Slack, create an app from [`docs/slack-app.json`](docs/slack-app.json), add its bot token to Produck as a custom connection with the routes listed in `.env.example`, and put the id of that connection into `PRODUCK_SLACK`. For reminders on time, add the secret `CRON_SECRET` and the variable `SITE` to the GitHub repo, and [`tick.yml`](.github/workflows/tick.yml) rings every five minutes.
 
@@ -186,11 +189,12 @@ To host it, import the repo into Vercel, connect a Blob store and set the variab
 - After a change it reads its newest 300 messages again. In one Discord or Telegram chat at most 12 people get a reply of their own, and the plan says how many are left. They read the news.
 - Somebody who was told the old room gets no reply of their own. What they were told is corrected, and the news goes to everybody. A reply is for people whose answer turned around.
 - Whoever asked with `/ask` in Discord left no message to reply to. Their answer is corrected where it stands, and that is all they get.
-- Those replies are from 1 January. I have tried them in the practice event and in the tests, not yet in a real group.
-- Telegram has run in a real group: answers, news, and corrections of old posts. Discord has run in a real server: questions, `/ask`, a question nobody had decided yet, and a failed upload that came back to the desk after the first answer and closed when the person wrote that it works. Slack has run in a real workspace: questions, a follow-up inside a thread, news, pins and corrections. Votes ran over Discord, Telegram and the event page. All of these were my own test groups, not a crowd.
+- Those replies are from 1 January. They have run in a real WhatsApp group. In Discord, Telegram and Slack I have tried them only in the practice event and in the tests.
+- Telegram has run in a real group: answers, news, and corrections of old posts. Discord has run in a real server: questions, `/ask`, a question nobody had decided yet, and a failed upload that came back to the desk after the first answer and closed when the person wrote that it works. Slack has run in a real workspace: questions, a follow-up inside a thread, news, pins and corrections. WhatsApp has run in a real group: answers, a question nobody had decided yet, a correction, replies, news, a pin, a poll, and a scam message that was removed. Votes ran over Discord, Telegram, WhatsApp and the event page. All of these were my own test groups, not a crowd. In the WhatsApp one I was the only member, so I asked the questions myself.
 - Slack has no polls of its own, so a vote there is a link to the ballot.
 - A document can only be followed if anyone with the link can read it. Google Docs and Slides are read every few minutes, other pages every three hours or when you press the button.
-- WhatsApp has no bots for groups. A small program in [`helper/`](helper) links to your own WhatsApp, the way WhatsApp Web does. You scan one code and switch on the groups it may read. This is not an official WhatsApp interface, so use it with care: it writes slowly, and a new group waits for your yes before each answer. Without it, you get the text to paste.
+- WhatsApp needs that program to stay open on a computer. This is not an official WhatsApp interface, so use it with care: it writes slowly, and a new group waits for your yes before each answer. Without it, you get the text to paste.
+- WhatsApp takes corrections for 15 minutes only. An older answer stays as it was. The person still gets a reply under their question, and the group gets the news.
 - Event pages and listings are changed by you. It writes the words and checks afterwards.
 - Reminders depend on that schedule, and GitHub can be some minutes late. An open desk rings on time.
 - Rooms have no accounts. The invite link is the key, so treat it like one.
@@ -204,6 +208,7 @@ To host it, import the repo into Vercel, connect a Blob store and set the variab
 | [`src/engine`](src/engine) | The router, reading and comparing pages, the models |
 | [`src/server`](src/server) | API, MCP server, practice pages, cards |
 | [`web`](web) | The desk, the event page, the phone app |
+| [`helper`](helper) | The WhatsApp program for your computer |
 | [`bench`](bench) | Test cases, scoring and results |
 | [`docs/API.md`](docs/API.md) | Every endpoint |
 

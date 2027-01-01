@@ -22,7 +22,7 @@ export function Welcome(){
       location.assign(path('desk',room.id)+(shared?(mock?'&':'?')+'text='+encodeURIComponent(shared):''))
     }catch(e){fail(issue(e));set('')}
   }
-  const boats:Place[]=(['discord','telegram','slack'] as const).map(kind=>({id:kind,kind,name:{discord:'Discord',telegram:'Telegram',slack:'Slack'}[kind],label:changed?'Yes, up to 5':'No, 4 at most',away:!changed}))
+  const boats:Place[]=(['discord','telegram','whatsapp','slack'] as const).map(kind=>({id:kind,kind,name:{discord:'Discord',telegram:'Telegram',whatsapp:'WhatsApp',slack:'Slack'}[kind],label:changed?'Yes, up to 5':'No, 4 at most',away:!changed}))
   const doors=()=><div class="doors">
     <button class="cta" disabled={!!status} onClick={()=>{window.scrollTo(0,0);void start({practice:true})}}>Try a practice event<Icon name="arrow" size={19}/></button>
     <button class="sub" disabled={!!status} onClick={()=>{window.scrollTo(0,0);show(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.invitation input')?.focus())}}>Start with my event</button>
@@ -34,7 +34,7 @@ export function Welcome(){
     <section class="pitch">
       <div class="invitation">
         <h1>Bots answer and forget.<br/>This one goes back.</h1>
-        <p>Ducks in a Row is the community manager for your Slack, Discord and Telegram. When a rule changes, it fixes what it already told people. When nobody has decided yet, it asks you. When somebody is stuck, it stays until it works.</p>
+        <p>Ducks in a Row is the community manager for your Slack, Discord, Telegram and WhatsApp. When a rule changes, it fixes what it already told people. When nobody has decided yet, it asks you. When somebody is stuck, it stays until it works.</p>
         {shared&&!status&&<p>Open a desk to answer the message you shared.</p>}
         {status?<div class="stack" role="status"><strong><span class="spin" style={{display:'inline-block',verticalAlign:'-3px',marginRight:'9px'}}/>{status}</strong>{facts.map(f=><span key={f}>{f}</span>)}</div>:form?
         <Form submit={data=>{

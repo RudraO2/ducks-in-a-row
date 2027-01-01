@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "An AI community manager for Slack, Discord and Telegram. When a rule changes, it goes back and fixes what it already told people.",
+  "description": "An AI community manager for Slack, Discord, Telegram and WhatsApp. When a rule changes, it goes back and fixes what it already told people.",
   "license": "MIT",
   "engines": {
     "node": ">=22"

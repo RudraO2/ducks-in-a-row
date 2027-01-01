@@ -43,22 +43,24 @@ interface Kept {
   /** The main switch: groups are still read, but nothing is written in any of them. */
   paused: boolean;
   /** Messages we sent, by job: never the same job twice. */
-  sent: { job: string; id: string; at: number; jid: string; text: string }[];
+  sent: { job: string; id: string; at: number; jid: string; text: string; gone?: true }[];
+  /** Messages the desk got, so that an answer can still go under them after a restart. */
+  heard: { id: string; jid: string; from?: string; mine?: true; text: string }[];
   /** Our polls. `message` holds the secret that opens the votes, so it stays here. Who voted for what stays here too. */
   polls: { id: string; jid: string; at: number; options: string[]; message: string; votes: Record<string, number[]>; told?: string }[];
 }
 
 mkdirSync(HOME, { recursive: true });
 const file = join(HOME, 'state.json');
-const kept: Kept = (() => {
-  try {
-    return { secret: randomBytes(24).toString('hex'), on: [], paused: false, sent: [], polls: [], ...(JSON.parse(readFileSync(file, 'utf8')) as Partial<Kept>) };
-  } catch {
-    return { secret: randomBytes(24).toString('hex'), on: [], paused: false, sent: [], polls: [] };
-  }
-})();
+const kept: Kept = { secret: randomBytes(24).toString('hex'), on: [], paused: false, sent: [], heard: [], polls: [] };
+try {
+  Object.assign(kept, JSON.parse(readFileSync(file, 'utf8')));
+} catch {
+  // The first start.
+}
 function keep(): void {
   kept.sent = kept.sent.slice(-500);
+  kept.heard = kept.heard.slice(-800);
   kept.polls = kept.polls.filter((p) => Date.now() - p.at < 31 * 864e5).slice(-20);
   writeFileSync(`${file}.new`, JSON.stringify(kept));
   renameSync(`${file}.new`, file);
@@ -80,17 +82,22 @@ let state: 'starting' | 'qr' | 'on' | 'off' = 'starting';
 let qr = '';
 let tries = 0;
 const groups = new Map<string, { name: string; size: number }>();
+/** WhatsApp gave us the whole list. Before that an empty list means nothing. */
+let listed = false;
 const names = new Map<string, string>();
 /** Texts of all groups from the last days, only in memory, until you switch a group on. */
 const recent = new Map<string, Heard[]>();
 /** Needed to answer under a message or to remove one. */
 const originals = new Map<string, WAMessage>();
+function original(id = ''): WAMessage | undefined {
+  const m = kept.heard.find((h) => h.id === id);
+  return originals.get(id) ?? (m && { key: { id, remoteJid: m.jid, fromMe: !!m.mine, ...(m.from && { participant: m.from }) }, message: { conversation: m.text } });
+}
 const waiting = new Map<Link, Heard[]>();
 /** How many people came into a group since the last visit to the desk. */
 const arrived = new Map<Link, number>();
 
 const quiet = { level: 'silent', trace() {}, debug() {}, info() {}, warn() {}, error() {}, child: () => quiet } as never;
-const me = (): string[] => [sock?.user?.id, sock?.user?.lid].flatMap((x) => (x ? [jidNormalizedUser(x)] : []));
 
 function read(m: WAMessage): { jid: string; heard: Heard } | undefined {
   const jid = m.key.remoteJid;
@@ -128,12 +135,25 @@ function receive(m: WAMessage): void {
   for (const link of kept.on) if (link.jid === got.jid && Date.parse(got.heard.at) >= link.upTo) waiting.set(link, [...(waiting.get(link) ?? []), got.heard]);
 }
 
+/** Somebody removed a message. We never quote it again, and if the desk does not have it yet, it never will. */
+function takeBack(jid: string, id: string): void {
+  const rest = (from: Heard[]): Heard[] => from.filter((h) => h.id !== id);
+  originals.delete(id);
+  recent.set(jid, rest(recent.get(jid) ?? []));
+  for (const [link, heard] of waiting) if (link.jid === jid) waiting.set(link, rest(heard));
+  kept.heard = kept.heard.filter((h) => h.id !== id);
+  const ours = kept.sent.find((s) => s.id === id);
+  if (ours) ours.gone = true;
+  if (kept.on.some((l) => l.jid === jid)) keep();
+}
+
 async function list(): Promise<void> {
   if (!sock || state !== 'on') return;
   const all = Object.values(await sock.groupFetchAllParticipating());
   groups.clear();
   // A community has a parent entry that nobody writes in.
   for (const g of all) if (!g.isCommunity) groups.set(g.id, { name: g.subject, size: g.participants.length });
+  listed = true;
   wake();
 }
 
@@ -167,6 +187,7 @@ async function connect(): Promise<void> {
   // Votes arrive locked. The library opens them with the poll we kept, and we only remember the choice.
   s.ev.on('messages.update', (list) => {
     for (const { key, update } of list) {
+      if (update.message === null && key.remoteJid && key.id) takeBack(key.remoteJid, key.id);
       const poll = kept.polls.find((p) => p.id === key.id);
       if (!poll || !update.pollUpdates?.length) continue;
       const hashes = poll.options.map((o) => createHash('sha256').update(o).digest('base64'));
@@ -208,6 +229,7 @@ async function connect(): Promise<void> {
     if (code === DisconnectReason.loggedOut) {
       rmSync(LOGIN, { recursive: true, force: true });
       groups.clear();
+      listed = false;
       recent.clear();
       say('This computer was unlinked on the phone. Scan the new code to link it again');
       tries = 0;
@@ -238,9 +260,10 @@ async function work(link: Link, job: Job): Promise<Result> {
   if (!sock || state !== 'on') return no('WhatsApp is not connected on the helper computer');
   const { jid } = link;
   const target = kept.sent.find((s) => s.id === job.target);
+  if (target?.gone && job.do !== 'remove') return no('This message was removed in WhatsApp');
   try {
     if (job.do === 'remove') {
-      const key = target ? { remoteJid: jid, id: target.id, fromMe: true } : originals.get(job.target ?? '')?.key;
+      const key = target ? { remoteJid: jid, id: target.id, fromMe: true } : original(job.target)?.key;
       if (!key) return no('The helper does not know this message any more. Remove it on your phone');
       await sock.sendMessage(jid, { delete: key });
       say('Removed a message');
@@ -278,7 +301,7 @@ async function work(link: Link, job: Job): Promise<Result> {
       say(`Asked: ${text.slice(0, 70)}`);
       return { id, ok: true, remoteId: sent.key.id };
     }
-    const quoted = job.target ? originals.get(job.target) : undefined;
+    const quoted = original(job.target);
     if (job.only && !quoted) return no('Their question is gone, so there was nothing to reply to');
     await sock.sendPresenceUpdate('composing', jid).catch(() => undefined);
     await pause(gap(text.length));
@@ -334,8 +357,12 @@ async function serve(link: Link): Promise<void> {
       for (const { p, counts } of votes) p.told = String(counts);
       if (votes.length) keep();
       if (joined) arrived.set(link, (arrived.get(link) ?? 0) - joined);
-      waiting.set(link, (waiting.get(link) ?? []).slice(heard.length));
+      waiting.set(link, (waiting.get(link) ?? []).filter((h) => !heard.includes(h)));
       if (heard.length) {
+        for (const { id, text } of heard) {
+          const key = originals.get(id)?.key;
+          if (key) kept.heard.push({ id, jid: link.jid, ...(key.participant && { from: key.participant }), ...(key.fromMe && { mine: true }), text });
+        }
         link.upTo = Math.max(link.upTo, Date.parse(heard.at(-1)!.at));
         keep();
         say(`Gave ${heard.length} ${heard.length === 1 ? 'message' : 'messages'} of ${link.name} to the desk`);
@@ -361,6 +388,7 @@ async function serve(link: Link): Promise<void> {
 
 function off(link: Link): void {
   kept.on = kept.on.filter((l) => l !== link);
+  kept.heard = kept.heard.filter((h) => h.jid !== link.jid);
   waiting.delete(link);
   arrived.delete(link);
   keep();
@@ -466,7 +494,7 @@ async function mirror(): Promise<void> {
     }
     const all = look ? overview() : [];
     const now = JSON.stringify(all);
-    const phone: Record<string, unknown> = { state, ...(look && { ...(qr && state === 'qr' && { qr }), ...(sock?.user?.name && { who: sock.user.name.slice(0, 80) }), paused: kept.paused, ...(wrong && { wrong: wrong.slice(0, 300) }), ...(state === 'on' && now !== told && { groups: all }) }), did };
+    const phone: Record<string, unknown> = { state, ...(look && { ...(qr && state === 'qr' && { qr }), ...(sock?.user?.name && { who: sock.user.name.slice(0, 80) }), paused: kept.paused, ...(wrong && { wrong: wrong.slice(0, 300) }), ...(state === 'on' && listed && now !== told && { groups: all }) }), did };
     try {
       const got: { look: boolean; presses: Press[] } = await call(desk.site, desk.key, { phone });
       if (silent) say('The desk answers again');
@@ -474,7 +502,7 @@ async function mirror(): Promise<void> {
       did = [];
       // Somebody just opened the panel, so everything is shown once. Later only what changed.
       const began = got.look && !look;
-      told = got.look && look && state === 'on' ? now : '';
+      told = got.look && look && state === 'on' && listed ? now : '';
       look = got.look;
       for (const p of got.presses) {
         wrong = await press(p).then(() => '', (error: unknown) => (error as Error).message);
