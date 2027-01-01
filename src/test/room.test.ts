@@ -253,6 +253,33 @@ test('whoever was told "no" gets a reply when it becomes a "yes", once, and neve
   assert.equal((await room(ctx)).posts.find((p) => p.id === sent[0]!.id)!.text, 'Update: Yes, teams can have up to 6 people.');
 });
 
+test('what somebody writes after a correction is read against the new answer, not the old one', async () => {
+  let read = '';
+  let say: Say = sorted([{ messages: ['a', 'b'], title: 'Can a team have 5 people?' }]);
+  const ctx = await practice(model((system, prompt) => {
+    if (!system.startsWith('People in the chat of an event')) return say(system, prompt);
+    read = prompt;
+    return { people: [{ message: 'c', turn: 'solved', why: '', also: false, draft: null }] };
+  }));
+  await undecided(ctx);
+  const { cards } = await take(ctx, [heard('a', 'can we be 5 people in one team?'), { ...heard('b', 'five in a team ok?'), who: 'Max' }]);
+  say = clever;
+  await act(ctx, { do: 'answer', cardId: cards[0]!.id, text: 'No, 4 is the maximum.', keep: false }, me, '', far);
+  await ctx.save(({ room }) => void Object.assign(room.cards.find((c) => c.id === cards[0]!.id)!, { basis: [{ label: 'Team size', quote: '1 to 4 people', factId: 'team' }] }));
+  const { planId } = await act(ctx, { do: 'set-fact', factId: 'team', value: 'up to 5 people' }, me, '', far);
+  await act(ctx, { do: 'approve-plan', planId: planId! }, me, '', far);
+  const card = async () => (await room(ctx)).cards.find((c) => c.id === cards[0]!.id)!;
+  assert.match((await room(ctx)).posts.find((p) => p.id.startsWith(cards[0]!.id))!.text, /Also for Max|^Yes/);
+  assert.equal((await card()).answer, 'Yes, teams can have up to 5 people.');
+  assert.equal((await card()).basis![0]!.quote, 'up to 5 people');
+  const before = (await room(ctx)).cards.length;
+  await take(ctx, [heard('c', 'oh nice, then all five of us are coming!!')]);
+  assert.match(read, /"we_answered":"Yes, teams can have up to 5 people\."/);
+  assert.ok(!read.includes('maximum'));
+  assert.equal((await room(ctx)).cards.length, before);
+  assert.equal((await card()).helped, true);
+});
+
 test('a wrong "no" never stays on top when no new words can be trusted', async () => {
   const ctx = await practice(model((system, prompt) => {
     if (!system.startsWith('You look after the chats')) throw new Error('down');

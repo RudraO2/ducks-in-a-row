@@ -7,6 +7,7 @@ import { numbersIn } from '../engine/values.js';
 import { sample, store } from '../server/store.js';
 import { Context, Refusal } from './context.js';
 import { findMentions, momentOf, onlyKnownNumbers, readFact, retime, sameValue, type Told } from './facts.js';
+import { personOf } from './follow.js';
 import { agrees } from './pages.js';
 import { asWritten, fill, leans, onceOnly, review, stutters, type Said } from './reword.js';
 import { withNewSource } from './source.js';
@@ -663,8 +664,22 @@ export function settle(plan: Plan): void {
   plan.state = plan.steps.every((s) => s.state === 'done' || s.state === 'skipped') ? 'done' : plan.steps.some((s) => s.state === 'running') ? 'running' : 'partly';
 }
 
+/** A card says what its people were told. After a correction that is the new answer, and what they write next is read against it. */
+function keepUp(room: Room, plan: Plan, step: Step): void {
+  const about = step.replyTo ?? room.posts.find((p) => p.id === step.postId)?.replyTo;
+  const card = about ? room.cards.findLast((c) => c.state === 'done' && c.answer && c.messages.some((m) => m.id === about)) : undefined;
+  if (!card) return;
+  const words = step.after.split('\n').filter((l) => !/^(?:\(Also for .+\)|Source: \S.*|.{1,60} asked: .*)$/.test(l)).join('\n');
+  card.answer = (words.startsWith(UPDATE) ? words.slice(UPDATE.length) : words).trim();
+  for (const b of card.basis ?? []) b.quote = plan.changes.find((c) => c.factId === b.factId)?.to ?? b.quote;
+  if (!step.replyTo) return;
+  const person = personOf(card.messages.find((m) => m.id === about)!);
+  for (const f of room.follows ?? []) if (f.from === person && (f.state === 'open' || f.state === 'watching')) f.path.push({ at: now(), kind: 'sent', text: step.after.slice(0, 300), by: 'Ducks' });
+}
+
 /** Keep the words that are now in the channel, and which facts they state. */
 function record(room: Room, plan: Plan, step: Step, state: Post['state'], sent: { remoteId?: string; url?: string } = {}): void {
+  keepUp(room, plan, step);
   const mentions = (text: string, old: Post['mentions']): Post['mentions'] =>
     old.map((m) => {
       const c = plan.changes.find((c) => c.factId === m.factId);

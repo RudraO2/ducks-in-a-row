@@ -130,7 +130,8 @@ export function useLiveRoom(id:string){
       if(!r||document.hidden||busy('sync'))return
       const fast=r.channels.some(c=>c.mode==='live')||latest(r)!==syncedChat
       // Made-up people answer back a few seconds after they got help.
-      const listening=r.practice&&(r.follows?.some(f=>f.state==='watching')||r.votes?.some(v=>v.state==='open'&&Date.now()-Date.parse(v.at)<60_000))
+      const justNow=(at:string)=>Date.now()-Date.parse(at)<60_000
+      const listening=r.practice&&(r.follows?.some(f=>f.state==='watching')||r.votes?.some(v=>v.state==='open'&&justNow(v.at))||r.posts.some(p=>p.replyTo&&p.text.startsWith('Update: ')&&justNow(p.at)))
       if(lastSync&&Date.now()-lastSync<(listening?7000:fast?20000:60000))return
       lastSync=Date.now()
       if(await execute({do:'sync'},true))syncedChat=latest(r)
