@@ -1,10 +1,10 @@
 # Ducks in a Row
 
-**A team of five asked if they could enter. The bot said no. Then the rule changed, so it went back, turned its own no into a yes, and told them.**
+**One place to run your whole community on Discord, WhatsApp, Telegram and Slack. It answers people while you sleep, asks you when it doesn't know, and when the plan changes it goes back and fixes what it already said.**
 
-Most bots answer and forget. Ducks in a Row is a community manager for Slack, Discord, Telegram and WhatsApp that remembers what it told whom. When a plan changes, it finds the answers that are wrong now, shows you the new words, and fixes them after your yes. When nobody has decided something, it asks you instead of guessing. When somebody is stuck, it stays until they write that it works.
+I built it because of this hackathon. The kickoff moved by a day, the event page, the listing and the slides each gave a different closing time, and people kept asking in the chat when it ends. Nobody was careless. A few people were running a whole event, and no tool could tell them who had already been given the old answer.
 
-I watched this go wrong during this hackathon. The kickoff moved by a day, the event page, the listing and the slides each gave a different closing time, and people kept asking in the chat. Nobody was careless. A few people were running a whole event, and no tool could tell them who had already been given the old answer.
+You can post an announcement. Many people don't read it and ask again, also at three in the night. And a chatbot with connectors waits until you type. Ducks in a Row is there when you are not, and it remembers what it told whom. When the plan changes, you write one line. It writes the announcement, finds the old messages and answers that are wrong now, shows you the new words, and sends all of it after your yes. When nobody has decided something, it asks you instead of guessing. When somebody is stuck, it stays until they write that it works.
 
 **Try it: [ducks-in-a-row-five.vercel.app](https://ducks-in-a-row-five.vercel.app)** · Press "Try a practice event". No account, no bot, about two minutes. Ravi has just been told that five people are too many. Change the rule, and see what he writes back.
 
