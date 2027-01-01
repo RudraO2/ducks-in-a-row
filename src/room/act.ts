@@ -53,7 +53,7 @@ export async function act(ctx: Context, a: Action, me: Room['crew'][number], hom
       await editPlan(ctx, a);
       return { planId: a.planId };
     case 'approve-plan':
-      await approvePlan(ctx, a.planId);
+      await approvePlan(ctx, a.planId, a.rev);
       await teachPractice((await ctx.read()).room);
       return { planId: a.planId };
     case 'retry-plan':

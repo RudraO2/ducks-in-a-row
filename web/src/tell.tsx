@@ -30,17 +30,20 @@ function OrderCard({o,close,again}:{o:Order;close:()=>void;again:()=>void}){
   const [off,skip]=useState<string[]>([])
   const planOf=(p:Part)=>r.plans.find(x=>x.id===p.planId)
   const [drafts,edit]=useState<Record<string,Draft>>({})
-  const draftOf=(p:Plan):Draft=>drafts[p.id]||{text:p.text,skip:p.steps.filter(s=>s.state==='skipped').map(s=>s.id)}
+  // Somebody can write the same change again while this is open. What was typed for the old words does not fit the new ones.
+  const keyOf=(p:Plan)=>p.id+(p.rev||'')
+  const draftOf=(p:Plan):Draft=>drafts[keyOf(p)]||{text:p.text,skip:p.steps.filter(s=>s.state==='skipped').map(s=>s.id)}
   const [sending,send]=useState(false)
   const working=sending||busy('order',o.id)
   const going=o.parts.filter(p=>p.state==='ready'&&!off.includes(p.id))
   async function go(){
     send(true)
     for(const part of going){
-      const p=planOf(part),d=p&&drafts[p.id]
-      if(p&&d&&p.state==='draft'&&!await run({do:'edit-plan',planId:p.id,text:d.text,skip:d.skip}))return send(false)
+      const p=planOf(part),d=p&&drafts[keyOf(p)]
+      if(p&&d&&p.state==='draft'&&!await run({do:'edit-plan',planId:p.id,...(p.rev&&{rev:p.rev}),text:d.text,skip:d.skip}))return send(false)
     }
-    const done=await run({do:'order',orderId:o.id,to:'go',skip:off})
+    const rev=going.map(part=>planOf(part)?.rev).find(Boolean)
+    const done=await run({do:'order',orderId:o.id,to:'go',skip:off,...(rev&&{rev})})
     send(false)
     if(done&&done.room.orders?.find(x=>x.id===o.id)?.parts.every(p=>p.state!=='failed'))cheer('Done')
   }
@@ -53,7 +56,7 @@ function OrderCard({o,close,again}:{o:Order;close:()=>void;again:()=>void}){
       const plan=planOf(part),on=!off.includes(part.id)
       return <div key={part.id} class={'piece'+(on?'':' off')}>
         <PartLine part={part} on={on} working={working} toggle={()=>skip(on?[...off,part.id]:off.filter(x=>x!==part.id))}/>
-        {plan&&on&&part.state!=='skipped'&&<PlanPart p={plan} draft={draftOf(plan)} set={d=>edit({...drafts,[plan.id]:d})}/>}
+        {plan&&on&&part.state!=='skipped'&&<PlanPart p={plan} draft={draftOf(plan)} set={d=>edit({...drafts,[keyOf(plan)]:d})}/>}
       </div>})}
     <div class="actions">{ready||working?<><button class="cta" disabled={working||!going.length} onClick={go}>{working?'On it…':going.length>1?`Do these ${going.length} things`:'Do it'}{!working&&<Icon name="check" size={18}/>}</button>
       {!working&&<button onClick={async()=>{await run({do:'order',orderId:o.id,to:'drop'});close()}}>Not now</button>}</>:<button class="sub" onClick={close}>Close</button>}</div>

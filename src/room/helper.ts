@@ -21,6 +21,8 @@ export interface Job {
   options?: string[];
   /** The message to answer, edit or remove. */
   target?: string;
+  /** Without that message it is not sent at all. */
+  only?: true;
 }
 interface Slot extends Job {
   state: 'waiting' | 'taken' | 'done';

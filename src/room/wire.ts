@@ -150,7 +150,7 @@ export class Wire {
           last = new WireError('login', `${NAME[service]} is not connected in Produck`, reply.status);
         } else {
           log('failed', plain(service, reply));
-          throw new WireError(failure === 'missing' ? 'gone' : failure === 'login' ? 'login' : 'refused', plain(service, reply), reply.status);
+          throw new WireError(failure === 'missing' || NOBODY.test(words(reply.body)) ? 'gone' : failure === 'login' ? 'login' : 'refused', plain(service, reply), reply.status);
         }
         log(more ? 'retried' : 'failed', more ? `${last.trouble === 'down' ? 'No good answer through Produck' : last.message}. Asking ${NAME[service]} directly` : last.message);
         break;
@@ -209,7 +209,12 @@ export class Wire {
 const fromProvider = (service: Service, body: unknown): boolean =>
   !!body && typeof body === 'object' && (service === 'discord' ? 'code' in body && typeof (body as { code: unknown }).code === 'number' : 'ok' in body);
 
+/** A reply, and the message it should stand under was deleted. */
+const NOBODY = /REPLIES_UNKNOWN_MESSAGE|message to be replied not found|replied message not found|thread_not_found/i;
+const words = (body: unknown): string => (typeof body === 'string' ? body : JSON.stringify(body ?? ''));
+
 function plain(service: Service, { status, body }: Reply): string {
+  if (NOBODY.test(words(body))) return 'Their message is gone, so there was nothing to reply to';
   const b = (body ?? {}) as { message?: string; description?: string; error?: string; code?: number };
   const said = b.description ?? b.message ?? b.error ?? '';
   if (status === 401) return `${NAME[service]} does not accept our key`;

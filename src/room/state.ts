@@ -85,8 +85,8 @@ function recent(room: Room): Said[] {
 export const personKey = (service: string, account: string): string => createHmac('sha256', SECRET).update(`person:${service}:${account}`).digest('base64url').slice(0, 12);
 
 export const factOf = (room: Room, id: string): Fact | undefined => room.facts.find((f) => f.id === id);
-/** The chat forgets after a while. A card keeps what was asked. */
-export const messageOf = (room: Room, id: string | undefined): Message | undefined => room.chat?.find((m) => m.id === id) ?? room.cards.flatMap((c) => c.messages ?? []).find((m) => m.id === id);
+/** The chat forgets after a while. A card keeps what was asked, and so does our answer. */
+export const messageOf = (room: Room, id: string | undefined): Message | undefined => room.chat?.find((m) => m.id === id) ?? [...room.cards.map((c) => c.messages), ...room.posts.map((p) => p.for ?? [])].flat().find((m) => m.id === id);
 export const logTo = (room: Room, line: Omit<Line, 'id' | 'at'>): Line => {
   const full: Line = { id: newKey(), at: now(), ...line };
   room.log.push(full);

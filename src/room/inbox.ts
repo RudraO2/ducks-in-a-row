@@ -320,15 +320,28 @@ async function offered(ctx: Context, list: (Message & { under: string })[]): Pro
   });
 }
 
+/** Two of the crew may answer the same card at the same moment. The first one sends. */
+const claim = (ctx: Context, cardId: string, check?: (c: Card) => void): Promise<Card> => ctx.save(({ room }) => {
+  const c = room.cards.find((c) => c.id === cardId);
+  if (!c) throw new Refusal('That card is not here any more');
+  check?.(c);
+  if (c.state === 'done') throw new Refusal(`${c.by ?? 'Somebody'} has already answered this`);
+  if (c.sending && Date.now() - Date.parse(c.sending) < 60_000) throw new Refusal('Somebody is sending an answer to this right now');
+  c.sending = now();
+  return structuredClone(c);
+});
+const release = (ctx: Context, cardId: string): Promise<void> => ctx.save(({ room }) => void delete room.cards.find((c) => c.id === cardId)?.sending);
+
 /** What the member wrote is right. Those who asked in another channel hear it too, and the next person gets it at once. */
 export async function accept(ctx: Context, cardId: string): Promise<void> {
-  const { room } = await ctx.read();
-  const card = room.cards.find((c) => c.id === cardId);
-  if (!card?.offer) throw new Refusal('That answer is not here any more');
-  if (card.state !== 'open') throw new Refusal(`${card.by ?? 'Somebody'} has already answered this`);
-  const { who, text, channelId } = card.offer;
+  const card = await claim(ctx, cardId, (c) => {
+    if (!c.offer) throw new Refusal('That answer is not here any more');
+    if (c.state !== 'open') throw new Refusal(`${c.by ?? 'Somebody'} has already answered this`);
+  });
+  const { who, text, channelId } = card.offer!;
   const elsewhere = card.messages.filter((m) => m.channelId !== channelId);
   const trouble = elsewhere.length ? await reply(ctx, { ...card, messages: elsewhere, basis: [] }, text) : undefined;
+  await release(ctx, cardId);
   if (trouble) throw new Refusal(trouble);
   await ctx.save(({ room }) => {
     const c = room.cards.find((c) => c.id === cardId);
@@ -392,7 +405,7 @@ async function reply(ctx: Context, card: Pick<Card, 'id' | 'messages' | 'basis'>
       // Asked with a command, so there is no message to answer under. Say whose question it was.
       if (!messages[0]!.remoteId && channel.mode !== 'hand') words = `${messages[0]!.who} asked: ${messages[0]!.text.slice(0, 200)}\n${words}`;
       if (source) words = `${words}\n${source}`;
-      const post: Post = { id: `${card.id}-${channelId}`, channelId, at: now(), text: words, mentions, kind: 'answer', state: 'sent', replyTo: messages[0]!.id, ...(source && { source }) };
+      const post: Post = { id: `${card.id}-${channelId}`, channelId, at: now(), text: words, mentions, kind: 'answer', state: 'sent', replyTo: messages[0]!.id, for: messages.map(({ url: _, ...m }) => ({ ...m, text: m.text.slice(0, 400) })), ...(source && { source }) };
       if (channel.mode === 'hand') post.state = 'by-hand';
       else {
         try {
@@ -411,17 +424,16 @@ async function reply(ctx: Context, card: Pick<Card, 'id' | 'messages' | 'basis'>
 }
 
 export async function answer(ctx: Context, a: { cardId: string; text: string; keep: boolean }): Promise<void> {
-  const { room } = await ctx.read();
-  const card = room.cards.find((c) => c.id === a.cardId);
-  if (!card) throw new Refusal('That card is not here any more');
-  if (card.state === 'done') throw new Refusal(`${card.by ?? 'Somebody'} has already answered this`);
   const text = a.text.trim();
   if (!text) throw new Refusal('Write an answer first');
+  const card = await claim(ctx, a.cardId);
+  const { room } = await ctx.read();
   // Words that somebody wrote or changed by hand rest on that person, not on the page.
   const trouble = await reply(ctx, card, text, text === card.answer?.trim() ? sourceLine(ctx, room, card.basis) : undefined);
   await ctx.save(({ room }) => {
     const c = room.cards.find((c) => c.id === a.cardId);
     if (!c) return;
+    delete c.sending;
     if (trouble) {
       Object.assign(c, { answer: text, why: trouble });
       return;

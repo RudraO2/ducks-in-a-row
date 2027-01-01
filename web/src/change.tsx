@@ -95,7 +95,8 @@ export function Announce(){
 /** Something new to read, and not an old text that gets corrected. */
 export const isNews=(s:Step,p:Plan)=>!s.before&&!s.factId&&!s.replyTo&&(s.kind==='post'||s.after===p.text)
 type Choice={p:Plan;skip:string[];set:(skip:string[])=>void}
-const flip=(skip:string[],steps:Step[],on:boolean)=>on?skip.filter(id=>!steps.some(s=>s.id===id)):[...new Set([...skip,...steps.map(s=>s.id)])]
+/** A draft step with a note can not be done, such as a correction that WhatsApp does not allow any more. It stays off. */
+const flip=(skip:string[],steps:Step[],on:boolean)=>on?skip.filter(id=>!steps.some(s=>s.id===id&&!s.note)):[...new Set([...skip,...steps.map(s=>s.id)])]
 const byPlace=(steps:Step[])=>[...new Set(steps.map(s=>s.channelId))].map(id=>({id,steps:steps.filter(s=>s.channelId===id)}))
 export function Readers({p,skip,set}:Choice){
   const {r}=useRoom()
@@ -111,11 +112,13 @@ export function Corrections({p,skip,set,open=false}:Choice&{open?:boolean}){
   const old=p.steps.filter(s=>!isNews(s,p)),places=byPlace(old)
   if(!old.length)return null
   const on=old.filter(s=>!skip.includes(s.id)),n=on.filter(s=>!s.replyTo).length,told=[...new Set(on.flatMap(s=>s.replyTo?[s.who||'Somebody']:[]))]
-  return <details class="old" open={open}><summary>{n} old {n===1?'text gets':'texts get'} corrected in {places.filter(g=>g.steps.some(s=>!skip.includes(s.id))).length} {places.length===1?'place':'places'}{!!told.length&&<>. {told.length>3?told.length+' people hear':told.join(' and ')+(told.length===1?' hears':' hear')} that the answer changed</>}</summary>
+  const replies=old.filter(s=>s.replyTo),whom=[...new Set(replies.map(s=>s.who||'Somebody'))],names=(list:string[])=>list.length>3?list.length+' people':list.join(' and ')
+  return <details class="old" open={open}><summary>{n} old {n===1?'text gets':'texts get'} corrected in {places.filter(g=>g.steps.some(s=>!skip.includes(s.id)&&!s.replyTo)).length} {places.length===1?'place':'places'}{!!told.length&&<>. {names(told)} {told.length===1?'hears':'hear'} that the answer changed</>}</summary>
+    {!!replies.length&&<label class="switch"><input type="checkbox" checked={!!told.length} onChange={()=>set(flip(skip,replies,!told.length))}/><span>Tell {names(whom)}, under {whom.length===1?'the question':'their questions'}</span></label>}
     {places.map(({id,steps})=>{
       const on=steps.some(s=>!skip.includes(s.id)),c=r.channels.find(c=>c.id===id)
       return <section class="place" key={id}><label class="switch"><input type="checkbox" checked={on} onChange={()=>set(flip(skip,steps,!on))}/><span><Sign kind={c?.kind||'page'} size={16}/> {nameOf(r,id)}{steps.some(s=>s.kind==='hand')&&<small>Only you can edit it. You get the words to paste</small>}</span></label>
-        {on&&steps.map(s=><div class="step" key={s.id}>{s.replyTo&&<small>Reply to {s.who}</small>}{s.before?<Diff from={s.before} to={s.after}/>:<p>{s.after}</p>}</div>)}</section>
+        {on&&steps.filter(s=>!skip.includes(s.id)).map(s=><div class="step" key={s.id}>{s.replyTo&&<small>Reply to {s.who}</small>}{s.before?<Diff from={s.before} to={s.after}/>:<p>{s.after}</p>}</div>)}</section>
     })}
   </details>
 }
@@ -172,14 +175,14 @@ function Review({p}:{p:Plan}){
   const news=p.steps.filter(s=>isNews(s,p)),told=news.some(s=>!skip.includes(s.id))
   async function approve(){
     if(text!==p.text||skip.length||p.steps.some(s=>s.state==='skipped')){
-      const result=await run({do:'edit-plan',planId:p.id,text,skip})
+      const result=await run({do:'edit-plan',planId:p.id,...(p.rev&&{rev:p.rev}),text,skip})
       if(!result)return
       const updated=result.room.plans.find(next=>next.id===p.id)
       if(!updated||updated.state!=='draft'||updated.steps.some(s=>skip.includes(s.id)!==(s.state==='skipped')))
         return warn('The places changed while you were looking. Open this draft again from Home and check it once more.')
     }
     window.scrollTo(0,0)
-    await run({do:'approve-plan',planId:p.id})
+    await run({do:'approve-plan',planId:p.id,...(p.rev&&{rev:p.rev})})
   }
   return <>
     {!p.changes.length&&<h2>{p.title}</h2>}
@@ -203,5 +206,5 @@ function Review({p}:{p:Plan}){
 export function Change(){
   const {r,focusId}=useRoom()
   const p=r.plans.find(p=>p.id===focusId)
-  return p?<Review key={p.id} p={p}/>:<p>This change is not here any more. Recent changes are on the Plan page.</p>
+  return p?<Review key={p.id+(p.rev||'')} p={p}/>:<p>This change is not here any more. Recent changes are on the Plan page.</p>
 }

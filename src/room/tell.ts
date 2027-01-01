@@ -111,11 +111,12 @@ export async function tell(ctx: Context, text: string): Promise<string> {
     merged = got.tell && wishes.length > 0;
     const only = channelsOf([...got.channels, ...wishes.flatMap((w) => w.channels)]);
     const plan = (await ctx.read()).room.plans.find((p) => p.id === planId)!;
-    const skip = plan.steps.filter((s) => s.state === 'skipped' || (!s.before && !s.postId && !s.replyTo && (!got.tell || (only.length > 0 && !only.includes(s.channelId))))).map((s) => s.id);
+    // "Only in #general" is about the news. Whoever was told the opposite somewhere else hears of it there. "Do not tell anybody" means them too.
+    const skip = plan.steps.filter((s) => s.state === 'skipped' || (!s.before && !s.postId && (!got.tell || (!s.replyTo && only.length > 0 && !only.includes(s.channelId))))).map((s) => s.id);
     await editPlan(ctx, { planId, skip, ...(got.pin && { pin: true }) });
     const edits = plan.steps.filter((s) => s.before).length;
     const again = plan.steps.filter((s) => s.replyTo).length;
-    add(plan.changes.map((c) => `${c.topic}: ${c.to}`).join(', '), { planId, detail: [plan.changes.map((c) => (c.from ? `Before: ${c.from}` : 'Not decided before')).join(', '), edits && `${edits} ${edits === 1 ? 'place still says' : 'places still say'} the old thing`, again && `${again} ${again === 1 ? 'person who got the old answer hears' : 'people who got the old answer hear'} of it`].filter(Boolean).join('. ') });
+    add(plan.changes.map((c) => `${c.topic}: ${c.to}`).join(', '), { planId, detail: [plan.changes.map((c) => (c.from ? `Before: ${c.from}` : 'Not decided before')).join(', '), edits && `${edits} ${edits === 1 ? 'place still says' : 'places still say'} the old thing`, again && (got.tell ? `${again} ${again === 1 ? 'person who got the old answer hears' : 'people who got the old answer hear'} of it` : `${again} ${again === 1 ? 'person who got the old answer is' : 'people who got the old answer are'} not told`)].filter(Boolean).join('. ') });
   }
   if (!merged && !order.ask && wishes.length) {
     const wish = wishes.map((w) => w.text!.trim()).join('. ');
@@ -195,7 +196,7 @@ export async function tell(ctx: Context, text: string): Promise<string> {
 const clock = (iso: string, zone: string): string => new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso));
 
 /** The organiser said yes, or changed their mind. A part that fails does not stop the others. */
-export async function runOrder(ctx: Context, a: { orderId: string; to: 'go' | 'drop'; skip?: string[] | undefined }, run: (action: Action) => Promise<Extra>): Promise<void> {
+export async function runOrder(ctx: Context, a: { orderId: string; to: 'go' | 'drop'; skip?: string[] | undefined; rev?: string | undefined }, run: (action: Action) => Promise<Extra>): Promise<void> {
   const parts = await ctx.save(({ room }) => {
     const order = room.orders?.find((o) => o.id === a.orderId);
     if (!order) throw new Refusal('That is not here any more. Say it again');
@@ -215,7 +216,7 @@ export async function runOrder(ctx: Context, a: { orderId: string; to: 'go' | 'd
     if (p.state !== 'ready') continue;
     try {
       let note: string | undefined;
-      if (p.planId) await approvePlan(ctx, p.planId);
+      if (p.planId) await approvePlan(ctx, p.planId, a.rev);
       else if (p.do) {
         const { planId } = await run(p.do);
         if (planId && p.do.do === 'set-fact') note = 'Old posts mention it. Look at the change before it goes out';

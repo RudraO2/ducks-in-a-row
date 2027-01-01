@@ -273,9 +273,10 @@ async function work(link: Link, job: Job): Promise<Result> {
       say(`Asked: ${text.slice(0, 70)}`);
       return { id, ok: true, remoteId: sent.key.id };
     }
+    const quoted = job.target ? originals.get(job.target) : undefined;
+    if (job.only && !quoted) return no('Their question is gone, so there was nothing to reply to');
     await sock.sendPresenceUpdate('composing', jid).catch(() => undefined);
     await pause(gap(text.length));
-    const quoted = job.target ? originals.get(job.target) : undefined;
     const sent = await sock.sendMessage(jid, { text }, quoted ? { quoted } : {});
     if (!sent?.key.id) return no('WhatsApp did not confirm the message');
     kept.sent.push({ job: id, id: sent.key.id, at: Date.now(), jid, text });

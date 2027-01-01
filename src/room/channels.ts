@@ -29,7 +29,7 @@ export interface Once {
   /** Same for every try to send the same thing. */
   once: string;
   replyTo?: string;
-  /** The person who gets the reply should hear of it. */
+  /** Only for the person who gets the reply. They should hear of it, and when their message is gone, nobody else reads it. */
   ping?: boolean;
 }
 
@@ -49,7 +49,7 @@ export async function send(wire: Wire, channel: Channel, text: string, how: Once
     const m = o(
       await wire.ask({
         service: 'discord', what, method: 'POST', path: '/channels/{channel_id}/messages', params: { channel_id: id }, repeatable: true,
-        body: { content: text.slice(0, 2_000), nonce: how.once.slice(0, 25), enforce_nonce: true, allowed_mentions: { ...QUIET, replied_user: !!how.ping }, flags: NO_PREVIEW, ...(how.replyTo && { message_reference: { message_id: how.replyTo, fail_if_not_exists: false } }) },
+        body: { content: text.slice(0, 2_000), nonce: how.once.slice(0, 25), enforce_nonce: true, allowed_mentions: { ...QUIET, replied_user: !!how.ping }, flags: NO_PREVIEW, ...(how.replyTo && { message_reference: { message_id: how.replyTo, fail_if_not_exists: !!how.ping } }) },
       }),
     );
     return { remoteId: str(m.id), text: str(m.content), ...link(channel, str(m.id)) };
@@ -58,7 +58,7 @@ export async function send(wire: Wire, channel: Channel, text: string, how: Once
     const m = o(
       await wire.ask({
         service: 'telegram', what, method: 'POST', path: '/sendMessage', repeatable: false,
-        body: { chat_id: id, text: text.slice(0, 4_096), link_preview_options: { is_disabled: true }, ...(how.replyTo && { reply_parameters: { message_id: Number(how.replyTo), allow_sending_without_reply: true } }) },
+        body: { chat_id: id, text: text.slice(0, 4_096), link_preview_options: { is_disabled: true }, ...(how.replyTo && { reply_parameters: { message_id: Number(how.replyTo), allow_sending_without_reply: !how.ping } }) },
       }),
     );
     return { remoteId: str(m.message_id), text: str(m.text), ...link(channel, str(m.message_id)) };
@@ -67,7 +67,7 @@ export async function send(wire: Wire, channel: Channel, text: string, how: Once
     const m = o(await wire.ask({ service: 'slack', what, method: 'POST', path: '/chat.postMessage', repeatable: false, body: { channel: id, text: toSlack(text), unfurl_links: false, unfurl_media: false, ...(how.replyTo && { thread_ts: how.replyTo.split('@').at(-1) }) } }));
     return { remoteId: str(m.ts), text, ...link(channel, str(m.ts)) };
   }
-  if (channel.kind === 'whatsapp') return { ...(await helper.ask(wire, channel, what, { id: how.once, do: 'post', text, ...(how.replyTo && { target: how.replyTo }) })), text };
+  if (channel.kind === 'whatsapp') return { ...(await helper.ask(wire, channel, what, { id: how.once, do: 'post', text, ...(how.replyTo && { target: how.replyTo }), ...(how.ping && { only: true }) })), text };
   throw new WireError('off', `${channel.name} is a channel where a person has to paste`);
 }
 

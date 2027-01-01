@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Channel, Doc, Fact, Plan, Post, Room, Step } from '../shared/room.js';
+import type { Channel, Doc, Fact, Message, Plan, Post, Room, Step } from '../shared/room.js';
 import type { Claim, Question, Report, Row, Value } from '../shared/types.js';
 import { emptyReport } from '../engine/check.js';
 import { fixes, replacement } from '../engine/fix.js';
@@ -30,7 +30,9 @@ interface Pending {
   /** The lines of a living document that started it. */
   quotes?: Record<string, string>;
 }
-const pendingKey = (roomId: string, planId: string): string => `room-plans/${roomId}-${planId}.json`;
+/** Each version of a draft has its own, so a yes can never meet the values of another version. */
+const pendingKey = (roomId: string, p: Pick<Plan, 'id' | 'rev'>): string => `room-plans/${roomId}-${p.id}${p.rev ? `-${p.rev}` : ''}.json`;
+const AGAIN = 'This change was written again while you looked at it. Read it once more';
 
 export async function setFact(ctx: Context, a: { factId?: string | undefined; topic?: string | undefined; question?: string | undefined; value: string; shown?: boolean | undefined; wish?: string | undefined }): Promise<{ planId?: string }> {
   const { room } = await ctx.read();
@@ -81,7 +83,7 @@ export async function setFact(ctx: Context, a: { factId?: string | undefined; to
     if (answered) ctx.emit({ type: 'say', text: 'Reading the answers that were given before' });
     found = answered ? await places(ctx, saved, { [old.id]: told }) : undefined;
     // Said nowhere yet: nothing to correct, so it is simply true from now on.
-    if (!found?.steps.length && !Object.keys(found?.notes ?? {}).length) {
+    if (!found?.steps.length && !Object.keys(found?.notes ?? {}).length && !found?.hints?.length) {
       await ctx.save(({ room }) => {
         const fact = apply(room, old.id, told, ctx.by);
         if (fact) ctx.emit({ type: 'fact', fact });
@@ -119,8 +121,9 @@ function apply(room: Room, id: string, told: Told, by: string): Fact | undefined
 export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { doc: Doc; quotes: Record<string, string> }, wish?: string, known?: Places): Promise<string> {
   const saved = await ctx.read();
   const { room } = saved;
-  const open = room.plans.findLast((p) => p.state === 'draft' && p.changes.length > 0 && p.docId === from?.doc.id);
-  const before = open ? await store.read<Pending>(pendingKey(room.id, open.id)) : undefined;
+  const newest = (r: Room): Plan | undefined => r.plans.findLast((p) => p.state === 'draft' && p.changes.length > 0 && p.docId === from?.doc.id);
+  const open = newest(room);
+  const before = open ? await store.read<Pending>(pendingKey(room.id, open)) : undefined;
   const told: Record<string, Told> = { ...before?.told, ...fresh };
   const changes = Object.entries(told).flatMap(([factId, t]) => {
     const f = factOf(room, factId);
@@ -134,6 +137,7 @@ export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { 
   const id = open?.id ?? newKey();
   const plan: Plan = {
     id,
+    rev: newKey(),
     title: changes.map((c) => `“${c.topic}”`).join(', ') + (changes.length > 1 ? ' change' : ' changes'),
     changes,
     text: words,
@@ -148,14 +152,19 @@ export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { 
     by: ctx.by,
     ...(from && { docId: from.doc.id }),
   };
-  await store.write(pendingKey(room.id, id), { told, notes: found.notes, ...(from && { quotes: { ...before?.quotes, ...from.quotes } }) } satisfies Pending);
-  await ctx.save(({ room }) => {
-    const at = room.plans.findIndex((p) => p.id === id);
-    if (at < 0) room.plans.push(plan);
-    else if (room.plans[at]!.state === 'draft') room.plans[at] = plan;
-    else throw new Refusal('That plan is already on its way. Make the change again');
+  await store.write(pendingKey(room.id, plan), { told, notes: found.notes, ...(from && { quotes: { ...before?.quotes, ...from.quotes } }) } satisfies Pending);
+  const kept = await ctx.save(({ room }) => {
+    const now = open && room.plans.find((p) => p.id === open.id);
+    if (now && now.state !== 'draft' && now.state !== 'dropped') throw new Refusal('That plan is already on its way. Make the change again');
+    const last = newest(room);
+    // Somebody else changed something in the same minute. Both changes belong into it.
+    if (last?.id !== open?.id || last?.rev !== open?.rev) return false;
+    if (open) room.plans[room.plans.findIndex((p) => p.id === id)] = plan;
+    else room.plans.push(plan);
+    return true;
   });
-  return id;
+  if (open || !kept) await store.remove(pendingKey(room.id, kept ? open! : plan));
+  return kept ? id : draft(ctx, fresh, from, wish);
 }
 
 const postSteps = (room: Room, text: string, only?: string[]): Step[] =>
@@ -174,6 +183,14 @@ export function sentence(text: string, quote: string): string {
 const REVIEWED = 300;
 /** More than this at once is a lot for one chat, and the others read the news. In Slack each reply sits in its own thread. */
 const MOST_REPLIES = 12;
+/** Everybody whom an answer was for, once each: the person it stands under, and those it names. */
+function askers(room: Room, post: Post): Message[] {
+  const first = messageOf(room, post.replyTo);
+  const all = post.for ?? (first ? [first, ...(room.cards.findLast((c) => c.messages.some((m) => m.id === first.id))?.messages ?? [])] : []);
+  const seen = new Set<string>();
+  return all.filter((m) => m.channelId === post.channelId && !seen.has(personOf(m)) && seen.add(personOf(m)));
+}
+const waits = (s: Step): boolean => s.state === 'ready' || s.state === 'failed' || (s.state === 'running' && Date.now() - Date.parse(s.since ?? '1970') > STALE_MS);
 /**
  * Somebody was told "no", went away, and now it is a "yes". A message that changes quietly does not reach them, so they
  * get the new answer as a reply to what they asked. One for each question, however often it was answered.
@@ -181,17 +198,22 @@ const MOST_REPLIES = 12;
 function replies(room: Room, steps: Step[], turned: (postId: string) => boolean): { steps: Step[]; notes: string[] } {
   const out: Step[] = [];
   const late = new Map<string, number>();
-  const old = steps.flatMap((s) => room.posts.filter((p) => p.id === s.postId && p.kind === 'answer' && turned(p.id)).map((post) => ({ post, after: s.after })));
+  const old = steps.flatMap((s) => room.posts.filter((p) => p.id === s.postId && p.kind === 'answer').map((post) => ({ post, after: s.after })));
+  // The last change turned the answer around, and the reply that says so never arrived.
+  const owed = (post: Post, asked: Message): boolean => room.plans.some((p) => p.state !== 'draft' && p.state !== 'dropped' && p.steps.some((s) => s.replyTo === asked.id && waits(s)) && p.steps.some((s) => s.postId === post.id && s.state === 'done'));
   for (const { post, after } of old.sort((a, b) => Date.parse(b.post.at) - Date.parse(a.post.at))) {
     const channel = room.channels.find((c) => c.id === post.channelId);
-    const asked = messageOf(room, post.replyTo);
-    if (!asked || !channel || channel.mode === 'hand' || channel.state === 'pairing' || (channel.mode === 'live' && !asked.remoteId)) continue;
-    if (out.some((s) => s.replyTo === asked.id)) continue;
-    if (channel.kind !== 'slack' && out.filter((s) => s.channelId === channel.id).length >= MOST_REPLIES) {
-      late.set(channel.name, (late.get(channel.name) ?? 0) + 1);
-      continue;
+    if (!channel || channel.mode === 'hand' || channel.state === 'pairing') continue;
+    // Each of them gets a reply of their own, so nobody has to be named in it.
+    const words = after.split('\n').filter((l) => !/^\(Also for .+\)$/.test(l)).join('\n');
+    for (const asked of askers(room, post)) {
+      if ((!turned(post.id) && !owed(post, asked)) || (channel.mode === 'live' && !asked.remoteId) || out.some((s) => s.replyTo === asked.id)) continue;
+      if (channel.kind !== 'slack' && out.filter((s) => s.channelId === channel.id).length >= MOST_REPLIES) {
+        late.set(channel.name, (late.get(channel.name) ?? 0) + 1);
+        continue;
+      }
+      out.push({ id: newKey(), channelId: channel.id, kind: 'post', replyTo: asked.id, who: asked.who, ...(asked.remoteId && { under: asked.remoteId }), after: words.startsWith(UPDATE) ? words : UPDATE + words, state: 'ready' });
     }
-    out.push({ id: newKey(), channelId: channel.id, kind: 'post', replyTo: asked.id, who: asked.who, after: after.startsWith(UPDATE) ? after : UPDATE + after, state: 'ready' });
   }
   return { steps: out, notes: [...late].map(([name, n]) => `${n} more ${n === 1 ? 'person' : 'people'} in ${name} got the opposite answer. ${MOST_REPLIES} replies at once are the most, so they read it in the news`) };
 }
@@ -246,6 +268,8 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     ...answers.map((n) => ({ id: n.id, text: n.text, asked: n.title })),
   ];
   const seen = await review(ctx.model, room, said, told, before);
+  /** Wrong, says the model, and then it neither found good words nor a rule. Only a person can look at it. */
+  const lost: string[] = [];
   const posts = room.posts.filter((p) => p.state !== 'failed' && !p.stuck && (seen.fixed.has(p.id) || seen.refused.has(p.id) || (!seen.read.has(p.id) && stale(p).length)));
   for (const post of posts) {
     const hits = stale(post);
@@ -264,14 +288,15 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     // "Yes, 5 is fine" would become "Yes, 4 is fine", so a message that leans on its value gets the news below it as well.
     const back = hits.some((m) => post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
     const wrongBy = seen.refused.get(post.id);
+    const why = [...hits.map((m) => m.factId), ...(wrongBy?.rules ?? [])];
     // A "yes" that is a "no" now can not stay there with the news below it, and "35 each, so 70" neither. The bare rule is dull and true.
-    if (wrongBy?.rules.length && (wrongBy.turned || post.kind === 'answer')) {
-      swapped.set(post.id, { post, text: rule(wrongBy.rules) + (post.source ? `\n${post.source}` : '') });
+    if (wrongBy && why.length && (wrongBy.turned || post.kind === 'answer')) {
+      swapped.set(post.id, { post, text: rule(wrongBy.rules.length ? wrongBy.rules : why) + (post.source ? `\n${post.source}` : '') });
       continue;
     }
     if (back || wrongBy || leaning(post)) {
-      const why = [...hits.map((m) => m.factId), ...(wrongBy?.rules ?? [])];
       if (why.length) swapped.set(post.id, { post, text: `${post.text}\n\n${update(why)}` });
+      else lost.push(body(post));
       continue;
     }
     for (const m of hits) wrong(m.factId, claimOf(post.id, sentence(post.text, m.quote), m.quote, factOf(room, m.factId)?.typed ?? { kind: 'text', text: m.quote }, post.text));
@@ -282,6 +307,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     const wrongBy = seen.refused.get(note.id);
     const again = seen.fixed.get(note.id)?.text ?? (wrongBy?.rules.length ? rule(wrongBy.rules) : undefined);
     if (again) swappedNotes[note.id] = again;
+    else if (wrongBy) lost.push(note.text);
   }
   const changed = room.facts.filter((f) => told[f.id]).map((f) => ({ ...f, value: f.value === told[f.id]!.value ? (f.history.at(-1)?.from ?? '') : f.value }));
   const rest = room.notes.filter((n) => !seen.read.has(n.id));
@@ -318,7 +344,8 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   }
   report.questions = [...questions.values()];
   const total = texts.size + swapped.size;
-  if (!total) return { steps: [], notes: swappedNotes };
+  const hints = [...new Set(lost)].map((text) => `This may be wrong now, and we could not write it again. Look at it yourself: “${text.length > 120 ? `${text.slice(0, 117)}…` : text}”`);
+  if (!total) return { steps: [], notes: swappedNotes, hints };
 
   ctx.emit({ type: 'say', text: `Writing ${total} ${total === 1 ? 'correction' : 'corrections'}` });
   // Without the model the plain value still gets there.
@@ -361,7 +388,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     if (place.noteId) notes[place.noteId] = text;
     else correct(place.page?.channelId ?? place.post!.channelId, place.text, text, place.post, place.page?.factId);
   }
-  return { steps, notes, hints: personal.notes };
+  return { steps, notes, hints: [...personal.notes, ...hints] };
 }
 
 export async function lastReport(id: string): Promise<Report | undefined> {
@@ -489,7 +516,7 @@ const planOf = (room: Room, id: string): Plan => {
   return plan;
 };
 
-export async function editPlan(ctx: Context, a: { planId: string; text?: string | undefined; skip?: string[] | undefined; pin?: boolean | undefined }): Promise<void> {
+export async function editPlan(ctx: Context, a: { planId: string; rev?: string | undefined; text?: string | undefined; skip?: string[] | undefined; pin?: boolean | undefined }): Promise<void> {
   const { room } = await ctx.read();
   const now = planOf(room, a.planId);
   const text = a.text?.trim();
@@ -498,6 +525,7 @@ export async function editPlan(ctx: Context, a: { planId: string; text?: string 
   await ctx.save(({ room }) => {
     const plan = planOf(room, a.planId);
     if (plan.state !== 'draft') throw new Refusal('This plan has already been sent');
+    if (a.rev && plan.rev !== a.rev) throw new Refusal(AGAIN);
     if (text && mentions) {
       for (const s of plan.steps) if (!s.before && !s.postId && !s.replyTo) s.after = text;
       Object.assign(plan, { text, mentions });
@@ -511,14 +539,36 @@ export async function editPlan(ctx: Context, a: { planId: string; text?: string 
 }
 
 export async function dropPlan(ctx: Context, planId: string): Promise<void> {
-  await ctx.save(({ room }) => {
+  const { rev } = await ctx.save(({ room }) => {
     const plan = planOf(room, planId);
     if (plan.state !== 'draft') throw new Refusal('This plan has already been sent');
     plan.state = 'dropped';
     settleOrders(room, planId, 'skipped');
     for (const c of room.cards) if (c.state === 'open' && c.planId === planId) Object.assign(c, { state: 'dismissed', doneAt: now(), by: ctx.by });
+    return plan;
   });
-  await store.remove(pendingKey(ctx.id, planId));
+  await store.remove(pendingKey(ctx.id, { id: planId, rev }));
+}
+
+/**
+ * An older change may still have something to send: a chat was down, or a page waits for somebody to paste. Once a newer
+ * one decides the same, those words are the old rule, and the newer plan has all that is left to do.
+ */
+function overtake(room: Room, plan: Plan): void {
+  const facts = new Set(plan.changes.map((c) => c.factId));
+  const posts = room.posts.filter((p) => plan.steps.some((s) => s.postId === p.id));
+  const people = new Set(posts.flatMap((p) => askers(room, p).map((m) => m.id)));
+  for (const old of room.plans) {
+    if (old.id === plan.id || old.state === 'draft' || old.state === 'dropped') continue;
+    const all = old.changes.length > 0 && old.changes.every((c) => facts.has(c.factId));
+    const some = [...old.changes, ...old.mentions].some((c) => facts.has(c.factId));
+    for (const s of old.steps.filter(waits)) {
+      // A reply that never arrived is still true when the newer change leaves that answer as it is.
+      const over = s.replyTo ? people.has(s.replyTo) : s.postId ? all || posts.some((p) => p.id === s.postId) : s.factId ? facts.has(s.factId) : some;
+      if (over) Object.assign(s, { state: 'skipped', note: 'A newer change took its place' });
+    }
+    settle(old);
+  }
 }
 
 /** The plan was sent or put away from its own card. The sentence it came from must not offer it a second time. */
@@ -531,15 +581,20 @@ function settleOrders(room: Room, planId: string, to: 'done' | 'skipped'): void 
   }
 }
 
-/** The organiser said yes. From here the new values are true. */
-export async function approvePlan(ctx: Context, planId: string): Promise<void> {
-  const pending = await store.read<Pending>(pendingKey(ctx.id, planId));
+/** The organiser said yes. From here the new values are true. `rev` is the version they have read. */
+export async function approvePlan(ctx: Context, planId: string, rev?: string): Promise<void> {
+  const seen = planOf((await ctx.read()).room, planId);
+  const pending = seen.changes.length ? await store.read<Pending>(pendingKey(ctx.id, seen)) : undefined;
   await ctx.save(({ room }) => {
     const plan = planOf(room, planId);
     // Two people press the button at the same moment: only one of them starts it.
     if (plan.state !== 'draft') throw new Refusal(plan.state === 'running' ? 'This is already being sent' : 'This plan has already been sent');
+    if (plan.rev !== seen.rev || (rev && plan.rev && plan.rev !== rev)) throw new Refusal(AGAIN);
+    if (plan.changes.length && !pending) throw new Refusal('We lost what this change decides, so nothing was sent. Make the change again');
     plan.state = 'running';
     plan.by = ctx.by;
+    plan.yesAt = now();
+    overtake(room, plan);
     settleOrders(room, planId, 'done');
     const doc = room.docs?.find((d) => d.id === plan.docId);
     for (const [id, told] of Object.entries(pending?.told ?? {})) {
@@ -597,7 +652,19 @@ const STALE_MS = 90_000;
 export async function runPlan(ctx: Context, planId: string, again = false): Promise<void> {
   const { room } = await ctx.read();
   const plan = planOf(room, planId);
-  const open = plan.steps.filter((s) => s.kind !== 'hand' && (s.state === 'ready' || (again && (s.state === 'failed' || s.state === 'running'))));
+  if (plan.state === 'draft') throw new Refusal('Approve the plan first');
+  if (plan.state === 'dropped') throw new Refusal('This plan was put away');
+  const free = (s: Step): boolean => s.kind !== 'hand' && (again ? waits(s) : s.state === 'ready');
+  /** Remember that we started. Two people may press the button at once, and the server may die here: nothing is sent twice without somebody looking. */
+  const begin = (id: string): Promise<boolean> => ctx.save(({ room }) => {
+    const p = planOf(room, planId);
+    const s = p.steps.find((s) => s.id === id);
+    if (!s || !free(s)) return false;
+    Object.assign(s, { state: 'running', since: now() });
+    p.state = 'running';
+    return true;
+  });
+  const open = plan.steps.filter(free);
   const groups = new Map<string, Step[]>();
   for (const s of open) groups.set(s.channelId, [...(groups.get(s.channelId) ?? []), s]);
   const age = (s: Step): number => Date.parse(room.posts.find((p) => p.id === s.postId)?.at ?? '') || 0;
@@ -610,18 +677,17 @@ export async function runPlan(ctx: Context, planId: string, again = false): Prom
       const steps = inOrder(unsorted);
       const channel = room.channels.find((c) => c.id === channelId);
       for (const step of steps) {
+        if (!(await begin(step.id))) continue;
         const began = Date.now();
         let done: Partial<Step>;
         ctx.emit({ type: 'step', planId, step: { ...step, state: 'running' } });
         try {
           if (!channel) throw new WireError('gone', 'This channel was removed from the room');
-          // Remember that we started. If the server dies here, nobody sends it a second time without looking.
-          const maybe = step.state === 'running' && channel.kind !== 'discord' && step.kind === 'post';
-          if (maybe && !again) throw new WireError('maybe', 'This was cut off. Look before you send it again');
-          await ctx.save(({ room }) => mark(room, planId, step.id, { state: 'running' }));
           const post = step.postId ? room.posts.find((p) => p.id === step.postId) : undefined;
-          const asked = step.replyTo ? messageOf(room, step.replyTo) : undefined;
-          const sent = step.kind === 'edit' ? await ctx.edit(channel, post!.remoteId!, step.after) : await ctx.send(room, channel, step.after, { once: step.id, ...(asked?.remoteId && { replyTo: asked.remoteId, ping: true }) });
+          const under = step.replyTo ? (step.under ?? messageOf(room, step.replyTo)?.remoteId) : undefined;
+          // Words for one person, and no message of theirs to put them under. In front of everybody they would only confuse.
+          if (step.replyTo && !under && channel.mode === 'live') throw new WireError('gone', 'Their question is gone, so there was nothing to reply to');
+          const sent = step.kind === 'edit' ? await ctx.edit(channel, post!.remoteId!, step.after) : await ctx.send(room, channel, step.after, { once: step.id, ...(under && { replyTo: under, ping: true }) });
           const tries = again ? 'Sent on a later try' : undefined;
           // A message that could not be pinned has still arrived.
           const pinned = plan.pin && step.kind === 'post' && !step.replyTo && sent.remoteId ? await ctx.pin(channel, sent.remoteId).then(() => 'Pinned', (error: unknown) => `Sent, but not pinned: ${error instanceof WireError ? error.message : 'something broke on our side'}`) : undefined;
@@ -643,11 +709,13 @@ export async function runPlan(ctx: Context, planId: string, again = false): Prom
           if (error instanceof Refusal) throw error;
           const words = error instanceof WireError ? error.message : 'Something broke on our side';
           if (!(error instanceof WireError)) console.error(error);
-          done = { state: 'failed', ms: Date.now() - began, note: words };
+          // Somebody took their question back. A second try would not find it either.
+          const nobody = !!step.replyTo && error instanceof WireError && error.trouble === 'gone';
+          done = { state: nobody ? 'skipped' : 'failed', ms: Date.now() - began, note: words };
           await ctx.save(({ room }) => {
             mark(room, planId, step.id, done);
             const c = room.channels.find((c) => c.id === channelId);
-            if (c && error instanceof WireError && ['login', 'gone', 'refused'].includes(error.trouble) && step.kind === 'post') Object.assign(c, { state: 'broken', note: words });
+            if (c && error instanceof WireError && ['login', 'gone', 'refused'].includes(error.trouble) && step.kind === 'post' && !step.replyTo) Object.assign(c, { state: 'broken', note: words });
           });
         }
         ctx.emit({ type: 'step', planId, step: { ...step, ...done } });
@@ -718,7 +786,8 @@ function record(room: Room, plan: Plan, step: Step, state: Post['state'], sent: 
   }
   if (room.posts.some((p) => p.id === step.id)) return;
   const said = plan.changes.flatMap((c) => (asWritten(step.after, c.to) ? [{ factId: c.factId, quote: asWritten(step.after, c.to)! }] : []));
-  room.posts.push({ id: step.id, channelId: step.channelId, at: now(), text: step.after, mentions: step.replyTo ? said : plan.mentions.filter((m) => step.after.includes(m.quote)), kind: step.replyTo ? 'answer' : 'announcement', state, ...(step.replyTo && { replyTo: step.replyTo }), ...sent });
+  const asked = messageOf(room, step.replyTo);
+  room.posts.push({ id: step.id, channelId: step.channelId, at: now(), text: step.after, mentions: step.replyTo ? said : plan.mentions.filter((m) => step.after.includes(m.quote)), kind: step.replyTo ? 'answer' : 'announcement', state, ...(step.replyTo && { replyTo: step.replyTo }), ...(asked && { for: [asked] }), ...sent });
 }
 
 export async function stepDone(ctx: Context, planId: string, stepId: string): Promise<void> {
@@ -727,6 +796,7 @@ export async function stepDone(ctx: Context, planId: string, stepId: string): Pr
     const step = plan.steps.find((s) => s.id === stepId);
     if (!step || plan.state === 'draft') throw new Refusal('Approve the plan first');
     if (step.state === 'done') return;
+    if (step.state === 'skipped') throw new Refusal(step.note ? `${step.note}. This text is out of date` : 'This one was left out');
     Object.assign(step, { state: 'done', note: `Done by ${ctx.by}` });
     record(room, plan, step, 'by-hand');
     settle(plan);
@@ -736,14 +806,15 @@ export async function stepDone(ctx: Context, planId: string, stepId: string): Pr
 /** After a crash: plans that say "running" but have not moved for a while. */
 export async function resume(ctx: Context): Promise<void> {
   const { room } = await ctx.read();
-  if (Date.now() - Date.parse(room.updatedAt) < STALE_MS) return;
-  for (const plan of room.plans.filter((p) => p.state === 'running')) {
+  // A busy chat is saved all the time, so each plan has its own clock.
+  const moved = (p: Plan): number => Math.max(...[p.yesAt, ...p.steps.map((s) => s.since)].map((at) => Date.parse(at ?? '') || 0)) || Date.parse(room.updatedAt);
+  for (const plan of room.plans.filter((p) => p.state === 'running' && Date.now() - moved(p) > STALE_MS)) {
     await ctx.save(({ room }) => {
       const p = planOf(room, plan.id);
       for (const s of p.steps) {
         const kind = room.channels.find((c) => c.id === s.channelId)?.kind;
         // Edits and Discord posts can safely run again. The others may have arrived.
-        if (s.state === 'running') Object.assign(s, s.kind === 'edit' || kind === 'discord' ? { state: 'ready' } : { state: 'failed', note: 'This was cut off. It may have arrived, so look before you send it again' });
+        if (s.state === 'running' && waits(s)) Object.assign(s, s.kind === 'edit' || kind === 'discord' ? { state: 'ready' } : { state: 'failed', note: 'This was cut off. It may have arrived, so look before you send it again' });
       }
     });
     await runPlan(ctx, plan.id);

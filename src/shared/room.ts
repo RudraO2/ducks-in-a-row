@@ -114,6 +114,8 @@ export interface Post {
   before?: { at: string; text: string }[];
   /** The message this answers. */
   replyTo?: string;
+  /** For an answer: everybody it was for, with what they had asked. Chat and cards forget sooner than we correct. */
+  for?: Message[];
   /** The line under an answer that says where it comes from. */
   source?: string;
 }
@@ -224,6 +226,8 @@ export interface Card {
   offer?: { who: string; text: string; channelId: string };
   /** They wrote later that it worked. */
   helped?: true;
+  /** When somebody pressed Send. Gone again once the answer is out. */
+  sending?: string;
   /** The crew was told that somebody still waits. */
   nudged?: true;
 }
@@ -239,6 +243,8 @@ export interface Step {
   /** For post: somebody was told something that is not true any more. This goes to them, under the message they wrote. */
   replyTo?: string;
   who?: string;
+  /** Where their message is in the chat. */
+  under?: string;
   /** For edit and hand: the words now there. */
   before?: string;
   after: string;
@@ -246,6 +252,8 @@ export interface Step {
   /** Plain words: "Discord was busy, sent on the second try". */
   note?: string;
   ms?: number;
+  /** When somebody began to send it. */
+  since?: string;
 }
 
 /** What a change of one or more facts, or an announcement, will do everywhere. Nothing runs before the organiser approves it. */
@@ -258,6 +266,9 @@ export interface Plan {
   mentions: Mention[];
   steps: Step[];
   state: 'draft' | 'running' | 'done' | 'partly' | 'dropped';
+  /** Another one each time a draft is written again. A yes counts for the version that was read. */
+  rev?: string;
+  yesAt?: string;
   /** Things to know before approving: "Two reminders move with it". */
   notes: string[];
   createdAt: string;
@@ -440,8 +451,8 @@ export type Action =
   | { do: 'remove-fact'; factId: string }
   /** Write the first draft of an announcement from a few words. Makes a plan. */
   | { do: 'announce'; brief: string; channelIds?: string[] }
-  | { do: 'edit-plan'; planId: string; text?: string; skip?: string[]; pin?: boolean }
-  | { do: 'approve-plan'; planId: string }
+  | { do: 'edit-plan'; planId: string; rev?: string; text?: string; skip?: string[]; pin?: boolean }
+  | { do: 'approve-plan'; planId: string; rev?: string }
   | { do: 'retry-plan'; planId: string }
   | { do: 'drop-plan'; planId: string }
   /** A person has pasted this step or corrected this page. */
@@ -458,7 +469,7 @@ export type Action =
   | { do: 'ours'; from: string; who: string; yes: boolean }
   /** Say in your own words what should happen. Gives an order to look at. */
   | { do: 'tell'; text: string }
-  | { do: 'order'; orderId: string; to: 'go' | 'drop'; skip?: string[] }
+  | { do: 'order'; orderId: string; to: 'go' | 'drop'; skip?: string[]; rev?: string }
   /** Ask everybody. Every channel gets its own poll. */
   | { do: 'ask-all'; question: string; options: string[]; minutes?: number; channelIds?: string[]; factId?: string }
   /** settle: this answer is the fact from now on. Makes a plan. pasted: a person posted the link in `channelId`. */
