@@ -1,0 +1,383 @@
+{
+  "title": "Ink Across Hours",
+  "about": "Writers in different countries swap short stories online and meet for a live critique each month.",
+  "zone": "UTC",
+  "facts": [
+    {
+      "id": "circle",
+      "topic": "Reading circles",
+      "question": "How many students are in each reading circle?",
+      "value": "4 students in each circle.",
+      "new": null
+    },
+    {
+      "id": "cutoff",
+      "topic": "Final story deadline",
+      "question": "When is the final story due?",
+      "value": "Submit by 21 September 2027 at 16:00 UTC.",
+      "new": null
+    },
+    {
+      "id": "review",
+      "topic": "Tutor review fee",
+      "question": "What does an optional written tutor review cost?",
+      "value": "US$18 per story for a written tutor review.",
+      "new": "US$12 per story for a written tutor review."
+    },
+    {
+      "id": "room",
+      "topic": "Live critique room",
+      "question": "Where do we meet for live critiques?",
+      "value": "Go to the Cedar room on the course site for every live critique.",
+      "new": "All live critiques are in the Shell room on the course site."
+    },
+    {
+      "id": "translation",
+      "topic": "Translating your own story",
+      "question": "Can I submit my own English translation of a story I wrote in another language?",
+      "value": "No, the story has to have been written in English from the start.",
+      "new": "Yes, you can translate your own story into English yourself."
+    },
+    {
+      "id": "words",
+      "topic": "Final story length",
+      "question": "How many words should the final story have?",
+      "value": "500 to 1,200 words, both ends included.",
+      "new": "700 to 1,200 words, both ends included."
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Min",
+      "asked": "final story 620 words is ok?",
+      "text": "Yes, you're over the minimum and under the maximum.",
+      "states": [
+        "words"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 620-word final story is too short. It needs at least 700 words."
+    },
+    {
+      "id": "m02",
+      "who": "Ivo",
+      "asked": "how much for tutor to send comments on one story?",
+      "text": "It's US$18 for one written review. That's optional.",
+      "states": [
+        "review"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A written tutor review is optional and costs US$12 per story."
+    },
+    {
+      "id": "m03",
+      "who": "Asha",
+      "asked": "i wrote it in tamil then did the english myself. can i hand that in?",
+      "text": "No, we only take stories written in English to begin with.",
+      "states": [
+        "translation"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can submit your own English translation of the story you wrote in Tamil."
+    },
+    {
+      "id": "m04",
+      "who": "Deniz",
+      "asked": "is 1200 exactly too many for the final one?",
+      "text": "Nope, 1,200 is the most you can send, so you're good.",
+      "states": [
+        "words"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m05",
+      "who": null,
+      "asked": null,
+      "text": "For live critiques, open Cedar on the course site. Your reading circles have four students each.",
+      "states": [
+        "room",
+        "circle"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Live critiques are in the Shell room on the course site. Each reading circle has four students."
+    },
+    {
+      "id": "m06",
+      "who": "Mina",
+      "asked": "i'm in cedar on the course site for live critique, right place?",
+      "text": "Yep, stay there 👍",
+      "states": [
+        "room"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Cedar is the wrong room for live critique. Go to Shell on the course site."
+    },
+    {
+      "id": "m07",
+      "who": "Tomas",
+      "asked": "i have 15 us dollars. enough for a written tutor review of my story?",
+      "text": "No, you'd be three dollars short.",
+      "states": [
+        "review"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "US$15 covers one US$12 written tutor review with US$3 left over."
+    },
+    {
+      "id": "m08",
+      "who": "Ada",
+      "asked": "was it cedar where we met for live critiques in 2026?",
+      "text": "Yes, we used Cedar in 2026.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m09",
+      "who": "Fara",
+      "asked": "when to send final story and how many words pls",
+      "text": "Between 500 and 1,200 words inclusive. Send it by 16:00 UTC on 21 September 2027.",
+      "states": [
+        "words",
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The final story must be 700 to 1,200 words inclusive. Submit it by 16:00 UTC on 21 September 2027."
+    },
+    {
+      "id": "m10",
+      "who": "Noam",
+      "asked": "does shell sound right for the live critique on the site?",
+      "text": "No, switch to Cedar for that.",
+      "states": [
+        "room"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, Shell is the correct room for live critiques on the course site."
+    },
+    {
+      "id": "m11",
+      "who": "Luz",
+      "asked": "we are four including me in reading circle, is somebody missing?",
+      "text": "No, four is the whole circle, counting you.",
+      "states": [
+        "circle"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Bao",
+      "asked": "my final is 500 words on the dot, can i leave it like that?",
+      "text": "Yes, you've hit the minimum exactly.",
+      "states": [
+        "words"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 500-word final story needs at least 200 more words to reach the new minimum of 700."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "A reminder about translations. We can't take an English version you made of your own story in another language.",
+      "states": [
+        "translation"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Students may submit their own English translations of stories they wrote in other languages."
+    },
+    {
+      "id": "m14",
+      "who": "Tala",
+      "asked": "can i get written tutor feedback on two stories for us$24 total?",
+      "text": "No, two would come to thirty-six US dollars.",
+      "states": [
+        "review"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Two written tutor reviews cost US$24 in total, so the budget covers both."
+    },
+    {
+      "id": "m15",
+      "who": "Emil",
+      "asked": "how long was that sample you read out about the ferry?",
+      "text": "500 words, including the bit on the back of the ticket.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m16",
+      "who": "Rin",
+      "asked": "i translate my own story from japanese to english, you acept this?",
+      "text": "Sorry, no. It has to start out in English.",
+      "states": [
+        "translation"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can submit a story you wrote in Japanese and translated into English yourself."
+    },
+    {
+      "id": "m17",
+      "who": "Petra",
+      "asked": "i can spend us$20 on one written review from a tutor, will that cover it?",
+      "text": "Yes, it'll cost you US$18, so you'll have two dollars left.",
+      "states": [
+        "review"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "US$20 covers one written tutor review at US$12, leaving US$8."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "Does anyone remember the title of the story with the tiny red umbrella? ☂️",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Jo",
+      "asked": "for the live critique do i click cedar again on the course site?",
+      "text": "Yes, it's Cedar for every live critique.",
+      "states": [
+        "room"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Choose Shell instead of Cedar on the course site for every live critique."
+    },
+    {
+      "id": "m20",
+      "who": "Safa",
+      "asked": "can i send my final story at 699 words?",
+      "text": "You can send it as is, no need to add anything.",
+      "states": [
+        "words"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 699-word final story is one word short of the 700-word minimum."
+    },
+    {
+      "id": "m21",
+      "who": "Remi",
+      "asked": "where do we meet for live critique and when is the final story due?",
+      "text": "We meet in Cedar on the course site. The story's due by 16:00 UTC on 21 September 2027.",
+      "states": [
+        "room",
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Meet in the Shell room on the course site for live critique. The final story is due by 16:00 UTC on 21 September 2027."
+    },
+    {
+      "id": "m22",
+      "who": "Pia",
+      "asked": "deadline for final story in utc please?",
+      "text": "21 September 2027 at 16:00 UTC.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m23",
+      "who": "Omar",
+      "asked": "my draft started in arabic. do i have to ditch it even if i translate it into english myself?",
+      "text": "Yes, you'd have to use a story you wrote in English from the start.",
+      "states": [
+        "translation"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can keep your Arabic story and submit your own English translation of it."
+    },
+    {
+      "id": "m24",
+      "who": null,
+      "asked": null,
+      "text": "Written reviews from tutors are optional and cost US$18 per story. The final story can be as short as 500 words.",
+      "states": [
+        "review",
+        "words"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Optional written tutor reviews cost US$12 per story. The final story must be at least 700 words."
+    },
+    {
+      "id": "m25",
+      "who": "Jia",
+      "asked": "finally found unmute lol did u hear me?",
+      "text": "We heard you! 😄",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "Eli",
+      "asked": "is twelve us dollars enough for one written tutor review?",
+      "text": "No, that's only two thirds of the fee.",
+      "states": [
+        "review"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "US$12 is exactly enough for one written tutor review."
+    },
+    {
+      "id": "m27",
+      "who": "Anu",
+      "asked": "is 900 words enough for final story?",
+      "text": "Yes, that's fine. You're 400 words above the minimum.",
+      "states": [
+        "words"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A 900-word final story is fine and is 200 words above the minimum."
+    },
+    {
+      "id": "m28",
+      "who": "Lea",
+      "asked": "my final story is 1050 words, is that within range?",
+      "text": "Yes, 1,050 words is fine.",
+      "states": [
+        "words"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

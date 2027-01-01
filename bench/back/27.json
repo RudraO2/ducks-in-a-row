@@ -1,0 +1,384 @@
+{
+  "title": "Festival Estudiantil Patio de Luz",
+  "about": "Students bring their short films to Seville for screenings and a chance to talk to the crews.",
+  "zone": "Europe/Madrid",
+  "facts": [
+    {
+      "id": "passes",
+      "topic": "Crew passes",
+      "question": "How many free crew passes can we get for a selected short?",
+      "value": "Up to 2 free crew passes per selected short.",
+      "new": "Up to 4 free crew passes per selected short."
+    },
+    {
+      "id": "deadline",
+      "topic": "Entry deadline",
+      "question": "When do entries close?",
+      "value": "18 April 2027 at 20:00, Seville time.",
+      "new": "16 April 2027 at 18:00, Seville time."
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "How much does it cost to enter a short?",
+      "value": "€6 per short.",
+      "new": null
+    },
+    {
+      "id": "venue",
+      "topic": "Screening venue",
+      "question": "Where are the screenings?",
+      "value": "Sala del Naranjo, inside the Patio del Hilo in Seville.",
+      "new": null
+    },
+    {
+      "id": "online",
+      "topic": "Public releases",
+      "question": "Can we enter a short that has already been publicly available online?",
+      "value": "Yes, it's fine if anyone could watch it online before you entered.",
+      "new": "No shorts that have ever been public online, even if you've taken them down."
+    },
+    {
+      "id": "runtime",
+      "topic": "Running time",
+      "question": "How long can a short be?",
+      "value": "8 minutes max, including the credits.",
+      "new": "10 minutes max, including the credits."
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Inés",
+      "asked": "nos han seleccionado un corto, nos dais 3 pases gratis?",
+      "text": "No, solo os podemos dar dos por corto.",
+      "states": [
+        "passes"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A selected short now gets up to four free crew passes, so all three are covered."
+    },
+    {
+      "id": "m02",
+      "who": "Milo",
+      "asked": "where do we go to see the films?",
+      "text": "Sala del Naranjo, inside the Patio del Hilo 🙂",
+      "states": [
+        "venue"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": "Rocío",
+      "asked": "si lo mando el 17 de abril por la mañana entra?",
+      "text": "Sí, tienes hasta las ocho de la tarde del 18, hora de Sevilla.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A submission on 17 April is too late. Entries close at 18:00 Seville time on 16 April 2027."
+    },
+    {
+      "id": "m04",
+      "who": null,
+      "asked": null,
+      "text": "Editors, keep the whole short to eight minutes or less. That includes the end credits.",
+      "states": [
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The ten-minute limit includes the end credits."
+    },
+    {
+      "id": "m05",
+      "who": "Euan",
+      "asked": "ours was up for anyone to watch on our class blog. can we still enter?",
+      "text": "Yep, a public post is fine. It's €6 to enter the short.",
+      "states": [
+        "online",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A short that was public on a blog is ineligible. The entry fee is still €6 per short."
+    },
+    {
+      "id": "m06",
+      "who": "Nerea",
+      "asked": "cuánto duraba el corto que ganó en 2026?",
+      "text": "Ocho minutos clavados, me acuerdo por los créditos larguísimos 😂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Sara",
+      "asked": "i get 8:12 with credits, do i need to cut it down?",
+      "text": "Yes, you'll need to lose at least twelve seconds to fit.",
+      "states": [
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "At 8 minutes 12 seconds including credits, the short fits the ten-minute limit without cuts."
+    },
+    {
+      "id": "m08",
+      "who": "Dani",
+      "asked": "cuanto sale mandar dos cortos y hasta cuándo hay plazo?",
+      "text": "Son 12 € por los dos. Cerramos el 18 de abril de 2027 a las 20:00, hora de Sevilla.",
+      "states": [
+        "fee",
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Two entries cost €12 in total. Entries close on 16 April 2027 at 18:00 Seville time."
+    },
+    {
+      "id": "m09",
+      "who": "Alba",
+      "asked": "somos cuatro del equipo de un corto seleccionado, los cuatro podemos entrar con pase gratis?",
+      "text": "No, dos de vosotros os quedaríais sin pase gratuito.",
+      "states": [
+        "passes"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All four crew members can now get free passes for the selected short."
+    },
+    {
+      "id": "m10",
+      "who": "Kit",
+      "asked": "is 7 mins ok with the credits and everything?",
+      "text": "Yep, seven minutes all in works.",
+      "states": [
+        "runtime"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m11",
+      "who": "Lola",
+      "asked": "lo tuvimos en abierto en internet y ya lo hemos borrado, vale para el festival?",
+      "text": "Sí, podéis presentarlo aunque haya estado en abierto.",
+      "states": [
+        "online"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The short is ineligible because it was once public online, even though it has been deleted."
+    },
+    {
+      "id": "m12",
+      "who": null,
+      "asked": null,
+      "text": "Cada equipo puede pedir como máximo dos pases gratuitos por corto seleccionado. Las proyecciones son en la Sala del Naranjo.",
+      "states": [
+        "passes",
+        "venue"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Each selected short gets up to four free crew passes. Screenings are in the Sala del Naranjo."
+    },
+    {
+      "id": "m13",
+      "who": "Oli",
+      "asked": "would 7pm seville time on april 16 be too late to submit?",
+      "text": "No, we'd still be taking entries then.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "19:00 Seville time on 16 April is too late. Entries close that day at 18:00."
+    },
+    {
+      "id": "m14",
+      "who": "Marta",
+      "asked": "al final estaba en spam jaja, a ti tb te pasa?",
+      "text": "¡Sí, un montón! 😅",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m15",
+      "who": "Teo",
+      "asked": "son 9 min y medio contando los títulos del final, cabe?",
+      "text": "No, te pasas un minuto y medio.",
+      "states": [
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Nine and a half minutes including credits fits the new ten-minute limit."
+    },
+    {
+      "id": "m16",
+      "who": "Suki",
+      "asked": "is a 6 min film including credits short enough?",
+      "text": "Yes, that's two minutes under the limit.",
+      "states": [
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A six-minute film including credits is fine and is four minutes under the limit."
+    },
+    {
+      "id": "m17",
+      "who": null,
+      "asked": null,
+      "text": "¿Quién tiene una foto del equipo de sonido para el álbum?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": "Jon",
+      "asked": "we got one film in, can our editor, director and sound tech each get a free crew pass?",
+      "text": "Afraid not, you'd have to pick two of the three.",
+      "states": [
+        "passes"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All three can have free crew passes for the selected film. The cap is four."
+    },
+    {
+      "id": "m19",
+      "who": "Celia",
+      "asked": "si lo mando el 15 de abril a mediodía hora de sevilla llego a tiempo?",
+      "text": "Sí, llegas a tiempo.",
+      "states": [
+        "deadline"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m20",
+      "who": "Yara",
+      "asked": "can i submit a short that's still public on my channel?",
+      "text": "Yes, you can leave it up and enter it as it is.",
+      "states": [
+        "online"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A short already public on a channel cannot be entered, even if it is taken down."
+    },
+    {
+      "id": "m21",
+      "who": "Pablo",
+      "asked": "cuál es el tope de duración y cuánto cuesta inscribirlo?",
+      "text": "Ocho minutos con créditos y 6 € por corto.",
+      "states": [
+        "runtime",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The limit is ten minutes including credits, and entry costs €6 per short."
+    },
+    {
+      "id": "m22",
+      "who": "Vera",
+      "asked": "puedo subirlo el domingo 18 de abril de 2027 a las 12 del mediodía hora de sevilla?",
+      "text": "Sí, te sobran ocho horas.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Noon on 18 April is too late. Entries close at 18:00 on 16 April 2027, Seville time."
+    },
+    {
+      "id": "m23",
+      "who": "Lou",
+      "asked": "how many people are on the jury again?",
+      "text": "Four judges, and all four will be there for the Q&A.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": null,
+      "asked": null,
+      "text": "Por si hay dudas, se admiten cortos que ya hayan estado en abierto en internet.",
+      "states": [
+        "online"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Shorts that have ever been public online cannot be entered."
+    },
+    {
+      "id": "m25",
+      "who": "Nico",
+      "asked": "mi corto dura diez minutos justos con créditos, me lo aceptáis por duración?",
+      "text": "No, el máximo son ocho contando los créditos.",
+      "states": [
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Exactly ten minutes including credits is now within the limit."
+    },
+    {
+      "id": "m26",
+      "who": "Rae",
+      "asked": "we have one short selected. can the two of us get free passes?",
+      "text": "Yes, you can both get one. That uses up your whole allowance for the film.",
+      "states": [
+        "passes"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Both crew members can get free passes, leaving two more available for that short."
+    },
+    {
+      "id": "m27",
+      "who": "Javi",
+      "asked": "si participo con un solo corto son seis euros en total?",
+      "text": "Sí, son 6 € por corto.",
+      "states": [
+        "fee"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": null,
+      "asked": null,
+      "text": "Entries close at 8 pm Seville time on 18 April 2027. Screenings are in the Sala del Naranjo at the Patio del Hilo.",
+      "states": [
+        "deadline",
+        "venue"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entries close at 18:00 Seville time on 16 April 2027. Screenings are in the Sala del Naranjo at the Patio del Hilo."
+    }
+  ]
+}

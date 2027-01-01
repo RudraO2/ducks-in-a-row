@@ -20,7 +20,6 @@ const { Context } = await import('../src/room/context.js');
 const { begin } = await import('../src/room/start.js');
 const { findMentions, readFact } = await import('../src/room/facts.js');
 const { draft } = await import('../src/room/plan.js');
-const { switched: otherWords } = await import('../src/room/reword.js');
 
 interface Case {
   title: string;
@@ -111,17 +110,29 @@ async function grade(items: Item[]): Promise<{ ok: boolean; why: string }[]> {
   }));
   return out;
 }
-const Languages = z.object({ list: z.array(z.object({ n: z.number(), old: z.string().describe('Main language of old, one word: English, Hinglish, Spanish, ...'), new: z.string().describe('Main language of new, one word') })) });
-/** The grader forgave an English answer to an Italian question, more often for the other side than for ours. So this is asked on its own. The small model misses some, so the small words in the text count as well: either sign is enough, for every way. */
-async function switched(texts: { before: string; after: string }[]): Promise<boolean[]> {
-  const out = texts.map(() => false);
-  const model = new Model();
-  await Promise.all(Array.from({ length: Math.ceil(texts.length / 20) }, async (_, i) => {
-    const reply = await model.ask(Languages, 'Name the main language of each text. Hindi in Latin letters is Hinglish, also when English words are mixed in. A date, a name or a label in another language does not count.', texts.slice(i * 20, i * 20 + 20).map((t, n) => JSON.stringify({ n, old: t.before, new: t.after })).join('\n'), { effort: 'low', maxTokens: 4_000 });
-    for (const x of reply.list) out[i * 20 + x.n] = x.old.toLowerCase() !== x.new.toLowerCase();
+const Languages = z.object({ list: z.array(z.object({ n: z.number(), language: z.string().describe('en, hi, es, pt, de, ... or "?" when it is too short to tell') })) });
+const languages = new Map<string, string>();
+/** The grader forgave an English answer to an Italian question. So the bigger model names the language of every old and every new text, each on its own, without knowing that they belong together. */
+async function name(texts: string[]): Promise<void> {
+  const open = [...new Set(texts)].filter((t) => !languages.has(t));
+  const parts = Array.from({ length: Math.ceil(open.length / 60) }, (_, i) => open.slice(i * 60, (i + 1) * 60));
+  let next = 0;
+  await Promise.all(Array.from({ length: 12 }, async () => {
+    while (next < parts.length) {
+      const part = parts[next++]!;
+      const reply = await claude.messages.parse({
+        model: 'claude-sonnet-5-6', max_tokens: 6_000, output_config: { effort: 'low', format: zodOutputFormat(Languages) },
+        system: 'Name the main language of each text with its two-letter code. Hindi in Latin letters with English words in it is hi. Names, dates and labels do not count.',
+        messages: [{ role: 'user', content: part.map((text, n) => JSON.stringify({ n, text })).join('\n') }],
+      });
+      for (const x of reply.parsed_output?.list ?? []) if (part[x.n]) languages.set(part[x.n]!, x.language.toLowerCase());
+    }
   }));
-  return out;
 }
+const switched = (before: string, after: string): boolean => {
+  const [a, b] = [languages.get(before) ?? '?', languages.get(after) ?? '?'];
+  return a !== '?' && b !== '?' && a !== b;
+};
 const hash = (x: Item): number => [...`${x.id}${x.text}`].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
 interface Mark { who: string; title: string; run: number; id: string; now: 'wrong' | 'fine'; turned: boolean; asked: string | null; before: string; after: string | null; ok: boolean; why: string; told: boolean; language?: boolean }
@@ -135,12 +146,10 @@ const LINES: Record<string, (x: Mark) => boolean | undefined> = {
   'New words in another language': (x) => (x.after !== null ? !!x.language : undefined),
 };
 const WAYS = ['ours', 'one prompt', 'find and replace'];
-async function finish(rows: Mark[], more: object, name: string): Promise<void> {
+async function finish(rows: Mark[], more: object, file: string): Promise<void> {
   const written = rows.filter((x) => x.after !== null);
-  const fresh = written.filter((x) => x.language === undefined);
-  const other = await switched(fresh.map((x) => ({ before: x.before, after: x.after! })));
-  fresh.forEach((x, i) => (x.language = other[i]!));
-  for (const x of written) x.language ||= otherWords(x.before, x.after!);
+  await name(written.flatMap((x) => [x.before, x.after!]));
+  for (const x of written) x.language = switched(x.before, x.after!);
   const table: Record<string, Record<string, string>> = {};
   for (const [line, ok] of Object.entries(LINES)) {
     table[line] = {};
@@ -150,25 +159,25 @@ async function finish(rows: Mark[], more: object, name: string): Promise<void> {
     }
   }
   console.table(table);
-  writeFileSync(new URL(`./results/${name}`, import.meta.url), JSON.stringify({ ...more, table, rows }, null, 1) + '\n');
+  writeFileSync(new URL(`./results/${file}`, import.meta.url), JSON.stringify({ ...more, table, rows }, null, 1) + '\n');
 }
 // `-- again <file>` checks the languages of a finished run, without asking either side again.
 if (process.argv[2] === 'again') {
-  await Promise.all(process.argv.slice(3).map(async (name) => {
-    const { rows, table: _, ...more } = JSON.parse(readFileSync(new URL(`./results/${name}`, import.meta.url), 'utf8')) as { rows: Mark[]; table: unknown };
-    console.log(name);
-    await finish(rows, more, name);
-  }));
+  for (const file of process.argv.slice(3)) {
+    const { rows, table: _, ...more } = JSON.parse(readFileSync(new URL(`./results/${file}`, import.meta.url), 'utf8')) as { rows: Mark[]; table: unknown };
+    console.log(file);
+    await finish(rows, more, file);
+  }
   process.exit();
 }
 
 const runs = Number(process.argv[2] ?? 1);
 const dir = new URL('./back/', import.meta.url);
-/** `-- 3 05 06` takes only these files. */
-const only = process.argv.slice(3);
+/** `-- 3 05 06` takes only these files, and `-- 1 ours` asks only our side. */
+const only = process.argv.slice(3).filter((x) => x !== 'ours');
 const files = readdirSync(dir).filter((f) => f.endsWith('.json') && (!only.length || only.some((x) => f.startsWith(x))));
 const cases = files.map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as Case);
-const ways = { ours, 'one prompt': onePrompt, 'find and replace': replace };
+const ways = process.argv.includes('ours') ? { ours } : { ours, 'one prompt': onePrompt, 'find and replace': replace };
 const all = (await Promise.all(Object.entries(ways).flatMap(([who, way]) => cases.flatMap((c) => Array.from({ length: who === 'find and replace' ? 1 : runs }, async (_, run) => {
   const started = Date.now();
   const got: Got = await way(c).catch((error: unknown) => (console.error(who, c.title, error), { texts: new Map<string, string>(), told: new Set<string>() }));
@@ -180,7 +189,7 @@ const rows = all.flatMap((r) => r.c.messages.map((m): Mark => {
   const i = items.findIndex((x) => x.r === r && x.id === m.id);
   return { who: r.who, title: r.c.title, run: r.run, id: m.id, now: m.now, turned: m.turned, asked: m.asked, before: m.text, after: i < 0 ? null : items[i]!.text, ok: i < 0 ? m.now === 'fine' : grades[i]!.ok, why: i < 0 ? '' : grades[i]!.why, told: r.got.told.has(m.id) };
 }));
-const spent = Object.fromEntries(WAYS.slice(0, 2).map((w) => {
+const spent = Object.fromEntries(Object.keys(ways).slice(0, 2).map((w) => {
   const mine = all.filter((r) => r.who === w);
   const mean = (of: (r: (typeof all)[number]) => number): number => mine.reduce((n, r) => n + of(r), 0) / mine.length;
   return [w, { calls: +mean((r) => r.got.spent?.calls ?? 0).toFixed(1), usd: +mean((r) => r.got.spent?.usd ?? 0).toFixed(4), seconds: +mean((r) => r.ms / 1000).toFixed(1), slowest: +Math.max(...mine.map((r) => r.ms / 1000)).toFixed(1) }];

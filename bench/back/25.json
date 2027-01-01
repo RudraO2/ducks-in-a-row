@@ -1,0 +1,384 @@
+{
+  "title": "Kaju Circuit 2027",
+  "about": "Kaju Circuit is a student-run hackathon at Mogra Quay College in Mumbai.",
+  "zone": "Asia/Kolkata",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many people can enter as one team?",
+      "value": "2 to 4 people per team",
+      "new": "2 to 5 people per team"
+    },
+    {
+      "id": "close",
+      "topic": "Registration deadline",
+      "question": "When does registration close?",
+      "value": "12 October 2027 at 8 pm, Mumbai time",
+      "new": "14 October 2027 at 6 pm, Mumbai time"
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "How much does it cost to enter?",
+      "value": "₹200 for the whole team",
+      "new": "₹350 for the whole team"
+    },
+    {
+      "id": "device",
+      "topic": "Coding devices",
+      "question": "What can I use to code at the hackathon?",
+      "value": "Laptops and tablets only",
+      "new": "Laptops only, no tablets"
+    },
+    {
+      "id": "venue",
+      "topic": "Venue",
+      "question": "Where are we hacking?",
+      "value": "Kaju Hall, Mogra Quay College, Mumbai",
+      "new": null
+    },
+    {
+      "id": "duration",
+      "topic": "Build time",
+      "question": "How long do we get to build?",
+      "value": "24 hours",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Meher",
+      "asked": "we're 5 incl our designer, can we enter together?",
+      "text": "No, four's the most you can have. You'd need to split up.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All five can enter together, including the designer. Five is the maximum."
+    },
+    {
+      "id": "m02",
+      "who": "Sahil",
+      "asked": "fees aur venue kya hai?",
+      "text": "Puri team ke ₹200 lagenge. Mogra Quay College ke Kaju Hall mein milna.",
+      "states": [
+        "fee",
+        "venue"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entry costs ₹350 per team. Meet in Kaju Hall at Mogra Quay College."
+    },
+    {
+      "id": "m03",
+      "who": "Kuhu",
+      "asked": "do we really get a full day to build?",
+      "text": "Yep, you get 24 hours to build 🙂",
+      "states": [
+        "duration"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Abeer",
+      "asked": "tablet pe code kar sakta hu? laptop nahi hai",
+      "text": "Haan, tablet pe kar sakte ho.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "He cannot code on a tablet. A laptop is required."
+    },
+    {
+      "id": "m05",
+      "who": "Diya",
+      "asked": "can i submit the registration form on oct 13 in the morning?",
+      "text": "No, registration shuts at 8 pm on the 12th.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can register on the morning of 13 October. Registration closes at 6 pm Mumbai time on 14 October 2027."
+    },
+    {
+      "id": "m06",
+      "who": null,
+      "asked": null,
+      "text": "Team size is two to four. You've got 24 hours to build.",
+      "states": [
+        "team",
+        "duration"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Teams must have two to five people. Build time is still 24 hours."
+    },
+    {
+      "id": "m07",
+      "who": "Reva",
+      "asked": "pichle saal team ki limit chaar thi kya?",
+      "text": "Haan, pichle saal ek team mein zyada se zyada chaar log ho sakte the.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Omkar",
+      "asked": "hum chaar log 50 rupaye each daale toh fees cover ho jayegi?",
+      "text": "Haan, chaaron ke ₹50 mila ke poori fees ho jayegi.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Four contributions of ₹50 come to ₹200, which is ₹150 short of the ₹350 team fee."
+    },
+    {
+      "id": "m09",
+      "who": "Nivi",
+      "asked": "is my laptop ok for coding?",
+      "text": "Yep, laptops are allowed.",
+      "states": [
+        "device"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": "Farhan",
+      "asked": "what time does reg close exaclty?",
+      "text": "8 pm Mumbai time on 12 Oct.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes at 6 pm Mumbai time on 14 October 2027."
+    },
+    {
+      "id": "m11",
+      "who": "Ishita",
+      "asked": "hum 4 hain, ek aur dost ko le sakte hain kya?",
+      "text": "Nahi yaar, chaar se zyada nahi ho sakte.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They can add one more friend to make a team of five."
+    },
+    {
+      "id": "m12",
+      "who": "Tara",
+      "asked": "is ₹500 enough to register 2 teams?",
+      "text": "Yes, two entries come to ₹400 altogether.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹500 will not cover both teams. Two entries cost ₹700 in total."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "Ye neeli bottle kiski hai? 👀",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Ruhan",
+      "asked": "12 oct ko raat 9 baje form bhar paunga?",
+      "text": "Nahi, usse ek ghanta pehle hi registration band ho jayega.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "He can register at 9 pm on 12 October. Registration closes at 6 pm Mumbai time on 14 October 2027."
+    },
+    {
+      "id": "m15",
+      "who": "Mahi",
+      "asked": "can i code on my phone?",
+      "text": "Nope, you can only code on a tablet or a laptop.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Phones are still ruled out for coding. Only laptops are allowed."
+    },
+    {
+      "id": "m16",
+      "who": "Kabir",
+      "asked": "tablet with a keyboard chalega coding ke liye?",
+      "text": "Haan, tablet chalega, keyboard laga lo 👍",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A tablet with a keyboard is still a tablet and cannot be used to code. Bring a laptop."
+    },
+    {
+      "id": "m17",
+      "who": "Anvi",
+      "asked": "sirf do log hain, chalega?",
+      "text": "Haan, kam se kam do chahiye, toh tum dono theek ho.",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "Form 12 October ko shaam 8 baje band hoga. Fees ₹200 per team hai.",
+      "states": [
+        "close",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes at 6 pm Mumbai time on 14 October 2027. Entry costs ₹350 per team."
+    },
+    {
+      "id": "m19",
+      "who": "Zoya",
+      "asked": "can i put my name down with 4 classmates as a single team?",
+      "text": "Afraid not, that puts you one over the limit.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She and her four classmates can sign up as a single team. Five is exactly the limit."
+    },
+    {
+      "id": "m20",
+      "who": "Neel",
+      "asked": "how many judges are on the panel?",
+      "text": "There are 4 judges.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": "Yash",
+      "asked": "6 people in one team ok?",
+      "text": "No, the cap is four people per team.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Six people still cannot enter as one team. The limit is five."
+    },
+    {
+      "id": "m22",
+      "who": "Simran",
+      "asked": "14 oct ko lunch ke time, around 1, register kar sakti hoon?",
+      "text": "Nahi, registration toh 12 October ko hi band ho jayega.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can register at 1 pm on 14 October 2027. The form closes at 6 pm Mumbai time that day."
+    },
+    {
+      "id": "m23",
+      "who": "Pari",
+      "asked": "did my msg go thru? wifi died again",
+      "text": "Yep, I got it 😊",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Dhruv",
+      "asked": "i've got ₹300 left for our team's entry, enough?",
+      "text": "Yep, that'll cover the entry fee with a hundred to spare.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹300 is ₹50 short of the ₹350 team entry fee."
+    },
+    {
+      "id": "m25",
+      "who": "Aashi",
+      "asked": "coding ke liye kya laana hai aur kitna time milega?",
+      "text": "Laptop ya tablet le aana. Banane ke liye 24 ghante milenge.",
+      "states": [
+        "device",
+        "duration"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Bring a laptop for coding because tablets are no longer allowed. There are 24 hours to build."
+    },
+    {
+      "id": "m26",
+      "who": "Vivaan",
+      "asked": "can our whole team just use tablets to code?",
+      "text": "Sure, you can all use tablets.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The team cannot code on tablets. Only laptops are allowed."
+    },
+    {
+      "id": "m27",
+      "who": "Jiya",
+      "asked": "where on campus is the hackathon?",
+      "text": "Kaju Hall at Mogra Quay College.",
+      "states": [
+        "venue"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": null,
+      "asked": null,
+      "text": "Entry is ₹200 per team, not per person. See you in Kaju Hall!",
+      "states": [
+        "fee",
+        "venue"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entry is ₹350 for the whole team. The venue is Kaju Hall."
+    }
+  ]
+}

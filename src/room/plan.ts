@@ -229,7 +229,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     const f = factOf(room, id);
     return f?.value === told[id]?.value ? f?.history.at(-1)?.from : f?.value;
   };
-  const rule = (ids: string[]): string => `${[...new Set(ids)].map((id) => `${told[id]!.topic}: ${told[id]!.value}`).join('. ')}.`;
+  const rule = (ids: string[]): string => [...new Set(ids)].map((id) => stop(`${told[id]!.topic}: ${told[id]!.value}`)).join(' ');
   const update = (ids: string[]): string => `Update. ${rule(ids)}`;
   const swapped = new Map<string, { post: Post; text: string }>();
   const stale = (post: Post): Post['mentions'] => post.mentions.filter((m) => told[m.factId] && m.quote !== asWritten(m.quote, told[m.factId]!.value));
@@ -377,6 +377,8 @@ const briefly = (from: string, to: string): string => {
   return time && /\d(?::\d\d)? [ap]m/.test(time) && to.startsWith(`${day}, `) ? time.replace(/ [A-Z]{3,4}$/, '') : from;
 };
 
+const stop = (s: string): string => (/[.!?]$/.test(s) ? s : s + '.');
+
 /** Nobody asked for more than the change, so "please keep this in mind" behind it goes. */
 const upToLastMark = (draft: string): string => {
   const at = Math.max(...[...draft.matchAll(/\{(?:new|old)\d+\}/g)].map((m) => m.index + m[0].length));
@@ -388,7 +390,7 @@ const BEFORE = /\b(?:before|previously|earlier|until now|so far|undecided|guess\
 
 /** The model writes the sentences and leaves a mark where each value goes. Code puts the values in, so they cannot be wrong. */
 async function announcement(ctx: Context, room: Room, changes: Plan['changes'], wish?: string): Promise<string> {
-  const plain = changes.map((c) => (c.from ? `Change of plan. ${c.topic}: ${c.to}. Before, it was ${briefly(c.from, c.to)}.` : `${c.topic}: ${c.to}.`)).join('\n');
+  const plain = changes.map((c) => (c.from ? `Change of plan. ${stop(`${c.topic}: ${c.to}`)} ${stop(`Before, it was ${briefly(c.from, c.to)}`)}` : stop(`${c.topic}: ${c.to}`))).join('\n');
   const first = changes.every((c) => !c.from);
   // Somebody was given an answer before the list had one. For them this is a change.
   const answered = first && changes.some((c) => room.posts.some((p) => p.mentions.some((m) => m.factId === c.factId)));

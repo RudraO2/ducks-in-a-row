@@ -1,0 +1,384 @@
+{
+  "title": "Lygtekrans Cykelklub",
+  "about": "Lygtekrans is a Copenhagen cycling club organising a group ride around the harbour in June 2027.",
+  "zone": "Europe/Copenhagen",
+  "facts": [
+    {
+      "id": "group",
+      "topic": "Riders per group",
+      "question": "How many riders can start together in one group?",
+      "value": "Up to 8 riders in a group",
+      "new": "Up to 6 riders in a group"
+    },
+    {
+      "id": "signup",
+      "topic": "Sign-up deadline",
+      "question": "When do sign-ups for the ride close?",
+      "value": "6 June 2027 at 20:00 Copenhagen time",
+      "new": "7 June 2027 at 12:00 noon Copenhagen time"
+    },
+    {
+      "id": "cost",
+      "topic": "Ride fee",
+      "question": "What does the ride cost?",
+      "value": "75 kr. per rider",
+      "new": null
+    },
+    {
+      "id": "start",
+      "topic": "Meeting point",
+      "question": "Where do we meet for the start?",
+      "value": "By the red pump on Glødkajen",
+      "new": "By the blue gate at Sivværftet"
+    },
+    {
+      "id": "trailer",
+      "topic": "Bike trailers",
+      "question": "Can I bring a bike trailer on the ride?",
+      "value": "No bike trailers on this ride",
+      "new": "Bike trailers are welcome"
+    },
+    {
+      "id": "route",
+      "topic": "Route length",
+      "question": "How long is the route?",
+      "value": "42 km",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": null,
+      "asked": null,
+      "text": "Vi mødes ved den røde pumpe på Glødkajen. Turen er på 42 km.",
+      "states": [
+        "start",
+        "route"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Meet by the blue gate at Sivværftet. The ride is 42 km long."
+    },
+    {
+      "id": "m02",
+      "who": "Freja",
+      "asked": "vi er syv, kan vi starte i samme gruppe?",
+      "text": "Ja, så er der endda plads til én mere.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Seven cannot start in the same group. The maximum is six riders."
+    },
+    {
+      "id": "m03",
+      "who": "Jonas",
+      "asked": "can i sign up at 9pm on june 6?",
+      "text": "No, you'll miss the cutoff by an hour.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 9 pm on 6 June is in time. Sign-ups close at noon Copenhagen time on 7 June 2027."
+    },
+    {
+      "id": "m04",
+      "who": "Liva",
+      "asked": "hvad koster det for os to?",
+      "text": "Det bliver 150 kr. i alt, 75 kr. hver.",
+      "states": [
+        "cost"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m05",
+      "who": "Asger",
+      "asked": "er det ved den blå port ved sivværftet vi skal mødes?",
+      "text": "Nej, vi mødes ved den røde pumpe på Glødkajen.",
+      "states": [
+        "start"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, the meeting point is the blue gate at Sivværftet."
+    },
+    {
+      "id": "m06",
+      "who": "Pia",
+      "asked": "can i tow a little luggage trailer behind my bike?",
+      "text": "Sorry, no bike trailers on this ride.",
+      "states": [
+        "trailer"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can tow a luggage trailer on the ride."
+    },
+    {
+      "id": "m07",
+      "who": "Noor",
+      "asked": "how many of us can start together and what's the fee?",
+      "text": "Eight riders max in a group. It's 75 kr. each.",
+      "states": [
+        "group",
+        "cost"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A group can have at most six riders. The fee is 75 kr. per rider."
+    },
+    {
+      "id": "m08",
+      "who": "Malte",
+      "asked": "var grænsen på 8 sidste år?",
+      "text": "Ja, sidste år måtte vi højst være otte i hver gruppe.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m09",
+      "who": "Ellen",
+      "asked": "there are 8 of us, can we all ride as one group?",
+      "text": "Yep, eight is exactly the limit.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Eight riders must split up because the limit is six per group."
+    },
+    {
+      "id": "m10",
+      "who": null,
+      "asked": null,
+      "text": "Husk, tilmeldingen lukker den 6. juni kl. 20 🚲",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Sign up by noon Copenhagen time on 7 June 2027."
+    },
+    {
+      "id": "m11",
+      "who": "Karla",
+      "asked": "kan jeg tage min cykelanhænger med til taskerne?",
+      "text": "Nej, du må lade anhængeren blive hjemme.",
+      "states": [
+        "trailer"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She may bring her bike trailer for the bags."
+    },
+    {
+      "id": "m12",
+      "who": "Emil",
+      "asked": "is a group of six ok?",
+      "text": "Yes, the six of you can start together.",
+      "states": [
+        "group"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m13",
+      "who": "Signe",
+      "asked": "skal jeg vente på jer ved den røde pumpe på glødkajen?",
+      "text": "Ja, det er lige der vi mødes 👍",
+      "states": [
+        "start"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She should wait by the blue gate at Sivværftet instead of the red pump on Glødkajen."
+    },
+    {
+      "id": "m14",
+      "who": "Iben",
+      "asked": "hvor langt skal vi cykle, og hvor mødes vi?",
+      "text": "42 km. Vi mødes ved pumpen på Glødkajen.",
+      "states": [
+        "route",
+        "start"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The route is 42 km. Meet by the blue gate at Sivværftet."
+    },
+    {
+      "id": "m15",
+      "who": "Oskar",
+      "asked": "kan jeg nå at melde mig til den 7. juni kl 10?",
+      "text": "Nej, der er lukket for tilmelding på det tidspunkt.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "He can sign up at 10 am on 7 June 2027. Sign-ups close at noon Copenhagen time that day."
+    },
+    {
+      "id": "m16",
+      "who": "Alma",
+      "asked": "how many spare tubes did we pack for the repair stand?",
+      "text": "We've got 8 spare tubes in the box.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m17",
+      "who": "Victor",
+      "asked": "is june 7 at 2pm too late to sign up?",
+      "text": "Yes, the deadline is 8 pm on 6 June.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "2 pm on 7 June is still too late. The deadline is noon Copenhagen time on 7 June 2027."
+    },
+    {
+      "id": "m18",
+      "who": "Mira",
+      "asked": "can i bring my kid's bike trailer even if it's empty?",
+      "text": "No, even an empty trailer has to stay home.",
+      "states": [
+        "trailer"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, she can bring an empty bike trailer."
+    },
+    {
+      "id": "m19",
+      "who": null,
+      "asked": null,
+      "text": "Er der nogen, der har set mine gule handsker? 🙈",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m20",
+      "who": "Thea",
+      "asked": "vi er seks nu, må vi tage én mere med i gruppen?",
+      "text": "Ja, I kan sagtens være syv i samme gruppe.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They cannot add a seventh rider. Six is the group limit."
+    },
+    {
+      "id": "m21",
+      "who": "Birk",
+      "asked": "hvor mange kan vi være i en gruppe?",
+      "text": "Der må være op til otte i hver gruppe.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The maximum is six riders per group."
+    },
+    {
+      "id": "m22",
+      "who": "Sofia",
+      "asked": "is the red pump on glødkajen the meeting spot for this ride?",
+      "text": "Yes, meet us at the red pump there.",
+      "states": [
+        "start"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The red pump on Glødkajen is no longer the meeting point. Meet by the blue gate at Sivværftet."
+    },
+    {
+      "id": "m23",
+      "who": "Mads",
+      "asked": "er ruten over 40 km?",
+      "text": "Ja, den er 42 km lang.",
+      "states": [
+        "route"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": null,
+      "asked": null,
+      "text": "Bike trailers aren't allowed on this ride. It's 75 kr. per rider.",
+      "states": [
+        "trailer",
+        "cost"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Bike trailers are welcome. The ride costs 75 kr. per rider."
+    },
+    {
+      "id": "m25",
+      "who": "Liv",
+      "asked": "ka jeg stadig melde mig til kl 23 den 6. juni?",
+      "text": "Nej, tilmeldingen lukker allerede kl. 20 den 6. juni.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can sign up at 11 pm on 6 June. Registration closes at noon Copenhagen time on 7 June 2027."
+    },
+    {
+      "id": "m26",
+      "who": "Rune",
+      "asked": "can i register on june 5?",
+      "text": "Yes, 5 June is before the deadline.",
+      "states": [
+        "signup"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": "Ada",
+      "asked": "where do we meet and how many can start togther?",
+      "text": "Meet by the red pump on Glødkajen. We start in groups of up to eight.",
+      "states": [
+        "start",
+        "group"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Meet by the blue gate at Sivværftet. Groups can start with up to six riders."
+    },
+    {
+      "id": "m28",
+      "who": "Esben",
+      "asked": "fik du min besked om handskerne?",
+      "text": "Ja tak, de lå i min taske 😅",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

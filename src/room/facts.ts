@@ -29,9 +29,11 @@ export interface Told {
   typed?: Value;
 }
 
+/** "Up to 4 passes." is put into the middle of sentences later, so it loses the full stop. "6 p.m." and two sentences keep theirs. */
+const unstopped = (s: string): string => (/^[^.!?]*(?:\p{L}{3}|[\d)%€₹])\.$/u.test(s) ? s.slice(0, -1) : s);
 /** The organiser types "tomorrow 8pm" or "₹20k". Code checks what the model made of it, and falls back to the words as typed. */
 export async function readFact(model: Model, room: Pick<Room, 'title' | 'zone'>, given: { topic?: string; question?: string; value: string; old?: string; oldTyped?: Value }, today = new Date()): Promise<Told> {
-  const words = given.value.trim();
+  const words = unstopped(given.value.trim());
   const moved = given.topic && given.question && given.oldTyped?.kind === 'instant' ? shifted(words, given.oldTyped) : undefined;
   if (moved) return { topic: given.topic!, question: given.question!, value: show(moved), typed: moved };
   const read = given.topic && given.question && given.oldTyped?.kind === 'instant' ? plainDate(words, today) : undefined;

@@ -18,6 +18,7 @@ const counted = (s: string): Set<number> =>
       .replace(/\b(\d{1,2})[:h]00\b/gi, '$1')
       .replace(/\bhalf[ -](?:an )?hour\b/gi, '30 minutes')
       .replace(/\b(?:(?:an?|one) )?(hour|minute|day) and a half\b|\bone and a half (?=(?:hour|minute|day)s\b)/gi, ' 1.5 $1 ')
+      .replace(/\b(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) and a half\b/gi, (_, n: string) => ` ${[...numbersIn(n)][0]! + 0.5} `)
       .replace(NO_NUMBER, ' '),
   );
 
@@ -58,10 +59,10 @@ function invented(text: string, known: Known): string | undefined {
   return [...counted(withoutHours(text))].find((n) => !known.plain.has(n))?.toString();
 }
 
-/** An hour and a half is also 90 minutes and 1 h 30, and a minute and a half is 90 seconds. To be added to the grounds. */
+/** An hour and a half is also 90 minutes and 1 h 30, and 90 seconds are 1 minute and 30 seconds. To be added to the grounds. */
 export function sayings(value: Value | undefined): string {
   if (value?.kind !== 'duration') return '';
-  const all = [value.minMinutes, value.maxMinutes].flatMap((m) => [m, m / 60, m / 1_440, m / 10_080, ...(m < 10 ? [m * 60] : []), ...(m > 60 ? [Math.floor(m / 60), m % 60] : [])]);
+  const all = [value.minMinutes, value.maxMinutes].flatMap((m) => [m, m / 60, m / 1_440, m / 10_080, ...(m < 10 ? [m * 60] : []), ...(m % 1 ? [Math.floor(m), Math.round((m % 1) * 60)] : []), ...(m > 60 ? [Math.floor(m / 60), m % 60] : [])]);
   return [...new Set(all)].filter((n) => n > 0 && Number.isInteger(Math.round(n * 1e6) / 1e4)).join(', ');
 }
 

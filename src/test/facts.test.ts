@@ -27,6 +27,12 @@ test('a shift is worked out by code, without a model', async () => {
   assert.equal(shifted('team of 5 people', old), undefined);
 });
 
+test('a full stop typed behind a value is not part of it', async () => {
+  for (const [words, value] of [['Up to 5 people.', 'Up to 5 people'], ['€48.', '€48'], ['Until 9 p.m.', 'Until 9 p.m.'], ['Laptops only. No tablets.', 'Laptops only. No tablets.']] as const) {
+    assert.equal((await readFact(none, room, { topic: 'Rule', question: 'Which?', value: words }, today)).value, value);
+  }
+});
+
 test('a time alone keeps the day of the old value, also when the model picks another day', async () => {
   for (const words of ['9 pm same day', '9 pm', 'till 9:00 pm IST']) {
     const told = await read(words, says({ date: '2027-01-09', time: '21:00' }));

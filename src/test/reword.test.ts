@@ -73,6 +73,14 @@ test('a message with the old value in it is asked about once more, because it ma
   assert.match(overlooked.asked[1]!, /you left it out, but it says/);
 });
 
+test('another language is pointed out once, and the second answer stands, because small words can mislead', async () => {
+  const before: Said = { id: 'p', text: 'No, 4 is the maximum for a team.', asked: 'can we be five?' };
+  const m = says('Haan, aap log team mein ho sakte hain.', 'Haan, aap log ek team mein ho sakte hain.');
+  const { fixed, refused } = await m.run(before);
+  assert.match(m.asked[1]!, /another language/);
+  assert.deepEqual([fixed.get('p')?.text, refused.size], ['Haan, aap log ek team mein ho sakte hain.', 0]);
+});
+
 test('an answer that says no and yes is none', () => {
   for (const bad of ["No, it's €275 a head. Yes, €280 covers one place.", 'Haan, ho jayega. Nahi, 5 log max.', 'Non, 4 au maximum. Oui, vous pouvez venir.']) assert.ok(bothWays(bad), bad);
   for (const good of ['No, 4 is the maximum.', 'Yes, 5 is fine. Nobody has to split up.', 'Yes, 5 is fine. No need to split up.', 'No worries, a team can have up to 5 people.', 'Yes. Now go and build something!', 'Não, o máximo é 5.', 'No, los grupos son de 2 a 5. Si solo tienen hora y media, no les alcanza.', 'No, ocho no caben. Ya son cinco por grupo.']) assert.ok(!bothWays(good), good);
@@ -83,6 +91,9 @@ test('an answer stays in its language', () => {
     ["No, you'll need at least one more person on the booking.", 'Haan, aap akele ke liye bhi book kar sakte ho.'],
     ['No, per quello devi andare al cancello rosso, non al blu.', 'Yes, check-in is at the blue gate.'],
     ['Sure, bring them along and roll away. You can use the ones you have.', 'Nee, in het toernooi mogen alleen de dobbelstenen die wij leveren gebruikt worden.'],
+    ['Ja, så er der endda plads til én mere.', 'No, there can only be six of you in one group.'],
+    ['Tak, w jednej drużynie może być pięć osób.', 'No, a team can have up to four people.'],
+    ['हाँ, चार लोग एक टीम में हो सकते हैं।', 'Yes, four people can be in one team.'],
   ] as const) assert.ok(switched(before, after), after);
   for (const [before, after] of [
     ['No, 4 is the maximum.', 'Yes, a team can have up to 5 people.'],
@@ -90,6 +101,9 @@ test('an answer stays in its language', () => {
     ['Sí, los seis caben en el mismo grupo.', 'No, los grupos son de 2 a 5 personas.'],
     ['Nein, zu zweit seid ihr schon voll.', 'Ja, ihr könnt noch jemanden dazunehmen.'],
     ['Nope.', 'Yes, that is fine.'],
+    ['No, dos de vosotros os quedaríais sin pase gratuito.', 'Sí, los cuatro podéis entrar con pase gratis.'],
+    ['Ja, så er der endda plads til én mere.', 'Nej, der må højst være 6 ryttere i hver gruppe, så I er syv og kan ikke starte i samme gruppe.'],
+    ['हाँ, चार लोग हो सकते हैं।', 'नहीं, एक टीम में तीन लोग ही हो सकते हैं।'],
   ] as const) assert.ok(!switched(before, after), after);
 });
 
@@ -152,6 +166,10 @@ test('one number has many faces, and only a strange one is refused', () => {
   assert.equal(wrong('90 minutos por sesión.', 'Hora y media por sesión', '2 horas', 'x', sayings({ kind: 'duration', minMinutes: 90, maxMinutes: 90 })), undefined);
   assert.equal(wrong('An hour and a half.', '90 minutes', '2 hours', 'x', sayings({ kind: 'duration', minMinutes: 90, maxMinutes: 90 })), undefined);
   assert.equal(wrong('Up to 90 seconds.', 'Up to a minute and a half', 'One minute', 'x', sayings({ kind: 'duration', minMinutes: 0, maxMinutes: 1.5 })), undefined);
+  const seconds = sayings({ kind: 'duration', minMinutes: 0, maxMinutes: 1.5 });
+  assert.equal(wrong('The longest is 1 minute and 30 seconds, so 1:30.', 'Up to 90 seconds', 'One minute', 'x', seconds), undefined);
+  assert.match(wrong('The longest is 1 minute and 40 seconds.', 'Up to 90 seconds', 'One minute', 'x', seconds)!, /40 is in no rule/);
+  assert.equal(wrongNumber('Yes, 3.5 minutes is long enough.', 'x', 'is a three and a half minute piece long enough?', { old: ['4 to 6 minutes'], now: ['3 to 5 minutes'] }), undefined);
   assert.match(wrong('Until 1 pm.', '10 April at noon')!, /1 pm is in no rule/);
   assert.match(wrong('Until 12 pm.', '10 April, 3 pm')!, /12 pm is in no rule/);
   assert.match(wrong('Until 9 am.', '10 April, 9 pm')!, /9 am is in no rule/);
