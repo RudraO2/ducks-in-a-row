@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Model } from '../engine/model.js';
 import { sayings, wrongNumber } from '../room/numbers.js';
-import { asWritten, bothWays, fill, leans, onceOnly, review, stutters, switched, type Said } from '../room/reword.js';
+import { asWritten, bothWays, fill, leans, onceOnly, review, stutters, switched, type Said, flipped } from '../room/reword.js';
 import type { Room } from '../shared/room.js';
 
 const room = {
@@ -127,6 +127,16 @@ test('every number in new words comes from a rule, the question or the message',
   // One of the two fours was never about teams.
   assert.equal(wrong('There are 4 judges, and a team can have up to 5 people.', 'There are 4 judges, and a team can have 4 people.'), undefined);
   assert.match(wrong('There are 4 judges, and a team can have 4 people.', 'There are 4 judges, and a team can have 4 people.')!, /4 of the old rule/);
+});
+
+test('a no that became a yes is news for that person, also when the model forgets to say so', () => {
+  assert.ok(flipped('Nie, już macie komplet.', 'Tak, czwarta osoba się zmieści.'));
+  assert.ok(flipped('Yes, that’s the place.', 'No, it’s Room 6.'));
+  assert.ok(flipped('Sorry, we don’t take zip jobs.', 'Yes, we can take it.'));
+  assert.ok(!flipped('Yes, up to 4.', 'Yes, up to 5.'));
+  assert.ok(!flipped('No problem, bring it.', 'Yes, bring it.'));
+  assert.ok(!flipped('Noon is the latest.', 'Yes, 3 pm.'));
+  assert.ok(!flipped('We meet in Room 2.', 'No, in Room 3.'));
 });
 
 test('one number has many faces, and only a strange one is refused', () => {

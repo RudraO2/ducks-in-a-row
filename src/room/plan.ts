@@ -143,7 +143,7 @@ export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { 
     }),
     steps: [...found.steps, ...postSteps(room, words)],
     state: 'draft',
-    notes: [...(from ? [`“${from.doc.title}” says this now`] : []), ...warnings(room, told, found.notes)],
+    notes: [...(from ? [`“${from.doc.title}” says this now`] : []), ...(found.hints ?? []), ...warnings(room, told, found.notes)],
     createdAt: open?.createdAt ?? now(),
     by: ctx.by,
     ...(from && { docId: from.doc.id }),
@@ -172,23 +172,28 @@ export function sentence(text: string, quote: string): string {
 
 /** The newest of our messages that are read again when a rule changes. */
 const REVIEWED = 300;
-/** More than this at once in one channel is noise. The news reaches the others. */
-const MOST_REPLIES = 5;
+/** More than this at once is a lot for one chat, and the others read the news. In Slack each reply sits in its own thread. */
+const MOST_REPLIES = 12;
 /**
  * Somebody was told "no", went away, and now it is a "yes". A message that changes quietly does not reach them, so they
  * get the new answer as a reply to what they asked. One for each question, however often it was answered.
  */
-function replies(room: Room, steps: Step[], turned: (postId: string) => boolean): Step[] {
+function replies(room: Room, steps: Step[], turned: (postId: string) => boolean): { steps: Step[]; notes: string[] } {
   const out: Step[] = [];
+  const late = new Map<string, number>();
   const old = steps.flatMap((s) => room.posts.filter((p) => p.id === s.postId && p.kind === 'answer' && turned(p.id)).map((post) => ({ post, after: s.after })));
   for (const { post, after } of old.sort((a, b) => Date.parse(b.post.at) - Date.parse(a.post.at))) {
     const channel = room.channels.find((c) => c.id === post.channelId);
     const asked = messageOf(room, post.replyTo);
     if (!asked || !channel || channel.mode === 'hand' || channel.state === 'pairing' || (channel.mode === 'live' && !asked.remoteId)) continue;
-    if (out.some((s) => s.replyTo === asked.id) || out.filter((s) => s.channelId === channel.id).length >= MOST_REPLIES) continue;
+    if (out.some((s) => s.replyTo === asked.id)) continue;
+    if (channel.kind !== 'slack' && out.filter((s) => s.channelId === channel.id).length >= MOST_REPLIES) {
+      late.set(channel.name, (late.get(channel.name) ?? 0) + 1);
+      continue;
+    }
     out.push({ id: newKey(), channelId: channel.id, kind: 'post', replyTo: asked.id, who: asked.who, after: after.startsWith(UPDATE) ? after : UPDATE + after, state: 'ready' });
   }
-  return out;
+  return { steps: out, notes: [...late].map(([name, n]) => `${n} more ${n === 1 ? 'person' : 'people'} in ${name} got the opposite answer. ${MOST_REPLIES} replies at once are the most, so they read it in the news`) };
 }
 const UPDATE = 'Update: ';
 
@@ -197,7 +202,10 @@ const ourNotes = (room: Room): Room['notes'] => room.notes.filter((n) => !n.docI
 
 interface Places {
   steps: Step[];
+  /** Saved answers with their new words. */
   notes: Record<string, string>;
+  /** What the organiser should know about this list. */
+  hints?: string[];
 }
 /** Old posts, notes and public pages that a changed fact makes wrong, with their corrected words. */
 async function places(ctx: Context, { room, own }: SavedRoom, told: Record<string, Told>): Promise<Places> {
@@ -332,7 +340,8 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     if (channel) steps.push({ id: newKey(), channelId, kind: channel.mode === 'hand' || !post?.remoteId ? 'hand' : 'edit', ...(post && { postId: post.id }), ...(factId && { factId }), before, after, state: 'ready' });
   };
   for (const { post, text } of swapped.values()) correct(post.channelId, post.text, text, post);
-  steps.push(...replies(room, steps, (id) => !!(seen.fixed.get(id) ?? seen.refused.get(id))?.turned));
+  const personal = replies(room, steps, (id) => !!(seen.fixed.get(id) ?? seen.refused.get(id))?.turned);
+  steps.push(...personal.steps);
   for (const [id, place] of texts) {
     const claims = report.claims.filter((c) => c.sourceId === id);
     let text = place.text;
@@ -352,7 +361,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     if (place.noteId) notes[place.noteId] = text;
     else correct(place.page?.channelId ?? place.post!.channelId, place.text, text, place.post, place.page?.factId);
   }
-  return { steps, notes };
+  return { steps, notes, hints: personal.notes };
 }
 
 export async function lastReport(id: string): Promise<Report | undefined> {

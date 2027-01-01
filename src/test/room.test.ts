@@ -253,6 +253,27 @@ test('whoever was told "no" gets a reply when it becomes a "yes", once, and neve
   assert.equal((await room(ctx)).posts.find((p) => p.id === sent[0]!.id)!.text, 'Update: Yes, teams can have up to 6 people.');
 });
 
+test('twelve people in one chat get a reply at once, in Slack everybody does, and the plan says who is left', async () => {
+  let say: Say = sorted([]);
+  const ctx = await practice(model((system, prompt) => say(system, prompt)));
+  await undecided(ctx);
+  say = clever;
+  await ctx.save(({ room }) => {
+    const at = new Date().toISOString();
+    Object.assign(room.channels.find((c) => c.id === 'group')!, { kind: 'slack' });
+    for (const channelId of ['help', 'group']) for (let i = 0; i < 15; i++) {
+      (room.chat ??= []).push({ id: `q-${channelId}-${i}`, channelId, who: `P${i}`, text: 'can we be 5?', at, remoteId: `r${i}` });
+      room.posts.push({ id: `a-${channelId}-${i}`, channelId, at, text: 'No, 4 is the maximum.', mentions: [], kind: 'answer', state: 'sent', remoteId: `x${i}`, replyTo: `q-${channelId}-${i}` });
+    }
+  });
+  const { planId } = await act(ctx, { do: 'set-fact', factId: 'team', value: 'up to 5 people' }, me, '', far);
+  const plan = (await room(ctx)).plans.find((p) => p.id === planId)!;
+  const told = (id: string): number => plan.steps.filter((s) => s.replyTo?.startsWith(`q-${id}-`)).length;
+  assert.deepEqual([told('help'), told('group')], [12, 15]);
+  assert.equal(plan.steps.filter((s) => s.kind === 'edit' && s.postId?.startsWith('a-help-')).length, 15, 'every old answer is corrected');
+  assert.deepEqual(plan.notes.filter((n) => /opposite answer/.test(n)), ['3 more people in #help got the opposite answer. 12 replies at once are the most, so they read it in the news']);
+});
+
 test('what somebody writes after a correction is read against the new answer, not the old one', async () => {
   let read = '';
   let say: Say = sorted([{ messages: ['a', 'b'], title: 'Can a team have 5 people?' }]);
