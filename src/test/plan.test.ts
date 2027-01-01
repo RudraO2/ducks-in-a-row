@@ -292,3 +292,23 @@ test('a plan that was cut off goes on, also when the chat around it never rests'
   // The reply that was on its way may have arrived, so a person looks. Everything else goes out.
   assert.deepEqual(steps.map((s) => [s.kind, !!s.replyTo, s.state]), [['edit', false, 'done'], ['edit', false, 'done'], ['post', true, 'failed'], ['post', true, 'done'], ['post', false, 'done']]);
 });
+
+test('two of the crew who change two rules at the same moment get one plan with both', async () => {
+  const { ctx, open, room } = await setUp([{ who: 'Ada' }]);
+  await ctx.save(({ room }) => {
+    for (const id of ['closes', 'fee']) {
+      const { value } = room.facts.find((f) => f.id === id)!;
+      room.posts.push({ id, channelId: 'sl', at: at(), text: `For your notes: ${value}`, mentions: [{ factId: id, quote: value }], kind: 'announcement', state: 'sent', remoteId: id });
+    }
+  });
+  const set = (factId: string, value: string) => act(open(), { do: 'set-fact', factId, value }, me, '', far);
+  const ids = await Promise.all([set('team', 'up to 5 people'), set('closes', '1 hour later'), set('fee', '200 rupees')]);
+  assert.equal(new Set(ids.map((x) => x.planId)).size, 1);
+  const plans = (await room()).plans;
+  assert.deepEqual([plans.length, plans[0]!.changes.map((c) => c.factId).sort()], [1, ['closes', 'fee', 'team']]);
+  assert.equal((await store.keys('room-plans/')).filter((k) => k.includes(plans[0]!.id)).length, 1, 'the values of older versions are gone');
+  await approvePlan(open(), plans[0]!.id, plans[0]!.rev);
+  const r = await room();
+  assert.equal(team(r), 'up to 5 people');
+  assert.match(r.facts.find((f) => f.id === 'closes')!.value, /7:00 pm IST$/);
+});
