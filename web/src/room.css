@@ -144,6 +144,14 @@ del{color:#8b6a5f}
 .talk .chip:not([class*=' ']){background:#e5ebe0}
 .talk .chip.leaf{background:var(--leaf-soft)}.talk .chip.gold{background:var(--gold-soft)}.talk .chip.coral{background:var(--coral-soft)}
 .talk b{display:block;font-size:.82rem}
+.proof{background:#123f40;color:#fffdf6;padding:clamp(48px,7vw,92px) 0}
+.proof>div{width:min(92%,1040px);margin:auto}
+.proof h2{font-size:clamp(1.9rem,3.6vw,2.9rem);letter-spacing:-.02em;max-width:15em}
+.proof p{color:#cfe6dc;max-width:44em;margin-top:16px}
+.proof ul{list-style:none;padding:0;margin:clamp(28px,4vw,44px) 0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3.4vw,48px)}
+.proof li{border-top:1px solid #3c6a66;padding-top:16px;color:#fffdf6}
+.proof strong{display:block;font:600 clamp(2rem,3.9vw,3rem)/1.05 var(--title);letter-spacing:-.02em;color:#ffd257;margin-bottom:8px;white-space:nowrap}
+.proof a{color:#ffd257}
 .closing{width:min(92%,1040px);margin:auto;padding:clamp(44px,7vw,90px) 0;display:grid;justify-items:center;text-align:center;gap:18px}
 .closing h2{font-size:clamp(1.9rem,3.6vw,2.9rem)}
 @media(max-width:820px){
@@ -154,6 +162,7 @@ del{color:#8b6a5f}
   .scene{grid-template-columns:84px 1fr;gap:14px 16px}
   .scene .keeper{width:84px}.talk{grid-column:1/-1}
   .doors{width:100%}.doors>*{flex:1 1 100%}
+  .proof ul{grid-template-columns:1fr}
 }
 @media(max-width:520px){
   .float{width:58px}.sail{flex-basis:76px}

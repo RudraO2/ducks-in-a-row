@@ -1,5 +1,7 @@
 import {useLayoutEffect,useRef,useState} from 'preact/hooks'
+import {Fragment} from 'preact'
 import type {ComponentChildren} from 'preact'
+import {compareWords} from '../../src/shared/diff'
 import type {Card} from '../../src/shared/room'
 import {Icon,Mark} from './art'
 import {path} from './room-api'
@@ -38,29 +40,13 @@ export function Form({submit,children,className='stack'}:{submit:(data:FormData,
 }
 export function ErrorLine({text}:{text:string}){return text?<p role="alert" class="error">{text}</p>:null}
 
-/** Only the words that differ are marked, so a long post can be checked at a glance. */
+/** Only the words that differ are marked. Two texts with little in common stand one below the other. */
 export function Diff({from,to}:{from:string;to:string}){
-  const a=from.match(/\s+|[^\s]+/g)||[],b=to.match(/\s+|[^\s]+/g)||[]
-  if(a.length*b.length>250_000)return <><del>{from}</del><p>{to}</p></>
-  const same=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1))
-  for(let i=a.length;i--;)for(let j=b.length;j--;)same[i]![j]=a[i]===b[j]?same[i+1]![j+1]!+1:Math.max(same[i+1]![j]!,same[i]![j+1]!)
-  // Two different texts would only make confetti.
-  if(same[0]![0]!<Math.max(a.length,b.length)*.45)return <><del>{from}</del><p>{to}</p></>
-  const parts:{kind:'same'|'out'|'in';text:string}[]=[]
-  const add=(kind:'same'|'out'|'in',text:string)=>{const last=parts.at(-1);if(last?.kind===kind)last.text+=text;else parts.push({kind,text})}
-  let i=0,j=0
-  while(i<a.length||j<b.length){
-    if(i<a.length&&j<b.length&&a[i]===b[j]){
-      // A lone space between two changed words belongs to the change.
-      const lone=/^\s+$/.test(a[i]!)&&a[i+1]!==b[j+1]&&parts.length>0&&parts.at(-1)!.kind!=='same'
-      if(lone){const text=a[i]!;const out=parts.filter(p=>p.kind==='out').at(-1);parts.at(-1)!.text+=text;if(out&&out!==parts.at(-1)&&parts.at(-2)===out)out.text+=text}
-      else add('same',a[i]!)
-      i++;j++
-    }else if(j>=b.length||(i<a.length&&same[i+1]![j]!>=same[i]![j+1]!)){
-      const gone=a[i++]!
-      if(parts.at(-1)?.kind==='in'&&parts.at(-2)?.kind==='out')parts.at(-2)!.text+=gone
-      else add('out',gone)
-    }else add('in',b[j++]!)
-  }
-  return <p class="diff">{parts.map((p,n)=>p.kind==='same'?p.text:p.kind==='out'?<del key={n}>{p.text.trim()}</del>:<ins key={n}>{(parts[n-1]?.kind==='out'?' ':'')+p.text}</ins>)}</p>
+  const parts=compareWords(from,to)
+  if(!parts)return <><del>{from}</del><p>{to}</p></>
+  return <p class="diff">{parts.map((p,n)=>{
+    if('same' in p)return p.same
+    const out=p.out.trim(),fresh=p.in.trim()
+    return <Fragment key={n}>{out&&<del>{out}</del>}{out&&fresh&&' '}{fresh&&<ins>{fresh}</ins>}{/\s*$/.exec(p.in||p.out)![0]}</Fragment>
+  })}</p>
 }

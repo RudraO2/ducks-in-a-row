@@ -61,7 +61,7 @@ export function Welcome(){
     </section>
     <section class="scenes"><div>
       <h2>It remembers what it told whom.</h2>
-      <div class="scene"><Keeper pose="read" size={150}/><div><h3>It knows which answers broke</h3><p>“Yes, that covers it” has no price in it, so no search finds it. The day the price goes up, it is wrong. Ducks reads every answer it gave, together with the question, and shows you the ones that are not true any more.</p></div>
+      <div class="scene"><Keeper pose="read" size={150}/><div><h3>It knows which answers broke</h3><p>“Yes, that covers it” has no price in it, so no search finds it. The day the price goes up, it is wrong. Ducks reads its answers again, each one next to the question, and shows you the ones that are not true any more.</p></div>
         <div class="talk"><p><b>Noor</b>is 200 enough for the whole weekend?</p><p class="mine"><del>Yes, that covers it.</del><br/>No, it is 350 per person.</p><span class="chip leaf">Noor was told</span></div></div>
       <div class="scene"><Keeper pose="think" size={150}/><div><h3>It asks instead of guessing</h3><p>Nobody decided yet? You get one card for everybody who asked. Answer once, and the next person gets it at once.</p></div>
         <div class="talk"><p><b>Ana</b>do we get a certificate for taking part?</p><span class="chip gold">Waits for you, 2 people asked</span></div></div>
@@ -71,6 +71,16 @@ export function Welcome(){
         <div class="talk"><p><b>Isha</b>entry kab tak hai?</p><p class="mine">Sunday, 9 pm tak. Form event page par hai.<br/><small>From: Event page</small></p></div></div>
       <div class="scene"><Keeper pose="shield" size={150}/><div><h3>It leaves the rest alone</h3><p>Friends talking to friends get no bot in the middle. You see every message, and why nothing was said.</p></div>
         <div class="talk"><p><b>Leo</b>good luck everyone, may your boats float</p><span class="chip">Left alone</span><p><b>Nitro Gifts</b>FREE nitro, claim now</p><span class="chip coral">Not safe</span></div></div>
+    </div></section>
+    <section class="proof"><div>
+      <h2>Search and replace would miss nearly all of it.</h2>
+      <p>Another model wrote 32 made-up communities for this test. Then we changed their rules and looked at what was still true.</p>
+      <ul>
+        <li><strong>4 of 640</strong>wrong messages held the old value word for word</li>
+        <li><strong>144 of 144</strong>answers that had turned around were right again</li>
+        <li><strong>144 of 144</strong>people who had heard the opposite were told</li>
+      </ul>
+      <p>The last two are from four communities that nobody had read before, three runs each. One careful prompt with the same model got 132 and 144. <a href="https://github.com/RudraO2/ducks-in-a-row/blob/main/docs/BENCHMARK.md">Every round and every miss</a></p>
     </div></section>
     <section class="closing"><Keeper pose="wave" size={170}/><h2>Try it before you trust it.</h2><p>The practice event has made-up people who ask, complain and answer back.</p>{doors()}</section>
   </main>
