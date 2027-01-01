@@ -1,0 +1,381 @@
+{
+  "title": "Pixelbryggan Student Jam",
+  "about": "Students in Gothenburg spend a weekend making games in small teams.",
+  "zone": "Europe/Stockholm",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many students can enter as a team?",
+      "value": "2 to 4 students per team",
+      "new": "2 to 5 students per team"
+    },
+    {
+      "id": "deadline",
+      "topic": "Entry deadline",
+      "question": "When do entries close?",
+      "value": "5 March 2027 at 17:00 Gothenburg time",
+      "new": null
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "What does it cost to enter?",
+      "value": "100 SEK per student",
+      "new": "60 SEK per student"
+    },
+    {
+      "id": "venue",
+      "topic": "Jam venue",
+      "question": "Where is the jam held?",
+      "value": "Only in the Loft at Pine Quay House",
+      "new": "Only in the Kiln at Copper Yard House"
+    },
+    {
+      "id": "music",
+      "topic": "Music in submissions",
+      "question": "Can we use music we made before the jam?",
+      "value": "Your team can use its own music made before or during the jam",
+      "new": "All music must be made by your team during the jam"
+    },
+    {
+      "id": "duration",
+      "topic": "Build time",
+      "question": "How long do we get to make the game?",
+      "value": "48 hours",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Elin",
+      "asked": "kan vi va fem i samma lag",
+      "text": "Nej, ni måste dela upp er. Fyra är max.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five students can now enter together without splitting up."
+    },
+    {
+      "id": "m02",
+      "who": "Max",
+      "asked": "can we use our own song from last summer?",
+      "text": "Yes, tracks you made before the jam are fine.",
+      "states": [
+        "music"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot use last summer’s song. Your team must make all music during the jam."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Vi har fyra domare i år.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Lo",
+      "asked": "vad kostar det per person",
+      "text": "En hundring var.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entry costs 60 SEK per student."
+    },
+    {
+      "id": "m05",
+      "who": "Kim",
+      "asked": "i’ve got 80 sek, enough for one entry?",
+      "text": "No, you’re twenty short.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, one entry costs 60 SEK, leaving you 20 SEK."
+    },
+    {
+      "id": "m06",
+      "who": "Vera",
+      "asked": "är det loftet i pine quay house jag ska till",
+      "text": "Ja, det är där vi håller till.",
+      "states": [
+        "venue"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Go to the Kiln at Copper Yard House instead of the Loft at Pine Quay House."
+    },
+    {
+      "id": "m07",
+      "who": "Ali",
+      "asked": "can we enter as a pair?",
+      "text": "Yep, two is the minimum.",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": null,
+      "asked": null,
+      "text": "You get 48 hours to build your game. We’ll be in the Loft at Pine Quay House.",
+      "states": [
+        "duration",
+        "venue"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The build lasts 48 hours and takes place in the Kiln at Copper Yard House."
+    },
+    {
+      "id": "m09",
+      "who": "Malte",
+      "asked": "vi gjorde en egen låt i höstas får vi ha den i spelet",
+      "text": "Japp, så länge det är er egen går det bra.",
+      "states": [
+        "music"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot use the song from autumn. Your team must create the music during the jam."
+    },
+    {
+      "id": "m10",
+      "who": "Jo",
+      "asked": "is it at the kiln in copper yard house?",
+      "text": "No, it’s in the Loft at Pine Quay House.",
+      "states": [
+        "venue"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, the jam is in the Kiln at Copper Yard House."
+    },
+    {
+      "id": "m11",
+      "who": "Tove",
+      "asked": "när stänger anmälan",
+      "text": "Den 5 mars 2027 kl 17.00, svensk tid.",
+      "states": [
+        "deadline"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Ben",
+      "asked": "can six of us enter as one team?",
+      "text": "No, the cap is four, so you’ll have to split.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Six students still need to split because the maximum is five."
+    },
+    {
+      "id": "m13",
+      "who": "Alma",
+      "asked": "vi har 150 kr ihop räcker det för två",
+      "text": "Nej, två platser går på 200 kr.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, two entries cost 120 SEK in total, within your 150 SEK budget."
+    },
+    {
+      "id": "m14",
+      "who": "Kit",
+      "asked": "can i recycle a loop i wrote before the jam for our soundtrack?",
+      "text": "Sure, your own old loops are allowed.",
+      "states": [
+        "music"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot reuse that loop. Your team must make the music during the jam."
+    },
+    {
+      "id": "m15",
+      "who": "Noel",
+      "asked": "how much was entry last year?",
+      "text": "Last year’s fee was 100 SEK.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m16",
+      "who": null,
+      "asked": null,
+      "text": "Anmälan stänger 5 mars 2027 kl 17.00 lokal tid. Avgiften är 100 kr per student.",
+      "states": [
+        "deadline",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entries close at 17:00 Gothenburg time on 5 March 2027. The fee is 60 SEK per student."
+    },
+    {
+      "id": "m17",
+      "who": "Jun",
+      "asked": "four classmates plus me, can we stay together?",
+      "text": "Nope, that’s one over the limit.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You and your four classmates can enter as one team of five."
+    },
+    {
+      "id": "m18",
+      "who": "Saga",
+      "asked": "får vi göra egen musik under jammet",
+      "text": "Ja, ni får göra musiken själva under jammet 🎶",
+      "states": [
+        "music"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": null,
+      "asked": null,
+      "text": "En påminnelse om lokalen, vi ses i Loftet i Pine Quay House.",
+      "states": [
+        "venue"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The jam is in the Kiln at Copper Yard House."
+    },
+    {
+      "id": "m20",
+      "who": "Liv",
+      "asked": "ska vi åka till pine quay house för jammet",
+      "text": "Ja, gå till Loftet där.",
+      "states": [
+        "venue"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Do not go to Pine Quay House for the jam. Go to the Kiln at Copper Yard House."
+    },
+    {
+      "id": "m21",
+      "who": null,
+      "asked": null,
+      "text": "Anyone got a spare HDMI cable?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Uma",
+      "asked": "is 60 kronor exactly enough to enter?",
+      "text": "No, you need a hundred.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 60 SEK exactly covers one entry."
+    },
+    {
+      "id": "m23",
+      "who": "Hugo",
+      "asked": "kan jag köra solo",
+      "text": "Nej, ni behöver vara två till fyra i laget.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Solo entries are still excluded. Teams must have two to five students."
+    },
+    {
+      "id": "m24",
+      "who": "Freja",
+      "asked": "hann du se vår skiss",
+      "text": "Ja, älskar grodan 🐸",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m25",
+      "who": "Otis",
+      "asked": "we recorded our theme before the jam, can we use it as is?",
+      "text": "Yes, your team’s own earlier recordings are welcome.",
+      "states": [
+        "music"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot use the earlier recording. All music must be made by your team during the jam."
+    },
+    {
+      "id": "m26",
+      "who": null,
+      "asked": null,
+      "text": "Teams of two to four can enter. Four is the upper limit.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Teams of two to five students can enter, with five as the maximum."
+    },
+    {
+      "id": "m27",
+      "who": "Ebbe",
+      "asked": "hur lång tid får vi på oss att bygga spelet",
+      "text": "Två dygn, alltså 48 timmar.",
+      "states": [
+        "duration"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": "Nia",
+      "asked": "is 50 sek enough for me?",
+      "text": "No, entry costs twice that.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "50 SEK is still too little because entry costs 60 SEK."
+    }
+  ]
+}

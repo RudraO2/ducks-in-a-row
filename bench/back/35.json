@@ -1,0 +1,384 @@
+{
+  "title": "İzmir Çifte Çam Yürüyüş Kulübü",
+  "about": "A hiking club in İzmir is taking bookings for its autumn ridge walk.",
+  "zone": "Europe/Istanbul",
+  "facts": [
+    {
+      "id": "group",
+      "topic": "Booking size",
+      "question": "How many walkers can I book for at once?",
+      "value": "1 to 8 walkers per booking",
+      "new": "1 to 6 walkers per booking"
+    },
+    {
+      "id": "close",
+      "topic": "Registration deadline",
+      "question": "When does registration close?",
+      "value": "14 October 2027 at 18:00 İzmir time",
+      "new": "16 October 2027 at 20:00 İzmir time"
+    },
+    {
+      "id": "fee",
+      "topic": "Walk fee",
+      "question": "How much is the walk?",
+      "value": "250 TL per walker",
+      "new": null
+    },
+    {
+      "id": "meet",
+      "topic": "Meeting point",
+      "question": "Where do we meet?",
+      "value": "By the blue gate of Çifte Çam Garden",
+      "new": null
+    },
+    {
+      "id": "dogs",
+      "topic": "Dogs",
+      "question": "Can dogs come on the walk?",
+      "value": "No dogs on the walk",
+      "new": "Dogs are welcome if kept on a lead throughout"
+    },
+    {
+      "id": "route",
+      "topic": "Route distance",
+      "question": "How long is the full walk?",
+      "value": "12 km in total",
+      "new": "16 km in total"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Ekin",
+      "asked": "7 kişiyiz tek kayıt olur mu",
+      "text": "Olur, yediniz de aynı kayda sığıyorsunuz.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Seven walkers need more than one booking because the limit is six."
+    },
+    {
+      "id": "m02",
+      "who": "Liv",
+      "asked": "can i book on oct 15 around noon?",
+      "text": "No, signups shut the evening of the 14th.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Noon on 15 October works because registration closes at 20:00 on 16 October."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Buluşma Çifte Çam Bahçesi’nin mavi kapısında. Kişi başı 250 TL.",
+      "states": [
+        "meet",
+        "fee"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Baran",
+      "asked": "parkur kaç km acaba",
+      "text": "Toplam on iki kilometre.",
+      "states": [
+        "route"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The full route is 16 km."
+    },
+    {
+      "id": "m05",
+      "who": "Mira",
+      "asked": "my dog would be on a lead the whole way, ok?",
+      "text": "Sorry, even dogs on leads have to stay home.",
+      "states": [
+        "dogs"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Your dog can come if it stays on a lead for the whole walk."
+    },
+    {
+      "id": "m06",
+      "who": "Ozan",
+      "asked": "en fazla 12 km yürüyebiliyorum tamamını yürüyebilir miyim",
+      "text": "Evet, tam sınırında, parkurun tamamı 12 km.",
+      "states": [
+        "route"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The full walk is 16 km, which exceeds your 12 km limit."
+    },
+    {
+      "id": "m07",
+      "who": "Ada",
+      "asked": "can the six of us go on one booking?",
+      "text": "Yep, six together is fine 👍",
+      "states": [
+        "group"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": null,
+      "asked": null,
+      "text": "Quick reminder, registration closes at 6 pm on 14 October, İzmir time.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes at 20:00 İzmir time on 16 October 2027."
+    },
+    {
+      "id": "m09",
+      "who": "Selen",
+      "asked": "14 ekim 19 gibi hâlâ kayıt yapabilir miyim",
+      "text": "Hayır, o gün altıda kapanıyor kayıtlar.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "19:00 on 14 October is in time. Registration closes at 20:00 on 16 October."
+    },
+    {
+      "id": "m10",
+      "who": "Jon",
+      "asked": "me plus seven mates on one form?",
+      "text": "Yep, that fills one form exactly.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Eight walkers cannot share a form because the maximum is six."
+    },
+    {
+      "id": "m11",
+      "who": "İdil",
+      "asked": "geçen seneki kaç km idi",
+      "text": "Geçen yılki yürüyüş 12 km’ydi.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Nora",
+      "asked": "is oct 17 at 10am too late to register?",
+      "text": "Yes, the cutoff is 14 October at 18:00.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "17 October is still too late. Registration closes at 20:00 on 16 October."
+    },
+    {
+      "id": "m13",
+      "who": "Kerem",
+      "asked": "köpeğim hep tasmalı olacak gelebilir mi",
+      "text": "Maalesef, bu yürüyüşe köpek almıyoruz.",
+      "states": [
+        "dogs"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Your dog may join as long as it stays on a lead throughout."
+    },
+    {
+      "id": "m14",
+      "who": "Alva",
+      "asked": "is the whole thing under 15 km?",
+      "text": "Yes, three kilometres under.",
+      "states": [
+        "route"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, the full walk is 16 km, above 15 km."
+    },
+    {
+      "id": "m15",
+      "who": null,
+      "asked": null,
+      "text": "Has anyone got a spare size 8 pair of boots?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m16",
+      "who": "Mert",
+      "asked": "9 kişiyiz tek forma sığar mıyız",
+      "text": "Hayır, en fazla sekiz kişi yazabilirsiniz. İki forma bölünmeniz lazım.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Nine people still need two forms because each takes at most six."
+    },
+    {
+      "id": "m17",
+      "who": "Cemre",
+      "asked": "16 ekimde 19.30 gibi kayıt yapabilir miyim",
+      "text": "Yok, son gün 14 Ekim.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can register at 19:30 on 16 October, half an hour before closing."
+    },
+    {
+      "id": "m18",
+      "who": "Pia",
+      "asked": "can my dog run loose on the trail?",
+      "text": "No, you can’t let your dog run loose on this walk.",
+      "states": [
+        "dogs"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Deniz",
+      "asked": "ücret neydi bi de kaç km",
+      "text": "Kişi başı 250 TL, toplam 12 km yürüyeceğiz.",
+      "states": [
+        "fee",
+        "route"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The fee is 250 TL per walker and the route is 16 km."
+    },
+    {
+      "id": "m20",
+      "who": "Sam",
+      "asked": "does it count for my 15 km minimum hike?",
+      "text": "No, this one’s only a dozen kilometres.",
+      "states": [
+        "route"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, the 16 km route meets your 15 km minimum."
+    },
+    {
+      "id": "m21",
+      "who": "Nil",
+      "asked": "mavi kapı mıydı nerede buluşuyoduk",
+      "text": "Evet, Çifte Çam Bahçesi’nin mavi kapısında 🙂",
+      "states": [
+        "meet"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Işıl",
+      "asked": "ben ve altı arkadaş tek form doldursak olur mu",
+      "text": "Tabii, bir kişilik yer bile kalır.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You and six friends make seven, so you must split across bookings of at most six."
+    },
+    {
+      "id": "m23",
+      "who": null,
+      "asked": null,
+      "text": "Meet by the blue gate of Çifte Çam Garden. Please leave all dogs at home, none are allowed.",
+      "states": [
+        "meet",
+        "dogs"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Meet by the blue gate of Çifte Çam Garden. Dogs may come if kept on a lead throughout."
+    },
+    {
+      "id": "m24",
+      "who": "Arda",
+      "asked": "fotoğrafları gönderdim geldi mi",
+      "text": "Geldi, sisli olan çok güzel olmuş!",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m25",
+      "who": "Tess",
+      "asked": "would a short lead be ok for my pup the entire hike?",
+      "text": "Afraid not, no pups on this one.",
+      "states": [
+        "dogs"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Your pup can join on a short lead for the entire hike."
+    },
+    {
+      "id": "m26",
+      "who": "Bora",
+      "asked": "kayıt ne zaman bitiyo",
+      "text": "14 Ekim 2027 saat 18.00’de, İzmir saatiyle.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration ends at 20:00 İzmir time on 16 October 2027."
+    },
+    {
+      "id": "m27",
+      "who": "Rae",
+      "asked": "how much for two of us?",
+      "text": "500 TL for both of you, 250 each.",
+      "states": [
+        "fee"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": null,
+      "asked": null,
+      "text": "Bir kayda en çok sekiz kişi ekleyebilirsiniz.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A booking can include at most six walkers."
+    }
+  ]
+}

@@ -1,0 +1,386 @@
+{
+  "title": "Brass Kite Workshop",
+  "about": "Brass Kite is a Cairo makerspace where groups book a bench to build small mechanical toys.",
+  "zone": "Africa/Cairo",
+  "facts": [
+    {
+      "id": "group",
+      "topic": "Group size",
+      "question": "How many people can share a bench?",
+      "value": "1 to 5 people per bench",
+      "new": "1 to 3 people per bench"
+    },
+    {
+      "id": "cutoff",
+      "topic": "Booking deadline",
+      "question": "When do bookings close for the toy workshop?",
+      "value": "12 October 2027 at 3 pm Cairo time",
+      "new": "12 October 2027 at 7 pm Cairo time"
+    },
+    {
+      "id": "price",
+      "topic": "Bench fee",
+      "question": "How much does a booking cost?",
+      "value": "EGP 90 per bench",
+      "new": null
+    },
+    {
+      "id": "hall",
+      "topic": "Check-in",
+      "question": "Where do we check in?",
+      "value": "Blue Hall only",
+      "new": "Yellow Hall only"
+    },
+    {
+      "id": "wood",
+      "topic": "Outside wood",
+      "question": "Can I bring my own wood?",
+      "value": "Yes, as long as it’s untreated",
+      "new": null
+    },
+    {
+      "id": "slot",
+      "topic": "Bench time",
+      "question": "How long is one bench booking?",
+      "value": "90 minutes",
+      "new": "60 minutes"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "سلمى",
+      "asked": "ينفع نحجز ترابيزة واحدة لينا إحنا الأربعة؟",
+      "text": "آه، الترابيزة تشيل لحد ٥ أفراد.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Four people cannot share one bench. The limit is three."
+    },
+    {
+      "id": "m02",
+      "who": "Hani",
+      "asked": "where do we check in and how much is a bench?",
+      "text": "Check in at Blue Hall. It’s EGP 90 per bench.",
+      "states": [
+        "hall",
+        "price"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Check in at Yellow Hall. A bench costs EGP 90."
+    },
+    {
+      "id": "m03",
+      "who": "منة",
+      "asked": "الـ٩٠ جنيه دي على كل واحد؟",
+      "text": "لأ، دي للترابيزة كلها.",
+      "states": [
+        "price"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Dalia",
+      "asked": "will bookings still be open at 5pm oct 12?",
+      "text": "No, we stop taking bookings two hours before that.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, bookings stay open until 7 pm Cairo time on 12 October 2027."
+    },
+    {
+      "id": "m05",
+      "who": null,
+      "asked": null,
+      "text": "تسجيل الحضور في القاعة الزرقا بس.",
+      "states": [
+        "hall"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Check-in is only at Yellow Hall."
+    },
+    {
+      "id": "m06",
+      "who": "Yara",
+      "asked": "can i get 75 mins of bench time in one slot?",
+      "text": "Sure, one slot gives you an hour and a half.",
+      "states": [
+        "slot"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, one slot lasts only 60 minutes, so 75 minutes will not fit."
+    },
+    {
+      "id": "m07",
+      "who": "زياد",
+      "asked": "معايا خشب مش معالج، ينفع أجيبه؟",
+      "text": "أيوه، طالما مش معالج هاته معاك.",
+      "states": [
+        "wood"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "مريم",
+      "asked": "أروح القاعة الصفرا عشان أسجل حضوري؟",
+      "text": "لأ، تسجيل الحضور في الزرقا بس.",
+      "states": [
+        "hall"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, go to Yellow Hall for check-in."
+    },
+    {
+      "id": "m09",
+      "who": "Tarek",
+      "asked": "what’s the longest i get on one booking?",
+      "text": "An hour and a half.",
+      "states": [
+        "slot"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "One booking gives you one hour."
+    },
+    {
+      "id": "m10",
+      "who": "نور",
+      "asked": "ممكن أحجز يوم ١٢ أكتوبر الساعة ٦ المغرب؟",
+      "text": "لأ، الحجز بيقفل الساعة ٣ العصر.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 6 pm is in time because bookings close at 7 pm Cairo time on 12 October."
+    },
+    {
+      "id": "m11",
+      "who": "Salma",
+      "asked": "are there 5 stools in the kitchen?",
+      "text": "Yep, five by the window.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Adel",
+      "asked": "can all five of us share one bench?",
+      "text": "Yes, that fills it exactly.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, five people cannot share a bench. The limit is three."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "Quick reminder, bookings close at 3 pm Cairo time on 12 October. Each bench costs EGP 90.",
+      "states": [
+        "cutoff",
+        "price"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Bookings close at 7 pm Cairo time on 12 October 2027. Each bench costs EGP 90."
+    },
+    {
+      "id": "m14",
+      "who": "هبة",
+      "asked": "إحنا ٣ على ترابيزة واحدة، تمام؟",
+      "text": "تمام، تلاتة ينفع 😊",
+      "states": [
+        "group"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m15",
+      "who": "Rami",
+      "asked": "is blue hall the right spot to check in?",
+      "text": "Yep, that’s the only check-in spot.",
+      "states": [
+        "hall"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, check-in is at Yellow Hall only."
+    },
+    {
+      "id": "m16",
+      "who": "حازم",
+      "asked": "إحنا ٦، نقدر نقعد كلنا على ترابيزة واحدة؟",
+      "text": "لأ، الحد الأقصى خمسة على الترابيزة.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Six people still cannot share one bench. The maximum is three."
+    },
+    {
+      "id": "m17",
+      "who": "ليلى",
+      "asked": "ساعة وربع شغل ينفعوا في حجز واحد؟",
+      "text": "آه، وهيتبقى لك ربع ساعة كمان.",
+      "states": [
+        "slot"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, a booking lasts one hour, which is 15 minutes short of what you need."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "Anyone seen a pair of red glasses near the sink?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Mona",
+      "asked": "can i still book at 3:30 pm on oct 12?",
+      "text": "No, you’d miss the cutoff by half an hour.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 3:30 pm is before the 7 pm Cairo time cutoff on 12 October."
+    },
+    {
+      "id": "m20",
+      "who": "فادي",
+      "asked": "الحجز بكام وبيدينا وقت قد إيه؟",
+      "text": "الترابيزة بـ٩٠ جنيه لمدة ٩٠ دقيقة.",
+      "states": [
+        "price",
+        "slot"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A bench costs EGP 90 for 60 minutes."
+    },
+    {
+      "id": "m21",
+      "who": "Nour",
+      "asked": "was check-in at blue hall for the 2026 wokshop?",
+      "text": "Yes, we used Blue Hall in 2026.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "باسم",
+      "asked": "إحنا تلاتة، ينفع صاحبي يبقى رابع معانا على نفس الترابيزة؟",
+      "text": "ينفع، ولسه فيه مكان لواحد كمان.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, a fourth person cannot join because three is the limit."
+    },
+    {
+      "id": "m23",
+      "who": null,
+      "asked": null,
+      "text": "Up to five people can share a bench. Bring your own wood if it’s untreated.",
+      "states": [
+        "group",
+        "wood"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Up to three people can share a bench. You may bring untreated wood."
+    },
+    {
+      "id": "m24",
+      "who": "ندى",
+      "asked": "ألحق أحجز الساعة ٢ الضهر يوم ١٢ أكتوبر؟",
+      "text": "آه، الحجز هيكون لسه مفتوح.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m25",
+      "who": "Karim",
+      "asked": "can i spend the full 90 minutes at the bench on one booking?",
+      "text": "Yes, all ninety minutes are yours.",
+      "states": [
+        "slot"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, a single booking covers only 60 minutes."
+    },
+    {
+      "id": "m26",
+      "who": "ريم",
+      "asked": "أسجل حضوري فين وآخر معاد للحجز إمتى؟",
+      "text": "سجلي حضورك في القاعة الزرقا. آخر معاد للحجز ١٢ أكتوبر الساعة ٣ العصر.",
+      "states": [
+        "hall",
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Check in at Yellow Hall. Booking closes at 7 pm Cairo time on 12 October 2027."
+    },
+    {
+      "id": "m27",
+      "who": "Farah",
+      "asked": "will a 45 min job fit in a single slot?",
+      "text": "Yep, you’ll have time left over.",
+      "states": [
+        "slot"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": "عمر",
+      "asked": "ممكن أسجل حضوري في القاعة الزرقا؟",
+      "text": "أيوه، هي دي القاعة الوحيدة لتسجيل الحضور.",
+      "states": [
+        "hall"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, check-in has moved to Yellow Hall only."
+    }
+  ]
+}

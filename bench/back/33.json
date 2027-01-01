@@ -1,0 +1,385 @@
+{
+  "title": "Loop Gali at Peepal Arch College",
+  "about": "Loop Gali is a weekend coding fest at Peepal Arch College in Lucknow where students build and demo little apps.",
+  "zone": "Asia/Kolkata",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many students can enter together?",
+      "value": "2 to 4 students",
+      "new": "2 to 6 students"
+    },
+    {
+      "id": "close",
+      "topic": "Registration deadline",
+      "question": "When does registration close?",
+      "value": "18 August 2027 at 8 pm IST",
+      "new": "18 August 2027 at 5 pm IST"
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "What does each student pay?",
+      "value": "₹150 per student",
+      "new": "₹100 per student"
+    },
+    {
+      "id": "room",
+      "topic": "Demo venue",
+      "question": "Where are the demos?",
+      "value": "Room 4 in the arts block",
+      "new": null
+    },
+    {
+      "id": "device",
+      "topic": "Coding devices",
+      "question": "What can we code on?",
+      "value": "Laptops and tablets only",
+      "new": "Laptops only, no tablets"
+    },
+    {
+      "id": "demo",
+      "topic": "Demo time",
+      "question": "How long does each team get?",
+      "value": "4 minutes per team",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "कुहू",
+      "asked": "हम ५ हैं, एक ही टीम चलेगी?",
+      "text": "नहीं, तुम पाँचों को दो टीमों में बँटना पड़ेगा।",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All five can enter together. The maximum is six."
+    },
+    {
+      "id": "m02",
+      "who": "Kabir",
+      "asked": "can i sign up at 6pm on aug 18?",
+      "text": "Yep, the form stays open till eight that evening.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Registration closes at 5 pm IST on 18 August 2027, so 6 pm is too late."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "डेमो आर्ट्स ब्लॉक के कमरा नंबर ४ में होंगे। हर टीम को ४ मिनट मिलेंगे।",
+      "states": [
+        "room",
+        "demo"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Meher",
+      "asked": "entry kitni hai per person?",
+      "text": "Ek bande ke ₹150 lagenge.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entry costs ₹100 per student."
+    },
+    {
+      "id": "m05",
+      "who": "Tanu",
+      "asked": "tablet pe code kar lu?",
+      "text": "Haan, tablet allowed hai 👍",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Tablets are no longer allowed for coding. Bring a laptop."
+    },
+    {
+      "id": "m06",
+      "who": "Arun",
+      "asked": "we’re 3, is that ok?",
+      "text": "Yep, three works 🙂",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Zoya",
+      "asked": "is ₹100 enogh for my entry?",
+      "text": "No, you’re fifty rupees short.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹100 covers one entry in full."
+    },
+    {
+      "id": "m08",
+      "who": null,
+      "asked": null,
+      "text": "फॉर्म १८ अगस्त को रात ८ बजे बंद होगा।",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The form closes at 5 pm IST on 18 August 2027."
+    },
+    {
+      "id": "m09",
+      "who": "नील",
+      "asked": "१८ अगस्त शाम साढ़े पाँच बजे फॉर्म भर सकता हूँ?",
+      "text": "हाँ, तब फॉर्म खुला रहेगा।",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The form closes at 5 pm IST on 18 August, so 5:30 pm is too late."
+    },
+    {
+      "id": "m10",
+      "who": "Ria",
+      "asked": "how many judges are there?",
+      "text": "Four judges on the panel.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m11",
+      "who": "Dev",
+      "asked": "six of us wanna enter together, doable?",
+      "text": "Nope, you’d have to split up.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Six students can enter as one team."
+    },
+    {
+      "id": "m12",
+      "who": "इरा",
+      "asked": "हम सात लोग एक टीम में आ सकते हैं क्या?",
+      "text": "नहीं, एक टीम में ज़्यादा से ज़्यादा ४ लोग हो सकते हैं।",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Seven still cannot enter together. The maximum is six."
+    },
+    {
+      "id": "m13",
+      "who": "Bilal",
+      "asked": "can i use my ipad to code?",
+      "text": "Yes, iPads count as tablets and those are fine.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "An iPad is a tablet and cannot be used for coding. Only laptops are allowed."
+    },
+    {
+      "id": "m14",
+      "who": null,
+      "asked": null,
+      "text": "किसी को नीली पानी की बोतल मिली क्या?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m15",
+      "who": "Jai",
+      "asked": "18 aug ko 7 pm pe register kar sakta hu?",
+      "text": "Haan, 8 baje tak time hai.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, registration closes at 5 pm IST on 18 August, before 7 pm."
+    },
+    {
+      "id": "m16",
+      "who": "Pihu",
+      "asked": "what’s the last time to register and how long do we get to demo?",
+      "text": "Registration shuts at 8 pm IST on 18 August. You get four minutes to demo.",
+      "states": [
+        "close",
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes at 5 pm IST on 18 August 2027. Each demo lasts four minutes."
+    },
+    {
+      "id": "m17",
+      "who": "रुचि",
+      "asked": "मेरे पास १२० रुपये हैं, एंट्री हो जाएगी?",
+      "text": "नहीं, फीस डेढ़ सौ है।",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, ₹120 is enough. Entry costs ₹100."
+    },
+    {
+      "id": "m18",
+      "who": "Sam",
+      "asked": "was entry 150 at the 2026 fest?",
+      "text": "Yep, it was ₹150 in 2026.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": null,
+      "asked": null,
+      "text": "Coding ke liye laptop ya tablet laana. Demo arts block ke room 4 mein hai.",
+      "states": [
+        "device",
+        "room"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Bring a laptop for coding because tablets are no longer allowed. Demos are in Room 4 of the arts block."
+    },
+    {
+      "id": "m20",
+      "who": "Gauri",
+      "asked": "hum chaar hain, ek aur dost ko le sakte hai kya?",
+      "text": "Nahi, tumhari team already full hai.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A team of four can add a fifth member."
+    },
+    {
+      "id": "m21",
+      "who": "ओम",
+      "asked": "अकेले भाग ले सकता हूँ?",
+      "text": "नहीं, कम से कम दो लोग चाहिए।",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Asha",
+      "asked": "how much for both of us to enter?",
+      "text": "For two entries it’s ₹300 total.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Two entries cost ₹200 in total."
+    },
+    {
+      "id": "m23",
+      "who": "अमन",
+      "asked": "लैपटॉप नहीं है, सिर्फ़ टैबलेट पर कोड लिख लूँ?",
+      "text": "हाँ, सिर्फ़ टैबलेट से भी काम चल जाएगा।",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, a tablet alone is not allowed. Coding requires a laptop."
+    },
+    {
+      "id": "m24",
+      "who": "Vani",
+      "asked": "laptop pe coding ok hai na?",
+      "text": "Haan, laptop chalega.",
+      "states": [
+        "device"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m25",
+      "who": null,
+      "asked": null,
+      "text": "Teams of two to four, please put all your names on one form. Maximum four per team.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Teams of two to six should list everyone on one form."
+    },
+    {
+      "id": "m26",
+      "who": "Mili",
+      "asked": "can i register at 4 pm on 18 aug?",
+      "text": "Yes, 4 pm is within the registration window.",
+      "states": [
+        "close"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": "तनय",
+      "asked": "हम दोनों के लिए २०० रुपये काफ़ी हैं?",
+      "text": "नहीं, दो लोगों के लिए तीन सौ चाहिए।",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, ₹200 covers both entries."
+    },
+    {
+      "id": "m28",
+      "who": "Nida",
+      "asked": "what can we code on and whats the time limit for demos?",
+      "text": "Laptops or tablets for coding. Four minutes per demo.",
+      "states": [
+        "device",
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Only laptops are allowed for coding. Each demo lasts four minutes."
+    }
+  ]
+}
