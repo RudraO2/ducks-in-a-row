@@ -1,0 +1,383 @@
+{
+  "title": "Kreda na Pradze 2027",
+  "about": "Kreda na Pradze is a team bouldering competition in Warsaw with one qualifying round per team.",
+  "zone": "Europe/Warsaw",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many climbers can enter as one team?",
+      "value": "Two or three climbers per team",
+      "new": "Three to five climbers per team"
+    },
+    {
+      "id": "entry",
+      "topic": "Registration deadline",
+      "question": "When does online registration close?",
+      "value": "14 May 2027 at 20:00 Warsaw time",
+      "new": "16 May 2027 at 18:00 Warsaw time"
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "How much does it cost to enter?",
+      "value": "60 zł per climber",
+      "new": null
+    },
+    {
+      "id": "venue",
+      "topic": "Competition venue",
+      "question": "Where are we climbing?",
+      "value": "Hala Chwytka, ul. Skośnego Chwytu 8, Warsaw",
+      "new": null
+    },
+    {
+      "id": "chalk",
+      "topic": "Chalk rules",
+      "question": "What kind of chalk can we use on the wall?",
+      "value": "Liquid chalk and loose chalk are both fine",
+      "new": "Liquid chalk only, no loose chalk"
+    },
+    {
+      "id": "round",
+      "topic": "Qualifying time",
+      "question": "How long do we have to climb in qualifying?",
+      "value": "90 minutes from your team's start, then climbing stops",
+      "new": "75 minutes from your team's start, then climbing stops"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Ola",
+      "asked": "we dwie z siostrą możemy wystartować?",
+      "text": "Tak, dwie osoby wystarczą 🙂",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The two sisters cannot enter on their own. They need at least one more climber to meet the minimum of three."
+    },
+    {
+      "id": "m02",
+      "who": "Ben",
+      "asked": "where's the comp and how long do we get in qualis?",
+      "text": "Hala Chwytka, ul. Skośnego Chwytu 8 in Warsaw. You get an hour and a half from your team’s start.",
+      "states": [
+        "venue",
+        "round"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The competition is at Hala Chwytka, ul. Skośnego Chwytu 8 in Warsaw. Qualifying lasts 75 minutes from the team's start."
+    },
+    {
+      "id": "m03",
+      "who": "Maja",
+      "asked": "ile było czasu na eliminacje w 2026?",
+      "text": "W edycji 2026 było 90 minut.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Tomek",
+      "asked": "jest nas 4, da radę w jednej ekipie?",
+      "text": "Nie, maks to trójka. Musicie się podzielić.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All four can enter as one team. The maximum is five, so they do not need to split up."
+    },
+    {
+      "id": "m05",
+      "who": null,
+      "asked": null,
+      "text": "Zapisy online zamykamy 14 maja o 20:00 czasu warszawskiego. Wpisowe to 60 zł od osoby.",
+      "states": [
+        "entry",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Online registration closes on 16 May 2027 at 18:00 Warsaw time. Entry costs 60 zł per climber."
+    },
+    {
+      "id": "m06",
+      "who": "Ruth",
+      "asked": "can i use loose chalk on the wall? left my liquid one at home",
+      "text": "Yep, loose is fine on the wall.",
+      "states": [
+        "chalk"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Loose chalk is no longer allowed on the wall. Use liquid chalk only."
+    },
+    {
+      "id": "m07",
+      "who": "Kuba",
+      "asked": "trzech nas jest, możemy razem?",
+      "text": "Jasne, trójka może startować razem.",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Ania",
+      "asked": "jak wyślę zgłoszenie 15 maja rano to zdążę?",
+      "text": "Niestety nie, formularz zamykamy wieczorem czternastego.",
+      "states": [
+        "entry"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "An online entry on the morning of 15 May is in time. Registration closes on 16 May 2027 at 18:00 Warsaw time."
+    },
+    {
+      "id": "m09",
+      "who": "Max",
+      "asked": "is six too many for one team?",
+      "text": "Yeah, six is double the maximum.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Six is still too many for one team. The maximum is now five."
+    },
+    {
+      "id": "m10",
+      "who": null,
+      "asked": null,
+      "text": "Czy ktoś znalazł pod ławką niebieski woreczek na magnezję? 👀",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m11",
+      "who": "Piotrek",
+      "asked": "start o 10, mogę jeszcze łoić o 11:20?",
+      "text": "Tak, możecie się wspinać do 11:30.",
+      "states": [
+        "round"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "With a 10:00 start, climbing stops at 11:15 after 75 minutes. Climbing at 11:20 is too late."
+    },
+    {
+      "id": "m12",
+      "who": "Dani",
+      "asked": "could all five of us go under one team name?",
+      "text": "Nope, you’d be two over the limit.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All five can enter together under one team name. Five is the maximum."
+    },
+    {
+      "id": "m13",
+      "who": "Zosia",
+      "asked": "ile szykować za start za osobę?",
+      "text": "Po 60 zł od każdego.",
+      "states": [
+        "fee"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": null,
+      "asked": null,
+      "text": "Na ścianie możecie używać magnezji w płynie albo w proszku.",
+      "states": [
+        "chalk"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Only liquid chalk is allowed on the wall. Powdered chalk is no longer allowed."
+    },
+    {
+      "id": "m15",
+      "who": "Emil",
+      "asked": "can i still register online at 9pm warsaw time on may 14?",
+      "text": "No, that’s an hour past closing.",
+      "states": [
+        "entry"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Registration is still open at 21:00 Warsaw time on 14 May. It closes on 16 May 2027 at 18:00 Warsaw time."
+    },
+    {
+      "id": "m16",
+      "who": "Iga",
+      "asked": "mogę używać zwykłej sypkiej magnezji zamiast płynnej?",
+      "text": "Tak, obie są dozwolone.",
+      "states": [
+        "chalk"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She cannot use loose chalk instead of liquid chalk. Only liquid chalk is allowed."
+    },
+    {
+      "id": "m17",
+      "who": "Leo",
+      "asked": "how many judges are on the slab section?",
+      "text": "Three judges on the slabs.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": "Bartek",
+      "asked": "ile trwa runda eliminacyjna?",
+      "text": "Półtorej godziny, licząc od startu waszej ekipy.",
+      "states": [
+        "round"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Qualifying lasts one hour and 15 minutes from the team's start."
+    },
+    {
+      "id": "m19",
+      "who": "Nina",
+      "asked": "my teammate and i want to enter as a pair, is that ok?",
+      "text": "Yes, a pair is enough. It’s 60 zł each.",
+      "states": [
+        "team",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A pair can no longer enter without a third climber. The fee is still 60 zł each."
+    },
+    {
+      "id": "m20",
+      "who": "Filip",
+      "asked": "a magnezja w płynie jest ok na ścianie?",
+      "text": "Tak, płyn jest okej 👍",
+      "states": [
+        "chalk"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": "Lena",
+      "asked": "16 maja o 17 polskiego czasu dam rade sie jeszcze zapisać online?",
+      "text": "Nie, szesnastego zapisy będą już zamknięte.",
+      "states": [
+        "entry"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Online registration is still open at 17:00 Warsaw time on 16 May 2027. It closes at 18:00 that day."
+    },
+    {
+      "id": "m22",
+      "who": null,
+      "asked": null,
+      "text": "Quick reminder for qualifying, the clock runs for 90 minutes from your team’s start. Stop climbing when it runs out.",
+      "states": [
+        "round"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Each team's qualifying clock runs for 75 minutes from its start. Stop climbing when time runs out."
+    },
+    {
+      "id": "m23",
+      "who": "Grace",
+      "asked": "if we start at 2pm can i still be on the wall at 3:25?",
+      "text": "Yes, you’ve got another five minutes at that point.",
+      "states": [
+        "round"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "For a 14:00 start, climbing stops at 15:15. She cannot still be on the wall at 15:25."
+    },
+    {
+      "id": "m24",
+      "who": "Olek",
+      "asked": "gdzie dokładnie jest ta hala?",
+      "text": "Hala Chwytka, ul. Skośnego Chwytu 8 w Warszawie.",
+      "states": [
+        "venue"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m25",
+      "who": "Will",
+      "asked": "would may 17 be too late to sign up online?",
+      "text": "Yes, sign-ups close at 8 pm Warsaw time on 14 May.",
+      "states": [
+        "entry"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "17 May is still too late. Online registration closes on 16 May 2027 at 18:00 Warsaw time."
+    },
+    {
+      "id": "m26",
+      "who": "Ewa",
+      "asked": "jak do naszej trójki dojdzie jeszcze jedna osoba to zmieścimy się w limicie?",
+      "text": "Nie, już macie komplet.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They can add a fourth climber. The team limit is five."
+    },
+    {
+      "id": "m27",
+      "who": null,
+      "asked": null,
+      "text": "Dzięki za pomoc przy rozkładaniu materacy! 🙌",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": "Sam",
+      "asked": "what’s the team size again and is the fee per team?",
+      "text": "Two or three climbers. The 60 zł is per person.",
+      "states": [
+        "team",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Each team needs three to five climbers. Entry is 60 zł per person."
+    }
+  ]
+}

@@ -1,0 +1,331 @@
+{
+  "title": "Copper Finch Robotics Club — Bot Relay 2027",
+  "about": "Students at Marudam Quay College in Chennai build and race small robots in the club’s annual relay.",
+  "zone": "Asia/Kolkata",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many students can enter on one team?",
+      "value": "2 to 4 students per team",
+      "new": "2 to 6 students per team"
+    },
+    {
+      "id": "close",
+      "topic": "Entry deadline",
+      "question": "When do entries close?",
+      "value": "17 July 2027 at 6 pm, Chennai time",
+      "new": "16 July 2027 at 4 pm, Chennai time"
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "What does it cost to enter?",
+      "value": "₹250 for the whole team",
+      "new": "₹400 for the whole team"
+    },
+    {
+      "id": "venue",
+      "topic": "Race venue",
+      "question": "Where will we race?",
+      "value": "Bay 4, Kuruvi Workshop",
+      "new": null
+    },
+    {
+      "id": "control",
+      "topic": "Robot controls",
+      "question": "Which controller connections can we use?",
+      "value": "Wired controllers only",
+      "new": "Wired and Bluetooth controllers are both allowed"
+    },
+    {
+      "id": "run",
+      "topic": "Run time",
+      "question": "How long do we get on the track?",
+      "value": "4 minutes max per run",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Nila",
+      "asked": "can all five of us race as one team pls?",
+      "text": "No, four's the most you can have. You'll need to split up.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All five can enter together. The limit is now six students per team."
+    },
+    {
+      "id": "m02",
+      "who": "Kabir",
+      "asked": "16 july ko shaam 5 baje form daal du?",
+      "text": "Haan, 17 July ko shaam 6 baje tak time hai.",
+      "states": ["close"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 5 pm submission on 16 July is too late. Entries close at 4 pm Chennai time that day."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Quick reminder, it's ₹250 per team, not per head. Please get one person to collect it.",
+      "states": ["fee"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The entry fee is ₹400 per team. One person should collect it."
+    },
+    {
+      "id": "m04",
+      "who": "Mithra",
+      "asked": "is it still four minutes per run?",
+      "text": "Yep, four minutes max. ⏱️",
+      "states": ["run"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m05",
+      "who": "Aadi",
+      "asked": "bluetooth remote chalega kya?",
+      "text": "Nahi yaar, sirf taar waala remote chalega.",
+      "states": ["control"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A Bluetooth remote is allowed. A wired connection is optional."
+    },
+    {
+      "id": "m06",
+      "who": "Joel",
+      "asked": "we've got 300 rupees total, enough to enter?",
+      "text": "Yes, the team fee is only ₹250. You'll have ₹50 left.",
+      "states": ["fee"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹300 is not enough for the ₹400 team fee. You are ₹100 short."
+    },
+    {
+      "id": "m07",
+      "who": "Ira",
+      "asked": "can we enter as a pair?",
+      "text": "Yes, two is the minimum and four is the max.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A pair can enter. Teams can have two to six students."
+    },
+    {
+      "id": "m08",
+      "who": "Sahil",
+      "asked": "pichhle saal team mein kitne log ho sakte the?",
+      "text": "Pichhle saal ek team mein zyada se zyada chaar log ho sakte the.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m09",
+      "who": "Tara",
+      "asked": "can i submit at noon on july 17?",
+      "text": "Yes, noon works. Entries close at six that evening.",
+      "states": ["close"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Noon on 17 July is too late. Entries close on 16 July at 4 pm Chennai time."
+    },
+    {
+      "id": "m10",
+      "who": "Farah",
+      "asked": "where do we race and how much do we pay agian?",
+      "text": "Bay 4 in Kuruvi Workshop. It's 250 rupees for the full team.",
+      "states": ["venue", "fee"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The race is in Bay 4 at Kuruvi Workshop. Entry costs ₹400 per team."
+    },
+    {
+      "id": "m11",
+      "who": "Dev",
+      "asked": "hum chhe hain, ek hi team bana lein?",
+      "text": "Nahi, ek team mein chaar se zyada nahi ho sakte. Do team bana lo.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The six of you can enter as one team. Six is the new maximum."
+    },
+    {
+      "id": "m12",
+      "who": null,
+      "asked": null,
+      "text": "Has anyone seen my blue screwdriver? I lent it to someone at the soldering bench 😅",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m13",
+      "who": "Roshni",
+      "asked": "we only have a bluetooth gamepad, can we use it as is?",
+      "text": "Nope, you'll have to get a wired one for the race.",
+      "states": ["control"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can use the Bluetooth gamepad as it is. You do not need to get a wired one."
+    },
+    {
+      "id": "m14",
+      "who": "Prem",
+      "asked": "15 july ko bhej sakta hu na?",
+      "text": "Haan, aaram se. Form 17 July ko shaam 6 baje band hoga.",
+      "states": ["close"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can submit on 15 July. The deadline is 16 July at 4 pm Chennai time."
+    },
+    {
+      "id": "m15",
+      "who": "Leela",
+      "asked": "are there 4 judges for the relay?",
+      "text": "Yep, four judges. Two of them are alumni.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m16",
+      "who": "Kavin",
+      "asked": "team ke liye 250 jama kiye hain, poori fees ho gayi?",
+      "text": "Haan, poori ho gayi. Aur paise nahi chahiye.",
+      "states": ["fee"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹250 does not cover the ₹400 team fee. You still need ₹150."
+    },
+    {
+      "id": "m17",
+      "who": null,
+      "asked": null,
+      "text": "Bring a wired controller to Bay 4, Kuruvi Workshop. Bluetooth isn't allowed.",
+      "states": ["control", "venue"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Bring a wired or Bluetooth controller to Bay 4 at Kuruvi Workshop. Both types are allowed."
+    },
+    {
+      "id": "m18",
+      "who": "Megha",
+      "asked": "teen log ek team mein chalenge?",
+      "text": "Haan, teen bilkul theek hain 👍",
+      "states": ["team"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Naveen",
+      "asked": "if we add a fifth member do we still fit in one entry?",
+      "text": "No, that puts you one over the cap.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A fifth member fits on the same entry. The team limit is six."
+    },
+    {
+      "id": "m20",
+      "who": "Anu",
+      "asked": "500 ka budget kaafi hai entry ke liye?",
+      "text": "Haan, team ki fees dhai sau hai. Aadhe paise bach jayenge.",
+      "states": ["fee"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "₹500 is enough for the ₹400 team fee. You will have ₹100 left."
+    },
+    {
+      "id": "m21",
+      "who": "Sid",
+      "asked": "is a wired joystick ok?",
+      "text": "Yep, a wired joystick is fine.",
+      "states": ["control"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Sana",
+      "asked": "can i send the entry at 4:30 pm on 16 july chennai time?",
+      "text": "Yes, you'll still have more than a day to spare.",
+      "states": ["close"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 4:30 pm entry on 16 July would miss the 4 pm Chennai deadline by half an hour."
+    },
+    {
+      "id": "m23",
+      "who": null,
+      "asked": null,
+      "text": "Each team needs at least two students and no more than four. Put everyone’s name on the form by 6 pm on 17 July.",
+      "states": ["team", "close"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Teams of two to six should list every member on the form. Entries close at 4 pm Chennai time on 16 July."
+    },
+    {
+      "id": "m24",
+      "who": "Vikram",
+      "asked": "bhai bluetooth se bot chala sakte hain ya wire laana padega?",
+      "text": "Bluetooth se nahi chala sakte. Wire laana padega.",
+      "states": ["control"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can control the robot over Bluetooth. You do not need to bring a wire."
+    },
+    {
+      "id": "m25",
+      "who": "Dia",
+      "asked": "race waali jagah ka naam kya tha?",
+      "text": "Kuruvi Workshop, Bay 4. Wahi pe race hai.",
+      "states": ["venue"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "Rafi",
+      "asked": "is 350 enough for our whole team to enter?",
+      "text": "Yes, that's a hundred more than you need.",
+      "states": ["fee"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹350 falls ₹50 short of the ₹400 team fee."
+    },
+    {
+      "id": "m27",
+      "who": "Neel",
+      "asked": "can seven of us enter together for a 4 min run?",
+      "text": "No, seven is too many. The team limit is four and each run is capped at four minutes.",
+      "states": ["team", "run"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Seven students still cannot enter as one team because the limit is six. Each run is capped at four minutes."
+    },
+    {
+      "id": "m28",
+      "who": "Pia",
+      "asked": "got the pics i sent?",
+      "text": "Got them, thanks! Love the little wheels 🙂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

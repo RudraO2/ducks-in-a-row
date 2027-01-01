@@ -33,6 +33,8 @@ interface Got {
   /** New words, by message. A message that is not in here was left alone. */
   texts: Map<string, string>;
   told: Set<string>;
+  /** What the change cost, without the reading that happened when the messages were sent. */
+  spent?: { calls: number; usd: number };
 }
 
 const at = '2027-01-01T06:00:00.000Z';
@@ -55,10 +57,11 @@ async function ours(c: Case): Promise<Got> {
     room.chat = c.messages.flatMap((m, i) => (m.asked ? [{ id: `q-${m.id}`, channelId: LANES[i % 5]!, who: m.who ?? 'Somebody', text: m.asked, at }] : []));
     room.posts = c.messages.map((m, i): Post => ({ id: m.id, channelId: LANES[i % 5]!, at, text: m.text, mentions: seen.get(m.id)!, kind: m.asked ? 'answer' : 'announcement', state: 'sent', remoteId: m.id, ...(m.asked && { replyTo: `q-${m.id}` }) }));
   });
+  const before = { ...ctx.model.usage };
   const changes = await Promise.all(c.facts.filter((f) => f.new).map(async (f) => [f.id, { ...(await typed(f.new!, f.value)), topic: f.topic, question: f.question }] as const));
   const planId = await draft(ctx, Object.fromEntries(changes));
   const plan = (await ctx.read()).room.plans.find((p) => p.id === planId)!;
-  return { texts: new Map(plan.steps.flatMap((s) => (s.postId ? [[s.postId, s.after] as [string, string]] : []))), told: new Set(plan.steps.flatMap((s) => (s.replyTo ? [s.replyTo.slice(2)] : []))) };
+  return { texts: new Map(plan.steps.flatMap((s) => (s.postId ? [[s.postId, s.after] as [string, string]] : []))), told: new Set(plan.steps.flatMap((s) => (s.replyTo ? [s.replyTo.slice(2)] : []))), spent: { calls: ctx.model.usage.modelCalls - before.modelCalls, usd: ctx.model.usage.usd - before.usd } };
 }
 
 const Plain = z.object({ messages: z.array(z.object({ id: z.string(), text: z.string().describe('The whole message, true again'), tell: z.boolean().describe('True when the person who asked was told one thing and the opposite is true now') })) });
@@ -73,7 +76,7 @@ async function onePrompt(c: Case): Promise<Got> {
     { effort: 'medium', maxTokens: 12_000, slow: 20_000 },
   )));
   const all = replies.flatMap((r) => r.messages).filter((m) => c.messages.some((x) => x.id === m.id && x.text !== m.text.trim()));
-  return { texts: new Map(all.map((m) => [m.id, m.text.trim()])), told: new Set(all.filter((m) => m.tell && c.messages.find((x) => x.id === m.id)!.asked).map((m) => m.id)) };
+  return { texts: new Map(all.map((m) => [m.id, m.text.trim()])), told: new Set(all.filter((m) => m.tell && c.messages.find((x) => x.id === m.id)!.asked).map((m) => m.id)), spent: { calls: model.usage.modelCalls, usd: model.usage.usd } };
 }
 
 async function replace(c: Case): Promise<Got> {
@@ -168,7 +171,7 @@ const cases = files.map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8'))
 const ways = { ours, 'one prompt': onePrompt, 'find and replace': replace };
 const all = (await Promise.all(Object.entries(ways).flatMap(([who, way]) => cases.flatMap((c) => Array.from({ length: who === 'find and replace' ? 1 : runs }, async (_, run) => {
   const started = Date.now();
-  const got = await way(c).catch((error: unknown) => (console.error(who, c.title, error), { texts: new Map<string, string>(), told: new Set<string>() }));
+  const got: Got = await way(c).catch((error: unknown) => (console.error(who, c.title, error), { texts: new Map<string, string>(), told: new Set<string>() }));
   return { who, c, run, ms: Date.now() - started, got };
 })))));
 const items = all.flatMap((r) => [...r.got.texts].map(([id, text]) => ({ r, c: r.c, id, text })));
@@ -177,5 +180,10 @@ const rows = all.flatMap((r) => r.c.messages.map((m): Mark => {
   const i = items.findIndex((x) => x.r === r && x.id === m.id);
   return { who: r.who, title: r.c.title, run: r.run, id: m.id, now: m.now, turned: m.turned, asked: m.asked, before: m.text, after: i < 0 ? null : items[i]!.text, ok: i < 0 ? m.now === 'fine' : grades[i]!.ok, why: i < 0 ? '' : grades[i]!.why, told: r.got.told.has(m.id) };
 }));
-await finish(rows, { runs, files }, `back-${new Date().toISOString().slice(0, 19).replaceAll(':', '')}.json`);
-console.log('slowest', WAYS.map((w) => `${w} ${(Math.max(...all.filter((r) => r.who === w).map((r) => r.ms)) / 1000).toFixed(1)} s`).join(', '));
+const spent = Object.fromEntries(WAYS.slice(0, 2).map((w) => {
+  const mine = all.filter((r) => r.who === w);
+  const mean = (of: (r: (typeof all)[number]) => number): number => mine.reduce((n, r) => n + of(r), 0) / mine.length;
+  return [w, { calls: +mean((r) => r.got.spent?.calls ?? 0).toFixed(1), usd: +mean((r) => r.got.spent?.usd ?? 0).toFixed(4), seconds: +mean((r) => r.ms / 1000).toFixed(1), slowest: +Math.max(...mine.map((r) => r.ms / 1000)).toFixed(1) }];
+}));
+console.log('for one change in one community:', spent);
+await finish(rows, { runs, files, spent }, `back-${new Date().toISOString().slice(0, 19).replaceAll(':', '')}.json`);

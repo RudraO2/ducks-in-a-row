@@ -1,0 +1,381 @@
+{
+  "title": "Estate Echo Radio Lab",
+  "about": "Estate Echo is a community radio workshop in Nairobi where small crews record and edit a neighbourhood story.",
+  "zone": "Africa/Nairobi",
+  "facts": [
+    {
+      "id": "crew",
+      "topic": "Recording crew size",
+      "question": "How many people can record as one crew?",
+      "value": "Two to four people in a crew",
+      "new": null
+    },
+    {
+      "id": "deadline",
+      "topic": "Application deadline",
+      "question": "When do online applications close?",
+      "value": "22 August 2027 at 5 pm Nairobi time",
+      "new": "20 August 2027 at 1 pm Nairobi time"
+    },
+    {
+      "id": "fee",
+      "topic": "Workshop fee",
+      "question": "How much is the full workshop fee?",
+      "value": "KSh 600 per person",
+      "new": "KSh 400 per person"
+    },
+    {
+      "id": "room",
+      "topic": "Workshop venue",
+      "question": "Where do we go for the workshop?",
+      "value": "Studio B, Tawi Yard, South B",
+      "new": "Room 6, Kito Court, Ngara"
+    },
+    {
+      "id": "device",
+      "topic": "Editing devices",
+      "question": "What can I use for the editing exercise?",
+      "value": "Laptops only, no phones or tablets",
+      "new": "A phone, tablet or laptop is fine for editing"
+    },
+    {
+      "id": "slot",
+      "topic": "Studio time",
+      "question": "How much studio time does each crew get?",
+      "value": "45 minutes per crew",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Wairimu",
+      "asked": "can i do the edit on my phone? my laptop is acting up",
+      "text": "No, you’ll need a laptop for that bit.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can edit on her phone. She does not need a laptop."
+    },
+    {
+      "id": "m02",
+      "who": "Dan",
+      "asked": "how long do we get in studio?",
+      "text": "45 mins per crew.",
+      "states": [
+        "slot"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "For anyone coming by matatu, the workshop is at Tawi Yard in South B. Look for Studio B.",
+      "states": [
+        "room"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The workshop is in Room 6 at Kito Court in Ngara."
+    },
+    {
+      "id": "m04",
+      "who": "Brian",
+      "asked": "if i send the form on 21 aug in the morning am i good?",
+      "text": "Yes, it’ll still be open then 👍",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The morning of 21 August is too late. Online applications close on 20 August 2027 at 13:00 Nairobi time."
+    },
+    {
+      "id": "m05",
+      "who": "Neema",
+      "asked": "i have 500 bob for the fee, is that enough for me?",
+      "text": "No, you’re short by a hundred.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "KSh 500 covers the KSh 400 fee for one person. She has KSh 100 to spare."
+    },
+    {
+      "id": "m06",
+      "who": "Ian",
+      "asked": "got 400 bob, do i need to top up for my own fee?",
+      "text": "Yes, add another 200.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "KSh 400 covers the full fee for one person. No top-up is needed."
+    },
+    {
+      "id": "m07",
+      "who": "Asha",
+      "asked": "how much was the 2026 workshop again?",
+      "text": "That one was 600 bob each.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Kevin",
+      "asked": "where exactly is the workshop and how long is our slot?",
+      "text": "Studio B at Tawi Yard, South B. Your crew gets 45 minutes in studio.",
+      "states": [
+        "room",
+        "slot"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The workshop is in Room 6 at Kito Court in Ngara. Each crew gets 45 minutes in the studio."
+    },
+    {
+      "id": "m09",
+      "who": "Tess",
+      "asked": "so the workshop is in south b? trying to sort my fare",
+      "text": "Yes, head to Tawi Yard there.",
+      "states": [
+        "room"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She should go to Ngara instead of South B. The workshop is in Room 6 at Kito Court."
+    },
+    {
+      "id": "m10",
+      "who": "Juma",
+      "asked": "we're four, can we record together?",
+      "text": "Yes, four is the max.",
+      "states": [
+        "crew"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m11",
+      "who": "Faith",
+      "asked": "can i use a tablet for editing or must i borrow a laptop?",
+      "text": "You’ll have to borrow one, tablets won’t do.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can edit on a tablet and does not need to borrow a laptop."
+    },
+    {
+      "id": "m12",
+      "who": "Moses",
+      "asked": "is 300 bob enough for one person?",
+      "text": "No, the fee is 600 bob each.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "KSh 300 is still too little. The fee is KSh 400 per person."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "Who left a pair of earphones in the studio?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Lulu",
+      "asked": "will the link still take aplications at 2pm on 20th aug?",
+      "text": "Yes, you have till the 22nd at 5 pm.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The form closes at 13:00 Nairobi time on 20 August 2027. An application at 14:00 that day is too late."
+    },
+    {
+      "id": "m15",
+      "who": null,
+      "asked": null,
+      "text": "Please carry a laptop for editing. Phones and tablets aren’t allowed for that exercise.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Participants can use a phone, tablet or laptop for the editing exercise."
+    },
+    {
+      "id": "m16",
+      "who": "Jo",
+      "asked": "is the session at kito court in ngara?",
+      "text": "No, it’s at Tawi Yard in South B.",
+      "states": [
+        "room"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, the workshop is at Kito Court in Ngara, in Room 6."
+    },
+    {
+      "id": "m17",
+      "who": "Steve",
+      "asked": "will my laptop work for the edit?",
+      "text": "Yep, a laptop is fine.",
+      "states": [
+        "device"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": "Mercy",
+      "asked": "how much for the two of us and can we be one crew?",
+      "text": "1,200 bob total. Yes, two is enough for a crew.",
+      "states": [
+        "fee",
+        "crew"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The fee for two people is KSh 800 in total. They can record together as a crew of two."
+    },
+    {
+      "id": "m19",
+      "who": "Collins",
+      "asked": "can we apply at 4pm on aug 22 or will it be closed?",
+      "text": "You can apply then, that’s an hour before we close.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They cannot apply at 16:00 on 22 August. Applications close on 20 August 2027 at 13:00 Nairobi time."
+    },
+    {
+      "id": "m20",
+      "who": "Zuri",
+      "asked": "was it studio b at tawi yard for the 2026 workshop?",
+      "text": "Yes, we used Studio B in South B that year.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": "Ali",
+      "asked": "we have 800 bob between us, will it cover both our fees?",
+      "text": "No, you’d need another 400 for the two of you.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "KSh 800 covers both fees exactly at KSh 400 per person. No extra money is needed."
+    },
+    {
+      "id": "m22",
+      "who": "Pat",
+      "asked": "what time does the application form close?",
+      "text": "5 pm Nairobi time on 22 August.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The application form closes on 20 August 2027 at 13:00 Nairobi time."
+    },
+    {
+      "id": "m23",
+      "who": "Shiko",
+      "asked": "i only have my phone for the edit. do i have to hire a laptop?",
+      "text": "Yes, you can’t do the edit on a phone.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can edit on her phone, so she does not have to hire a laptop."
+    },
+    {
+      "id": "m24",
+      "who": "Nuru",
+      "asked": "how much did you pay for that mic stand?",
+      "text": "600 bob, got it second hand.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m25",
+      "who": null,
+      "asked": null,
+      "text": "Four people max per crew, please. The fee is 600 bob per person.",
+      "states": [
+        "fee",
+        "crew"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Each crew can have at most four people. The fee is KSh 400 per person."
+    },
+    {
+      "id": "m26",
+      "who": "Mike",
+      "asked": "am i going to studio b at tawi yard for this one?",
+      "text": "Yes, that’s the place.",
+      "states": [
+        "room"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "He should go to Room 6 at Kito Court in Ngara instead of Studio B at Tawi Yard."
+    },
+    {
+      "id": "m27",
+      "who": null,
+      "asked": null,
+      "text": "That rain came through so clearly on the recording 😂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": "Joy",
+      "asked": "can i use my laptop and where do i bring it?",
+      "text": "Yes, bring it to Studio B, Tawi Yard in South B.",
+      "states": [
+        "device",
+        "room"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A laptop is fine for editing. Bring it to Room 6 at Kito Court in Ngara."
+    }
+  ]
+}

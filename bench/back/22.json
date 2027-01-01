@@ -1,0 +1,331 @@
+{
+  "title": "Campamento Código Jacarandá 2027",
+  "about": "Teenagers in Buenos Aires spend a week building small games and showing them to other campers at a closing demo.",
+  "zone": "America/Argentina/Buenos_Aires",
+  "facts": [
+    {
+      "id": "group",
+      "topic": "Project group size",
+      "question": "How many campers can work on one project?",
+      "value": "Solo or in groups of up to 5",
+      "new": "Solo or in groups of up to 3"
+    },
+    {
+      "id": "signup",
+      "topic": "Registration deadline",
+      "question": "When does camp registration close?",
+      "value": "6 January 2027 at 5 pm, Buenos Aires time",
+      "new": "8 January 2027 at noon, Buenos Aires time"
+    },
+    {
+      "id": "price",
+      "topic": "Camp fee",
+      "question": "How much is camp for one teenager?",
+      "value": "18,000 Argentine pesos per camper for the week",
+      "new": null
+    },
+    {
+      "id": "room",
+      "topic": "Final demo venue",
+      "question": "Where are the final demos?",
+      "value": "Sala Nube, first floor of Casa Tilo",
+      "new": "Sala Río, ground floor of Casa Tilo"
+    },
+    {
+      "id": "devices",
+      "topic": "Devices",
+      "question": "Can we code on a tablet?",
+      "value": "Bring a laptop or a tablet, either is fine",
+      "new": null
+    },
+    {
+      "id": "demo",
+      "topic": "Demo duration",
+      "question": "How long can each project demo last?",
+      "value": "Up to 3 minutes per project",
+      "new": "Up to 5 minutes per project"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Luz",
+      "asked": "somos cuatro, podemos hacer un solo juego?",
+      "text": "Sí, pueden estar los cuatro en el mismo proyecto. El tope es de cinco.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Four campers cannot work on a single project. The limit is three per project."
+    },
+    {
+      "id": "m02",
+      "who": "Ben",
+      "asked": "is it 18k for the week or per day?",
+      "text": "It's 18,000 Argentine pesos per camper for the whole week.",
+      "states": ["price"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Las demos son en la Sala Nube, en el primer piso de Casa Tilo. Cada proyecto tiene tres minutos como máximo.",
+      "states": ["room", "demo"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Demos are in Sala Río on the ground floor of Casa Tilo. Each project gets up to five minutes."
+    },
+    {
+      "id": "m04",
+      "who": "Malena",
+      "asked": "me puedo anotar el 7 de enero a la mañana?",
+      "text": "No, para entonces ya va a estar cerrada la inscripción. Tenés hasta las cinco de la tarde del 6.",
+      "states": ["signup"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can register on the morning of 7 January. Registration closes at noon on 8 January in Buenos Aires."
+    },
+    {
+      "id": "m05",
+      "who": "Theo",
+      "asked": "can we show a 4 min demo without cutting anything?",
+      "text": "No, you'll need to trim a minute off it.",
+      "states": ["demo"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can show all four minutes without cutting anything. The maximum is five minutes per project."
+    },
+    {
+      "id": "m06",
+      "who": "Inés",
+      "asked": "las demos van a ser en casa tilo?",
+      "text": "Sí, son en Casa Tilo, en la Sala Nube del primer piso.",
+      "states": ["room"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The demos are still at Casa Tilo. Go to Sala Río on the ground floor."
+    },
+    {
+      "id": "m07",
+      "who": "Dante",
+      "asked": "puedo llevar una tablet para programar?",
+      "text": "Sí, traé la tablet tranqui 😊",
+      "states": ["devices"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Uma",
+      "asked": "should my folks go to sala nube to see our demo?",
+      "text": "Yes, send them to Sala Nube on the first floor of Casa Tilo.",
+      "states": ["room"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Your family should go to Sala Río on the ground floor of Casa Tilo instead of Sala Nube."
+    },
+    {
+      "id": "m09",
+      "who": "Fede",
+      "asked": "si somos dos podemos presentar el mismo proyecto?",
+      "text": "Sí, obvio. Pueden ser hasta cinco por proyecto.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Two campers can present one project together. The maximum group size is three."
+    },
+    {
+      "id": "m10",
+      "who": "Cata",
+      "asked": "cuánto podían durar las demos el año pasado?",
+      "text": "El año pasado el tope era de tres minutos por proyecto.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m11",
+      "who": "Nico",
+      "asked": "llego a anotarme el 6 de enero tipo 19 hs?",
+      "text": "No, a las 19 ya llegás dos horas tarde.",
+      "states": ["signup"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can register at 7 pm on 6 January. The deadline is noon on 8 January in Buenos Aires."
+    },
+    {
+      "id": "m12",
+      "who": "Jules",
+      "asked": "can all 5 of us be on the same project?",
+      "text": "Yes, five is exactly the limit.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five campers cannot share one project. At most three campers can work on it together."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "Pueden traer una compu o una tablet, acuérdense del cargador. La inscripción cierra el 6 de enero a las 17.",
+      "states": ["devices", "signup"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can bring a laptop or a tablet and should remember its charger. Registration closes at noon on 8 January in Buenos Aires."
+    },
+    {
+      "id": "m14",
+      "who": "Sol",
+      "asked": "armo el juego sola, se puede?",
+      "text": "Sí, podés hacerlo sola.",
+      "states": ["group"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m15",
+      "who": "Milo",
+      "asked": "la demo nos dura 3 min y medio, entra?",
+      "text": "No, se pasan por treinta segundos. Recorten un poquito.",
+      "states": ["demo"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A three-and-a-half-minute demo is allowed. It fits within the five-minute limit without cuts."
+    },
+    {
+      "id": "m16",
+      "who": "Paz",
+      "asked": "para ver las demos hay que subir al primer piso?",
+      "text": "Sí, las hacemos arriba, en la Sala Nube.",
+      "states": ["room"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "There is no need to go upstairs. Demos are in Sala Río on the ground floor of Casa Tilo."
+    },
+    {
+      "id": "m17",
+      "who": "Eli",
+      "asked": "can i sign up jan 9 if i have the fee rdy?",
+      "text": "No, registration closes at 5 pm on January 6. Having the 18,000 pesos ready won't change that.",
+      "states": ["signup", "price"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "January 9 is still too late because registration closes at noon on January 8 in Buenos Aires. The fee is 18,000 Argentine pesos per camper."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "¿Quién dejó una campera verde en el patio? Tiene un parche de un gato 🐈",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Amparo",
+      "asked": "somos tres y se quiere sumar mi prima, podemos seguir con un solo proyecto?",
+      "text": "Sí, con tu prima serían cuatro y todavía les quedaría un lugar.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Adding your cousin would make four, which exceeds the limit of three. You cannot all work on one project."
+    },
+    {
+      "id": "m20",
+      "who": "Max",
+      "asked": "can our demo be 2 minutes?",
+      "text": "Sure, two minutes works. The cap is three minutes.",
+      "states": ["demo"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Two minutes works. The demo can last up to five minutes."
+    },
+    {
+      "id": "m21",
+      "who": "Vera",
+      "asked": "hay cinco controles en la caja azul?",
+      "text": "Sí, hay cinco. Dejá los cables ahí también, porfa.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Fran",
+      "asked": "es en la sala río la muesta final?",
+      "text": "No, es en la Sala Nube, en el primer piso de Casa Tilo.",
+      "states": ["room"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, the final demos are in Sala Río on the ground floor of Casa Tilo."
+    },
+    {
+      "id": "m23",
+      "who": "Lola",
+      "asked": "si usamos los cinco minutos completos para la demo está bien?",
+      "text": "No, son tres como mucho. Les sobran dos minutos de material.",
+      "states": ["demo"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You may use the full five minutes for your demo. No cuts are needed."
+    },
+    {
+      "id": "m24",
+      "who": null,
+      "asked": null,
+      "text": "You can work solo or in a group of up to five. It's 18,000 Argentine pesos each either way.",
+      "states": ["group", "price"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can work solo or in groups of up to three. Camp costs 18,000 Argentine pesos per person either way."
+    },
+    {
+      "id": "m25",
+      "who": "Sam",
+      "asked": "do i have the right building for the demos, casa tilo?",
+      "text": "Yep, Casa Tilo is the right building.",
+      "states": ["room"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "Renata",
+      "asked": "can i still register at 11 am buenos aires time on jan 8?",
+      "text": "No, signups end on January 6 at 5 pm.",
+      "states": ["signup"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can register at 11 am Buenos Aires time on January 8. Registration closes an hour later at noon."
+    },
+    {
+      "id": "m27",
+      "who": "Tobi",
+      "asked": "te llegaron los dibujitos del juego?",
+      "text": "¡Sí! Me encantó el carpincho con gorra 🧢",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": "Abril",
+      "asked": "una demo de seis minutos se pasa?",
+      "text": "Sí, se pasa por tres minutos. El máximo es tres.",
+      "states": ["demo"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A six-minute demo is still too long. It exceeds the five-minute limit by one minute."
+    }
+  ]
+}
