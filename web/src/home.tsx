@@ -1,11 +1,11 @@
 import {useState} from 'preact/hooks'
 import type {Follow} from '../../src/shared/room'
 import {Icon,Keeper} from './art'
-import {ago,cardOrder,deadline,isOff,outstanding,teamQuestion,useRoom} from './context'
+import {ago,cardOrder,isOff,outstanding,teamQuestion,useRoom} from './context'
 import {Roll} from './ui'
 import {Row} from './water'
 import {CardView} from './inbox'
-import {Tell} from './tell'
+import {RULE,Tell,write} from './tell'
 import {needsDecision,VoteCard} from './vote'
 
 const NEXT='tour-dismissed:'
@@ -13,9 +13,9 @@ const NEXT='tour-dismissed:'
 function FirstRun(){
   const {r,go}=useRoom()
   const [hidden,dismiss]=useState(localStorage.getItem(NEXT+r.id)==='yes')
-  const end=deadline(r)
+  const team=r.facts.find(f=>f.id==='team')
   const steps=[
-    {title:'Tell the desk to move the deadline',done:!!end?.history.length,open:()=>document.querySelector<HTMLTextAreaElement>('.tell textarea')?.focus()},
+    {title:'Ravi was told no. Change the rule',done:!!team?.history.length,open:()=>write(RULE)},
     {title:'Answer Meera, then watch the chat',done:!!r.follows?.some(f=>f.path.some(p=>p.kind==='sent')),open:()=>{const c=r.cards.find(c=>c.state==='open'&&c.kind==='care');go('Inbox',c?.id)}},
     {title:'Ask something as a participant',done:!!r.chat?.some(m=>m.who==='You'),open:()=>{const input=document.querySelector<HTMLInputElement>('.side .compose input');if(input?.offsetParent)input.focus();else go('Chats')}}
   ]

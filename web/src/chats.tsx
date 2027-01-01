@@ -83,7 +83,7 @@ export function Chats({side=false}:{side?:boolean}){
             return <>{fresh&&<p class="day" key={heading}>{heading}</p>}<div class="bubble mine" key={p.id}>
               {q&&<small class="to">To {q.who}</small>}
               <p class="lines" key={p.text}>{p.text}</p>
-              {!!p.before?.length&&<details><summary>Corrected</summary><del>{p.before.at(-1)!.text}</del></details>}
+              {!!p.before?.length&&<details open={p.kind==='answer'&&p.before.at(-1)!.text.length<160}><summary>Corrected</summary><del>{p.before.at(-1)!.text}</del></details>}
               {p.kind==='answer'&&!!card?.basis?.length&&byUs(card.by)&&<Source basis={card.basis.slice(0,1).map(b=>p.before?.length?{...b,quote:r.facts.find(f=>f.id===b.factId)?.value||b.quote}:b)}/>}
               <small class="when">{p.kind==='announcement'?'Announcement · ':p.kind==='reminder'?'Reminder · ':p.kind==='vote'?'Vote · ':p.kind==='welcome'?'Welcome · ':''}{clock(p.at,r.zone)}{p.url&&<> · <Out url={p.url}>Open</Out></>}</small></div></>
           }

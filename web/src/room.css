@@ -124,7 +124,11 @@ del{color:#8b6a5f}
 .doors{display:flex;flex-wrap:wrap;gap:10px}
 .doors :is(.cta,.sub){min-height:52px;padding-inline:22px;font-size:1.04rem}
 .stage{position:relative}
-.stage .bridge{position:relative;z-index:1;display:block;width:min(74%,340px);height:auto;margin:0 auto -34px}
+.stage .bridge{position:relative;z-index:1;display:block;width:min(66%,340px);height:auto;margin:0 0 -34px auto}
+.stage .asked{position:absolute;z-index:2;left:0;top:clamp(0px,3vw,40px);width:min(43%,222px);font-size:1rem}
+.stage .asked>*{max-width:100%;box-shadow:var(--lift)}
+.stage .asked>.mine{justify-self:start;animation:land .45s .25s both}
+@keyframes land{from{opacity:0;transform:translateY(10px)}}
 .order.demo button{flex:none}
 .order.demo{margin-top:14px;background:var(--card);border-radius:18px;padding:12px 12px 12px 18px;box-shadow:var(--lift);display:flex;gap:12px;align-items:center;justify-content:space-between}
 .scenes{background:#f3f8ee;padding:clamp(48px,7vw,96px) 0}
@@ -145,6 +149,8 @@ del{color:#8b6a5f}
 @media(max-width:820px){
   .pitch{grid-template-columns:1fr;gap:26px;padding-top:6px}
   .stage .bridge{width:min(62%,250px);margin-bottom:-26px}
+  .stage .asked{top:0;width:min(46%,200px);font-size:.86rem;line-height:1.35}
+  .stage .asked>*{padding:8px 11px}
   .scene{grid-template-columns:84px 1fr;gap:14px 16px}
   .scene .keeper{width:84px}.talk{grid-column:1/-1}
   .doors{width:100%}.doors>*{flex:1 1 100%}

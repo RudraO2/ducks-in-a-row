@@ -22,8 +22,7 @@ export function Welcome(){
       location.assign(path('desk',room.id)+(shared?(mock?'&':'?')+'text='+encodeURIComponent(shared):''))
     }catch(e){fail(issue(e));set('')}
   }
-  const time=changed?'9 pm':'8 pm'
-  const boats:Place[]=[{id:'d',kind:'discord',name:'Discord',label:'9 pm'},{id:'t',kind:'telegram',name:'Telegram',label:time,away:!changed},{id:'w',kind:'whatsapp',name:'WhatsApp',label:time,away:!changed}]
+  const boats:Place[]=(['discord','telegram','slack'] as const).map(kind=>({id:kind,kind,name:{discord:'Discord',telegram:'Telegram',slack:'Slack'}[kind],label:changed?'Yes, up to 5':'No, 4 at most',away:!changed}))
   const doors=()=><div class="doors">
     <button class="cta" disabled={!!status} onClick={()=>{window.scrollTo(0,0);void start({practice:true})}}>Try a practice event<Icon name="arrow" size={19}/></button>
     <button class="sub" disabled={!!status} onClick={()=>{window.scrollTo(0,0);show(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.invitation input')?.focus())}}>Start with my event</button>
@@ -34,8 +33,8 @@ export function Welcome(){
       <a href={path('check')}>Check a link</a></div></header>
     <section class="pitch">
       <div class="invitation">
-        <h1>Say it once.<br/>Everyone hears it.</h1>
-        <p>Ducks in a Row looks after the chats of your hackathon or meetup. It answers what you already decided, corrects old posts when plans change, and brings you the people who need a person.</p>
+        <h1>Bots answer and forget.<br/>This one goes back.</h1>
+        <p>Ducks in a Row is the community manager for your Slack, Discord and Telegram. When a rule changes, it fixes what it already told people. When nobody has decided yet, it asks you. When somebody is stuck, it stays until it works.</p>
         {shared&&!status&&<p>Open a desk to answer the message you shared.</p>}
         {status?<div class="stack" role="status"><strong><span class="spin" style={{display:'inline-block',verticalAlign:'-3px',marginRight:'9px'}}/>{status}</strong>{facts.map(f=><span key={f}>{f}</span>)}</div>:form?
         <Form submit={data=>{
@@ -53,20 +52,23 @@ export function Welcome(){
         <ErrorLine text={error}/>
       </div>
       <div class="stage">
-        <Keeper pose={changed?'party':'announce'} size={340} className="bridge"/>
+        <div class="talk asked"><p><b>Ravi</b>can we be 5 people in one team?</p>{changed&&<p class="mine"><b>To Ravi</b>Update: yes, a team can have up to 5 people.</p>}</div>
+        <Keeper pose={changed?'party':'think'} size={340} className="bridge"/>
         <Row boats={boats} large/>
-        <div class="order demo"><span>{changed?'All three say 9 pm now.':'“Deadline is 9 pm now. Tell everyone.”'}</span>
+        <div class="order demo"><span>{changed?'The no is a yes now, and Ravi knows.':'“Teams can have up to 5 people now. Tell everyone.”'}</span>
           <button class={changed?'sub':'dark'} onClick={()=>move(!changed)}>{changed?'Again':'Do it'}<Icon name={changed?'retry':'check'} size={17}/></button></div>
       </div>
     </section>
     <section class="scenes"><div>
-      <h2>Four chats, one deadline, and the same question forty times.</h2>
-      <div class="scene"><Keeper pose="read" size={150}/><div><h3>It answers what you decided</h3><p>In seconds, in their language, with a link to where it says so. Only when one of your facts proves it.</p></div>
-        <div class="talk"><p><b>Isha</b>entry kab tak hai?</p><p class="mine">Sunday, 9 pm tak. Form event page par hai.<br/><small>From: Event page</small></p></div></div>
-      <div class="scene"><Keeper pose="think" size={150}/><div><h3>It never guesses</h3><p>Nobody decided yet? You get one card for everybody who asked. Answer once, and the next person gets it at once.</p></div>
-        <div class="talk"><p><b>Ravi</b>can we be 5 people in one team?</p><span class="chip gold">Waits for you, 2 people asked</span></div></div>
+      <h2>It remembers what it told whom.</h2>
+      <div class="scene"><Keeper pose="read" size={150}/><div><h3>It knows which answers broke</h3><p>“Yes, that covers it” has no price in it, so no search finds it. The day the price goes up, it is wrong. Ducks reads every answer it gave, together with the question, and shows you the ones that are not true any more.</p></div>
+        <div class="talk"><p><b>Noor</b>is 200 enough for the whole weekend?</p><p class="mine"><del>Yes, that covers it.</del><br/>No, it is 350 per person.</p><span class="chip leaf">Noor was told</span></div></div>
+      <div class="scene"><Keeper pose="think" size={150}/><div><h3>It asks instead of guessing</h3><p>Nobody decided yet? You get one card for everybody who asked. Answer once, and the next person gets it at once.</p></div>
+        <div class="talk"><p><b>Ana</b>do we get a certificate for taking part?</p><span class="chip gold">Waits for you, 2 people asked</span></div></div>
       <div class="scene"><Keeper pose="rescue" size={150}/><div><h3>It stays with people</h3><p>Somebody stuck stays on your list until they say that it works. An answer that was sent is not the end.</p></div>
         <div class="talk"><p><b>Meera</b>the upload keeps failing, thinking of dropping out</p><p class="mine">Export it as MP4 and try once more. We are here until it works.</p><p><b>Meera</b>it went through!!</p><span class="chip leaf">Solved</span></div></div>
+      <div class="scene"><Keeper pose="announce" size={150}/><div><h3>It answers what you decided</h3><p>In seconds, in their language, with a link to where it says so. Only when one of your facts proves it.</p></div>
+        <div class="talk"><p><b>Isha</b>entry kab tak hai?</p><p class="mine">Sunday, 9 pm tak. Form event page par hai.<br/><small>From: Event page</small></p></div></div>
       <div class="scene"><Keeper pose="shield" size={150}/><div><h3>It leaves the rest alone</h3><p>Friends talking to friends get no bot in the middle. You see every message, and why nothing was said.</p></div>
         <div class="talk"><p><b>Leo</b>good luck everyone, may your boats float</p><span class="chip">Left alone</span><p><b>Nitro Gifts</b>FREE nitro, claim now</p><span class="chip coral">Not safe</span></div></div>
     </div></section>

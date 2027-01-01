@@ -59,6 +59,14 @@ function OrderCard({o,close,again}:{o:Order;close:()=>void;again:()=>void}){
       {!working&&<button onClick={async()=>{await run({do:'order',orderId:o.id,to:'drop'});close()}}>Not now</button>}</>:<button class="sub" onClick={close}>Close</button>}</div>
   </section>
 }
+/** The first thing to try in the practice event. */
+export const RULE='Teams can have up to 5 people now. Tell everyone'
+/** Puts words into the box. Sending them stays with the person. */
+export function write(words:string){
+  const box=document.querySelector<HTMLTextAreaElement>('.tell textarea')
+  if(!box||box.disabled)return
+  box.value=words;box.dispatchEvent(new Event('input',{bubbles:true}));box.focus()
+}
 /** One box for everything. It shows what it understood, and does nothing before the yes. */
 export function Tell(){
   const {r,run,busy,go}=useRoom()
@@ -68,7 +76,7 @@ export function Tell(){
   const order=r.orders?.find(o=>o.id===shown)
   const thinking=busy('tell')
   const end=deadline(r)
-  const ideas=[end&&'Move the deadline one hour later. Tell everyone and pin it','Ask everyone: pizza or biryani for dinner?','Who is still waiting?','Sum up today for people who missed it'].filter((x):x is string=>!!x)
+  const ideas=[r.practice&&!r.facts.find(f=>f.id==='team')?.history.length?RULE:end&&'Move the deadline one hour later. Tell everyone and pin it','Ask everyone: pizza or biryani for dinner?','Who is still waiting?','Sum up today for people who missed it'].filter((x):x is string=>!!x)
   useEffect(()=>()=>speech.current?.stop(),[])
   async function send(words=text){
     if(!words.trim()||thinking)return
