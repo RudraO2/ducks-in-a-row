@@ -1,0 +1,385 @@
+{
+  "title": "Foire des bidouilles du Fil-Tordu",
+  "about": "Montreal makers share booths and give short demonstrations of homemade machines at a fair in October 2027.",
+  "zone": "America/Toronto",
+  "facts": [
+    {
+      "id": "crew",
+      "topic": "Booth team",
+      "question": "How many makers can share a booth?",
+      "value": "1 to 3 makers per booth",
+      "new": "1 to 5 makers per booth"
+    },
+    {
+      "id": "deadline",
+      "topic": "Booth applications",
+      "question": "When do booth applications close?",
+      "value": "17 September 2027 at 8 pm Montreal time",
+      "new": "17 September 2027 at 4 pm Montreal time"
+    },
+    {
+      "id": "pass",
+      "topic": "Visitor admission",
+      "question": "How much is a visitor day pass?",
+      "value": "CA$15 per visitor for one day",
+      "new": null
+    },
+    {
+      "id": "pickup",
+      "topic": "Exhibitor badges",
+      "question": "Where can exhibitors pick up their badges?",
+      "value": "Only at the east entrance, counter B",
+      "new": "Only at the west entrance, counter D"
+    },
+    {
+      "id": "tools",
+      "topic": "Soldering",
+      "question": "Can makers solder at their booths?",
+      "value": "No soldering at booths, use the soldering bench in the workshop",
+      "new": null
+    },
+    {
+      "id": "demo",
+      "topic": "Demo duration",
+      "question": "How long can a stage demo run?",
+      "value": "Up to 15 minutes on stage",
+      "new": "10 minutes max on stage"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Élo Bricot",
+      "asked": "on est 4 pour un kiosque, faut se séparer?",
+      "text": "Oui, à trois le kiosque est plein. Il vous en faut deux.",
+      "states": [
+        "crew"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The four of you can share one booth. The limit is now five makers."
+    },
+    {
+      "id": "m02",
+      "who": "Max Tinley",
+      "asked": "how much for a day pass if i’m just visiting?",
+      "text": "It’s $15 Canadian for the day.",
+      "states": [
+        "pass"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": "Lou Mécan",
+      "asked": "où je récupère mon badge exposant et je peux souder à mon kiosque?",
+      "text": "Passe au comptoir B de l’entrée est pour ton badge. Pour souder, va au poste de soudure dans l’atelier, c’est interdit au kiosque.",
+      "states": [
+        "pickup",
+        "tools"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Pick up your exhibitor badge at counter D at the west entrance. Use the soldering bench in the workshop because soldering at booths is prohibited."
+    },
+    {
+      "id": "m04",
+      "who": "Iz F.",
+      "asked": "can i fit a 12 min demo into one stage slot?",
+      "text": "Yep, you’d even have three minutes to spare.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, a 12-minute demo is two minutes over the new 10-minute stage limit."
+    },
+    {
+      "id": "m05",
+      "who": "Jojo Plieur",
+      "asked": "le 17 sept à 18h heure de montréal c bon pour envoyer ma demande de kiosque?",
+      "text": "Oui, il te restera même deux heures.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, 6 pm is too late. Booth applications close at 4 pm Montreal time on 17 September 2027."
+    },
+    {
+      "id": "m06",
+      "who": null,
+      "asked": null,
+      "text": "Has anyone seen a little box of 15 blue switches?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Sol Rivette",
+      "asked": "je peux prendre mon badge exposant à l’entrée ouest?",
+      "text": "Non, il faut passer par l’entrée est, au comptoir B.",
+      "states": [
+        "pickup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, exhibitor badges are now available only at counter D at the west entrance."
+    },
+    {
+      "id": "m08",
+      "who": "Ali Turnell",
+      "asked": "is a 7 minute stage demo ok?",
+      "text": "Yep, anything up to a quarter of an hour works.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Yes, seven minutes is fine. The stage limit is now ten minutes."
+    },
+    {
+      "id": "m09",
+      "who": "Cam Frisel",
+      "asked": "on peut souder juste un fil au kiosque vite fait?",
+      "text": "Non, même pour un fil, utilise le poste de soudure dans l’atelier.",
+      "states": [
+        "tools"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": "Bev Rookin",
+      "asked": "five of us built it, can we all share a booth?",
+      "text": "No, you’re two people over the cap.",
+      "states": [
+        "crew"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, five makers can share a booth. Five is the new maximum."
+    },
+    {
+      "id": "m11",
+      "who": null,
+      "asked": null,
+      "text": "Petit rappel pour les demandes de kiosque, ça ferme le 17 septembre 2027 à 20 h, heure de Montréal.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Booth applications close on 17 September 2027 at 4 pm Montreal time."
+    },
+    {
+      "id": "m12",
+      "who": "Noé Pignonnet",
+      "asked": "10 min pour montrer la machine et 2 pour le montage, ça passe en une démo sur scène?",
+      "text": "Oui, tu as le temps de faire les deux sur scène.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, the whole stage demo including the assembly must fit in ten minutes. The proposed twelve minutes run over."
+    },
+    {
+      "id": "m13",
+      "who": "Pat Wickley",
+      "asked": "was badge pickup at the east entrance at the 2026 fair?",
+      "text": "Yep, I handed out badges at the east entrance in 2026.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Flo Virelle",
+      "asked": "c’est combien de personnes max par kiosque et le billet visiteur coûte combien?",
+      "text": "Trois personnes max par kiosque. Pour une journée, c’est 15 $ CA par visiteur.",
+      "states": [
+        "crew",
+        "pass"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Up to five makers can share a booth. A visitor day pass costs CA$15 per person."
+    },
+    {
+      "id": "m15",
+      "who": "Ash A.",
+      "asked": "can i still apply for a booth at 4:30 pm montreal time sept 17?",
+      "text": "Yes, applications will still be open then.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, 4:30 pm is too late. Applications close at 4 pm Montreal time on 17 September 2027."
+    },
+    {
+      "id": "m16",
+      "who": "Louce Marinot",
+      "asked": "on peut faire une démo de dix minutes pile sur scène?",
+      "text": "Oui, dix minutes pile, ça marche 👍",
+      "states": [
+        "demo"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m17",
+      "who": "Ray Brindlew",
+      "asked": "can i grab my exhibitor badge at counter b by the east entrance?",
+      "text": "Yes, that’s the only pickup spot.",
+      "states": [
+        "pickup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, counter B at the east entrance no longer handles badge pickup. Go to counter D at the west entrance."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "Les démos sur scène durent au maximum 15 minutes. Pour les badges exposants, rendez-vous au comptoir B de l’entrée est.",
+      "states": [
+        "demo",
+        "pickup"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Stage demos can last at most ten minutes. Exhibitors pick up badges at counter D at the west entrance."
+    },
+    {
+      "id": "m19",
+      "who": "Vik M.",
+      "asked": "we’re two pairs of makers, can we get just one booth between us?",
+      "text": "Afraid not, one of you would be left out.",
+      "states": [
+        "crew"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, all four makers can share a booth under the new five-person limit."
+    },
+    {
+      "id": "m20",
+      "who": "Léa Dondel",
+      "asked": "j’ai enfin fait tourner le moteur!!",
+      "text": "Ah génial, t’as trouvé ce qui coinçait ? 🎉",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": "Em Larchen",
+      "asked": "when do booth applications close, local time?",
+      "text": "Eight in the evening on September 17, Montreal time.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Booth applications close at 4 pm Montreal time on 17 September 2027."
+    },
+    {
+      "id": "m22",
+      "who": "Nat Clouet",
+      "asked": "j’ai besoin d’un quart d’heure sur scène pour la démo, je peux le prendre au complet?",
+      "text": "Oui, tu peux utiliser les quinze minutes au complet.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, a full quarter hour is too long. The stage demo must fit in ten minutes."
+    },
+    {
+      "id": "m23",
+      "who": "Jules Corbinet",
+      "asked": "can i run a booth solo?",
+      "text": "Yep, you can have a booth all to yourself.",
+      "states": [
+        "crew"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Ophé Nivelle",
+      "asked": "on est déjà trois au kiosque, on peut ajouter nos deux collègues?",
+      "text": "Non, vous avez déjà atteint le maximum à trois.",
+      "states": [
+        "crew"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, you can add both colleagues. The five of you fit in one booth."
+    },
+    {
+      "id": "m25",
+      "who": "Gus Coilby",
+      "asked": "which counter for exhibtor badges again?",
+      "text": "Counter B at the east entrance 👋",
+      "states": [
+        "pickup"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Pick up exhibitor badges at counter D at the west entrance."
+    },
+    {
+      "id": "m26",
+      "who": "Ana Loupiot",
+      "asked": "si je dépose ma demande de kiosque le 17 septembre à 15 h, heure de montréal, ça va?",
+      "text": "Oui, à 15 h tu es dans les temps.",
+      "states": [
+        "deadline"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": "Teo S.",
+      "asked": "is 7:59 pm on sept 17 montreal time ok to submit my booth form?",
+      "text": "Yes, just under the wire!",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, 7:59 pm misses the deadline. Booth applications close at 4 pm Montreal time on 17 September 2027."
+    },
+    {
+      "id": "m28",
+      "who": null,
+      "asked": null,
+      "text": "You can take a booth on your own or share with up to two other makers. No soldering at the booth, please use the soldering bench in the workshop.",
+      "states": [
+        "crew",
+        "tools"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can exhibit solo or share a booth with up to four other makers. Use the workshop soldering bench because soldering at booths is prohibited."
+    }
+  ]
+}

@@ -1,0 +1,384 @@
+{
+  "title": "Wiener Fadenklang | Choir Weekend",
+  "about": "Singers meet in Vienna for a weekend of small-group rehearsals and a shared concert in May 2027.",
+  "zone": "Europe/Vienna",
+  "facts": [
+    {
+      "id": "group",
+      "topic": "Group bookings",
+      "question": "How many singers can go on one group booking?",
+      "value": "2 to 6 singers per booking",
+      "new": "2 to 4 singers per booking"
+    },
+    {
+      "id": "close",
+      "topic": "Registration deadline",
+      "question": "When does registration close?",
+      "value": "8 April 2027 at 18:00 Vienna time",
+      "new": "10 April 2027 at noon Vienna time"
+    },
+    {
+      "id": "fee",
+      "topic": "Weekend fee",
+      "question": "What does the weekend cost per singer?",
+      "value": "€30 each for the whole weekend",
+      "new": "€24 each for the whole weekend"
+    },
+    {
+      "id": "desk",
+      "topic": "Check-in",
+      "question": "Where do we check in?",
+      "value": "At the desk in the blue foyer of Fadenklang Hall",
+      "new": null
+    },
+    {
+      "id": "scores",
+      "topic": "Sheet music",
+      "question": "What can we read our music from in rehearsals?",
+      "value": "Paper scores only, no screens",
+      "new": "Paper scores and tablets are both fine, no other screens"
+    },
+    {
+      "id": "warmup",
+      "topic": "Warm-up",
+      "question": "How long is the group warm-up?",
+      "value": "30 minutes",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Leni Auerl",
+      "asked": "wir sind zu fünft, geht das auf eine buchung?",
+      "text": "Ja, ihr fünf könnt euch zusammen anmelden.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five singers cannot share one booking. The limit is four."
+    },
+    {
+      "id": "m02",
+      "who": "Pip Marlen",
+      "asked": "where do i go for check-in?",
+      "text": "Look for the desk in the blue foyer of Fadenklang Hall. 👋",
+      "states": [
+        "desk"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Fürs ganze Wochenende sind es 30 € pro Kopf. Das gemeinsame Einsingen dauert eine halbe Stunde.",
+      "states": [
+        "fee",
+        "warmup"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The weekend costs €24 per singer. The group warm-up lasts half an hour."
+    },
+    {
+      "id": "m04",
+      "who": "Edda Finkerl",
+      "asked": "kann ich am 9.4. vormittags noch die anmeldung abschicken?",
+      "text": "Nein, da ist die Anmeldung schon zu.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Registration is open on the morning of 9 April. It closes at noon on 10 April 2027 in Vienna."
+    },
+    {
+      "id": "m05",
+      "who": "Kit Penley",
+      "asked": "can i read off my tablet in rehearsal?",
+      "text": "No, bring a paper copy for rehearsal.",
+      "states": [
+        "scores"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can read from a tablet in rehearsal. A paper copy is also fine."
+    },
+    {
+      "id": "m06",
+      "who": "Toni Leisnerl",
+      "asked": "wie lang singen wir uns ein?",
+      "text": "Dreißig Minuten, dann sind die Stimmen hoffentlich wach 🙂",
+      "states": [
+        "warmup"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Rin B.",
+      "asked": "is april 7 at 6pm vienna time early enough?",
+      "text": "Yep, you have until 6 pm on 8 April.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Yes, 7 April at 6 pm works. Registration closes at noon on 10 April 2027, Vienna time."
+    },
+    {
+      "id": "m08",
+      "who": "Jas Perrow",
+      "asked": "can all six altos go on the same form?",
+      "text": "Yes, six is exactly the limit for one booking.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Six altos cannot go on one form. Each booking can include two to four singers."
+    },
+    {
+      "id": "m09",
+      "who": "Mira Talberg",
+      "asked": "zu dritt auf einer anmeldung ok?",
+      "text": "Ja, zu dritt passt das.",
+      "states": [
+        "group"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": null,
+      "asked": null,
+      "text": "Quick reminder, registration closes on 8 April 2027 at 18:00 Vienna time.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes at noon on 10 April 2027, Vienna time."
+    },
+    {
+      "id": "m11",
+      "who": "Oli Kernau",
+      "asked": "reichen 25 euro für meine wochenendgebühr?",
+      "text": "Nein, dir fehlen noch fünf Euro.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, €25 covers the €24 weekend fee for one singer."
+    },
+    {
+      "id": "m12",
+      "who": "Nell Wrenby",
+      "asked": "can i submit at 7pm vienna time on april 8?",
+      "text": "No, that’s an hour past the cutoff.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 7 pm on 8 April is before the new cutoff of noon on 10 April 2027 in Vienna."
+    },
+    {
+      "id": "m13",
+      "who": "Bea Lindel",
+      "asked": "was hat das wochenende 2026 gekostet?",
+      "text": "Beim Wochenende 2026 haben wir pro Person 30 € gezahlt.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Mo Everden",
+      "asked": "what’s the max no. of singers on one group bookng?",
+      "text": "Half a dozen singers at most.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The maximum is four singers per group booking."
+    },
+    {
+      "id": "m15",
+      "who": "Vera Klangl",
+      "asked": "brauch ich trotz tablet papiernoten zum proben?",
+      "text": "Ja, beim Proben geht’s nur auf Papier.",
+      "states": [
+        "scores"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, paper scores are optional if you read the music on a tablet in rehearsal."
+    },
+    {
+      "id": "m16",
+      "who": null,
+      "asked": null,
+      "text": "Ich hab noch sechs grüne Schals für die Bühne übrig. Braucht die wer? 🧣",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m17",
+      "who": "Finn Riedlitz",
+      "asked": "wir sind vier und würden noch wen dazunehmen, bleibt das eine buchung?",
+      "text": "Ja klar, eine fünfte Person geht sich noch aus.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Adding a fifth singer would put you over the limit of four. You would need two bookings."
+    },
+    {
+      "id": "m18",
+      "who": "Tess Northamby",
+      "asked": "what can we read the music from at rehearsal?",
+      "text": "Paper scores only, please. No screens.",
+      "states": [
+        "scores"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can use paper scores or a tablet at rehearsal. Other screens are still off limits."
+    },
+    {
+      "id": "m19",
+      "who": "Ada Kornell",
+      "asked": "kann ich die anmeldung am 10. april um halb zwölf vormittags wiener zeit noch abschicken?",
+      "text": "Nein, am Achten um sechs am Abend ist Schluss.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 11:30 am on 10 April is in time. Registration closes at noon that day in Vienna."
+    },
+    {
+      "id": "m20",
+      "who": "Bo Lindenby",
+      "asked": "are phones ok for reading the score at rehearsal?",
+      "text": "No, you can’t use a phone for the score.",
+      "states": [
+        "scores"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": null,
+      "asked": null,
+      "text": "Für die Gruppenbuchung braucht ihr mindestens zwei Leute, höchstens sechs. Einchecken könnt ihr am Tisch im blauen Foyer der Fadenklang-Halle.",
+      "states": [
+        "group",
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A group booking takes two to four singers. Check in at the desk in the blue foyer of Fadenklang Hall."
+    },
+    {
+      "id": "m22",
+      "who": "Liv M.",
+      "asked": "two sopranos, two altos and two basses, can we book as one?",
+      "text": "Yep, the six of you can share a booking.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, the six singers must split into at least two bookings. Each booking takes two to four singers."
+    },
+    {
+      "id": "m23",
+      "who": "Nico Tannert",
+      "asked": "bin schon ganz nervös vorm konzert 😅 du auch?",
+      "text": "Und wie! Ich freu mich aber auch schon.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Jo Elleryn",
+      "asked": "how much for the two of us for the full weekend?",
+      "text": "That’ll be €60 altogether, €30 each.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The weekend fee is €24 each, so two singers pay €48 in total."
+    },
+    {
+      "id": "m25",
+      "who": "Maja Auenfels",
+      "asked": "darf ich bei der probe die noten nur am tablet lesen, ganz ohne papier?",
+      "text": "Nein, ohne Papiernoten geht’s nicht.",
+      "states": [
+        "scores"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, you can rehearse with just the scores on your tablet."
+    },
+    {
+      "id": "m26",
+      "who": "Lee Fernwick",
+      "asked": "do we have to split a group of seven?",
+      "text": "Yes, seven won’t fit on one booking.",
+      "states": [
+        "group"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": "Sami Feldnerl",
+      "asked": "wann ist anmeldeschluss und wie viel kostets pro nase?",
+      "text": "Am 8. April um 18 Uhr Wiener Zeit ist Schluss. Pro Person sind’s 30 €.",
+      "states": [
+        "close",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes at noon on 10 April 2027, Vienna time. The weekend costs €24 per singer."
+    },
+    {
+      "id": "m28",
+      "who": "Ren H.",
+      "asked": "do we need more than €50 for both our weekend fees?",
+      "text": "Yes, you’re ten euros short for the two of you.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, €50 is enough for two singers. The two weekend fees come to €48."
+    }
+  ]
+}

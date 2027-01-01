@@ -1,0 +1,382 @@
+{
+  "title": "Neem & Nib Delhi Schools Debate League",
+  "about": "School teams from across Delhi meet for a day of debates in English and Hindi.",
+  "zone": "Asia/Kolkata",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many students can enter as one team?",
+      "value": "Two or three students per team",
+      "new": "Two to four students per team"
+    },
+    {
+      "id": "entries",
+      "topic": "Entry deadline",
+      "question": "When do team entries close?",
+      "value": "18 September 2027 at 6 pm IST",
+      "new": "18 September 2027 at 3 pm IST"
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "What does it cost to enter one team?",
+      "value": "₹600 per team, all in",
+      "new": "₹450 per team, all in"
+    },
+    {
+      "id": "hall",
+      "topic": "Debate venue",
+      "question": "Where are the debates held?",
+      "value": "Gulmohar Hall, Nib Lane, Delhi",
+      "new": null
+    },
+    {
+      "id": "notes",
+      "topic": "Notes at the lectern",
+      "question": "What kind of notes can speakers take to the lectern?",
+      "value": "Paper notes are fine, handwritten or printed",
+      "new": "Handwritten notes on paper only"
+    },
+    {
+      "id": "speech",
+      "topic": "Speech length",
+      "question": "How long can each speaker speak?",
+      "value": "Three minutes max per speech",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Anvi",
+      "asked": "hum chaar hain, ek hi team chalegi?",
+      "text": "Nahi, teen se zyada nahi. Do-do ki teams bana lo.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All four students can enter together. There is no need to split up."
+    },
+    {
+      "id": "m02",
+      "who": "Kabir",
+      "asked": "where do we go for the debates?",
+      "text": "Gulmohar Hall on Nib Lane, Delhi.",
+      "states": [
+        "hall"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Team entries close at 6 pm IST on 18 September 2027. Please check the spelling of your school’s name before you submit.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Team entries close at 3 pm IST on 18 September 2027. Remind teams to check the spelling of their school’s name."
+    },
+    {
+      "id": "m04",
+      "who": "Meher",
+      "asked": "can i read off a printout at the lectern?",
+      "text": "Yep, printed notes are fine up there.",
+      "states": [
+        "notes"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Printouts are no longer allowed at the lectern. Speakers may use only handwritten notes on paper."
+    },
+    {
+      "id": "m05",
+      "who": "Ritvik",
+      "asked": "ek team ke liye 500 ka budget hai, ho jayega?",
+      "text": "Nahi yaar, chhe sau lagte hain. Sau rupaye aur chahiye.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹500 covers the ₹450 team fee and leaves ₹50 over."
+    },
+    {
+      "id": "m06",
+      "who": "Saba",
+      "asked": "teen log ek team mein theek hain?",
+      "text": "Haan, teen bilkul theek hain 👍",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Dev",
+      "asked": "if i submit at 2 pm ist on 18 sept 2027 is that early enough?",
+      "text": "Yes, entries stay open till 6 pm IST that day.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A 2 pm IST submission on 18 September 2027 is still in time. Entries close at 3 pm IST."
+    },
+    {
+      "id": "m08",
+      "who": "Ira",
+      "asked": "18 sept 2027 ko shaam 5 baje delhi time pe form bhej sakti hu?",
+      "text": "Haan, tab bhi ek ghanta bachega.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 5 pm IST entry on 18 September 2027 would be two hours late. Entries close at 3 pm IST."
+    },
+    {
+      "id": "m09",
+      "who": "Abeer",
+      "asked": "was it ₹600 a team back in the 2026 league?",
+      "text": "Yes, in the 2026 league it was ₹600 per team.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": "Nitya",
+      "asked": "we've got 3 speakers already, can we add one more to our team?",
+      "text": "Afraid you’re full. Three’s the cap.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They can add a fourth student. Four is the new team limit."
+    },
+    {
+      "id": "m11",
+      "who": null,
+      "asked": null,
+      "text": "Har team ki fees ₹600 hai. Debates Gulmohar Hall, Nib Lane, Delhi mein hongi.",
+      "states": [
+        "fee",
+        "hall"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entry costs ₹450 per team. The debates are still at Gulmohar Hall on Nib Lane in Delhi."
+    },
+    {
+      "id": "m12",
+      "who": "Yash",
+      "asked": "typed points ka print le jaaun lectern pe?",
+      "text": "Haan, print nikaal ke le ja sakte ho.",
+      "states": [
+        "notes"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "He cannot take a printout to the lectern. Only handwritten notes on paper are allowed."
+    },
+    {
+      "id": "m13",
+      "who": "Leena",
+      "asked": "can i go on for 3 mins and 10 secs?",
+      "text": "No, you have to stop at three minutes.",
+      "states": [
+        "speech"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Ojas",
+      "asked": "we have ₹900 total, enough to enter two teams?",
+      "text": "No, two entries come to ₹1,200.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, ₹900 pays for exactly two teams at ₹450 each."
+    },
+    {
+      "id": "m15",
+      "who": "Tara",
+      "asked": "just me and my partner, can we enter?",
+      "text": "Yes, teams can have two or three students, no more.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A pair can enter. A team can have two to four students."
+    },
+    {
+      "id": "m16",
+      "who": "Vihaan",
+      "asked": "would 3:30 pm delhi time on 18 sept 2027 still work for entry?",
+      "text": "Yes, you’d be well inside the six pm cutoff.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, 3:30 pm IST on 18 September 2027 is half an hour past the 3 pm cutoff."
+    },
+    {
+      "id": "m17",
+      "who": null,
+      "asked": null,
+      "text": "Kisi ke paas extra blue pen hai kya? 🖊️",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": "Zoya",
+      "asked": "can i take my handwritten paper notes up to speak?",
+      "text": "Yes, handwritten notes are fine, and so are printouts.",
+      "states": [
+        "notes"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Handwritten notes on paper are still fine at the lectern. Printouts are no longer allowed."
+    },
+    {
+      "id": "m19",
+      "who": "Manan",
+      "asked": "kya hum do jodiyan milke ek team bana sakte hain?",
+      "text": "Nahi, chaar ho jaoge. Ek team mein zyada se zyada teen bachche ho sakte hain.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The two pairs can enter as a single team of four."
+    },
+    {
+      "id": "m20",
+      "who": "Rhea",
+      "asked": "how many judges were on the panel for the practice round?",
+      "text": "There were three judges on that panel.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": "Dhruv",
+      "asked": "ek team ke liye ₹600 ka budget kaafi hai na?",
+      "text": "Haan, ek team ki fees exactly ₹600 hai.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "₹600 still covers one team. The fee is ₹450, leaving ₹150."
+    },
+    {
+      "id": "m22",
+      "who": "Sia",
+      "asked": "can i bring printed cue cards to the lectern if i keep my speech under 3 mins?",
+      "text": "Sure, printed cards are allowed. Three minutes is the limit for each speech.",
+      "states": [
+        "notes",
+        "speech"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Printed cue cards are prohibited even for a short speech. Only handwritten notes on paper are allowed, and the speech limit is still three minutes."
+    },
+    {
+      "id": "m23",
+      "who": "Pari",
+      "asked": "mera form 18 sept 2027 ko raat 8 baje ist pe jayega, chalega?",
+      "text": "Nahi, raat ke aath baje tak entries band ho chuki hongi.",
+      "states": [
+        "entries"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Neil",
+      "asked": "can we get a team in for ₹450 flat?",
+      "text": "No, you’d be ₹150 short of the team fee.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, ₹450 is the full fee for one team."
+    },
+    {
+      "id": "m25",
+      "who": null,
+      "asked": null,
+      "text": "Quick reminder, it’s three students at most on a team and three minutes at most for each speech.",
+      "states": [
+        "team",
+        "speech"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Teams can have up to four students. Each speech is still limited to three minutes."
+    },
+    {
+      "id": "m26",
+      "who": "Kuhu",
+      "asked": "nervous too? 😅",
+      "text": "A bit! I always get butterflies before a debate.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": "Arjun",
+      "asked": "18 sept 2027 ko 4:15 pm ist pe form submit karu toh chalega?",
+      "text": "Haan, shaam chhe baje tak form le rahe hain.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 4:15 pm IST entry on 18 September 2027 would be late. The cutoff is 3 pm IST."
+    },
+    {
+      "id": "m28",
+      "who": "Myra",
+      "asked": "can five of us sign up as a single team?",
+      "text": "No, five is too many for one team. The most you can have is three.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Five is still too many for one team. The maximum is four."
+    }
+  ]
+}

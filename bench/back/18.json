@@ -1,0 +1,386 @@
+{
+  "title": "Carretel Azul Repair Café do Porto",
+  "about": "Volunteers in Porto help neighbours mend clothes and household items during booked repair sessions.",
+  "zone": "Europe/Lisbon",
+  "facts": [
+    {
+      "id": "guests",
+      "topic": "Companions",
+      "question": "How many people can I bring along on my booking?",
+      "value": "You can bring up to two people with you",
+      "new": "Just one companion at most per booking"
+    },
+    {
+      "id": "booking",
+      "topic": "Booking deadline",
+      "question": "When do bookings close?",
+      "value": "9 April 2027 at 19:00, Porto time",
+      "new": null
+    },
+    {
+      "id": "price",
+      "topic": "Session fee",
+      "question": "How much is a repair session?",
+      "value": "€3 per booking, companions included",
+      "new": null
+    },
+    {
+      "id": "desk",
+      "topic": "Check-in desk",
+      "question": "Where do I check in for my session?",
+      "value": "Our only check-in desk is in Sala da Agulha",
+      "new": "Our only check-in desk is in Sala do Dedal"
+    },
+    {
+      "id": "zips",
+      "topic": "Zip repairs",
+      "question": "Can I bring clothes with broken zips for repair?",
+      "value": "We don’t take clothes in for zip repairs",
+      "new": "We now take clothes in for zip repairs"
+    },
+    {
+      "id": "time",
+      "topic": "Session length",
+      "question": "How much time can I book for one repair?",
+      "value": "Up to 20 minutes per repair",
+      "new": "Up to half an hour per repair"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Inês",
+      "asked": "posso levar a minha mãe e o meu irmão na mesma marcação?",
+      "text": "Podes, dá para levar duas pessoas contigo.",
+      "states": [
+        "guests"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can bring only one companion on her booking, so she cannot bring both relatives."
+    },
+    {
+      "id": "m02",
+      "who": "Tom",
+      "asked": "is it €3 each if i bring a friend?",
+      "text": "You can bring a friend. It’s €3 for the whole booking, including your friend.",
+      "states": [
+        "price",
+        "guests"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": "Bia",
+      "asked": "onde faço o check-in? e quanto pago?",
+      "text": "Passa pela Sala da Agulha para o check-in. São 3 € por marcação.",
+      "states": [
+        "desk",
+        "price"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Check in at Sala do Dedal. The fee is still €3 per booking."
+    },
+    {
+      "id": "m04",
+      "who": "Leonor",
+      "asked": "o fecho do meu casaco encravou, posso levá-lo para arranjar?",
+      "text": "Não, não estamos a aceitar roupa para arranjos de fechos de correr.",
+      "states": [
+        "zips"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can bring the jacket in for a zip repair."
+    },
+    {
+      "id": "m05",
+      "who": "Hugo",
+      "asked": "can i book 25 mins for a single repair?",
+      "text": "No, we can only give you twenty minutes per repair.",
+      "states": [
+        "time"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 25 minutes fits within the new 30-minute limit for one repair."
+    },
+    {
+      "id": "m06",
+      "who": null,
+      "asked": null,
+      "text": "Alguém viu a minha fita métrica amarela? 🙃",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Eva",
+      "asked": "is sala da agulha the right place to check in?",
+      "text": "Yes, that’s where our check-in desk is.",
+      "states": [
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, the only check-in desk is now in Sala do Dedal."
+    },
+    {
+      "id": "m08",
+      "who": "Martim",
+      "asked": "posso ir só com a minha irmã?",
+      "text": "Claro, até podes trazer dois acompanhantes.",
+      "states": [
+        "guests"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "He can still come with his sister. One companion is now the limit."
+    },
+    {
+      "id": "m09",
+      "who": "Alice",
+      "asked": "can i still book at 6:30 pm porto time on 9 april 2027?",
+      "text": "Yes, bookings close at 7 pm Porto time on 9 April 2027.",
+      "states": [
+        "booking"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": "Tiago",
+      "asked": "dá para marcar meia hora para um arranjo?",
+      "text": "Não dá, o máximo por arranjo são vinte minutos.",
+      "states": [
+        "time"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A full half hour is now allowed for one repair."
+    },
+    {
+      "id": "m11",
+      "who": null,
+      "asked": null,
+      "text": "Check in at Sala da Agulha, please. You can book up to 20 minutes for each repair.",
+      "states": [
+        "desk",
+        "time"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Check in at Sala do Dedal. You can book up to 30 minutes per repair."
+    },
+    {
+      "id": "m12",
+      "who": "Luz",
+      "asked": "vamos os três com uma só marcação, eu e dois amigos. pode ser?",
+      "text": "Sim, podes trazer os dois contigo.",
+      "states": [
+        "guests"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Three people cannot share one booking. It covers the person who booked and at most one companion."
+    },
+    {
+      "id": "m13",
+      "who": "Diogo",
+      "asked": "em 2026 o check-in era na sala da agulha?",
+      "text": "Sim, em 2026 o balcão de check-in ficava na Sala da Agulha.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Nora",
+      "asked": "can i bring a skirt in to get the zip fixed?",
+      "text": "Sorry, we don’t take zip jobs on clothing.",
+      "states": [
+        "zips"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can bring the skirt in for a zip repair."
+    },
+    {
+      "id": "m15",
+      "who": "Vasco",
+      "asked": "quarenta minutos para uma reparação, dá?",
+      "text": "Não, só podes reservar até 20 minutos por reparação.",
+      "states": [
+        "time"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Forty minutes is still too long for one repair. The maximum is 30 minutes."
+    },
+    {
+      "id": "m16",
+      "who": "Joana",
+      "asked": "é na sala da agulha que dou o nome quando chegar para o check-in?",
+      "text": "É sim, o balcão fica nessa sala.",
+      "states": [
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She must check in at Sala do Dedal instead of Sala da Agulha."
+    },
+    {
+      "id": "m17",
+      "who": "Oscar",
+      "asked": "is 15 mins ok for one fix?",
+      "text": "Yep, you can book 15 minutes for one repair.",
+      "states": [
+        "time"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "Para quem quer arranjar roupa, não aceitamos pedidos para reparar fechos de correr. As marcações fecham às 19h de 9 de abril de 2027, hora do Porto.",
+      "states": [
+        "zips",
+        "booking"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Clothing zip repairs are now accepted. Bookings still close at 19:00 Porto time on 9 April 2027."
+    },
+    {
+      "id": "m19",
+      "who": "Mia",
+      "asked": "can i bring two mates along on my booking for the same €3?",
+      "text": "Yes, you can bring both. It’s €3 per booking including companions.",
+      "states": [
+        "guests",
+        "price"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can bring only one friend on her booking. The €3 fee still includes the companion."
+    },
+    {
+      "id": "m20",
+      "who": "Rui",
+      "asked": "quantos botões contaste no saco azul?",
+      "text": "Contei 20 botões no saco azul.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": "Sofia",
+      "asked": "posso fazer o check-in na sala do dedal?",
+      "text": "Não, só temos balcão na Sala da Agulha.",
+      "states": [
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, Sala do Dedal is now the only check-in location."
+    },
+    {
+      "id": "m22",
+      "who": "Daniel",
+      "asked": "can i book 10 minutes for one repair and bring one person?",
+      "text": "Yes to both. You can book up to 20 minutes and bring up to two guests.",
+      "states": [
+        "time",
+        "guests"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A ten-minute booking with one guest is still fine. The limits are now 30 minutes per repair and one guest per booking."
+    },
+    {
+      "id": "m23",
+      "who": "Teresa",
+      "asked": "correu bem a viagem de comboio?",
+      "text": "Sim, até consegui dormir um bocadinho 😊",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Frederico",
+      "asked": "tenho umas calças com o fecho de correr partido, aceitam isso para arranjar?",
+      "text": "Não, os fechos de correr da roupa ficam de fora.",
+      "states": [
+        "zips"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "He can bring the trousers in to have the broken zip repaired."
+    },
+    {
+      "id": "m25",
+      "who": null,
+      "asked": null,
+      "text": "Bring up to two companions on your booking. The €3 covers everyone on it.",
+      "states": [
+        "guests",
+        "price"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Each booking allows at most one companion. The €3 fee covers both people."
+    },
+    {
+      "id": "m26",
+      "who": "Clara",
+      "asked": "posso levar uma pessoa comigo?",
+      "text": "Sim, podes levar um acompanhante.",
+      "states": [
+        "guests"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": "Ben",
+      "asked": "could i get 5 mins more than a 20 min slot for one repair?",
+      "text": "No, twenty minutes is as long as we can book for a single job.",
+      "states": [
+        "time"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, he can book 25 minutes for one repair. The limit is now 30 minutes."
+    },
+    {
+      "id": "m28",
+      "who": "Íris",
+      "asked": "há um balcão para o check-in?",
+      "text": "Sim, temos um na Sala da Agulha.",
+      "states": [
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "There is a check-in desk. It is now in Sala do Dedal."
+    }
+  ]
+}
