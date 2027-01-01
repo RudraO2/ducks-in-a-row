@@ -127,7 +127,7 @@ export async function visit(channelId: string, results: Poll['results']): Promis
       .filter((j) => j.state === 'waiting')
       .map((j): Job => {
         j.state = 'taken';
-        return { id: j.id, do: j.do, ...(j.text && { text: j.text }), ...(j.options && { options: j.options }), ...(j.target && { target: j.target }) };
+        return { id: j.id, do: j.do, ...(j.text && { text: j.text }), ...(j.options && { options: j.options }), ...(j.target && { target: j.target }), ...(j.only && { only: j.only }) };
       });
   });
 }

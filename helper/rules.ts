@@ -17,6 +17,8 @@ export interface Job {
   text?: string;
   options?: string[];
   target?: string;
+  /** Only as a reply to `target`. Without that message it is not sent at all. */
+  only?: true;
 }
 export interface Result {
   id: string;

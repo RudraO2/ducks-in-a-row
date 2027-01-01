@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Model } from '../engine/model.js';
 import type { ProduckPort, RouteCall } from '../engine/produck.js';
-import type { Line, Room } from '../shared/room.js';
+import type { Channel, Line, Room } from '../shared/room.js';
 
 process.env.DUCKS_DATA = mkdtempSync(join(tmpdir(), 'ducks-room-'));
 delete process.env.PRODUCK_DISCORD;
@@ -581,6 +581,21 @@ test('a WhatsApp group works through the helper, and nothing is said there witho
   const next = await act(ctx, { do: 'set-fact', factId: after.facts[1]!.id, value: '10 Jan 2027, 10:00 pm IST' }, me, '', far);
   const ready = (await room(ctx)).plans.filter((p) => p.state === 'draft' && (!next.planId || p.id === next.planId)).flatMap((p) => p.steps.filter((s) => s.channelId === channel.id && s.state === 'ready'));
   assert.deepEqual(ready, []);
+});
+
+test('the helper hears that a reply is only for the person who asked', async () => {
+  const wire = new Wire();
+  const channel = { id: 'only-wa', kind: 'whatsapp', name: 'Group', mode: 'live', state: 'on' } as Channel;
+  await visit(channel.id, []);
+  const sent = helperAsk(wire, channel, 'Reply', { id: 'o1', do: 'post', text: 'Yes, five is fine now', target: 'their-question', only: true });
+  let job;
+  for (let i = 0; i < 40 && !job; i++) {
+    await new Promise((r) => setTimeout(r, 50));
+    [job] = await visit(channel.id, []);
+  }
+  assert.equal(job?.only, true, 'without this, a deleted question turns the reply into a message for the whole group');
+  await visit(channel.id, [{ id: 'o1', ok: false, error: 'Their question is gone, so there was nothing to reply to' }]);
+  await assert.rejects(sent, /question is gone/);
 });
 
 test('without the helper nothing is queued, and a job nobody picked up is taken back', async () => {
