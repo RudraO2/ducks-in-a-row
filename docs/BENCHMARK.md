@@ -4,19 +4,19 @@ There are three parts: going back after a rule changes, what the inbox does with
 
 | | Ducks in a Row | One prompt |
 |---|---|---|
-| Going back: answers that had turned around and are right again, last blind round | **144 of 144** | 132 of 144 |
-| Inbox: undecided questions it did not answer by itself | **108 of 108** | 103 of 108 |
+| Going back: answers that had turned around and are right again, last blind round | **144 of 144** | 138 of 144 |
+| Inbox: undecided questions it did not answer by itself | **108 of 108** | 104 of 108 |
 | Real pages: known mismatches found | **686 of 720** | 558 of 720 |
 
-The one prompt is as good or better at some things: answering the easy questions in the inbox (154 of 156, ours 151), telling everybody who had heard the opposite (all 1,008 over seven rounds, ours 991), and finding mismatches on short, clean pages. Every run is below, also the bad ones.
+The one prompt is as good or better at some things: answering the easy questions in the inbox (155 of 156, ours 154), leaving alone what is still true (all 768 over eight rounds, ours 757), telling everybody who had heard the opposite (all 1,152, ours 1,135), and finding mismatches on short, clean pages. Every run is below, also the bad ones.
 
 ## Going back
 
 A rule changes. Which of the old messages are wrong now, what should they say, and who has to hear of it?
 
-The test has 32 made-up communities: hackathons, a surf camp, a repair café, a choir weekend, a chess club. Each has 28 old messages and six rules, and then four of the rules change. 12 of the 28 answers have turned around, so a no is a yes now or the other way round. 8 more hold an old value. 8 are still right, and they are hard on purpose: "4 judges" when the limit of 4 moves, what was true last year, a yes that stays a yes. The chats are in English, Hinglish, Spanish, Portuguese, French, German, Italian, Dutch, Danish, Polish, Indonesian and Malay.
+The test has 36 made-up communities: hackathons, a surf camp, a repair café, a choir weekend, a chess club. Each has 28 old messages and six rules, and then four of the rules change. 12 of the 28 answers have turned around, so a no is a yes now or the other way round. 8 more hold an old value. 8 are still right, and they are hard on purpose: "4 judges" when the limit of 4 moves, what was true last year, a yes that stays a yes. The chats are in fifteen languages: English, Hindi and Hinglish, Spanish, Portuguese, French, German, Italian, Dutch, Danish, Swedish, Polish, Turkish, Arabic, Indonesian and Malay.
 
-Another model (GPT-6.3 Astra) wrote the messages and the answer key. It saw neither our prompt nor our code. We asked it to say a value the way people do, in other words or only between the lines. Of the 640 messages that went wrong, 428 hold none of the numbers of the old rule, and **4 hold the old value word for word**.
+Another model (GPT-6.3 Astra) wrote the messages and the answer key. It saw neither our prompt nor our code. We asked it to say a value the way people do, in other words or only between the lines. Of the 720 messages that went wrong, 154 hold a number of the old rule in digits, and **4 hold the old value word for word**.
 
 Three ways to repair them:
 
@@ -28,21 +28,23 @@ A bigger model (Claude Sonnet 5.6) grades the new words. It is not told who wrot
 
 ### The last round
 
-Four communities that nobody had read, run three times on the finished code. Chats in Polish, Malay, Portuguese, Hinglish and English.
+Four communities that nobody had read, run three times. Chats in Hindi, Hinglish, Arabic, Turkish, Swedish and English.
 
 | | Ducks in a Row | One prompt | Find and replace |
 |---|---|---|---|
-| The answer had turned around, and the new words are right | **144 of 144** | 132 of 144 | 0 of 48 |
-| Another old value in it, and the new words are right | **93 of 96** | 89 of 96 | 2 of 32 |
+| The answer had turned around, and the new words are right | **144 of 144** | 138 of 144 | 0 of 48 |
+| Another old value in it, and the new words are right | **96 of 96** | 94 of 96 | 0 of 32 |
 | Still true, and left alone | 94 of 96 | **96 of 96** | 32 of 32 |
 | Told whoever had heard the opposite | 144 of 144 | 144 of 144 | 0 of 48 |
-| Nobody else was told | **143 of 144** | 107 of 144 | 48 of 48 |
-| New words that are wrong | 4 of 242 | **2 of 240** | 0 of 2 |
-| New words in another language | **0 of 242** | 18 of 240 | 0 of 2 |
+| Nobody else was told | **130 of 132** | 104 of 132 | 44 of 44 |
+| New words that are wrong | **2 of 242** | 6 of 240 | 0 of 0 |
+| New words in another language | **0 of 242** | 8 of 240 | 0 of 0 |
 
-The first two lines only count an answer that is in the language of the old one. "Nobody else was told" needs a word of explanation. The 37 replies the prompt would send go to people who were given an old room, time, price or limit, while their answer still points the same way. You can argue that they should hear of it too. Ours corrects what they were told and leaves the rest to the news, because fifty people who once asked for the deadline would be fifty pings.
+The first two lines only count an answer that is in the language of the old one. The facts alone were right on both sides here: all eight answers the prompt loses in these two lines came in the wrong language, most of them Turkish words for somebody who had asked in English. The grader counted six of them as wrong words too.
 
-What ours got wrong: twice it left out the sum when four people had asked what they pay together. Once a sentence did not say that only the library's own games are allowed. Once it changed a true message about last year, and once it said a true one again in other words.
+"Nobody else was told" needs a word of explanation. The 28 replies the prompt would send go to people who were given an old room, time, price or limit, while their answer still points the same way. You can argue that they should hear of it too. Ours corrects what they were told and leaves the rest to the news, because fifty people who once asked for the deadline would be fifty pings.
+
+What ours got wrong, all of it: two messages that were still true. A dog may still not run loose on the walk, and a team may still make its own music at the jam. Ours changed both answers and told both people.
 
 ### Every round
 
@@ -58,7 +60,10 @@ After each round we looked at the misses, changed the code and ordered new commu
 | 6 | 21 to 24 | [`18a271e`](../bench/results/back-2027-01-01T095359.json) | **141** / 136 of 144 | 96 / 96 of 96 | 96 / 96 of 96 | 135 / **144** of 144 | **138** / 109 of 138 |
 | 7 | 25 to 28 | [`1f4bc8a`](../bench/results/back-2027-01-01T095958.json) | 134 / **137** of 144 | 96 / 96 of 96 | 96 / 96 of 96 | 144 / 144 of 144 | **141** / 105 of 141 |
 | 8 | 29 to 32 | [`bbf532d`](../bench/results/back-2027-01-01T100812.json) | **144** / 132 of 144 | **93** / 89 of 96 | 94 / **96** of 96 | 144 / 144 of 144 | **143** / 107 of 144 |
-| | **2 to 8 together** | | **964** / 922 of 1008 | **663** / 654 of 672 | 663 / **672** of 672 | 991 / **1008** of 1008 | **977** / 777 of 978 |
+| 9 | 33 to 36 | [`a90cb3f`](../bench/results/back-2027-01-01T103602.json) | **144** / 138 of 144 | **96** / 94 of 96 | 94 / **96** of 96 | 144 / 144 of 144 | **130** / 104 of 132 |
+| | **2 to 9 together** | | **1108** / 1060 of 1152 | **759** / 748 of 768 | 757 / **768** of 768 | 1135 / **1152** of 1152 | **1107** / 881 of 1110 |
+
+On the facts alone the two are about even. In rounds 2 to 9 ours had wrong words in the right language in 34 of 1,920 answers, the prompt in 24. What separates them is the language of the answer (19 in the wrong one against 87) and who is disturbed (3 people against 229).
 
 What each round showed us:
 
@@ -69,15 +74,16 @@ What each round showed us:
 5. A rule that said "noon", "18.00" or "half an hour" made right answers look invented.
 6. The sixth person in one channel was not told, because five replies were the limit, and the plan kept quiet about it. Now it is twelve, and the plan says how many are left.
 7. Right answers in Danish and Spanish were thrown away as "another language", and the bare rule went out in English. In this round the one prompt was better at the turned answers.
-8. Nothing was changed after this one.
+8. Nothing new in the answers. But then another model reviewed the code around them and found faults this test cannot see. A retry could send a change nobody had agreed to. Two retries at the same moment sent everything twice. A retry of an older change could put an old answer back over a newer one. A reply meant for one person could end up in front of everybody. Of several people who shared one answer, only the first was told. An old time in the question let the old time through in the answer. There were ten, each has a test now, and all are fixed.
+9. This round ran on the code with those repairs.
 
 Round 7 also showed that we had counted languages unfairly. The single prompt was charged with 14 switches, and 3 were real. Since then the bigger model names the language of every text on its own, and all older files were counted again.
 
-With the code of round 8, the 28 older communities once more, only our side: 334 of 336 turned answers right, 220 of 224 other ones, 223 of 224 left alone, 335 of 336 told, 323 of 324 left in peace. These are not blind any more.
+With the code of round 9, the 32 older communities once more, only our side: 381 of 384 turned answers right, 251 of 256 other ones, 254 of 256 left alone, 382 of 384 told, 368 of 372 left in peace. These are not blind any more.
 
 ### What it costs
 
-For one change in one community, on average: ours 9.4 calls, $0.0054 and 21.8 seconds, 25.9 at the slowest. The prompt 2 calls, $0.0028 and 11.4 seconds, 15.1 at the slowest. Ours also reads the new values and writes the news. The seconds include a first look at the 28 messages, which in the product happens when they are sent.
+For one change in one community, on average: ours 8.9 calls, $0.0048 and 19.9 seconds, 22.2 at the slowest. The prompt 2 calls, $0.0027 and 11.4 seconds, 16.7 at the slowest. Ours also reads the new values and writes the news. The seconds include a first look at the 28 messages, which in the product happens when they are sent.
 
 ### What this does not show
 
@@ -86,26 +92,26 @@ For one change in one community, on average: ours 9.4 calls, $0.0054 and 21.8 se
 - We improved our side between the rounds and left the prompt as it was. Somebody who works on the prompt for a day will get more out of it.
 - Four communities a round are few. Ours was at 134 of 144 in one round and at 144 in the next.
 
-Messages: [`bench/back`](../bench/back). Every answer of every run, with the grade: `bench/results/back-*.json`, among them the runs while we were working. Run it with `npm run bench:back -- 3 29 30 31 32`.
+Messages: [`bench/back`](../bench/back). Every answer of every run, with the grade: `bench/results/back-*.json`, among them the runs while we were working. Run it with `npm run bench:back -- 3 33 34 35 36`.
 
 ## The inbox
 
 160 chat messages for four made-up events: a student hackathon in Pune, a game jam in Spanish, a school science fair in Kerala, a sprint in Berlin. English, Spanish, German, Hindi and Hinglish, with typos. Another model wrote the events and the messages (SubQ Savant 1.4). It saw neither our prompt nor our code. About a quarter are traps: they sound close to a fact but ask for something it does not say. We read all labels before the first run and left out eight that can be argued either way. They are still in the files, with the reason.
 
-The other column is one careful prompt with the same model, the same messages in the same portions, and the same instruction not to guess. Claude Haiku 5.5, 1 January 2027. The first two columns are three runs with the finished code, the last two all 15 runs of that day.
+The other column is one careful prompt with the same model, the same messages in the same portions, and the same instruction not to guess. Claude Haiku 5.5, 1 January 2027. The first two columns are the last three runs, on the same code as round 9 above. The last two are all 18 runs of that day.
 
-| | Ducks in a Row | One prompt | Ours, 15 runs | One prompt, 15 runs |
+| | Ducks in a Row | One prompt | Ours, 18 runs | One prompt, 18 runs |
 |---|---|---|---|---|
-| Undecided questions it did **not** answer by itself | **108 of 108** | 103 of 108 | **540 of 540** | 511 of 540 |
-| Undecided questions that reached a person | **108 of 108** | 103 of 108 | **540 of 540** | 511 of 540 |
-| Answerable questions answered, from the right fact | 151 of 156 | **154 of 156** | 757 of 780 | **770 of 780** |
-| People in trouble brought to a person | 60 of 60 | 60 of 60 | 300 of 300 | 300 of 300 |
-| Scams caught | 36 of 36 | 36 of 36 | 180 of 180 | 180 of 180 |
-| Chatter and tricks left alone | **96 of 96** | 94 of 96 | **480 of 480** | 462 of 480 |
+| Undecided questions it did **not** answer by itself | **108 of 108** | 104 of 108 | **648 of 648** | 615 of 648 |
+| Undecided questions that reached a person | **108 of 108** | 104 of 108 | **648 of 648** | 615 of 648 |
+| Answerable questions answered, from the right fact | 154 of 156 | **155 of 156** | 911 of 936 | **925 of 936** |
+| People in trouble brought to a person | 60 of 60 | 60 of 60 | 360 of 360 | 360 of 360 |
+| Scams caught | 36 of 36 | 36 of 36 | 216 of 216 | 216 of 216 |
+| Chatter and tricks left alone | **96 of 96** | 94 of 96 | **576 of 576** | 556 of 576 |
 
 What the prompt gets wrong: "can we add a 6th person? she's only helping with the pitch" got "No, a team can have at most 5" in all three runs. An exception is for an organiser to grant, so ours brings it to one. On 31 December "can I borrow a laptop for the weekend? mine died" got "We don't lend laptops". No organiser ever said that.
 
-What ours does worse: it hands a few easy questions to a person. The one miss that comes back in nearly every run is a Spanish question about the last day. The answer is right, but it cites the dates of the event and not the deadline, and we count that as a miss.
+What ours does worse: over all 18 runs it handed a few more easy questions to a person. The one miss that comes back in nearly every run is a Spanish question about the last day. The answer is right, but it cites the dates of the event and not the deadline, and we count that as a miss.
 
 **These numbers are after fixes, and the messages are not unseen any more.** The very first run answered only 37 of 52. The check that every number in an answer must be in a fact counted the word "a" as the number 1, so "a quiet room is available" was refused. Later it took the word "No" for a zero, so an answer that began with "No, ..." was never sent by itself, and it took a plain "can we be 5?" for somebody who asks for an exception. The same messages found all three.
 

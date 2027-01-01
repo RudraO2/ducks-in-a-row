@@ -74,13 +74,13 @@ export function Welcome(){
     </div></section>
     <section class="proof"><div>
       <h2>Search and replace would miss nearly all of it.</h2>
-      <p>Another model wrote 32 made-up communities for this test. Then we changed their rules and looked at what was still true.</p>
+      <p>Another model wrote 36 made-up communities for this test. Then we changed their rules and looked at what was still true.</p>
       <ul>
-        <li><strong>4 of 640</strong>wrong messages held the old value word for word</li>
+        <li><strong>4 of 720</strong>wrong messages held the old value word for word</li>
         <li><strong>144 of 144</strong>answers that had turned around were right again</li>
         <li><strong>144 of 144</strong>people who had heard the opposite were told</li>
       </ul>
-      <p>The last two are from four communities that nobody had read before, three runs each. One careful prompt with the same model got 132 and 144. <a href="https://github.com/RudraO2/ducks-in-a-row/blob/main/docs/BENCHMARK.md">Every round and every miss</a></p>
+      <p>The last two are from four communities that nobody had read before, three runs each. One careful prompt with the same model got 138 and 144. <a href="https://github.com/RudraO2/ducks-in-a-row/blob/main/docs/BENCHMARK.md">Every round and every miss</a></p>
     </div></section>
     <section class="closing"><Keeper pose="wave" size={170}/><h2>Try it before you trust it.</h2><p>The practice event has made-up people who ask, complain and answer back.</p>{doors()}</section>
   </main>

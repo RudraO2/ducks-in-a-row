@@ -105,13 +105,15 @@ They do. While I was testing the sponsor search, two search services were down a
 | Search service down | The next one takes over, and nobody asks the dead one twice |
 | Claude does not answer | A second model takes over. Without any model, corrections and news still go out from templates, and every question goes to a person |
 | The server is cut off in the middle of a plan | The plan continues. Steps that may have arrived are marked, not repeated |
-| Two people of the crew press at the same moment | Both changes are kept. A plan runs once |
+| Two people of the crew press at the same moment | Both changes are kept. A plan runs once, and a card gets one answer |
+| The rule changes again before the first change has reached everyone | What is left of the older one is dropped, so an old answer can not come back |
+| The question was deleted before the reply went out | No reply. It never lands in front of everybody instead |
 
 Every call is in the log of the desk, newest first, failures included.
 
 ## What it keeps
 
-Messages from connected channels stay on the desk for three days, with keys already cut out, and only your crew sees them. People are stored under a scrambled id, not their account or phone number. Groups you did not switch on are not read. A vote on the event page keeps a scrambled random word from the browser, so nobody votes twice, and no name. From WhatsApp polls only the numbers leave your computer.
+Messages from connected channels stay on the desk for three days, with keys already cut out, and only your crew sees them. Its own answers stay longer, each with the question and the name it belongs to, because that is how it finds the person again. After 400 newer posts they go too. People are stored under a scrambled id, not their account or phone number. Groups you did not switch on are not read. A vote on the event page keeps a scrambled random word from the browser, so nobody votes twice, and no name. From WhatsApp polls only the numbers leave your computer.
 
 ## Why it does not make things up
 
@@ -137,23 +139,25 @@ A false alarm about somebody's page is embarrassing for them and for you, so a m
 
 Every run is in [docs/BENCHMARK.md](docs/BENCHMARK.md), also the bad ones. The other side is always one careful prompt with the same model.
 
-**Going back.** Another model wrote 32 made-up communities with 28 old messages each, in twelve languages, and an answer key. Then four rules change in each of them. Of the 640 messages that went wrong, 4 held the old value word for word, so find and replace is out. This is the last round, four communities that nobody had read, three runs each:
+**Going back.** Another model wrote 36 made-up communities with 28 old messages each, in fifteen languages, and an answer key. Then four rules change in each of them. Of the 720 messages that went wrong, 4 held the old value word for word, so find and replace is out. This is the last round, four communities that nobody had read, three runs each:
 
 | | Ducks in a Row | One careful prompt |
 |---|---|---|
-| The answer had turned around, and the new words are right | **144 of 144** | 132 of 144 |
+| The answer had turned around, and the new words are right | **144 of 144** | 138 of 144 |
 | Told whoever had heard the opposite | 144 of 144 | 144 of 144 |
-| Left everybody else in peace | **143 of 144** | 107 of 144 |
+| Left everybody else in peace | **130 of 132** | 104 of 132 |
 | Still true, and not touched | 94 of 96 | **96 of 96** |
 
-My first version lost this test with 27 of 48, and the prompt had 44. Each round of new messages showed another reason. Over the seven rounds since then it is 964 of 1,008 against 922.
+My first version lost this test with 27 of 48, and the prompt had 44. Each round of new messages showed another reason. Over the eight rounds since then it is 1,108 of 1,152 against 1,060.
+
+On the facts alone the two are about even. The prompt slips on the language of the answer, and it writes to people whose answer still holds. And it only hands you words. Somebody still has to find the old messages, change each one where it stands and tell the person who asked.
 
 **The inbox.** 160 chat messages in English, Spanish, German and Hindi, written by another model that never saw our prompt, a quarter of them traps. Three runs:
 
 | | Ducks in a Row | One careful prompt |
 |---|---|---|
-| Undecided questions it did not answer by itself | **108 of 108** | 103 of 108 |
-| Answerable questions answered, from the right fact | 151 of 156 | **154 of 156** |
+| Undecided questions it did not answer by itself | **108 of 108** | 104 of 108 |
+| Answerable questions answered, from the right fact | 154 of 156 | **155 of 156** |
 | People in trouble brought to a person | 60 of 60 | 60 of 60 |
 | Chatter and tricks left alone | **96 of 96** | 94 of 96 |
 
@@ -172,7 +176,7 @@ npm --prefix web run build
 npm run dev                       # http://localhost:8787
 ```
 
-The 244 tests need no keys: `npm test`.
+The 262 tests need no keys: `npm test`.
 
 To host it, import the repo into Vercel, connect a Blob store and set the variables from [`.env.example`](.env.example). For Discord and Telegram, add the bot tokens there and run `npm run bots -- https://your-address`. It adds the slash commands `/ask` and `/facts` and tells both services where you live. For Slack, create an app from [`docs/slack-app.json`](docs/slack-app.json), add its bot token to Produck as a custom connection with the routes listed in `.env.example`, and put the id of that connection into `PRODUCK_SLACK`. For reminders on time, add the secret `CRON_SECRET` and the variable `SITE` to the GitHub repo, and [`tick.yml`](.github/workflows/tick.yml) rings every five minutes.
 
@@ -181,6 +185,7 @@ To host it, import the repo into Vercel, connect a Blob store and set the variab
 - It can only correct its own messages. For posts of other people and for your pages you get the words to paste.
 - After a change it reads its newest 300 messages again. In one Discord or Telegram chat at most 12 people get a reply of their own, and the plan says how many are left. They read the news.
 - Somebody who was told the old room gets no reply of their own. What they were told is corrected, and the news goes to everybody. A reply is for people whose answer turned around.
+- Whoever asked with `/ask` in Discord left no message to reply to. Their answer is corrected where it stands, and that is all they get.
 - Those replies are from 1 January. I have tried them in the practice event and in the tests, not yet in a real group.
 - Telegram has run in a real group: answers, news, and corrections of old posts. Discord has run in a real server: questions, `/ask`, a question nobody had decided yet, and a failed upload that came back to the desk after the first answer and closed when the person wrote that it works. Slack has run in a real workspace: questions, a follow-up inside a thread, news, pins and corrections. Votes ran over Discord, Telegram and the event page. All of these were my own test groups, not a crowd.
 - Slack has no polls of its own, so a vote there is a link to the ballot.
