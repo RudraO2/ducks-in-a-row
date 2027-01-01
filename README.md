@@ -1,10 +1,14 @@
 # Ducks in a Row
 
-**One place to run your whole community on Discord, WhatsApp, Telegram and Slack. It answers people while you sleep, asks you when it doesn't know, and when the plan changes it goes back and fixes what it already said.**
+**A community manager that works for you day and night. You run your whole community on Discord, WhatsApp, Telegram and Slack from one place. It answers people while you sleep, asks you when it doesn't know, and when the plan changes it goes back and fixes what it already said.**
 
-I built it because of this hackathon. The kickoff moved by a day, the event page, the listing and the slides each gave a different closing time, and people kept asking in the chat when it ends. Nobody was careless. A few people were running a whole event, and no tool could tell them who had already been given the old answer.
+Running a hackathon is a headache, but so is any other community event you try to host. You write the announcement in ChatGPT, copy it and paste it into every app, one by one. If there is a mistake in it, or a date changes later, you do all of that again. Then people start asking, and you keep answering the same thing, also at three in the night.
 
-You can post an announcement. Many people don't read it and ask again, also at three in the night. And a chatbot with connectors waits until you type. Ducks in a Row is there when you are not, and it remembers what it told whom. When the plan changes, you write one line. It writes the announcement, finds the old messages and answers that are wrong now, shows you the new words, and sends all of it after your yes. When nobody has decided something, it asks you instead of guessing. When somebody is stuck, it stays until they write that it works.
+This hackathon was the example in front of me. The kickoff moved by a day, and the event page, the listing and the slides each gave a different closing time. Nobody was careless. A few people were running a whole event, and no tool could tell them who had already been given the old answer. It's the same with a college fest, a workshop or a gaming server.
+
+A chatbot with connectors waits until you type. Ducks in a Row is there when you are not, and it remembers what it told whom. When the plan changes, you write one line. It writes the announcement, finds the old messages and answers that are wrong now, shows you the new words, and sends all of it after your yes. When nobody has decided something, it asks you instead of guessing. When somebody is stuck, it brings them to you and keeps listening until they write that it works.
+
+**Watch it: [the film, 2:28](https://youtu.be/z4yoQ2uDd28)**
 
 **Try it: [ducks-in-a-row-five.vercel.app](https://ducks-in-a-row-five.vercel.app)** · Press "Try a practice event". No account, no bot, about two minutes. Ravi has just been told that five people are too many. Change the rule, and see what he writes back.
 
