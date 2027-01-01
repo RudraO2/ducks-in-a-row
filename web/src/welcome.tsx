@@ -92,7 +92,7 @@ export function Welcome(){
   }))
   const doors=()=><div class="lp-doors">
     <div class="lp-actions">
-      <button class="lp-primary" disabled={!!status} onClick={()=>{window.scrollTo(0,0);void start({practice:true})}}>Try it now, no login<Icon name="arrow" size={20}/></button>
+      <button class="lp-primary" disabled={!!status} onClick={()=>{window.scrollTo(0,0);void start({practice:true})}}>Try a practice event<Icon name="arrow" size={20}/></button>
       <button class="lp-watch" onClick={()=>watch(true)}><Play/>Watch the film, 2:28</button>
     </div>
     <button class="lp-link" disabled={!!status} onClick={()=>{
