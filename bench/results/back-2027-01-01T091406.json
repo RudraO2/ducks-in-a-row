@@ -3,7 +3,7 @@
  "table": {
   "The answer turned around, and it is right now": {
    "ours": "46 of 48",
-   "one prompt": "48 of 48",
+   "one prompt": "47 of 48",
    "find and replace": "0 of 48"
   },
   "Another old value in it, and it is right now": {
@@ -33,7 +33,7 @@
   },
   "New words in another language": {
    "ours": "1 of 80",
-   "one prompt": "0 of 80",
+   "one prompt": "1 of 80",
    "find and replace": "0 of 0"
   }
  },
@@ -1832,7 +1832,7 @@
    "ok": true,
    "why": "Six is the maximum, so one registration works.",
    "told": true,
-   "language": false
+   "language": true
   },
   {
    "who": "one prompt",

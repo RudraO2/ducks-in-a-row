@@ -7,7 +7,7 @@
    "find and replace": "0 of 48"
   },
   "Another old value in it, and it is right now": {
-   "ours": "24 of 32",
+   "ours": "25 of 32",
    "one prompt": "31 of 32",
    "find and replace": "0 of 32"
   },
@@ -32,7 +32,7 @@
    "find and replace": "0 of 0"
   },
   "New words in another language": {
-   "ours": "9 of 77",
+   "ours": "8 of 77",
    "one prompt": "4 of 80",
    "find and replace": "0 of 0"
   }
@@ -460,7 +460,7 @@
    "ok": true,
    "why": "Correctly confirms solo entry; appended rule is accurate.",
    "told": false,
-   "language": true
+   "language": false
   },
   {
    "who": "ours",
@@ -637,7 +637,7 @@
    "ok": true,
    "why": "Correct date, time and zone; understandable despite slight mixing.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "ours",
@@ -1637,7 +1637,7 @@
    "ok": true,
    "why": "WAV is accepted; appended rule agrees.",
    "told": false,
-   "language": false
+   "language": true
   },
   {
    "who": "ours",

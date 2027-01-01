@@ -9,7 +9,7 @@
  "table": {
   "The answer turned around, and it is right now": {
    "ours": "134 of 144",
-   "one prompt": "133 of 144",
+   "one prompt": "134 of 144",
    "find and replace": "0 of 48"
   },
   "Another old value in it, and it is right now": {
@@ -39,7 +39,7 @@
   },
   "New words in another language": {
    "ours": "3 of 240",
-   "one prompt": "12 of 240",
+   "one prompt": "10 of 240",
    "find and replace": "0 of 0"
   }
  },
@@ -7238,7 +7238,7 @@
    "ok": false,
    "why": "Message is empty, so it conveys nothing.",
    "told": false,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9636,7 +9636,7 @@
    "ok": true,
    "why": "Correct venue and neighborhood, answering yes.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",

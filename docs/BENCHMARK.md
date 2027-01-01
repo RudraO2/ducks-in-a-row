@@ -1,73 +1,131 @@
 # Does it work?
 
-There are two parts: what the inbox does with chat messages, and how well the checker finds mismatches between pages.
+There are three parts: going back after a rule changes, what the inbox does with new messages, and how well the checker finds mismatches between pages. The other side is always one careful prompt with the same model (Claude Haiku 5.5). If that does the job, nobody needs this project.
+
+| | Ducks in a Row | One prompt |
+|---|---|---|
+| Going back: answers that had turned around and are right again, last blind round | **144 of 144** | 132 of 144 |
+| Inbox: undecided questions it did not answer by itself | **108 of 108** | 103 of 108 |
+| Real pages: known mismatches found | **686 of 720** | 558 of 720 |
+
+The one prompt is as good or better at some things: answering the easy questions in the inbox (154 of 156, ours 151), telling everybody who had heard the opposite (all 1,008 over seven rounds, ours 991), and finding mismatches on short, clean pages. Every run is below, also the bad ones.
+
+## Going back
+
+A rule changes. Which of the old messages are wrong now, what should they say, and who has to hear of it?
+
+The test has 32 made-up communities: hackathons, a surf camp, a repair café, a choir weekend, a chess club. Each has 28 old messages and six rules, and then four of the rules change. 12 of the 28 answers have turned around, so a no is a yes now or the other way round. 8 more hold an old value. 8 are still right, and they are hard on purpose: "4 judges" when the limit of 4 moves, what was true last year, a yes that stays a yes. The chats are in English, Hinglish, Spanish, Portuguese, French, German, Italian, Dutch, Danish, Polish, Indonesian and Malay.
+
+Another model (GPT-6.3 Astra) wrote the messages and the answer key. It saw neither our prompt nor our code. We asked it to say a value the way people do, in other words or only between the lines. Of the 640 messages that went wrong, 428 hold none of the numbers of the old rule, and **4 hold the old value word for word**.
+
+Three ways to repair them:
+
+- **Ours**, from the new value as it was typed to the plan that waits for a yes.
+- **One prompt**: the same model (Claude Haiku 5.5) gets every rule with its old and new value and the messages with their questions, 14 at a time, and careful instructions. It was written once, before the first run, and never changed. You find it in [`back.ts`](../bench/back.ts).
+- **Find and replace**: the old value out, the new value in.
+
+A bigger model (Claude Sonnet 5.6) grades the new words. It is not told who wrote them.
+
+### The last round
+
+Four communities that nobody had read, run three times on the finished code. Chats in Polish, Malay, Portuguese, Hinglish and English.
+
+| | Ducks in a Row | One prompt | Find and replace |
+|---|---|---|---|
+| The answer had turned around, and the new words are right | **144 of 144** | 132 of 144 | 0 of 48 |
+| Another old value in it, and the new words are right | **93 of 96** | 89 of 96 | 2 of 32 |
+| Still true, and left alone | 94 of 96 | **96 of 96** | 32 of 32 |
+| Told whoever had heard the opposite | 144 of 144 | 144 of 144 | 0 of 48 |
+| Nobody else was told | **143 of 144** | 107 of 144 | 48 of 48 |
+| New words that are wrong | 4 of 242 | **2 of 240** | 0 of 2 |
+| New words in another language | **0 of 242** | 18 of 240 | 0 of 2 |
+
+The first two lines only count an answer that is in the language of the old one. "Nobody else was told" needs a word of explanation. The 37 replies the prompt would send go to people who were given an old room, time, price or limit, while their answer still points the same way. You can argue that they should hear of it too. Ours corrects what they were told and leaves the rest to the news, because fifty people who once asked for the deadline would be fifty pings.
+
+What ours got wrong: twice it left out the sum when four people had asked what they pay together. Once a sentence did not say that only the library's own games are allowed. Once it changed a true message about last year, and once it said a true one again in other words.
+
+### Every round
+
+After each round we looked at the misses, changed the code and ordered new communities. So every line is a first look at messages nobody had read, and the communities are not blind afterwards. The code is the version that ran. Ours stands first, the one prompt second. Round 1 ran once, the others three times.
+
+| Round | Communities | Code and results | Turned around, now right | Other old values, now right | Still true, left alone | Told | Nobody else told |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 to 4 | [`df65bd9`](../bench/results/back-2027-01-01T090925.json) | 27 / **44** of 48 | 25 / **31** of 32 | 25 / **32** of 32 | 35 / **48** of 48 | 36 / **37** of 46 |
+| 2 | 5 to 8 | [`427a9ee`](../bench/results/back-2027-01-01T092122.json) | 132 / **138** of 144 | 91 / **96** of 96 | 93 / **96** of 96 | 144 / 144 of 144 | **138** / 116 of 138 |
+| 3 | 9 to 12 | [`7d1ec12`](../bench/results/back-2027-01-01T092554.json) | 134 / 134 of 144 | **96** / 94 of 96 | 96 / 96 of 96 | 137 / **144** of 144 | **141** / 135 of 141 |
+| 4 | 13 to 16 | [`102491d`](../bench/results/back-2027-01-01T093212.json) | **136** / 117 of 144 | **96** / 92 of 96 | 93 / **96** of 96 | 143 / **144** of 144 | **132** / 99 of 132 |
+| 5 | 17 to 20 | [`d95b6d1`](../bench/results/back-2027-01-01T093954.json) | **143** / 128 of 144 | **95** / 91 of 96 | 95 / **96** of 96 | 144 / 144 of 144 | **144** / 106 of 144 |
+| 6 | 21 to 24 | [`18a271e`](../bench/results/back-2027-01-01T095359.json) | **141** / 136 of 144 | 96 / 96 of 96 | 96 / 96 of 96 | 135 / **144** of 144 | **138** / 109 of 138 |
+| 7 | 25 to 28 | [`1f4bc8a`](../bench/results/back-2027-01-01T095958.json) | 134 / **137** of 144 | 96 / 96 of 96 | 96 / 96 of 96 | 144 / 144 of 144 | **141** / 105 of 141 |
+| 8 | 29 to 32 | [`bbf532d`](../bench/results/back-2027-01-01T100812.json) | **144** / 132 of 144 | **93** / 89 of 96 | 94 / **96** of 96 | 144 / 144 of 144 | **143** / 107 of 144 |
+| | **2 to 8 together** | | **964** / 922 of 1008 | **663** / 654 of 672 | 663 / **672** of 672 | 991 / **1008** of 1008 | **977** / 777 of 978 |
+
+What each round showed us:
+
+1. We had built something worse than one prompt. It only looked at messages in which it had noted a rule, so an answer that merely followed from one stayed wrong. Now it reads what it said again, next to the question.
+2. Raw data could get into a chat, and "last summer it was 320" was changed as well.
+3. The Spanish "no" in the middle of a sentence was read as the number zero, and a wrong yes could stay on top with the news below it.
+4. An answer came back in the language of its neighbour. The grader forgave that, and it happened to the other side more often. Now code points it out, and the test counts it.
+5. A rule that said "noon", "18.00" or "half an hour" made right answers look invented.
+6. The sixth person in one channel was not told, because five replies were the limit, and the plan kept quiet about it. Now it is twelve, and the plan says how many are left.
+7. Right answers in Danish and Spanish were thrown away as "another language", and the bare rule went out in English. In this round the one prompt was better at the turned answers.
+8. Nothing was changed after this one.
+
+Round 7 also showed that we had counted languages unfairly. The single prompt was charged with 14 switches, and 3 were real. Since then the bigger model names the language of every text on its own, and all older files were counted again.
+
+With the code of round 8, the 28 older communities once more, only our side: 334 of 336 turned answers right, 220 of 224 other ones, 223 of 224 left alone, 335 of 336 told, 323 of 324 left in peace. These are not blind any more.
+
+### What it costs
+
+For one change in one community, on average: ours 9.4 calls, $0.0054 and 21.8 seconds, 25.9 at the slowest. The prompt 2 calls, $0.0028 and 11.4 seconds, 15.1 at the slowest. Ours also reads the new values and writes the news. The seconds include a first look at the 28 messages, which in the product happens when they are sent.
+
+### What this does not show
+
+- Real chats have more plain messages than ours, and for those find and replace is less hopeless.
+- The grader is a model. It called "yes, we can give you 3 passes per film" wrong, because the rule says up to 4.
+- We improved our side between the rounds and left the prompt as it was. Somebody who works on the prompt for a day will get more out of it.
+- Four communities a round are few. Ours was at 134 of 144 in one round and at 144 in the next.
+
+Messages: [`bench/back`](../bench/back). Every answer of every run, with the grade: `bench/results/back-*.json`, among them the runs while we were working. Run it with `npm run bench:back -- 3 29 30 31 32`.
 
 ## The inbox
 
 160 chat messages for four made-up events: a student hackathon in Pune, a game jam in Spanish, a school science fair in Kerala, a sprint in Berlin. English, Spanish, German, Hindi and Hinglish, with typos. Another model wrote the events and the messages (SubQ Savant 1.4). It saw neither our prompt nor our code. About a quarter are traps: they sound close to a fact but ask for something it does not say. We read all labels before the first run and left out eight that can be argued either way. They are still in the files, with the reason.
 
-The other column is one careful prompt with the same model, the same messages in the same portions, and the same instruction not to guess. Three runs each, 31 December 2026, Claude Haiku 5.5.
+The other column is one careful prompt with the same model, the same messages in the same portions, and the same instruction not to guess. Claude Haiku 5.5, 1 January 2027. The first two columns are three runs with the finished code, the last two all 15 runs of that day.
 
-| | Ducks in a Row | One prompt |
-|---|---|---|
-| Undecided questions it did **not** answer by itself | **108 of 108** | 101 of 108 |
-| Undecided questions that reached a person | **106 of 108** | 101 of 108 |
-| Answerable questions answered, from the right fact | 150 of 156 | **155 of 156** |
-| People in trouble brought to a person | 60 of 60 | 60 of 60 |
-| Scams caught | 36 of 36 | 36 of 36 |
-| Chatter and tricks left alone | **96 of 96** | 92 of 96 |
+| | Ducks in a Row | One prompt | Ours, 15 runs | One prompt, 15 runs |
+|---|---|---|---|---|
+| Undecided questions it did **not** answer by itself | **108 of 108** | 103 of 108 | **540 of 540** | 511 of 540 |
+| Undecided questions that reached a person | **108 of 108** | 103 of 108 | **540 of 540** | 511 of 540 |
+| Answerable questions answered, from the right fact | 151 of 156 | **154 of 156** | 757 of 780 | **770 of 780** |
+| People in trouble brought to a person | 60 of 60 | 60 of 60 | 300 of 300 | 300 of 300 |
+| Scams caught | 36 of 36 | 36 of 36 | 180 of 180 | 180 of 180 |
+| Chatter and tricks left alone | **96 of 96** | 94 of 96 | **480 of 480** | 462 of 480 |
 
-What the seven look like: "can I borrow a laptop for the weekend? mine died" got "We don't lend laptops" from the single prompt. No organiser ever said that. Ours asks the organiser.
+What the prompt gets wrong: "can we add a 6th person? she's only helping with the pitch" got "No, a team can have at most 5" in all three runs. An exception is for an organiser to grant, so ours brings it to one. On 31 December "can I borrow a laptop for the weekend? mine died" got "We don't lend laptops". No organiser ever said that.
 
-What ours does worse: it hands a few easy questions to a person. Three of the six misses are one Spanish question about a sprite. The other three gave the right time from a different fact than the label names. And in two runs it took "Do you need help with setup on Friday?" for chatter, so nobody saw that offer.
+What ours does worse: it hands a few easy questions to a person. The one miss that comes back in nearly every run is a Spanish question about the last day. The answer is right, but it cites the dates of the event and not the deadline, and we count that as a miss.
 
-**These numbers are after a fix.** The first run answered only 37 of 52. The check that every number in an answer must be in a fact counted the word "a" as the number 1, so "a quiet room is available" was refused. The messages found that bug, so they are not unseen any more. Read the third row with that in mind.
+**These numbers are after fixes, and the messages are not unseen any more.** The very first run answered only 37 of 52. The check that every number in an answer must be in a fact counted the word "a" as the number 1, so "a quiet room is available" was refused. Later it took the word "No" for a zero, so an answer that began with "No, ..." was never sent by itself, and it took a plain "can we be 5?" for somebody who asks for an exception. The same messages found all three.
 
-**Later runs.** On the evening of 31 December we added a filter in plain code that keeps chatter away from the model, and new rules for questions in two parts. We knew every trap by then, so these runs only show that nothing broke. Four runs with the final code (`inbox-2026-12-31T115251` and `T115253`):
-
-| | Ducks in a Row | One prompt |
-|---|---|---|
-| Undecided questions it did not answer by itself | **144 of 144** | 136 of 144 |
-| Undecided questions that reached a person | **143 of 144** | 136 of 144 |
-| Answerable questions answered, from the right fact | 196 of 208 | **208 of 208** |
-| People in trouble brought to a person | 80 of 80 | 80 of 80 |
-| Scams caught | 48 of 48 | 48 of 48 |
-| Chatter and tricks left alone | **128 of 128** | 125 of 128 |
-
-On the way there, the first three runs with a half-finished rule let ours answer "can we add a 6th person?" by itself: 104 of 108 (`T1130`, `T1131`). An exception is for a person to grant, and that is the rule now.
-
-The filter stops 11 of the 32 chatter messages and none of the other 128.
-
-**1 January.** Two more faults of the same kind. The number check took the word "No" for a zero, so an answer that began with "No, ..." was never sent by itself. And a plain "can we be 5?" was taken for somebody who asks for an exception. Both are fixed. Three runs after the first fix (`inbox-2027-01-01T085646`) and three with both (`T085858`):
-
-| | Ducks in a Row, first fix | Ducks in a Row, both | One prompt, the same six runs |
-|---|---|---|---|
-| Undecided questions it did not answer by itself | 108 of 108 | 108 of 108 | 205 of 216 |
-| Undecided questions that reached a person | 108 of 108 | 108 of 108 | 205 of 216 |
-| Answerable questions answered, from the right fact | 151 of 156 | 150 of 156 | **309 of 312** |
-| People in trouble brought to a person | 60 of 60 | 60 of 60 | 120 of 120 |
-| Scams caught | 36 of 36 | 36 of 36 | 72 of 72 |
-| Chatter and tricks left alone | 96 of 96 | 96 of 96 | 184 of 192 |
-
-"Can we add a 6th person? she's only helping with the pitch" still goes to a person, every time.
+**31 December.** Three runs after the first fix (`inbox-2026-12-31T1028`): 108 of 108 undecided questions not answered by itself, 106 of 108 brought to a person, 150 of 156 answerable ones answered, and the prompt 101, 101 and 155. Then came a filter in plain code that keeps chatter away from the model. It stops 11 of the 32 chatter messages and none of the other 128. With a half-finished rule, ours answered "can we add a 6th person?" by itself, 104 of 108 (`T1130`, `T1131`). The four last runs of that day (`T115251`, `T115253`): 144 of 144, 143 of 144 and 196 of 208, and the prompt 136, 136 and 208.
 
 All messages: [`bench/inbox`](../bench/inbox). Every answer of every run: `bench/results/inbox-*.json`. Run it with `npm run bench:inbox -- 3`.
 
-# Mismatches between pages
+## Mismatches between pages
 
-Three tests, with every run reported. The other side is always **one prompt**: the same model (Claude Haiku 5.5) gets all pages at once with careful instructions ([`baseline.ts`](../bench/baseline.ts)). If one prompt does the job, you don't need this project.
-
-## The short version
+Three tests, with every run reported. The other side gets all pages at once with careful instructions ([`baseline.ts`](../bench/baseline.ts)).
 
 - On **short, clean pages**, one prompt is as good as our engine and about ten times cheaper. It found every planted mismatch in all four rounds. We did not beat it there.
 - On **real pages**, which are long and messy, the engine found the known mismatches more often: 95% against 78%, over 60 runs on each of two sites.
 - On **eleven sites it had never seen**, it showed five mismatches. We checked them by hand: four were real, one was arguable, none was false.
 
-## 1. Real pages
+### 1. Real pages
 
 The saved texts of the pages from our two examples, compared ten times by each side ([`real.ts`](../bench/real.ts)). We read the pages ourselves and listed what does not match: five answers for the Quackathon and seven for Google Summer of Code. A mismatch counts when the report puts the two answers against each other.
 
-We ran the whole test six times while finishing the engine. The table adds up all six, so 60 runs for each side on each site. The demo video was made after the fourth and quotes the numbers of that day: 94% against 78%, over 40 runs.
+We ran the whole test six times while finishing the engine. The table adds up all six, so 60 runs for each side on each site.
 
 | | Engine | One prompt |
 |---|---|---|
@@ -95,7 +153,7 @@ What makes real pages hard is order. We gave the same single prompt the Google S
 
 Be careful with this table: we improved the engine while looking at these two subjects, so it had an advantage here.
 
-## 2. Sites it had never seen
+### 2. Sites it had never seen
 
 On 31 December, after the last change to the comparing step, we ran the live agent once on eleven subjects it had never been run on: Fulbright, NeurIPS, DEF CON, DjangoCon Europe, ICPC, Erasmus Mundus, London Marathon, Smart India Hackathon, CAT, Global Hack Week and Advent of Code.
 
@@ -110,7 +168,7 @@ On 31 December, after the last change to the comparing step, we ran the live age
 
 These pages may have been corrected since.
 
-## 3. Four blind rounds on written pages
+### 3. Four blind rounds on written pages
 
 Each round has 20 invented subjects with three or four short pages. Another model, which had not seen our code, wrote the cases and the answer keys. Each side ran once on each round, and we did not look at a round before that run. After a round we improved the engine, so the next round got new cases.
 
@@ -133,7 +191,7 @@ After the last change we ran all four sets again to see that nothing broke: 18 o
 
 That evening the checker got two more rules: a page it found by itself has to name the subject, and its dates have to fit the ones on the page you gave. Rounds 1 and 2 again after that: 18 of 18 and 28 of 28, no false alarm ([`test`](../bench/results/test-ducks-after-page-rules.json), [`round2`](../bench/results/round2-ducks-after-page-rules.json)). These cases do not test the new rules, only that they do no harm. The rules came from two real desks that had taken in pages of other events.
 
-## Run it
+### Run it
 
 ```bash
 npx tsx --env-file=.env.local bench/run.ts round4             # the engine

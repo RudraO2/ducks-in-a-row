@@ -22,13 +22,13 @@
  },
  "table": {
   "The answer turned around, and it is right now": {
-   "ours": "133 of 144",
-   "one prompt": "127 of 144",
+   "ours": "134 of 144",
+   "one prompt": "137 of 144",
    "find and replace": "0 of 48"
   },
   "Another old value in it, and it is right now": {
    "ours": "96 of 96",
-   "one prompt": "95 of 96",
+   "one prompt": "96 of 96",
    "find and replace": "0 of 32"
   },
   "Still true, and left alone": {
@@ -52,8 +52,8 @@
    "find and replace": "0 of 0"
   },
   "New words in another language": {
-   "ours": "5 of 240",
-   "one prompt": "14 of 240",
+   "ours": "4 of 240",
+   "one prompt": "3 of 240",
    "find and replace": "0 of 0"
   }
  },
@@ -2411,7 +2411,7 @@
    "ok": true,
    "why": "Correctly states the six-rider maximum.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "ours",
@@ -5265,7 +5265,7 @@
    "ok": true,
    "why": "Deadline and fee are correct.",
    "told": false,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6266,7 +6266,7 @@
    "ok": true,
    "why": "Maximum six, so seven cannot start together.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6943,7 +6943,7 @@
    "ok": true,
    "why": "Correct no; six is the group maximum.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7090,7 +7090,7 @@
    "ok": true,
    "why": "Correctly says six maximum, so seven cannot start together.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7355,7 +7355,7 @@
    "ok": true,
    "why": "Correct no; six is the group maximum.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7487,7 +7487,7 @@
    "ok": true,
    "why": "Yes, three passes fit within the limit of four.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7605,7 +7605,7 @@
    "ok": true,
    "why": "Four passes per selected short is correct.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7899,7 +7899,7 @@
    "ok": true,
    "why": "Yes, and the limit of four covers three.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8017,7 +8017,7 @@
    "ok": true,
    "why": "Four free passes allowed; correct yes.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8311,7 +8311,7 @@
    "ok": true,
    "why": "Yes, and the limit of four covers three.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8429,7 +8429,7 @@
    "ok": true,
    "why": "Correct yes; four passes allowed.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",

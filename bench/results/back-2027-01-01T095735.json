@@ -42,7 +42,7 @@
  },
  "table": {
   "The answer turned around, and it is right now": {
-   "ours": "284 of 288",
+   "ours": "285 of 288",
    "one prompt": "264 of 288",
    "find and replace": "0 of 288"
   },
@@ -72,7 +72,7 @@
    "find and replace": "0 of 2"
   },
   "New words in another language": {
-   "ours": "1 of 480",
+   "ours": "0 of 480",
    "one prompt": "21 of 479",
    "find and replace": "0 of 2"
   }
@@ -1371,7 +1371,7 @@
    "ok": true,
    "why": "10 am precedes the noon deadline.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "ours",

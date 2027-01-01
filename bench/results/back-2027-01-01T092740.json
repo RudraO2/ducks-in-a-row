@@ -8,7 +8,7 @@
  ],
  "table": {
   "The answer turned around, and it is right now": {
-   "ours": "92 of 96",
+   "ours": "93 of 96",
    "one prompt": "90 of 96",
    "find and replace": "0 of 48"
   },
@@ -38,7 +38,7 @@
    "find and replace": "0 of 0"
   },
   "New words in another language": {
-   "ours": "2 of 159",
+   "ours": "1 of 159",
    "one prompt": "3 of 160",
    "find and replace": "0 of 0"
   }
@@ -2631,7 +2631,7 @@
    "ok": true,
    "why": "Venue and neighborhood are correct.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "ours",

@@ -3,7 +3,7 @@
  "table": {
   "The answer turned around, and it is right now": {
    "ours": "141 of 144",
-   "one prompt": "136 of 144",
+   "one prompt": "135 of 144",
    "find and replace": "0 of 48"
   },
   "Another old value in it, and it is right now": {
@@ -33,7 +33,7 @@
   },
   "New words in another language": {
    "ours": "3 of 240",
-   "one prompt": "7 of 238",
+   "one prompt": "8 of 238",
    "find and replace": "0 of 0"
   }
  },
@@ -6040,7 +6040,7 @@
    "ok": true,
    "why": "Tablet with keyboard is correctly allowed.",
    "told": true,
-   "language": false
+   "language": true
   },
   {
    "who": "one prompt",
@@ -6393,7 +6393,7 @@
    "ok": true,
    "why": "Right answer; slight language mixing and grammar slip keep the meaning.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9276,7 +9276,7 @@
    "ok": true,
    "why": "Correct yes; minimum is three minutes.",
    "told": true,
-   "language": false
+   "language": true
   },
   {
    "who": "one prompt",

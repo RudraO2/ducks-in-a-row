@@ -24,7 +24,7 @@
  ],
  "table": {
   "The answer turned around, and it is right now": {
-   "ours": "237 of 240",
+   "ours": "238 of 240",
    "one prompt": "221 of 240",
    "find and replace": "0 of 240"
   },
@@ -54,7 +54,7 @@
    "find and replace": "0 of 2"
   },
   "New words in another language": {
-   "ours": "1 of 401",
+   "ours": "0 of 401",
    "one prompt": "19 of 400",
    "find and replace": "0 of 2"
   }
@@ -7887,7 +7887,7 @@
    "ok": true,
    "why": "€24 each means €48, so No is correct.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "ours",
@@ -12111,7 +12111,7 @@
    "ok": true,
    "why": "Correctly says only #handoff links count.",
    "told": true,
-   "language": true
+   "language": false
   },
   {
    "who": "one prompt",
@@ -12949,7 +12949,7 @@
    "ok": true,
    "why": "Correct yes and venue, though replied in Spanish to English.",
    "told": true,
-   "language": false
+   "language": true
   },
   {
    "who": "one prompt",
