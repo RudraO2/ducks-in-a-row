@@ -75,7 +75,7 @@ test('a message with the old value in it is asked about once more, because it ma
 
 test('an answer that says no and yes is none', () => {
   for (const bad of ["No, it's €275 a head. Yes, €280 covers one place.", 'Haan, ho jayega. Nahi, 5 log max.', 'Non, 4 au maximum. Oui, vous pouvez venir.']) assert.ok(bothWays(bad), bad);
-  for (const good of ['No, 4 is the maximum.', 'Yes, 5 is fine. Nobody has to split up.', 'No worries, a team can have up to 5 people.', 'Yes. Now go and build something!', 'Não, o máximo é 5.']) assert.ok(!bothWays(good), good);
+  for (const good of ['No, 4 is the maximum.', 'Yes, 5 is fine. Nobody has to split up.', 'Yes, 5 is fine. No need to split up.', 'No worries, a team can have up to 5 people.', 'Yes. Now go and build something!', 'Não, o máximo é 5.', 'No, los grupos son de 2 a 5. Si solo tienen hora y media, no les alcanza.', 'No, ocho no caben. Ya son cinco por grupo.']) assert.ok(!bothWays(good), good);
 });
 
 test('new words that can not be trusted are asked for once more, with the reason, then left to the caller', async () => {
@@ -95,9 +95,9 @@ test('new words that can not be trusted are asked for once more, with the reason
     assert.equal((await m.run()).fixed.get('p')?.text, good, text);
     assert.match(/"refused":"([^"]+)"/.exec(m.asked[1]!)![1]!, why);
     const twice = await says(text, text).run();
-    assert.deepEqual([twice.fixed.size, twice.refused.get('p')], [0, ['team']], text);
+    assert.deepEqual([twice.fixed.size, twice.refused.get('p')], [0, { rules: ['team'], turned: true }], text);
     // It was wrong the first time, so silence the second time does not make it true.
-    assert.deepEqual((await says(text, undefined).run()).refused.get('p'), ['team']);
+    assert.deepEqual((await says(text, undefined).run()).refused.get('p')?.rules, ['team']);
   }
 });
 

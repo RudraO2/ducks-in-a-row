@@ -12,7 +12,7 @@ process.env.DUCKS_DATA = mkdtempSync(join(tmpdir(), 'ducks-room-'));
 delete process.env.PRODUCK_DISCORD;
 const { Context, Refusal } = await import('../room/context.js');
 const { act } = await import('../room/act.js');
-const { begin } = await import('../room/start.js');
+const { begin, react, reacts } = await import('../room/start.js');
 const { loadRoom, change, keyFor, memberBy } = await import('../room/state.js');
 const { shield } = await import('../room/shield.js');
 const { take, ask } = await import('../room/inbox.js');
@@ -42,6 +42,12 @@ async function practice(m: Model = down): Promise<InstanceType<typeof Context>> 
   return ctx;
 }
 const room = async (ctx: { id: string }): Promise<Room> => (await loadRoom(ctx.id))!.room;
+/** Nobody has decided how big a team can be. */
+const undecided = (ctx: InstanceType<typeof Context>): Promise<unknown> => ctx.save(({ room }) => {
+  const team = room.facts.find((f) => f.id === 'team')!;
+  Object.assign(team, { value: '', state: 'open', options: [{ value: '1 to 4 people', from: 'Event page' }] });
+  delete team.typed;
+});
 
 test('a moved deadline corrects every old post and posts the news, also when no model answers', async () => {
   const ctx = await practice();
@@ -142,6 +148,7 @@ test('an answer goes out alone only when a decided fact proves it', async () => 
     { messages: ['d'], grounds: [{ id: 'nothing', quote: 'x' }], answer: 'Yes.' },
   ]));
   const ctx = await practice(m);
+  await undecided(ctx);
   const { cards, alone } = await take(ctx, [heard('a', 'cost?'), heard('b', 'team?'), heard('c', 'when?'), heard('d', 'is that ok?')]);
   assert.equal(alone, 1);
   assert.deepEqual(cards.map((c) => c.state), ['done', 'open', 'open', 'open']);
@@ -195,6 +202,7 @@ test('a "no" that was given before anybody had decided becomes a "yes" when the 
   for (const no of ['No, 4 is the maximum.', 'Sorry, four at most.']) {
     let say: Say = sorted([{ messages: ['a', 'b'], title: 'Can a team have 5 people?' }]);
     const ctx = await practice(model((system, prompt) => say(system, prompt)));
+    await undecided(ctx);
     const { cards } = await take(ctx, [heard('a', 'can we be 5 people in one team?'), { ...heard('b', 'is a team of five ok?', 'group'), who: 'Max' }]);
     assert.equal((await room(ctx)).facts.find((f) => f.id === 'team')!.state, 'open');
     say = clever;
@@ -212,6 +220,7 @@ test('a "no" that was given before anybody had decided becomes a "yes" when the 
 test('whoever was told "no" gets a reply when it becomes a "yes", once, and never the whole channel', async () => {
   let say: Say = sorted([{ messages: ['a', 'b'], title: 'Can a team have 5 people?' }]);
   const ctx = await practice(model((system, prompt) => say(system, prompt)));
+  await undecided(ctx);
   const { cards } = await take(ctx, [heard('a', 'can we be 5 people in one team?'), { ...heard('b', 'is a team of five ok?', 'group'), who: 'Max' }]);
   say = clever;
   await act(ctx, { do: 'answer', cardId: cards[0]!.id, text: 'No, 4 is the maximum.', keep: false }, me, '', far);
@@ -227,11 +236,40 @@ test('whoever was told "no" gets a reply when it becomes a "yes", once, and neve
   await act(ctx, { do: 'approve-plan', planId: first.id }, me, '', far);
   const sent = (await room(ctx)).posts.filter((p) => p.text.startsWith('Update: '));
   assert.deepEqual(sent.map((p) => [p.channelId, p.kind, p.replyTo, p.pinned ?? false]), [['help', 'answer', 'a', false]]);
+  // In the practice event the person writes back, once.
+  await ctx.save(({ room }) => {
+    (room.chat ??= []).push({ id: 'a', channelId: 'help', who: 'Zoe', text: 'can we be 5 people in one team?', at: new Date(0).toISOString() });
+    for (const p of room.posts) if (p.id === sent[0]!.id) p.at = new Date(Date.now() - 60_000).toISOString();
+    assert.ok(reacts(room));
+    react(room);
+    react(room);
+    assert.deepEqual(room.chat.filter((m) => m.id.startsWith('heard-')).map((m) => [m.who, m.channelId, /all five/.test(m.text)]), [['Zoe', 'help', true]]);
+    assert.ok(!reacts(room));
+  });
   // Still a yes: the words are corrected, and nobody is called a second time.
   const second = await change('up to 6 people');
   assert.equal(second.steps.filter((s) => s.replyTo).length, 0);
   await act(ctx, { do: 'approve-plan', planId: second.id }, me, '', far);
   assert.equal((await room(ctx)).posts.find((p) => p.id === sent[0]!.id)!.text, 'Update: Yes, teams can have up to 6 people.');
+});
+
+test('a wrong "no" never stays on top when no new words can be trusted', async () => {
+  const ctx = await practice(model((system, prompt) => {
+    if (!system.startsWith('You look after the chats')) throw new Error('down');
+    return { messages: [{ id: 'told', rules: ['team'], text: 'No, 7 is the maximum.', turned: true }, { id: 'news', rules: ['team'], text: 'Bring your 7 friends.', turned: false }].filter((m) => prompt.includes(`"id":"${m.id}"`)) };
+  }));
+  await ctx.save(({ room }) => {
+    (room.chat ??= []).push({ id: 'q', channelId: 'help', who: 'Ravi', text: 'can we be 5?', at: new Date().toISOString(), remoteId: 'q' });
+    room.posts = [
+      { id: 'told', channelId: 'help', at: new Date().toISOString(), kind: 'answer', state: 'sent', remoteId: 'told', replyTo: 'q', text: 'No, you would have to split up.', mentions: [] },
+      { id: 'news', channelId: 'help', at: new Date().toISOString(), kind: 'announcement', state: 'sent', remoteId: 'news', text: 'Bring three friends.', mentions: [] },
+    ];
+  });
+  const { planId } = await act(ctx, { do: 'set-fact', factId: 'team', value: 'up to 5 people' }, me, '', far);
+  const steps = (await room(ctx)).plans.find((p) => p.id === planId)!.steps;
+  assert.equal(steps.find((s) => s.postId === 'told')!.after, 'Team size: up to 5 people.');
+  assert.equal(steps.find((s) => s.postId === 'news')!.after, 'Bring three friends.\n\nUpdate. Team size: up to 5 people.');
+  assert.deepEqual(steps.filter((s) => s.replyTo).map((s) => [s.who, s.after]), [['Ravi', 'Update: Team size: up to 5 people.']]);
 });
 
 test('an answer that never names the rule is found too, and a change that touches nothing needs no plan', async () => {

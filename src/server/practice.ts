@@ -19,7 +19,7 @@ type State = Record<PageName, Record<Field, number>>;
 const START: State = {
   event: { closes: 0, team: 0, fee: 0 },
   listing: { closes: 1, team: 0, fee: 0 },
-  slides: { closes: 0, team: 1, fee: 0 },
+  slides: { closes: 0, team: 0, fee: 0 },
 };
 
 /** A practice room picks its own weekend, and may add the value that its organiser chose. */

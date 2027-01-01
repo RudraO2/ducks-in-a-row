@@ -225,8 +225,11 @@ export function retime(room: Room, at = new Date().toISOString()): { tasks: Task
   return moved;
 }
 
-/** "A room" and "step-free" are not numbers, "2 rooms" is. "No, ..." is an answer, "no fee" is a zero. */
-const counted = (s: string): Set<number> => numbersIn(s.replace(/\b(?:an?|one|una?|uno|ein|eine)\b|\p{L}+-free\b|\bno(?=\s*(?:[,.!:;]|$))/giu, ' '));
+/** "A room", "step-free", "feel free" and "once you are in" are not numbers, "2 rooms" is. "No" is an answer or a plain "not", and only "no fee" is a zero. */
+const NO_NUMBER = /\b(?:an?|one|una?|uno|uma?|ein|eine|een)\b|\p{L}+-free\b|\bfeel free\b|\bonce(?=\s+(?:you|we|they|it|the|your|that)\b)|\bno\b(?!\s+(?:\p{L}+\s+)?(?:fees?|costs?|charges?|price|payment|limit)\b)/giu;
+/** In Spanish and Italian "solo" is "only", and "once" is eleven. */
+const ROMANCE = /[¿¡ñáéíóúàèìòùãõ]|\b(?:el|los|las|que|para|del|pueden|puede|il|gli|che|sono|della)\b/i;
+const counted = (s: string): Set<number> => numbersIn((ROMANCE.test(s) ? s.replace(/\b(?:solo|once)\b/gi, ' ') : s).replace(NO_NUMBER, ' '));
 /** 6:00 pm is also 18:00. */
 const clocks = (s: string): number[] => [...s.matchAll(/\b(\d{1,2})(?::\d\d)?\s*([ap])\.?\s?m\b/gi)].map((m) => (Number(m[1]) % 12) + (m[2]!.toLowerCase() === 'p' ? 12 : 0));
 
@@ -254,7 +257,7 @@ export function wrongNumber(text: string, before: string, asked: string, rules: 
   // "4 judges, and at most 4 in a team" keeps one of its two fours.
   const times = (s: string, n: number): number => (s.match(/\d+(?:[.,]\d+)*|\p{L}+/gu) ?? []).filter((w) => counted(w).has(n)).length;
   for (const n of all(text)) {
-    if (!known.has(n)) return `the number ${n} is in no rule, not in the question and not in the message`;
+    if (!known.has(n)) return `the number ${n} is in no rule, not in the question and not in the message. Say it without that number`;
     if (over.has(n) && times(text, n) >= Math.max(1, times(before, n))) return `it still has the number ${n} of the old rule`;
   }
   return undefined;

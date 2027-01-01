@@ -1,0 +1,331 @@
+{
+  "title": "Buzzer & Brackets at Kairvan College of Engineering",
+  "about": "Kairvan College of Engineering in Pune hosts a student fest where each team takes a quiz and tackles a coding round.",
+  "zone": "Asia/Kolkata",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many students can enter on one team?",
+      "value": "Solo entries are fine, up to 4 students per team.",
+      "new": "1 to 6 students per team, including solo entries."
+    },
+    {
+      "id": "close",
+      "topic": "Registration deadline",
+      "question": "When does online registration close?",
+      "value": "18 September 2027 at 8 pm IST",
+      "new": "16 September 2027 at 6 pm IST"
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "What does it cost to enter the fest?",
+      "value": "₹250 per team for the whole fest",
+      "new": "₹400 per team for the whole fest"
+    },
+    {
+      "id": "hall",
+      "topic": "Quiz venue",
+      "question": "Where do we go for the quiz?",
+      "value": "Koyal Hall, first floor of the Arts Block",
+      "new": null
+    },
+    {
+      "id": "device",
+      "topic": "Coding devices",
+      "question": "What can we use for the coding round?",
+      "value": "Laptops only. No tablets or phones.",
+      "new": "Laptops and tablets are both fine. No phones."
+    },
+    {
+      "id": "length",
+      "topic": "Coding time",
+      "question": "How long do we get for the coding round?",
+      "value": "90 minutes",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Nivi",
+      "asked": "hum 5 hain, ek hi team bana sakte hain kya?",
+      "text": "Nahi yaar, chaar se zyada hue toh alag teams banani padengi.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All five can enter together. A team can have up to six students."
+    },
+    {
+      "id": "m02",
+      "who": "Mihir",
+      "asked": "quiz kidhar hai?",
+      "text": "Arts Block ki pehli manzil pe, Koyal Hall mein.",
+      "states": ["hall"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "It’s ₹250 for the whole team, both rounds included.",
+      "states": ["fee"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The fee is ₹400 per team and covers both rounds."
+    },
+    {
+      "id": "m04",
+      "who": "Aru",
+      "asked": "can i sumbit at 7pm on 16 sept? lab ends at 6:30",
+      "text": "Yep, the form stays open till 8 pm on the 18th.",
+      "states": ["close"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, 7 pm on 16 September is too late. Registration closes at 6 pm IST that day."
+    },
+    {
+      "id": "m05",
+      "who": "Tanu",
+      "asked": "coding ke liye sirf tablet hai, chalega?",
+      "text": "Nahi, laptop hi lana padega.",
+      "states": ["device"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A tablet is enough for the coding round. A laptop is optional."
+    },
+    {
+      "id": "m06",
+      "who": "Devika",
+      "asked": "is the entry fee per person?",
+      "text": "Nope, ₹250 is for the entire team.",
+      "states": ["fee"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "No, the fee is per team. The whole team pays ₹400."
+    },
+    {
+      "id": "m07",
+      "who": "Faiz",
+      "asked": "how many judges for the quiz?",
+      "text": "Four judges, two on each side of the stage.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Jiya",
+      "asked": "₹300 mein poori team ki entry ho jayegi?",
+      "text": "Haan, dhai sau lagenge poori team ke. Pachaas bach jayenge 🙂",
+      "states": ["fee"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹300 is no longer enough for the team fee of ₹400. You need another ₹100."
+    },
+    {
+      "id": "m09",
+      "who": null,
+      "asked": null,
+      "text": "Registration closes on 18 Sept at 8 in the evening, Pune time. The quiz is in Koyal Hall on the first floor of the Arts Block.",
+      "states": ["close", "hall"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes on 16 September 2027 at 6 pm IST. The quiz is in Koyal Hall on the first floor of the Arts Block."
+    },
+    {
+      "id": "m10",
+      "who": "Pari",
+      "asked": "3 log ki team ok hai na?",
+      "text": "Haan, teen log ek saath khel sakte ho.",
+      "states": ["team"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m11",
+      "who": "Ojas",
+      "asked": "can all six of us enter as one team if we do both rounds?",
+      "text": "Afraid not, you'd have to split up even if you're all doing both.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All six can enter both rounds as one team. Six is the maximum."
+    },
+    {
+      "id": "m12",
+      "who": "Neel",
+      "asked": "17 sept ko subah 10 baje form bhar sakta hu?",
+      "text": "Haan, agle din shaam aath baje tak bhar sakte ho.",
+      "states": ["close"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, 10 am on 17 September is past the registration deadline of 16 September at 6 pm IST."
+    },
+    {
+      "id": "m13",
+      "who": "Keerthi",
+      "asked": "how long is coding and can i use my laptop?",
+      "text": "Yes, a laptop works. You get an hour and a half.",
+      "states": ["device", "length"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Ruhan",
+      "asked": "we're seven, can we all go on one form as a single team?",
+      "text": "No, the cap is four per team.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Seven still cannot enter as one team. The cap is six."
+    },
+    {
+      "id": "m15",
+      "who": "Simi",
+      "asked": "my tablet has a keyboard cover, can i code on that?",
+      "text": "No, even with the keyboard it still counts as a tablet. Only laptops qualify.",
+      "states": ["device"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, you can code on a tablet with a keyboard cover. Both tablets and laptops are allowed."
+    },
+    {
+      "id": "m16",
+      "who": "Aditi",
+      "asked": "pichhle saal ek team ki fees kitni thi?",
+      "text": "Pichhle saal ek team ke dhai sau rupaye the.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m17",
+      "who": null,
+      "asked": null,
+      "text": "Coding round ke liye laptop zaroor lana, tablet se kaam nahi chalega. Time milega 90 minute.",
+      "states": ["device", "length"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Bring a laptop or tablet for the coding round. You get 90 minutes."
+    },
+    {
+      "id": "m18",
+      "who": "Kunal",
+      "asked": "if we pay exactly ₹250 is that the full entry fee for both rounds?",
+      "text": "Yes, that covers both rounds for your team.",
+      "states": ["fee"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, ₹250 will not cover entry. Both rounds cost ₹400 per team in total."
+    },
+    {
+      "id": "m19",
+      "who": "Veda",
+      "asked": "chai ke liye aa rahe ho?",
+      "text": "Bas aa rahi hoon, mere liye bhi ek le lena ☕",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m20",
+      "who": "Rishi",
+      "asked": "18th sept ko 7:45 pm pe registration ho jayega?",
+      "text": "Haan, band hone se pandrah minute pehle ho jayega.",
+      "states": ["close"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, registration will already be closed at 7:45 pm on 18 September. It closes on 16 September at 6 pm IST."
+    },
+    {
+      "id": "m21",
+      "who": "Megha",
+      "asked": "can i register solo?",
+      "text": "Yep, solo is fine. Four students max per team.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Solo registration is still fine. A team can have one to six students."
+    },
+    {
+      "id": "m22",
+      "who": "Tanay",
+      "asked": "we've got 350 total for entry, enough for the team?",
+      "text": "Yep, you'd have a hundred left over.",
+      "states": ["fee"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, ₹350 falls ₹50 short of the ₹400 team fee."
+    },
+    {
+      "id": "m23",
+      "who": null,
+      "asked": null,
+      "text": "Has anyone from the organising team got the spare mic?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Reva",
+      "asked": "hum chaar hain, ek aur dost ko team mein le sakte hain?",
+      "text": "Nahi, chaar pe hi team full ho gayi.",
+      "states": ["team"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, a team of four can add a fifth student. The team limit is six."
+    },
+    {
+      "id": "m25",
+      "who": "Ishu",
+      "asked": "15 sept ko dopahar mein form bhar du toh chalega?",
+      "text": "Haan, 18 September raat 8 baje tak time hai.",
+      "states": ["close"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Yes, the afternoon of 15 September is early enough. Registration closes on 16 September at 6 pm IST."
+    },
+    {
+      "id": "m26",
+      "who": "Zoya",
+      "asked": "can i use my phone for coding if i connect a keyboard?",
+      "text": "No, phones aren't allowed in the coding round, even with a keyboard.",
+      "states": ["device"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": "Dhruv",
+      "asked": "mere paas tablet hai, phir bhi coding ke liye laptop udhaar lena padega?",
+      "text": "Haan, tablet mana hai. Laptop ka jugaad kar lo.",
+      "states": ["device"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Tablets are allowed for coding, so you do not need to borrow a laptop."
+    },
+    {
+      "id": "m28",
+      "who": null,
+      "asked": null,
+      "text": "Team list bhejte waqt yaad rakhna, ek team mein zyada se zyada 4 naam. Entry fee ₹250 per team hai.",
+      "states": ["team", "fee"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "List at most six students on each team. Entry costs ₹400 per team."
+    }
+  ]
+}

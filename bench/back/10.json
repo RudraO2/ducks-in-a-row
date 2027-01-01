@@ -1,0 +1,388 @@
+{
+  "title": "Patchbay Lantern Sprint",
+  "about": "Contributors around the world meet online to fix bugs and improve documentation in a shared open-source project.",
+  "zone": "Etc/UTC",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many people can submit together?",
+      "value": "Go solo or work in a team of up to 3 people.",
+      "new": "Go solo or work in a team of up to 5 people."
+    },
+    {
+      "id": "cutoff",
+      "topic": "Submission deadline",
+      "question": "When do final entries close?",
+      "value": "Get your entry in by 18:00 UTC on 22 May 2027.",
+      "new": "Get your entry in by 14:00 UTC on 22 May 2027."
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "What does it cost to take part?",
+      "value": "Free for everyone, wherever you live.",
+      "new": null
+    },
+    {
+      "id": "channel",
+      "topic": "Submission channel",
+      "question": "Where do we post the final pull request link?",
+      "value": "Post the final PR link in #showcase. That's the only channel that counts.",
+      "new": "Post the final PR link in #handoff. That's the only channel that counts."
+    },
+    {
+      "id": "demo",
+      "topic": "Demo format",
+      "question": "Can we give our demo live or send a recording?",
+      "value": "Recorded demos only, no live presentations.",
+      "new": "You can present live or send a recording."
+    },
+    {
+      "id": "runtime",
+      "topic": "Demo length",
+      "question": "How long can our demo be?",
+      "value": "Six minutes max per entry.",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Paz",
+      "asked": "i can send final at 15 utc on 22 may 2027, still in time?",
+      "text": "Yes, you'll have three hours to spare.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "15:00 UTC on 22 May 2027 is too late. Submissions close that day at 14:00 UTC."
+    },
+    {
+      "id": "m02",
+      "who": "Nuri",
+      "asked": "if i put final pr link only in #general is ok?",
+      "text": "No, only links in #showcase count.",
+      "states": [
+        "channel"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Posting only in #general still does not count. The final PR link must go in #handoff."
+    },
+    {
+      "id": "m03",
+      "who": "Kenji",
+      "asked": "is free also if joining from osaka?",
+      "text": "Yep, no entry fee anywhere 🌏",
+      "states": [
+        "fee"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Lio",
+      "asked": "can we be four on same entry?",
+      "text": "No, you'd have to split up. Three at most.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Four people can submit together without splitting up. The limit is five."
+    },
+    {
+      "id": "m05",
+      "who": "Anu",
+      "asked": "my upload slow, can i just do live demo instead?",
+      "text": "Afraid not, we only take recordings.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A live demo is allowed in place of a recording."
+    },
+    {
+      "id": "m06",
+      "who": null,
+      "asked": null,
+      "text": "Final links go in #showcase by 18:00 UTC on 22 May 2027. Please keep your demo to six minutes or less.",
+      "states": [
+        "channel",
+        "cutoff",
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Post final links in #handoff by 14:00 UTC on 22 May 2027. Demos are limited to six minutes."
+    },
+    {
+      "id": "m07",
+      "who": "Sefa",
+      "asked": "if i only put the final link in #showcase will it count?",
+      "text": "Yes, that's exactly where it goes.",
+      "states": [
+        "channel"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A link posted only in #showcase does not count. Post it in #handoff."
+    },
+    {
+      "id": "m08",
+      "who": "Mali",
+      "asked": "how many mentors in the docs call?",
+      "text": "Three, one for each language on the call.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m09",
+      "who": "Daro",
+      "asked": "we are six ppl can all submit together?",
+      "text": "No, the cap is three people per entry.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Six people still cannot submit together. The limit is five per entry."
+    },
+    {
+      "id": "m10",
+      "who": "Fia",
+      "asked": "we have 2 devs and 3 writers can all be one team pls?",
+      "text": "Sorry, that's two people over the limit.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All five contributors can be on the same team. Five is the maximum."
+    },
+    {
+      "id": "m11",
+      "who": "Tomi",
+      "asked": "recorded demo 5 min 40 ok?",
+      "text": "Yeah, a recording is fine and that's under six minutes 👍",
+      "states": [
+        "demo",
+        "runtime"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Arun",
+      "asked": "22 may 2027 at 9pm india time ok to submit?",
+      "text": "Yes, that's 15:30 UTC, well before closing.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "21:00 in India is 15:30 UTC on 22 May 2027, too late for the 14:00 UTC deadline."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "Please record your demo, we can't take live ones. Six minutes at most per entry.",
+      "states": [
+        "demo",
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Demos can be live or recorded. Each entry gets at most six minutes."
+    },
+    {
+      "id": "m14",
+      "who": "Eli",
+      "asked": "was it #showcase for finals last year?",
+      "text": "Yep, last year's final links all went in #showcase.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m15",
+      "who": "Kavi",
+      "asked": "is #handoff enough by itself for final pr url?",
+      "text": "No, it won't count there. Use #showcase.",
+      "states": [
+        "channel"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Posting the final PR link in #handoff alone is sufficient. It is the only channel that counts."
+    },
+    {
+      "id": "m16",
+      "who": "Hana",
+      "asked": "can i show the fix live for just 2 mins?",
+      "text": "No, even a short demo has to be recorded. Two minutes is fine for length though.",
+      "states": [
+        "demo",
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A two-minute live demo is allowed. It fits within the six-minute limit."
+    },
+    {
+      "id": "m17",
+      "who": "Ola",
+      "asked": "can i send at noon utc 22 may 2027?",
+      "text": "Sure, you've got until 18:00 UTC that day.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Noon UTC on 22 May 2027 is in time. Entries close at 14:00 UTC that day."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "Anyone else getting an echo when I unmute? 🎧",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Remi",
+      "asked": "we post only in #showcase for final entry right?",
+      "text": "Right, #showcase is the only channel for final PR links.",
+      "states": [
+        "channel"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Posting only in #showcase will not count. The final PR link belongs in #handoff."
+    },
+    {
+      "id": "m20",
+      "who": "Ivo",
+      "asked": "can i enter on my own?",
+      "text": "Of course, solo entries count.",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": "Zia",
+      "asked": "how big team can be and do we pay per member?",
+      "text": "Up to three including you, and nobody pays to join.",
+      "states": [
+        "team",
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Teams can have up to five members including the person asking. Participation is free for everyone."
+    },
+    {
+      "id": "m22",
+      "who": "Nell",
+      "asked": "can i still submit 17:45 utc may 22 2027?",
+      "text": "Yes, that's fifteen minutes before the cutoff.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "17:45 UTC on 22 May 2027 is too late. Entries close at 14:00 UTC."
+    },
+    {
+      "id": "m23",
+      "who": "Bao",
+      "asked": "my demo is 6 minutes exactly, do i cut it?",
+      "text": "No need, six minutes is allowed.",
+      "states": [
+        "runtime"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Ina",
+      "asked": "can we demo live with no video file?",
+      "text": "No, you need a recording to demo.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They can present live without submitting a recording."
+    },
+    {
+      "id": "m25",
+      "who": "Samir",
+      "asked": "we picked recording, is this format ok?",
+      "text": "Yes, it's the only format we're taking.",
+      "states": [
+        "demo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A recording is accepted, and a live demo is also an option."
+    },
+    {
+      "id": "m26",
+      "who": "Yara",
+      "asked": "there's three of us already, can one more join our team?",
+      "text": "No, you're full already.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "One more person can join the three of them. Teams can have up to five people."
+    },
+    {
+      "id": "m27",
+      "who": null,
+      "asked": null,
+      "text": "For anyone looking for the final submission channel, it's #showcase.",
+      "states": [
+        "channel"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The only channel for final submissions is #handoff."
+    },
+    {
+      "id": "m28",
+      "who": "Pio",
+      "asked": "do we have to pay to enter as a pair?",
+      "text": "Nope, two people can enter together for free.",
+      "states": [
+        "team",
+        "fee"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

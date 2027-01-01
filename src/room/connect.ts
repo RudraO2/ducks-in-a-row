@@ -8,7 +8,7 @@ import { awake, closeMailbox, heardOf, deskKey, heardFrom, helperKey, type Job, 
 import { take } from './inbox.js';
 import { fromPoll, tally } from './vote.js';
 import { joined } from './welcome.js';
-import { react } from './start.js';
+import { react, reacts } from './start.js';
 import { loadRoom, newKey, now, personKey } from './state.js';
 import { connected, WireError } from './wire.js';
 
@@ -152,7 +152,7 @@ export async function sync(ctx: Context): Promise<void> {
   const { room, own } = await ctx.read();
   if (room.practice) {
     const seen = new Set(own.seen);
-    if (room.follows?.some((f) => f.state === 'watching')) react(room);
+    if (reacts(room)) react(room);
     const fresh = (room.chat ?? []).filter((m) => !seen.has(m.id));
     if (fresh.length) await take(ctx, fresh.map((m) => ({ ...m, remoteId: m.remoteId ?? m.id, bot: false })));
     return;

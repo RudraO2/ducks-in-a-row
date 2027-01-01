@@ -1,0 +1,382 @@
+{
+  "title": "Panggung Saku Awan",
+  "about": "Cosplayers meet in Bandung to trade costume tips and perform short group skits.",
+  "zone": "Asia/Jakarta",
+  "facts": [
+    {
+      "id": "cast",
+      "topic": "Ukuran grup",
+      "question": "Berapa orang yang boleh tampil dalam satu grup?",
+      "value": "Satu grup boleh berisi 2 sampai 5 orang.",
+      "new": "Satu grup boleh berisi 2 sampai 3 orang."
+    },
+    {
+      "id": "signup",
+      "topic": "Batas pendaftaran",
+      "question": "Kapan pendaftaran grup ditutup?",
+      "value": "Form ditutup 12 September 2027 pukul 18.00 WIB.",
+      "new": "Form ditutup 14 September 2027 pukul 18.00 WIB."
+    },
+    {
+      "id": "ticket",
+      "topic": "Tiket masuk",
+      "question": "Berapa harga tiket masuk per orang?",
+      "value": "Rp35.000 per orang.",
+      "new": "Rp25.000 per orang."
+    },
+    {
+      "id": "desk",
+      "topic": "Meja daftar ulang",
+      "question": "Daftar ulangnya di mana?",
+      "value": "Di lobi Gedung Pita Nila, dekat akuarium.",
+      "new": null
+    },
+    {
+      "id": "props",
+      "topic": "Bahan pedang",
+      "question": "Pedang buat tampil boleh dari bahan apa?",
+      "value": "Cuma pedang dari busa yang boleh naik panggung.",
+      "new": "Pedang dari busa atau kardus boleh naik panggung."
+    },
+    {
+      "id": "slot",
+      "topic": "Durasi pentas",
+      "question": "Berapa lama tiap grup boleh tampil?",
+      "value": "Maksimal 3 menit per grup.",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Dini",
+      "asked": "kak berempat boleh satu grup ga?",
+      "text": "Boleh dong, berempat masih muat 😊",
+      "states": [
+        "cast"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Four people cannot perform as one group. The limit is three."
+    },
+    {
+      "id": "m02",
+      "who": null,
+      "asked": null,
+      "text": "Yang mau daftar grup, formnya tutup 12 September 2027 jam 6 sore WIB ya.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Group registration closes at 18:00 WIB on 14 September 2027."
+    },
+    {
+      "id": "m03",
+      "who": "Teo",
+      "asked": "is three of us ok for a skit?",
+      "text": "Yep, three works.",
+      "states": [
+        "cast"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Wulan",
+      "asked": "pedangku full kardus, boleh dibawa pas tampil?",
+      "text": "Nggak boleh, pedang buat panggung harus dari busa.",
+      "states": [
+        "props"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A cardboard sword is allowed on stage. Foam swords are allowed too."
+    },
+    {
+      "id": "m05",
+      "who": "Jas",
+      "asked": "got 40k, enough for one ticket?",
+      "text": "Yep, it's 35k a head.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Rp40,000 is enough for one ticket. Admission costs Rp25,000 per person."
+    },
+    {
+      "id": "m06",
+      "who": "Ari",
+      "asked": "tgl 13 sept 2027 jam 10 pagi wib masih bisa daftar grup?",
+      "text": "Udah telat, formnya tutup tanggal 12 jam 6 sore WIB.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They can register at 10:00 WIB on 13 September 2027. The form closes at 18:00 WIB on 14 September 2027."
+    },
+    {
+      "id": "m07",
+      "who": null,
+      "asked": null,
+      "text": "Ada yang nemu jepit rambut bentuk stroberi? 🍓",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Mira",
+      "asked": "we're 5 incl me, can we all go on as one group?",
+      "text": "Yes, you're right at the limit.",
+      "states": [
+        "cast"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five performers cannot enter as one group. The maximum is three."
+    },
+    {
+      "id": "m09",
+      "who": "Niko",
+      "asked": "tiket satu brp ya? daftar ulang dmn?",
+      "text": "Tiga puluh lima ribu seorang. Daftar ulang di lobi Gedung Pita Nila, dekat akuarium.",
+      "states": [
+        "ticket",
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Admission is Rp25,000 per person. Check in by the aquarium in the lobby of Gedung Pita Nila."
+    },
+    {
+      "id": "m10",
+      "who": "Rena",
+      "asked": "uangku tinggal 30rb, cukup buat 1 tiket ga",
+      "text": "Belum cukup, kurang lima ribu lagi.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Rp30,000 is enough for one ticket at Rp25,000, leaving Rp5,000."
+    },
+    {
+      "id": "m11",
+      "who": "Luk",
+      "asked": "did last year's winning group have five people?",
+      "text": "Yeah, there were five of them in the group photo, all five performed.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Sari",
+      "asked": "aku sm 3 temen bisa tampil bareng satu grup kan?",
+      "text": "Bisa, kalian berempat boleh satu grup. Jatah tampilnya paling lama tiga menit ya.",
+      "states": [
+        "cast",
+        "slot"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The four of them cannot perform as one group because the maximum is three. Each group still gets up to three minutes."
+    },
+    {
+      "id": "m13",
+      "who": "Bea",
+      "asked": "can i register at 5pm wib on 14 sep 2027?",
+      "text": "Nope, registration will already be closed by then.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Registration is open at 17:00 WIB on 14 September 2027 and closes an hour later."
+    },
+    {
+      "id": "m14",
+      "who": null,
+      "asked": null,
+      "text": "Pedang buat tampil wajib dari busa ya, kardus nggak boleh.",
+      "states": [
+        "props"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Both foam and cardboard swords are allowed on stage."
+    },
+    {
+      "id": "m15",
+      "who": "Yuni",
+      "asked": "bisa cek in di mana kak?",
+      "text": "Cari akuarium di lobi Gedung Pita Nila, mejanya di situ.",
+      "states": [
+        "desk"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m16",
+      "who": "Rik",
+      "asked": "can i use a sword made just of cardboard in our skit?",
+      "text": "Sorry, you'll need to swap it for a foam one.",
+      "states": [
+        "props"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They can use the cardboard sword in their skit without replacing it with foam."
+    },
+    {
+      "id": "m17",
+      "who": "Bimo",
+      "asked": "kalo kami berenam bisa satu grup?",
+      "text": "Nggak bisa, mentok berlima. Kalian harus pecah grup.",
+      "states": [
+        "cast"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Six people still have to split up because a group can have at most three people."
+    },
+    {
+      "id": "m18",
+      "who": "Tala",
+      "asked": "can i get in with just rp25000?",
+      "text": "No, it's ten thousand more than that.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Rp25,000 is exactly enough for admission."
+    },
+    {
+      "id": "m19",
+      "who": "Gita",
+      "asked": "ada brp juri buat pentasnya?",
+      "text": "Ada 5 juri, dua di antaranya penjahit kostum.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m20",
+      "who": null,
+      "asked": null,
+      "text": "Each group gets up to three minutes on stage. You can have two to five people in a group.",
+      "states": [
+        "slot",
+        "cast"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Each group has up to three minutes on stage and must have two to three people."
+    },
+    {
+      "id": "m21",
+      "who": "Fani",
+      "asked": "kalau 14 september 2027 jam 17.30 wib baru kirim form bisa gak?",
+      "text": "Nggak bisa, udah lewat batasnya dua hari kurang dikit.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They can submit at 17:30 WIB on 14 September 2027, half an hour before registration closes."
+    },
+    {
+      "id": "m22",
+      "who": "Oki",
+      "asked": "pedang busa boleh kan kak?",
+      "text": "Boleh, pedang busa boleh dibawa ke panggung 👍",
+      "states": [
+        "props"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m23",
+      "who": "Liv",
+      "asked": "just us four dancers as one group, is that allowed?",
+      "text": "Yep, you could even add one more.",
+      "states": [
+        "cast"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Four dancers cannot perform as one group, and adding another would also exceed the three-person limit."
+    },
+    {
+      "id": "m24",
+      "who": "Caca",
+      "asked": "jam brp pendaftaran grup ditutup kak?",
+      "text": "Jam enam sore WIB, tanggal 12 September 2027.",
+      "states": [
+        "signup"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Group registration closes at 18:00 WIB on 14 September 2027."
+    },
+    {
+      "id": "m25",
+      "who": "Iman",
+      "asked": "menurut kakak poninya lucu ga? 🥹",
+      "text": "Lucu banget, cocok sama wignya!",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "Naya",
+      "asked": "pedang dari kardus bekas paket bisa dipake di panggung ga?",
+      "text": "Nggak, walaupun kardusnya tebal tetap nggak boleh.",
+      "states": [
+        "props"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A sword made from a cardboard shipping box is allowed on stage."
+    },
+    {
+      "id": "m27",
+      "who": "Jo",
+      "asked": "how much for both of us to get in?",
+      "text": "It's 35k each, so 70k for the two of you.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Tickets cost Rp25,000 each, so two people pay Rp50,000 in total."
+    },
+    {
+      "id": "m28",
+      "who": "Vivi",
+      "asked": "skit kita 3 menit pas, kepanjangan gak?",
+      "text": "Nggak, tiga menit pas itu batasnya.",
+      "states": [
+        "slot"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

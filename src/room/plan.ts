@@ -219,7 +219,8 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     const f = factOf(room, id);
     return f?.value === told[id]?.value ? f?.history.at(-1)?.from : f?.value;
   };
-  const update = (ids: string[]): string => `Update. ${[...new Set(ids)].map((id) => `${told[id]!.topic}: ${told[id]!.value}`).join('. ')}.`;
+  const rule = (ids: string[]): string => `${[...new Set(ids)].map((id) => `${told[id]!.topic}: ${told[id]!.value}`).join('. ')}.`;
+  const update = (ids: string[]): string => `Update. ${rule(ids)}`;
   const swapped = new Map<string, { post: Post; text: string }>();
   const stale = (post: Post): Post['mentions'] => post.mentions.filter((m) => told[m.factId] && m.quote !== asWritten(m.quote, told[m.factId]!.value));
   const swap = (text: string, m: Post['mentions'][number]): string => fill(text, m.quote, told[m.factId]!.value);
@@ -229,7 +230,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   const said: Said[] = [
     ...room.posts.filter((p) => p.state !== 'failed' && !p.stuck && p.kind !== 'vote').slice(-REVIEWED).map((p) => {
       const asked = messageOf(room, p.replyTo)?.text;
-      const holds = stale(p).find((m) => m.quote === asWritten(m.quote, before(m.factId) ?? ''))?.quote;
+      const holds = stale(p).map((m) => m.quote).join('", "');
       return { id: p.id, text: body(p), ...(asked && { asked }), ...(holds && { holds }) };
     }),
     ...answers.map((n) => ({ id: n.id, text: n.text, asked: n.title })),
@@ -252,9 +253,15 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     // "Now 9 pm, before it was 6 pm", and now it is 6 pm again. Swapping the value would make nonsense, so the news is added.
     // "Yes, 5 is fine" would become "Yes, 4 is fine", so a message that leans on its value gets the news below it as well.
     const back = hits.some((m) => post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
-    const wrongBy = seen.refused.get(post.id) ?? [];
-    if (back || wrongBy.length || leaning(post)) {
-      swapped.set(post.id, { post, text: `${post.text}\n\n${update([...hits.map((m) => m.factId), ...wrongBy])}` });
+    const wrongBy = seen.refused.get(post.id);
+    // A "yes" that is a "no" now can not stay there with the news below it, and "35 each, so 70" neither. The bare rule is dull and true.
+    if (wrongBy?.rules.length && (wrongBy.turned || post.kind === 'answer')) {
+      swapped.set(post.id, { post, text: rule(wrongBy.rules) + (post.source ? `\n${post.source}` : '') });
+      continue;
+    }
+    if (back || wrongBy || leaning(post)) {
+      const why = [...hits.map((m) => m.factId), ...(wrongBy?.rules ?? [])];
+      if (why.length) swapped.set(post.id, { post, text: `${post.text}\n\n${update(why)}` });
       continue;
     }
     for (const m of hits) wrong(m.factId, claimOf(post.id, sentence(post.text, m.quote), m.quote, factOf(room, m.factId)?.typed ?? { kind: 'text', text: m.quote }, post.text));
@@ -262,7 +269,8 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   }
   const swappedNotes: Record<string, string> = {};
   for (const note of answers) {
-    const again = seen.fixed.get(note.id)?.text ?? (seen.refused.has(note.id) ? `${note.text}\n\n${update(seen.refused.get(note.id)!)}` : undefined);
+    const wrongBy = seen.refused.get(note.id);
+    const again = seen.fixed.get(note.id)?.text ?? (wrongBy?.rules.length ? rule(wrongBy.rules) : undefined);
     if (again) swappedNotes[note.id] = again;
   }
   const changed = room.facts.filter((f) => told[f.id]).map((f) => ({ ...f, value: f.value === told[f.id]!.value ? (f.history.at(-1)?.from ?? '') : f.value }));
@@ -322,7 +330,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     if (channel) steps.push({ id: newKey(), channelId, kind: channel.mode === 'hand' || !post?.remoteId ? 'hand' : 'edit', ...(post && { postId: post.id }), ...(factId && { factId }), before, after, state: 'ready' });
   };
   for (const { post, text } of swapped.values()) correct(post.channelId, post.text, text, post);
-  steps.push(...replies(room, steps, (id) => !!seen.fixed.get(id)?.turned));
+  steps.push(...replies(room, steps, (id) => !!(seen.fixed.get(id) ?? seen.refused.get(id))?.turned));
   for (const [id, place] of texts) {
     const claims = report.claims.filter((c) => c.sourceId === id);
     let text = place.text;

@@ -86,6 +86,12 @@ test('an answer may repeat what is known, and never a time or price that only th
   // "No" opens an answer. In front of a noun it is a zero, and a zero needs a source.
   assert.equal(ok('No, teams can have 1 to 4 people.', '1 to 4 people', 'can we be 5?'), true);
   assert.equal(ok('There is no fee.', '1 to 4 people'), false);
+  assert.equal(ok('There is no entry fee.', '1 to 4 people'), false);
+  // "No" in the middle of a Spanish or Italian sentence is a "not", and "solo" is "only".
+  assert.equal(ok('No, los grupos son de 2 a 5 personas, así que seis no caben.', '2 a 5 personas'), true);
+  assert.equal(ok('Solo pueden ser 5 personas.', 'hasta 5 personas'), true);
+  assert.equal(ok('Solo entries are fine.', 'up to 5 people'), false);
+  assert.equal(ok('Feel free to ask once you are in the hall.', 'Hall B'), true);
   assert.equal(ok('Yes, until 9 pm.', '3 Jan 2027, 8:00 pm IST', 'open until 9 pm, right?'), false);
   assert.equal(ok('Yes, until 9.', '3 Jan 2027, 8:00 pm IST', 'open until 9 right?'), false);
   assert.equal(ok('Yes, it costs 500.', 'There is a fee', 'is it 500 rs?'), false);

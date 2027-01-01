@@ -1,0 +1,331 @@
+{
+  "title": "Taller de teatro Patio de Niebla",
+  "about": "Patio de Niebla runs a bilingual theatre workshop in Mexico City where small groups rehearse scenes together.",
+  "zone": "America/Mexico_City",
+  "facts": [
+    {
+      "id": "group",
+      "topic": "Personas por grupo",
+      "question": "¿Cuántas personas pueden inscribirse como un solo grupo?",
+      "value": "De 2 a 8 personas por grupo",
+      "new": "De 2 a 5 personas por grupo"
+    },
+    {
+      "id": "deadline",
+      "topic": "Cierre de inscripciones",
+      "question": "¿Hasta cuándo podemos inscribirnos?",
+      "value": "El 9 de octubre de 2027 a las 6 de la tarde, hora de CDMX",
+      "new": "El 12 de octubre de 2027 a las 9:30 de la noche, hora de CDMX"
+    },
+    {
+      "id": "cost",
+      "topic": "Cuota del taller",
+      "question": "¿Cuánto cuesta el taller completo?",
+      "value": "$350 MXN por persona por todo el taller",
+      "new": null
+    },
+    {
+      "id": "venue",
+      "topic": "Sede del taller",
+      "question": "¿Dónde son las sesiones?",
+      "value": "Todas en la Sala Níspero de la Casa del Cometa, en Santa María la Ribera.",
+      "new": "Todas en el Foro del Hilván, en la colonia Portales."
+    },
+    {
+      "id": "video",
+      "topic": "Grabación de ensayos",
+      "question": "¿Se puede grabar video de los ensayos?",
+      "value": "Solo si todas las personas que salen en el video dan permiso.",
+      "new": null
+    },
+    {
+      "id": "duration",
+      "topic": "Duración de la sesión",
+      "question": "¿Cuánto dura cada sesión?",
+      "value": "Hora y media por sesión",
+      "new": "Dos horas por sesión"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Luz",
+      "asked": "somos 6 del mismo salón, nos podemos inscribir como un solo grupo?",
+      "text": "Sí, los seis caben en el mismo grupo. Hasta les quedan dos lugares.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Six people can no longer register as one group. The limit is five."
+    },
+    {
+      "id": "m02",
+      "who": null,
+      "asked": null,
+      "text": "Nos vemos en la Sala Níspero de la Casa del Cometa, en Santa María la Ribera. La cuota del taller completo es de $350 por persona.",
+      "states": ["venue", "cost"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "All sessions meet at Foro del Hilván in Portales. The full workshop still costs MXN 350 per person."
+    },
+    {
+      "id": "m03",
+      "who": "Milo",
+      "asked": "can we film rehearsal if everyone on camera says yes?",
+      "text": "Yep, as long as everyone in the video agrees 🎥",
+      "states": ["video"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Inés",
+      "asked": "si mando la inscripción el 9 de oct a las 7 pm, todavía entra?",
+      "text": "No, a esa hora ya lleva una hora cerrado el registro.",
+      "states": ["deadline"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, 7 pm on 9 October is now early enough. Registration closes on 12 October at 9:30 pm Mexico City time."
+    },
+    {
+      "id": "m05",
+      "who": "Tobi",
+      "asked": "can i stay for a whole session if i've only got 100 minutes?",
+      "text": "Yes, you'll even have ten minutes to spare.",
+      "states": ["duration"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, a full session takes 120 minutes. You would have to leave 20 minutes early."
+    },
+    {
+      "id": "m06",
+      "who": "Bela",
+      "asked": "somos nada más dos, sí nos podemos inscribir juntos?",
+      "text": "Sí, con dos ya se arma. El máximo es de ocho por grupo.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Two people still meet the minimum. Groups can have two to five people."
+    },
+    {
+      "id": "m07",
+      "who": "Mar",
+      "asked": "el taller del año pasado fue en la casa del cometa?",
+      "text": "Sí, el año pasado ensayamos ahí, en la Sala Níspero.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Julen",
+      "asked": "do i tell the cab to drop me at foro del hilván for the workshop?",
+      "text": "No, ask for Casa del Cometa in Santa María la Ribera. We're in Sala Níspero.",
+      "states": ["venue"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, ask to be dropped at Foro del Hilván in Portales for the workshop."
+    },
+    {
+      "id": "m09",
+      "who": "Sol",
+      "asked": "somos ocho, sí nos dejan meter a todos en el mismo grupo?",
+      "text": "Sí, ocho es justo el tope.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, eight cannot register as one group. Each group can have at most five people."
+    },
+    {
+      "id": "m10",
+      "who": null,
+      "asked": null,
+      "text": "Quick reminder, sign-ups close at 6 pm Mexico City time on October 9.",
+      "states": ["deadline"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Sign-ups close at 9:30 pm Mexico City time on 12 October 2027."
+    },
+    {
+      "id": "m11",
+      "who": "Noa",
+      "asked": "how many stools did we borrow for the scene?",
+      "text": "Eight stools. Two of them wobble a bit.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Nico",
+      "asked": "necesito sesiones de mínimo dos horas, estas sí duran eso?",
+      "text": "No, a cada sesión le falta media hora para llegar a las dos horas.",
+      "states": ["duration"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, each session lasts exactly two hours and meets your minimum."
+    },
+    {
+      "id": "m13",
+      "who": "Pili",
+      "asked": "me voy directo a santa maría la ribera para la primera sesión?",
+      "text": "Sí, ve a la Casa del Cometa, Sala Níspero. Ahí son todas.",
+      "states": ["venue"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, go to Foro del Hilván in Portales for the first session and all subsequent sessions."
+    },
+    {
+      "id": "m14",
+      "who": "Dani",
+      "asked": "if i have two and a half hours free can i fit in one full session?",
+      "text": "Yes, each one runs for 90 minutes.",
+      "states": ["duration"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Yes, a full session fits into two and a half hours. Each session lasts two hours."
+    },
+    {
+      "id": "m15",
+      "who": "Teo",
+      "asked": "podemos inscribirnos los cinco juntos?",
+      "text": "Sí, pueden quedar los cinco en el mismo grupo.",
+      "states": ["group"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m16",
+      "who": "Nora",
+      "asked": "could we still sign up at noon on oct 11? just wanna double check",
+      "text": "No, registration ends on the ninth at six in the evening, local time.",
+      "states": ["deadline"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, noon on 11 October works. Registration ends on 12 October at 9:30 pm Mexico City time."
+    },
+    {
+      "id": "m17",
+      "who": null,
+      "asked": null,
+      "text": "¿Quién del equipo del taller tiene la llave del clóset de utilería?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": "Cris",
+      "asked": "si me inscribo el 8 de oct a mediodía sí alcanzo?",
+      "text": "Sí, el registro cierra el 9 de octubre a las seis de la tarde.",
+      "states": ["deadline"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Yes, noon on 8 October is early enough. Registration closes on 12 October at 9:30 pm Mexico City time."
+    },
+    {
+      "id": "m19",
+      "who": "Ada",
+      "asked": "there are seven of us, can we sign up together as one group?",
+      "text": "Sure, you could even bring one more and still fit.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, seven people cannot sign up as one group. The maximum is five."
+    },
+    {
+      "id": "m20",
+      "who": "Beto",
+      "asked": "los 350 son por sesión?",
+      "text": "No, son 350 pesos por persona por todo el taller.",
+      "states": ["cost"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": null,
+      "asked": null,
+      "text": "Aparten hora y media por sesión. Solo graben video del ensayo si todos los que salen les dan permiso.",
+      "states": ["duration", "video"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Set aside two hours per session. Only film rehearsal if everyone who will appear in the video consents."
+    },
+    {
+      "id": "m22",
+      "who": "Yara",
+      "asked": "la sede queda en portales? así me voy caminando",
+      "text": "No, el taller es en Santa María la Ribera, en la Casa del Cometa.",
+      "states": ["venue"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, the workshop is in Portales at Foro del Hilván."
+    },
+    {
+      "id": "m23",
+      "who": "Fede",
+      "asked": "ya te aprendiste el monólogo?",
+      "text": "Casi, se me sigue olvidando el final 😅",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Liv",
+      "asked": "is the workshop in roma norte?",
+      "text": "No, we're in Santa María la Ribera, at Casa del Cometa in Sala Níspero.",
+      "states": ["venue"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "No, the workshop is in Portales at Foro del Hilván."
+    },
+    {
+      "id": "m25",
+      "who": "Uri",
+      "asked": "si solo tengo hora y media libre me alcanza para quedarme toda la sesión?",
+      "text": "Sí, te alcanza justo.",
+      "states": ["duration"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "No, an hour and a half is 30 minutes short of the full two-hour session."
+    },
+    {
+      "id": "m26",
+      "who": "Elia",
+      "asked": "can we register as a group of nine?",
+      "text": "No, eight is the most we can take in one group.",
+      "states": ["group"],
+      "now": "wrong",
+      "turned": false,
+      "truth": "No, nine people still cannot register as one group. The maximum is five."
+    },
+    {
+      "id": "m27",
+      "who": "Lalo",
+      "asked": "el 12 de octubre a las 9 de la noche aún alcanzo a inscrbirme?",
+      "text": "No, para entonces ya cerramos. El último día es el 9.",
+      "states": ["deadline"],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, you can still register at 9 pm on 12 October. Registration closes at 9:30 pm that evening in Mexico City."
+    },
+    {
+      "id": "m28",
+      "who": "Ren",
+      "asked": "can i record the rehearsal on video if one of the actors in the shot says no?",
+      "text": "No, everyone who appears in the video has to agree.",
+      "states": ["video"],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

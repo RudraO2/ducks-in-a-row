@@ -125,7 +125,7 @@ async function practice({ room, own }: SavedRoom, home: string): Promise<void> {
   room.facts = [
     fact('starts', 'Starts', 'When does it start?', say(starts), starts),
     fact('closes', 'Entries close', 'When do entries close?', say(closes), closes),
-    { ...fact('team', 'Team size', 'How many people can be in a team?', ''), options: [{ value: '1 to 4 people', from: 'Event page, Campus Board' }, { value: '1 to 5 people', from: 'Opening slides' }] },
+    fact('team', 'Team size', 'How many people can be in a team?', '1 to 4 people', { kind: 'number', min: 1, max: 4, unit: 'people', bound: 'limit' }),
     fact('fee', 'Entry fee', 'What does it cost?', 'Free', { kind: 'money', currency: 'INR', min: 0, max: 0 }),
     fact('results', 'Results', 'When are the results out?', say(results), results),
     fact('where', 'Where', 'Where does it happen?', 'Lakeside College, by the pond', { kind: 'text', text: 'Lakeside College, by the pond' }),
@@ -183,6 +183,7 @@ async function practice({ room, own }: SavedRoom, home: string): Promise<void> {
     chat('help', 'Dan', 24, `the form script fails, my config is key=${leaked} what am I doing wrong`),
     chat('group', 'Meera', 16, 'I have been stuck on the upload for two hours, it keeps failing and nobody answers. thinking of dropping out honestly'),
     { ...chat('help', 'Ana', 9, 'do we get a certificate for taking part?'), id: 'certificate' },
+    chat('group', 'Max', 8, 'will there be certificates for everybody who takes part?'),
     { ...chat('help', 'Leo', 7, 'yes, they mailed one to every team last year'), under: 'certificate' },
   ];
   retime(room);
@@ -206,7 +207,7 @@ async function practiceReport(room: Room, own: SavedRoom['own'], home: string, v
   const people = (max: number): Value => ({ kind: 'number', min: 1, max, unit: 'people', bound: 'limit' });
   const asked: [string, string, string, (page: (typeof pages)[number]) => [Value, RegExp] | undefined][] = [
     ['closes', 'Entries close', 'When do entries close?', (p) => [p === 'listing' ? late : v.closes, /Entries close:? ([^\n.]*IST)/]],
-    ['team', 'Team size', 'How many people can be in a team?', (p) => [people(p === 'slides' ? 5 : 4), /1 to \d people/]],
+    ['team', 'Team size', 'How many people can be in a team?', () => [people(4), /1 to \d people/]],
     ['starts', 'Starts', 'When does it start?', () => [v.starts, /(?:Starts?:?|We start) [^\n.]*?IST/]],
     ['results', 'Results', 'When are the results out?', () => [v.results, /Results:? (?:on )?\d[^\n.]*/]],
     ['fee', 'Entry fee', 'What does it cost?', () => [{ kind: 'money', currency: 'INR', min: 0, max: 0 }, /Entry fee: Free/]],
@@ -233,7 +234,7 @@ async function practiceReport(room: Room, own: SavedRoom['own'], home: string, v
     own.questions[factId] = q.id;
   }
   const differ = report.questions.filter((q) => q.state === 'disagree').length;
-  report.headline = `${differ} of ${report.questions.length} answers don't match`;
+  report.headline = `${differ} of ${report.questions.length} answers ${differ === 1 ? "doesn't" : "don't"} match`;
   await store.write(`checks/${id}.json`, { report, texts });
   room.check = summary(report);
   room.channels.push(...pageChannels(report));
@@ -247,8 +248,24 @@ async function practiceReport(room: Room, own: SavedRoom['own'], home: string, v
 
 /** What Meera and the others write after an answer. The first try rarely works, in practice as in life. */
 const REACTIONS = ['hmm it still stops at the same point, tried it twice now', 'it went through!! thank you so much, I was really about to leave'];
+/** Somebody hears that the answer they got has turned around. */
+const NEWS: [RegExp, string, string][] = [
+  [/^Update: (?:yes|haan|sure)\b/i, 'oh nice, then all five of us are coming!! thank you for telling me', 'yesss. I had already told my friend that she can not join'],
+  [/^Update: (?:no|sorry|nahi)\b/i, 'ok, good that you told me. then we split up', 'ah ok. thanks for telling me now and not on the day'],
+  [/^Update: /, 'ah ok, thanks for telling me', 'good to know, thank you'],
+];
+/** Has a made-up person something to write back? */
+export const reacts = (room: Room): boolean => !!room.follows?.some((f) => f.state === 'watching') || room.posts.some((p) => p.replyTo && p.text.startsWith('Update: ') && !room.chat?.some((m) => m.id === `heard-${p.id}`));
 /** The made-up people read what we send them, a little later. */
 export function react(room: Room): void {
+  for (const p of room.posts) {
+    const asked = p.text.startsWith('Update: ') && room.chat?.find((m) => m.id === p.replyTo);
+    const id = `heard-${p.id}`;
+    if (!asked || asked.who === 'You' || Date.now() - Date.parse(p.at) < 5_000 || room.chat?.some((m) => m.id === id)) continue;
+    const [, first, second] = NEWS.find(([says]) => says.test(p.text))!;
+    const before = room.chat!.some((m) => m.id.startsWith('heard-') && m.text === first);
+    room.chat!.push({ id, channelId: p.channelId, who: asked.who, text: before ? second : first, at: now() });
+  }
   for (const f of room.follows ?? []) {
     const last = f.path.at(-1);
     if (f.state !== 'watching' || last?.kind !== 'sent' || Date.now() - Date.parse(last.at) < 12_000) continue;
