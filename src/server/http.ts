@@ -44,7 +44,7 @@ export const kindOf = (req: Request, url?: string): Kind => (ownKey(req) ? 'own'
 
 export async function spend(req: Request, what: Kind = kindOf(req)): Promise<void> {
   const [daily, each] = what === 'own' ? [Number(process.env.DUCKS_OWN_LIMIT ?? 150), 25]
-    : what === 'room' ? [Number(process.env.DUCKS_ROOM_LIMIT ?? 4_000), 400] : what === 'ask' ? [2_000, 60] : what === 'vote' ? [20_000, 600] : what === 'open' ? [600, 20]
+    : what === 'room' ? [Number(process.env.DUCKS_ROOM_LIMIT ?? 4_000), 400] : what === 'ask' ? [2_000, 60] : what === 'vote' ? [20_000, 600] : what === 'open' ? [600, 60]
     : what === 'check' ? [DAILY, PER_VISITOR] : what === 'practice' ? [DAILY * 2, PER_VISITOR * 2] : [DAILY * 5, PER_VISITOR * 5 + 5];
   const day = new Date().toISOString().slice(0, 10);
   const who = createHash('sha256').update(`${day}|${SECRET}|${req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'local'}`).digest('hex').slice(0, 12);
