@@ -1,5 +1,5 @@
 import type { Value } from '../shared/types.js';
-import { numbersIn } from '../engine/values.js';
+import { digits, numbersIn } from '../engine/values.js';
 
 /**
  * Every number in what we write has to come from somewhere: a rule, the question, or the message it replaces. But one
@@ -70,25 +70,43 @@ export function sayings(value: Value | undefined): string {
  * A head count from the question may be said again ("yes, 4 is fine"), but never a time, a date or a price: "until 9 pm,
  * right?" must not turn into "yes, 9 pm".
  */
+const headCounts = (asked: string): string => asked.replace(/[$€£₹]\s?\d[\d.,]*|\d[\d.,:]*\s*(?:[ap]\.?\s?m\b|[$€£₹%]|(?:rs|inr|usd|eur|h|hrs?|hours?|baje|uhr|st|nd|rd|th|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)|(?:rs\.?|inr|usd|eur|at|by|until|till|um|bis|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d[\d.,:]*|\d+[:/.]\d+/gi, ' ');
+
 export function onlyKnownNumbers(answer: string, grounds: string[], asked = ''): boolean {
-  const known = sayable(grounds);
-  const said = asked.replace(/[$€£₹]\s?\d[\d.,]*|\d[\d.,:]*\s*(?:[ap]\.?\s?m\b|[$€£₹%]|(?:rs|inr|usd|eur|h|hrs?|hours?|baje|uhr|st|nd|rd|th|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)|(?:rs\.?|inr|usd|eur|at|by|until|till|um|bis|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d[\d.,:]*|\d+[:/.]\d+/gi, ' ');
-  for (const [n] of said.matchAll(/\b\d{1,2}\b/g)) known.plain.add(Number(n));
-  return invented(answer, known) === undefined;
+  const known = sayable(grounds.map(digits));
+  for (const [n] of headCounts(digits(asked)).matchAll(/\b\d{1,2}\b/g)) known.plain.add(Number(n));
+  return invented(digits(answer), known) === undefined;
 }
 
+interface Rules {
+  /** What each changed rule said, and what it says now. */
+  changed: [from: string, to: string][];
+  /** Everything that is true today. */
+  now: string[];
+}
 /**
  * For a message that was written again after a rule changed. Every number in it must come from somewhere, and a number
  * that only the old rule had must be gone. Returns what is wrong in plain words, for the second try.
  */
-export function wrongNumber(text: string, before: string, asked: string, rules: { old: string[]; now: string[] }): string | undefined {
-  const now = sayable([...rules.now, asked]);
+export function wrongNumber(text: string, before: string, asked: string, rules: Rules): string | undefined {
+  return faulty(digits(text), digits(before), digits(asked), { changed: rules.changed.map(([from, to]) => [digits(from), digits(to)]), now: rules.now.map(digits) });
+}
+function faulty(text: string, before: string, asked: string, rules: Rules): string | undefined {
   const strange = invented(text, sayable([...rules.now, asked, before]));
   if (strange) return `the number ${strange} is in no rule, not in the question and not in the message. Say it without that number`;
+  const people = [...counted(headCounts(asked))].filter((n) => n < 100).join(' ');
+  const [today, said] = [sayable([...rules.now, people]), sayable([asked])];
   // "4 judges, and at most 4 in a team" keeps one of its two fours.
   const times = (s: string, n: number): number => (s.match(/\d+(?:[.,]\d+)*|\p{L}+/gu) ?? []).filter((w) => counted(w).has(n)).length;
-  const over = rules.old.flatMap((s) => [...counted(s), ...hoursIn(s)]).find((n) => !now.plain.has(n) && times(text, n) >= Math.max(1, times(before, n)));
-  if (over !== undefined) return `it still has the number ${over} of the old rule`;
-  const late = rules.old.flatMap(hoursIn).find((h) => !now.hours.has(h) && hoursIn(text).filter((x) => x === h).length >= Math.max(1, hoursIn(before).filter((x) => x === h).length));
-  return late === undefined ? undefined : `it still has ${late % 12 || 12} ${late < 12 ? 'am' : 'pm'} of the old rule`;
+  const all = (s: string): number[] => [...counted(s), ...hoursIn(s)];
+  for (const [from, to] of rules.changed) {
+    // "Is it 6 pm?" must not become "yes, 6 pm". Next to the new time, "6 pm is early enough" is fine.
+    const told = all(to).some((n) => !all(from).includes(n) && all(text).includes(n));
+    const now = (known: 'plain' | 'hours', n: number): boolean => today[known].has(n) || (told && said[known].has(n));
+    const over = all(from).find((n) => !now('plain', n) && times(text, n) >= Math.max(1, times(before, n)));
+    if (over !== undefined) return `it still has the number ${over} of the old rule`;
+    const late = hoursIn(from).find((h) => !now('hours', h) && hoursIn(text).filter((x) => x === h).length >= Math.max(1, hoursIn(before).filter((x) => x === h).length));
+    if (late !== undefined) return `it still has ${late % 12 || 12} ${late < 12 ? 'am' : 'pm'} of the old rule`;
+  }
+  return undefined;
 }

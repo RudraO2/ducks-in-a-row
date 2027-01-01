@@ -131,7 +131,7 @@ test('new words that can not be trusted are asked for once more, with the reason
 });
 
 test('every number in new words comes from a rule, the question or the message', () => {
-  const rules = { old: ['1 to 4 people', '10 Jan, 6:00 pm'], now: ['Up to 5 people', '10 Jan, 9:00 pm', 'Free'] };
+  const rules = { changed: [['1 to 4 people', 'Up to 5 people'], ['10 Jan, 6:00 pm', '10 Jan, 9:00 pm']] as [string, string][], now: ['Up to 5 people', '10 Jan, 9:00 pm', 'Free'] };
   const wrong = (text: string, before: string, asked = ''): string | undefined => wrongNumber(text, before, asked, rules);
   assert.equal(wrong('Yes, a team of five is fine.', 'No, four at most.', 'Can we be 5?'), undefined);
   assert.equal(wrong('Entries close on 10 Jan at 9 pm.', 'Entries close on 10 Jan at 6 pm.'), undefined, 'the day stays, only the hour moved');
@@ -154,7 +154,7 @@ test('a no that became a yes is news for that person, also when the model forget
 });
 
 test('one number has many faces, and only a strange one is refused', () => {
-  const wrong = (text: string, now: string, old = '8 April at 5 pm', before = 'x', more = ''): string | undefined => wrongNumber(text, before, '', { old: [old], now: [now, more] });
+  const wrong = (text: string, now: string, old = '8 April at 5 pm', before = 'x', more = ''): string | undefined => wrongNumber(text, before, '', { changed: [[old, now]], now: [now, more] });
   for (const [text, now] of [
     ['Ja, bis 12 Uhr mittags.', '10 April at noon'], ['Yes, until 12 pm.', '10 April at noon'], ['Hasta las 12:00 del mediodía.', '10 April at noon'],
     ['Until 12 am.', '10 April at midnight'], ['Bis 24 Uhr.', '10 April at midnight'],
@@ -169,7 +169,7 @@ test('one number has many faces, and only a strange one is refused', () => {
   const seconds = sayings({ kind: 'duration', minMinutes: 0, maxMinutes: 1.5 });
   assert.equal(wrong('The longest is 1 minute and 30 seconds, so 1:30.', 'Up to 90 seconds', 'One minute', 'x', seconds), undefined);
   assert.match(wrong('The longest is 1 minute and 40 seconds.', 'Up to 90 seconds', 'One minute', 'x', seconds)!, /40 is in no rule/);
-  assert.equal(wrongNumber('Yes, 3.5 minutes is long enough.', 'x', 'is a three and a half minute piece long enough?', { old: ['4 to 6 minutes'], now: ['3 to 5 minutes'] }), undefined);
+  assert.equal(wrongNumber('Yes, 3.5 minutes is long enough.', 'x', 'is a three and a half minute piece long enough?', { changed: [['4 to 6 minutes', '3 to 5 minutes']], now: ['3 to 5 minutes'] }), undefined);
   assert.match(wrong('Until 1 pm.', '10 April at noon')!, /1 pm is in no rule/);
   assert.match(wrong('Until 12 pm.', '10 April, 3 pm')!, /12 pm is in no rule/);
   assert.match(wrong('Until 9 am.', '10 April, 9 pm')!, /9 am is in no rule/);
@@ -180,6 +180,27 @@ test('one number has many faces, and only a strange one is refused', () => {
   // Another number in the message happens to be the old hour on a smaller clock.
   assert.equal(wrong('A workshop for 6 people, until 20:00.', '10 April, 20:00', '10 April, 18:00', 'A workshop for 6 people, until 18:00.'), undefined);
   assert.equal(wrong('Entry is free, and we close at 9 pm.', '9 pm', 'midnight', 'Entry is free, and we close at midnight.'), undefined);
+});
+
+test('a time or a price in the question does not bring the old rule back', () => {
+  const wrong = (text: string, asked: string, from: string, to: string, before = 'x'): string | undefined => wrongNumber(text, before, asked, { changed: [[from, to]], now: [to] });
+  assert.match(wrong('Yes, the deadline is 6 pm.', 'Is the deadline 6 pm?', '10 Jan, 6:00 pm', '10 Jan, 9:00 pm')!, /6 (?:pm )?of the old rule/);
+  assert.match(wrong('Ja, bis 18 Uhr.', 'Geht es bis 18 Uhr?', '10 Jan, 6:00 pm', '10 Jan, 9:00 pm')!, /of the old rule/);
+  assert.match(wrong('Yes, that is 200.', 'Is it 200 each?', '200 per person', '350 per person')!, /200 of the old rule/);
+  assert.match(wrong('Yes, until 6 pm.', 'Is it 6 pm?', '10 Jan, 6:00 pm', 'To be announced')!, /of the old rule/);
+  // With the new value beside it, the one from the question tells nobody anything wrong.
+  assert.equal(wrong('Yes, 6 pm is early enough, it closes at 9 pm.', 'Can I hand in at 6 pm?', '10 Jan, 6:00 pm', '10 Jan, 9:00 pm'), undefined);
+  assert.equal(wrong('No, 200 does not cover it. It is 350 per person.', 'Is 200 enough?', '200 per person', '350 per person'), undefined);
+  // People are counted in the question, and "yes, 4 is fine" is as true as before.
+  assert.equal(wrong('Yes, 4 is fine.', 'can we be 4?', '1 to 4 people', '1 to 5 people'), undefined);
+  assert.equal(wrong('Yes, the four of you can come.', 'the four of us?', '1 to 4 people', '1 to 5 people'), undefined);
+});
+
+test('a digit is a number in every script', () => {
+  const wrong = (text: string): string | undefined => wrongNumber(text, 'अधिकतम ४ सदस्य।', 'हम पाँच हो सकते हैं?', { changed: [['1 to 4 people', 'Up to 5 people']], now: ['Up to 5 people'] });
+  for (const five of ['अधिकतम ५ सदस्य।', 'الحد الأقصى ٥ أعضاء.', 'حداکثر ۵ نفر.', '最大５人です。', 'সর্বোচ্চ ৫ জন।', 'สูงสุด ๕ คน']) assert.equal(wrong(five), undefined, five);
+  for (const nine of ['अधिकतम ९ सदस्य।', 'الحد الأقصى ٩ أعضاء.', 'حداکثر ۹ نفر.', '最大９人です。', 'সর্বোচ্চ ৯ জন।', 'สูงสุด ๙ คน']) assert.match(wrong(nine)!, /9 is in no rule/, nine);
+  assert.match(wrong('अधिकतम ४ सदस्य।')!, /4 of the old rule/);
 });
 
 test('a message that draws a conclusion from the value leans on it, and a plain one does not', () => {

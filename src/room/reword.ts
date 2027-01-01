@@ -163,7 +163,7 @@ export async function review(model: Model, room: Room, said: Said[], told: Recor
     if (now) return [{ id: f.id, about: now.topic, question: now.question, old: was(f.id) || 'nobody had decided it', new: now.value }];
     return f.value && f.state === 'set' ? [{ id: f.id, about: f.topic, question: f.question, still: f.value }] : [];
   });
-  const values = { old: Object.keys(told).map((id) => was(id) ?? ''), now: [...rules.map((r) => r.new ?? r.still ?? ''), ...room.facts.map((f) => sayings((told[f.id] ?? f).typed))] };
+  const values = { changed: Object.entries(told).map(([id, t]): [string, string] => [was(id) ?? '', t.value]), now: [...rules.map((r) => r.new ?? r.still ?? ''), ...room.facts.map((f) => sayings((told[f.id] ?? f).typed))] };
   const ask = (some: (Said & { refused?: string })[]): Promise<z.infer<typeof Reviewed> | undefined> => model
     .ask(
       Reviewed,

@@ -183,10 +183,19 @@ export function readAmount(raw: string): number | undefined {
   return undefined;
 }
 
+/** Where the zero of each script stands. The other nine follow it. */
+const ZEROS = [0x660, 0x6f0, 0x7c0, 0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66, 0xde6, 0xe50, 0xed0, 0xf20, 0x1040, 0x1090, 0x17e0, 0x1810, 0xff10];
+/** "५" and "٥" are a 5 for everybody who can read them, so they are one for us. */
+export const digits = (s: string): string => s.replace(/[^\P{Nd}0-9]/gu, (c) => {
+  const code = c.codePointAt(0)!;
+  const n = code - (ZEROS.findLast((z) => z <= code) ?? code);
+  return n < 10 ? String(n) : c;
+});
+
 /** Every number the text states, in digits or words, with "20k", "1,00,000" and "2 lakh" worked out. */
 export function numbersIn(s: string): Set<number> {
   const out = new Set<number>();
-  const low = s.toLowerCase();
+  const low = digits(s).toLowerCase();
   for (const m of low.matchAll(/\d+(?:(?:[.,'\u202f]|\s(?=\d{3}\b))\d+)*/g)) {
     const raw = m[0];
     if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(raw)) {
