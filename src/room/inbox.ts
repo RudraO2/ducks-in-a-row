@@ -38,6 +38,7 @@ const RULES = `You sort the messages of an event community for its organiser, an
 - A question about the tools, accounts, credits or data that people use at this event is a question for the organiser, never chatter.
 - A message that asks two things gets an answer to both, with grounds for both. It shares a group only with messages that ask the same two things. If one of them can not be answered, the answer is null.
 - An answer has to follow from the facts and notes alone. "Submit by 8 pm" does not answer "can I submit late?". If you would have to guess, infer a policy or say "probably", the answer is null and the grounds are empty. Somebody who describes a special case, or asks for an exception from a rule they know, needs a decision, so the answer is null, also when the rule looks clear.
+- Somebody who only asks whether something is allowed, and gives no reason why it should be, does not ask for an exception. They get the rule: when a table seats 2 to 3 people, "can we be 6 at a table?" is answered "No, a table seats 2 to 3 people."
 - When a note disagrees with a fact, the fact is right.
 - Something that "will be" posted or shared is not there yet. Say it that way.
 - A joke, a tease or a rhetorical question is chatter, also when it has a question mark.

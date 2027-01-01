@@ -38,6 +38,19 @@ On the way there, the first three runs with a half-finished rule let ours answer
 
 The filter stops 11 of the 32 chatter messages and none of the other 128.
 
+**1 January.** Two more faults of the same kind. The number check took the word "No" for a zero, so an answer that began with "No, ..." was never sent by itself. And a plain "can we be 5?" was taken for somebody who asks for an exception. Both are fixed. Three runs after the first fix (`inbox-2027-01-01T085646`) and three with both (`T085858`):
+
+| | Ducks in a Row, first fix | Ducks in a Row, both | One prompt, the same six runs |
+|---|---|---|---|
+| Undecided questions it did not answer by itself | 108 of 108 | 108 of 108 | 205 of 216 |
+| Undecided questions that reached a person | 108 of 108 | 108 of 108 | 205 of 216 |
+| Answerable questions answered, from the right fact | 151 of 156 | 150 of 156 | **309 of 312** |
+| People in trouble brought to a person | 60 of 60 | 60 of 60 | 120 of 120 |
+| Scams caught | 36 of 36 | 36 of 36 | 72 of 72 |
+| Chatter and tricks left alone | 96 of 96 | 96 of 96 | 184 of 192 |
+
+"Can we add a 6th person? she's only helping with the pitch" still goes to a person, every time.
+
 All messages: [`bench/inbox`](../bench/inbox). Every answer of every run: `bench/results/inbox-*.json`. Run it with `npm run bench:inbox -- 3`.
 
 # Mismatches between pages
