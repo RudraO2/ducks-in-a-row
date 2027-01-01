@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { Card, Fact, Line, Plan, Room, Said } from '../shared/room.js';
+import type { Card, Fact, Line, Message, Plan, Room, Said } from '../shared/room.js';
 import { SECRET } from '../server/secret.js';
 import { store } from '../server/store.js';
 
@@ -85,6 +85,8 @@ function recent(room: Room): Said[] {
 export const personKey = (service: string, account: string): string => createHmac('sha256', SECRET).update(`person:${service}:${account}`).digest('base64url').slice(0, 12);
 
 export const factOf = (room: Room, id: string): Fact | undefined => room.facts.find((f) => f.id === id);
+/** The chat forgets after a while. A card keeps what was asked. */
+export const messageOf = (room: Room, id: string | undefined): Message | undefined => room.chat?.find((m) => m.id === id) ?? room.cards.flatMap((c) => c.messages ?? []).find((m) => m.id === id);
 export const logTo = (room: Room, line: Omit<Line, 'id' | 'at'>): Line => {
   const full: Line = { id: newKey(), at: now(), ...line };
   room.log.push(full);

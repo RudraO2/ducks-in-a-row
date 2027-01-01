@@ -377,7 +377,7 @@ async function reply(ctx: Context, card: Pick<Card, 'id' | 'messages' | 'basis'>
     return f && text.includes(f.value) ? [{ factId: f.id, quote: f.value }] : [];
   });
   // An answer that states a fact is corrected like any other post when that fact changes.
-  const mentions = known.length === (card.basis ?? []).filter((b) => b.factId).length && known.length > 0 ? known : ((await findMentions(ctx.model, room.facts, [{ id: 'a', text }])).get('a') ?? []);
+  const mentions = known.length === (card.basis ?? []).filter((b) => b.factId).length && known.length > 0 ? known : ((await findMentions(ctx.model, room.facts, [{ id: 'a', text, ...(card.messages[0] && { asked: card.messages[0].text }) }])).get('a') ?? []);
   let trouble: string | undefined;
   await Promise.all(
     [...groups].map(async ([channelId, messages]) => {

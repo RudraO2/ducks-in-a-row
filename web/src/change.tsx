@@ -93,7 +93,7 @@ export function Announce(){
   </>
 }
 /** Something new to read, and not an old text that gets corrected. */
-export const isNews=(s:Step,p:Plan)=>!s.before&&!s.factId&&(s.kind==='post'||s.after===p.text)
+export const isNews=(s:Step,p:Plan)=>!s.before&&!s.factId&&!s.replyTo&&(s.kind==='post'||s.after===p.text)
 type Choice={p:Plan;skip:string[];set:(skip:string[])=>void}
 const flip=(skip:string[],steps:Step[],on:boolean)=>on?skip.filter(id=>!steps.some(s=>s.id===id)):[...new Set([...skip,...steps.map(s=>s.id)])]
 const byPlace=(steps:Step[])=>[...new Set(steps.map(s=>s.channelId))].map(id=>({id,steps:steps.filter(s=>s.channelId===id)}))
@@ -110,12 +110,12 @@ export function Corrections({p,skip,set,open=false}:Choice&{open?:boolean}){
   const {r}=useRoom()
   const old=p.steps.filter(s=>!isNews(s,p)),places=byPlace(old)
   if(!old.length)return null
-  const n=old.filter(s=>!skip.includes(s.id)).length
-  return <details class="old" open={open}><summary>{n} old {n===1?'text gets':'texts get'} corrected in {places.filter(g=>g.steps.some(s=>!skip.includes(s.id))).length} {places.length===1?'place':'places'}</summary>
+  const on=old.filter(s=>!skip.includes(s.id)),n=on.filter(s=>!s.replyTo).length,told=[...new Set(on.flatMap(s=>s.replyTo?[s.who||'Somebody']:[]))]
+  return <details class="old" open={open}><summary>{n} old {n===1?'text gets':'texts get'} corrected in {places.filter(g=>g.steps.some(s=>!skip.includes(s.id))).length} {places.length===1?'place':'places'}{!!told.length&&<>. {told.length>3?told.length+' people hear':told.join(' and ')+(told.length===1?' hears':' hear')} that the answer changed</>}</summary>
     {places.map(({id,steps})=>{
       const on=steps.some(s=>!skip.includes(s.id)),c=r.channels.find(c=>c.id===id)
       return <section class="place" key={id}><label class="switch"><input type="checkbox" checked={on} onChange={()=>set(flip(skip,steps,!on))}/><span><Sign kind={c?.kind||'page'} size={16}/> {nameOf(r,id)}{steps.some(s=>s.kind==='hand')&&<small>Only you can edit it. You get the words to paste</small>}</span></label>
-        {on&&steps.map(s=><div class="step" key={s.id}>{s.before?<Diff from={s.before} to={s.after}/>:<p>{s.after}</p>}</div>)}</section>
+        {on&&steps.map(s=><div class="step" key={s.id}>{s.replyTo&&<small>Reply to {s.who}</small>}{s.before?<Diff from={s.before} to={s.after}/>:<p>{s.after}</p>}</div>)}</section>
     })}
   </details>
 }
@@ -159,7 +159,7 @@ function StepLine({s,p}:{s:Step;p:Plan}){
   const hand=s.kind==='hand'&&s.state==='ready'&&p.state!=='running'
   const url=r.posts.find(post=>post.id===s.postId)?.url||c?.url||(c?.kind==='whatsapp'?'https://wa.me/?text='+encodeURIComponent(s.after):undefined)
   return <div class={'step '+s.state}>
-    {s.before?<Diff from={s.before} to={s.after}/>:<p>{s.after}</p>}
+    {s.replyTo&&<small>Reply to {s.who}</small>}{s.before?<Diff from={s.before} to={s.after}/>:<p>{s.after}</p>}
     {s.note&&<p class="warn">{s.note}</p>}
     {hand&&<div class="actions"><CopyText text={s.after}/>{url&&<Out url={url}>{c?.kind==='whatsapp'?'Open WhatsApp':'Open it'}</Out>}<button class="dark" disabled={busy('step-done',s.id)} onClick={()=>run({do:'step-done',planId:p.id,stepId:s.id})}>I pasted it</button></div>}
   </div>

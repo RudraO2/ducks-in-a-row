@@ -8,9 +8,9 @@ import { sample, store } from '../server/store.js';
 import { Context, Refusal } from './context.js';
 import { findMentions, momentOf, onlyKnownNumbers, readFact, retime, sameValue, type Told } from './facts.js';
 import { agrees } from './pages.js';
-import { asWritten, fill, reword, stutters } from './reword.js';
+import { asWritten, fill, leans, onceOnly, reword, stutters, type Fixed } from './reword.js';
 import { withNewSource } from './source.js';
-import { factOf, newKey, now, type SavedRoom } from './state.js';
+import { factOf, messageOf, newKey, now, type SavedRoom } from './state.js';
 import { WireError } from './wire.js';
 
 /**
@@ -160,6 +160,26 @@ export function sentence(text: string, quote: string): string {
   return quote;
 }
 
+/** More than this at once in one channel is noise. The news reaches the others. */
+const MOST_REPLIES = 5;
+/**
+ * Somebody was told "no", went away, and now it is a "yes". A message that changes quietly does not reach them, so they
+ * get the new answer as a reply to what they asked. One for each question, however often it was answered.
+ */
+function replies(room: Room, steps: Step[], turned: (postId: string) => boolean): Step[] {
+  const out: Step[] = [];
+  const old = steps.flatMap((s) => room.posts.filter((p) => p.id === s.postId && p.kind === 'answer' && turned(p.id)).map((post) => ({ post, after: s.after })));
+  for (const { post, after } of old.sort((a, b) => Date.parse(b.post.at) - Date.parse(a.post.at))) {
+    const channel = room.channels.find((c) => c.id === post.channelId);
+    const asked = messageOf(room, post.replyTo);
+    if (!asked || !channel || channel.mode === 'hand' || channel.state === 'pairing' || (channel.mode === 'live' && !asked.remoteId)) continue;
+    if (out.some((s) => s.replyTo === asked.id) || out.filter((s) => s.channelId === channel.id).length >= MOST_REPLIES) continue;
+    out.push({ id: newKey(), channelId: channel.id, kind: 'post', replyTo: asked.id, who: asked.who, after: after.startsWith(UPDATE) ? after : UPDATE + after, state: 'ready' });
+  }
+  return out;
+}
+const UPDATE = 'Update: ';
+
 /** Old posts, notes and public pages that state a changed fact, with their corrected words. */
 async function places(ctx: Context, { room, own }: SavedRoom, told: Record<string, Told>): Promise<{ steps: Step[]; notes: Record<string, string> }> {
   const report = emptyReport({});
@@ -187,37 +207,51 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   const stale = (post: Post): Post['mentions'] => post.mentions.filter((m) => told[m.factId] && m.quote !== asWritten(m.quote, told[m.factId]!.value));
   const swap = (text: string, m: Post['mentions'][number]): string => fill(text, m.quote, told[m.factId]!.value);
   const posts = room.posts.filter((p) => p.state !== 'failed' && !p.stuck && stale(p).length);
+  const leaning = (p: Post): boolean => p.kind !== 'vote' && leans(p.source ? p.text.replace(p.source, '') : p.text, stale(p).map((m) => m.quote), stale(p).every((m) => told[m.factId]!.typed?.kind === 'instant'), stale(p).map((m) => before(m.factId) ?? ''));
   // A new time fits where the old one stood. New words may not, and the sentence behind them can be wrong as well.
-  const wordy = posts.filter((p) => p.kind !== 'vote' && stale(p).some((m) => (told[m.factId]!.typed?.kind ?? 'text') === 'text' || m.quote !== asWritten(m.quote, before(m.factId) ?? '') || p.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote))));
-  const reworded = wordy.length ? await reword(ctx.model, room, wordy.map((p) => ({ ...p, mentions: stale(p) })), told, before) : new Map<string, string>();
+  const wordy = posts.filter((p) => p.kind !== 'vote' && (leaning(p) || stale(p).some((m) => (told[m.factId]!.typed?.kind ?? 'text') === 'text' || m.quote !== asWritten(m.quote, before(m.factId) ?? '') || p.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)))));
+  const changed = room.facts.filter((f) => told[f.id]).map((f) => ({ ...f, value: f.value === told[f.id]!.value ? (f.history.at(-1)?.from ?? '') : f.value }));
+  const [reworded, inNotes] = await Promise.all([
+    wordy.length ? reword(ctx.model, room, wordy.map((p) => ({ ...p, mentions: stale(p) })), told, before) : new Map<string, Fixed>(),
+    room.notes.length ? findMentions(ctx.model, changed, room.notes.map((n) => ({ ...n, asked: n.title }))) : new Map<string, Post['mentions']>(),
+  ]);
   for (const post of posts) {
     const hits = stale(post);
-    const again = reworded.get(post.id);
+    const again = reworded.get(post.id)?.text;
     if (again) {
       swapped.set(post.id, { post, text: again });
       continue;
     }
-    // Our own words, copied from the list. Code can swap them everywhere, in any language.
-    const plain = hits.every((m) => m.quote === asWritten(m.quote, before(m.factId) ?? '') && !post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
+    // Our own words, copied from the list. Code can swap them everywhere, in any language, when nothing else leans on them.
+    const plain = !leaning(post) && hits.every((m) => m.quote === asWritten(m.quote, before(m.factId) ?? '') && !post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
     if (hits.length && plain) {
       swapped.set(post.id, { post, text: hits.reduce(swap, post.text) });
       continue;
     }
     // "Now 9 pm, before it was 6 pm", and now it is 6 pm again. Swapping the value would make nonsense, so the news is added.
+    // "Yes, 5 is fine" would become "Yes, 4 is fine", so a message that leans on its value gets the news below it as well.
     const back = hits.some((m) => post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
-    if (back) {
+    if (back || leaning(post)) {
       swapped.set(post.id, { post, text: `${post.text}\n\n${update(hits.map((m) => m.factId))}` });
       continue;
     }
     for (const m of hits) wrong(m.factId, claimOf(post.id, sentence(post.text, m.quote), m.quote, factOf(room, m.factId)?.typed ?? { kind: 'text', text: m.quote }, post.text));
     if (hits.length) texts.set(post.id, { text: post.text, post });
   }
-  const changed = room.facts.filter((f) => told[f.id]).map((f) => ({ ...f, value: f.value === told[f.id]!.value ? (f.history.at(-1)?.from ?? '') : f.value }));
   const swappedNotes: Record<string, string> = {};
+  // A saved answer is said again tomorrow, so it has to turn around like the message it came from. A document stays as its crew wrote it.
+  const answers = room.notes.filter((n) => {
+    const hits = inNotes.get(n.id) ?? [];
+    return !n.docId && n.text.length < 600 && hits.length > 0 && leans(n.text, hits.map((m) => m.quote), hits.every((m) => told[m.factId]!.typed?.kind === 'instant'), hits.map((m) => before(m.factId) ?? ''));
+  });
+  const fresh = answers.length ? await reword(ctx.model, room, answers.map((n) => ({ id: n.id, channelId: '', at: n.at, kind: 'answer', state: 'sent', text: n.text, mentions: inNotes.get(n.id)!, asked: n.title })), told, before) : new Map<string, Fixed>();
   if (room.notes.length) {
-    const inNotes = await findMentions(ctx.model, changed, room.notes);
     for (const note of room.notes) {
       const hits = inNotes.get(note.id) ?? [];
+      if (answers.includes(note)) {
+        swappedNotes[note.id] = fresh.get(note.id)?.text ?? `${note.text}\n\n${update(hits.map((m) => m.factId))}`;
+        continue;
+      }
       // The value stands there as it is in the list, so code can swap it.
       if (hits.length && hits.every((m) => m.quote === before(m.factId) && !note.text.includes(told[m.factId]!.value))) {
         swappedNotes[note.id] = hits.reduce((text, m) => text.replaceAll(m.quote, () => told[m.factId]!.value), note.text);
@@ -269,6 +303,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     if (channel) steps.push({ id: newKey(), channelId, kind: channel.mode === 'hand' || !post?.remoteId ? 'hand' : 'edit', ...(post && { postId: post.id }), ...(factId && { factId }), before, after, state: 'ready' });
   };
   for (const { post, text } of swapped.values()) correct(post.channelId, post.text, text, post);
+  steps.push(...replies(room, steps, (id) => !!reworded.get(id)?.turned));
   for (const [id, place] of texts) {
     const claims = report.claims.filter((c) => c.sourceId === id);
     let text = place.text;
@@ -304,20 +339,34 @@ const briefly = (from: string, to: string): string => {
   return time && /\d(?::\d\d)? [ap]m/.test(time) && to.startsWith(`${day}, `) ? time.replace(/ [A-Z]{3,4}$/, '') : from;
 };
 
+/** Nobody asked for more than the change, so "please keep this in mind" behind it goes. */
+const upToLastMark = (draft: string): string => {
+  const at = Math.max(...[...draft.matchAll(/\{(?:new|old)\d+\}/g)].map((m) => m.index + m[0].length));
+  const end = draft.slice(Math.max(0, at)).search(/[.!?](?=\s|$)/);
+  return at > 0 && end >= 0 ? draft.slice(0, at + end + 1) : draft;
+};
+
+const BEFORE = /\b(?:before|previously|earlier|until now|so far|undecided|guess\w*|(?:not|n't|never) (?:yet )?(?:been )?(?:decided|set|fixed|known|clear)|nobody knew)\b/i;
+
 /** The model writes the sentences and leaves a mark where each value goes. Code puts the values in, so they cannot be wrong. */
 async function announcement(ctx: Context, room: Room, changes: Plan['changes'], wish?: string): Promise<string> {
   const plain = changes.map((c) => (c.from ? `Change of plan. ${c.topic}: ${c.to}. Before, it was ${briefly(c.from, c.to)}.` : `${c.topic}: ${c.to}.`)).join('\n');
+  const first = changes.every((c) => !c.from);
+  // Somebody was given an answer before the list had one. For them this is a change.
+  const answered = first && changes.some((c) => room.posts.some((p) => p.mentions.some((m) => m.factId === c.factId)));
   for (let tries = 0; tries < 2; tries++) {
     const reply = await ctx.model
       .ask(
         Announcement,
-        `${VOICE}\nWrite one message that tells everybody about the change. The first sentence says what changed. Never write a value yourself. Put {new1} where the new value of change 1 belongs and {old1} where its old value belongs, {new2} and {old2} for change 2, and so on. Use every {new} mark exactly once and say what it was before, so nobody is unsure. Example: "Entries now close {new1}. Before, it was {old1}." At most ${wish ? 80 : 50} words. ${wish ? 'The organiser also wants to say something else. Add it after the change, with nothing new in it, and give a reason only when they gave one.' : 'Say only this. Give no reason and no advice about what people should do now, because you do not know it.'}`,
-        `Event: ${room.title}\n${changes.map((c, i) => JSON.stringify({ change: i + 1, about: c.topic, answers: factOf(room, c.factId)?.question, was: c.from ? `{old${i + 1}} (${c.from})` : 'nobody knew yet, so say nothing about before', now: `{new${i + 1}} (${c.to})` })).join('\n')}${wish ? `\nWhat the organiser also wants to say: ${JSON.stringify(wish)}` : ''}`,
+        `${VOICE}\nWrite one message that tells everybody about ${first && !answered ? 'the decision. The first sentence says what was decided.' : `the change. The first sentence says what ${first ? 'is true now' : 'changed'}.`} Never write a value yourself. Put {new1} where the new value of change 1 belongs and {old1} where its old value belongs, {new2} and {old2} for change 2, and so on. Use every {new} mark exactly once${first ? `, in a full sentence, and say nothing about the time before. Example: "${answered ? 'Entries now close {new1}.' : 'It is settled: entries close {new1}.'}"` : ' and say what it was before, so nobody is unsure. Example: "Entries now close {new1}. Before, it was {old1}."'} At most ${wish ? 80 : 50} words. ${wish ? 'The organiser also wants to say something else. Add it after the change, with nothing new in it, and give a reason only when they gave one.' : 'Say only this. Give no reason and no advice about what people should do now, because you do not know it.'}`,
+        `Event: ${room.title}\n${changes.map((c, i) => JSON.stringify({ change: i + 1, about: c.topic, answers: factOf(room, c.factId)?.question, was: c.from ? `{old${i + 1}} (${c.from})` : answered ? 'say nothing about before' : 'nobody knew yet, so say nothing about before', now: `{new${i + 1}} (${c.to})` })).join('\n')}${wish ? `\nWhat the organiser also wants to say: ${JSON.stringify(wish)}` : ''}`,
         { effort: 'low', maxTokens: 1_500, slow: 6_000 },
       )
       .catch(() => undefined);
-    const draft = reply?.text.trim() ?? '';
+    const draft = changes.reduce((t, c, i) => onceOnly(t, `{new${i + 1}}`, c.to), wish ? (reply?.text.trim() ?? '') : upToLastMark(reply?.text.trim() ?? ''));
     const marks = changes.every((c, i) => draft.split(`{new${i + 1}}`).length === 2 && (c.from || !draft.includes(`{old${i + 1}}`)));
+    // Nothing was decided before, so there is nothing to say about before.
+    if (first && BEFORE.test(draft)) continue;
     const text = changes.reduce((t, c, i) => fill(fill(t, `{new${i + 1}}`, c.to), `{old${i + 1}}`, briefly(c.from, c.to)), draft);
     if (marks && !stutters(text) && text.length < 700 && !/[{}]/.test(text) && onlyKnownNumbers(draft.replace(/\{(new|old)\d+\}/g, ''), [room.title, wish ?? ''])) return text;
   }
@@ -410,7 +459,7 @@ export async function editPlan(ctx: Context, a: { planId: string; text?: string 
     const plan = planOf(room, a.planId);
     if (plan.state !== 'draft') throw new Refusal('This plan has already been sent');
     if (text && mentions) {
-      for (const s of plan.steps) if (!s.before && !s.postId) s.after = text;
+      for (const s of plan.steps) if (!s.before && !s.postId && !s.replyTo) s.after = text;
       Object.assign(plan, { text, mentions });
       plan.notes = plan.notes.filter((n) => !n.startsWith('Your text'));
       for (const c of plan.changes) if (c.to && !mentions.some((m) => m.factId === c.factId)) plan.notes.push(`Your text does not say the new ${c.topic}: ${c.to}`);
@@ -514,7 +563,7 @@ export async function runPlan(ctx: Context, planId: string, again = false): Prom
   const age = (s: Step): number => Date.parse(room.posts.find((p) => p.id === s.postId)?.at ?? '') || 0;
   const inOrder = (steps: Step[]): Step[] => {
     const edits = steps.filter((s) => s.kind === 'edit').sort((a, b) => age(b) - age(a));
-    return [...edits.slice(0, IN_SIGHT), ...steps.filter((s) => s.kind !== 'edit'), ...edits.slice(IN_SIGHT)];
+    return [...edits.slice(0, IN_SIGHT), ...steps.filter((s) => s.kind !== 'edit' && !s.replyTo), ...steps.filter((s) => s.replyTo), ...edits.slice(IN_SIGHT)];
   };
   await Promise.all(
     [...groups].map(async ([channelId, unsorted]) => {
@@ -531,10 +580,11 @@ export async function runPlan(ctx: Context, planId: string, again = false): Prom
           if (maybe && !again) throw new WireError('maybe', 'This was cut off. Look before you send it again');
           await ctx.save(({ room }) => mark(room, planId, step.id, { state: 'running' }));
           const post = step.postId ? room.posts.find((p) => p.id === step.postId) : undefined;
-          const sent = step.kind === 'edit' ? await ctx.edit(channel, post!.remoteId!, step.after) : await ctx.send(room, channel, step.after, { once: step.id });
+          const asked = step.replyTo ? messageOf(room, step.replyTo) : undefined;
+          const sent = step.kind === 'edit' ? await ctx.edit(channel, post!.remoteId!, step.after) : await ctx.send(room, channel, step.after, { once: step.id, ...(asked?.remoteId && { replyTo: asked.remoteId, ping: true }) });
           const tries = again ? 'Sent on a later try' : undefined;
           // A message that could not be pinned has still arrived.
-          const pinned = plan.pin && step.kind === 'post' && sent.remoteId ? await ctx.pin(channel, sent.remoteId).then(() => 'Pinned', (error: unknown) => `Sent, but not pinned: ${error instanceof WireError ? error.message : 'something broke on our side'}`) : undefined;
+          const pinned = plan.pin && step.kind === 'post' && !step.replyTo && sent.remoteId ? await ctx.pin(channel, sent.remoteId).then(() => 'Pinned', (error: unknown) => `Sent, but not pinned: ${error instanceof WireError ? error.message : 'something broke on our side'}`) : undefined;
           const note = [tries, pinned].filter(Boolean).join('. ');
           done = { state: 'done', ms: Date.now() - began, ...(note && { note }) };
           await ctx.save(({ room }) => {
@@ -613,7 +663,8 @@ function record(room: Room, plan: Plan, step: Step, state: Post['state'], sent: 
     return;
   }
   if (room.posts.some((p) => p.id === step.id)) return;
-  room.posts.push({ id: step.id, channelId: step.channelId, at: now(), text: step.after, mentions: plan.mentions.filter((m) => step.after.includes(m.quote)), kind: 'announcement', state, ...sent });
+  const said = plan.changes.flatMap((c) => (asWritten(step.after, c.to) ? [{ factId: c.factId, quote: asWritten(step.after, c.to)! }] : []));
+  room.posts.push({ id: step.id, channelId: step.channelId, at: now(), text: step.after, mentions: step.replyTo ? said : plan.mentions.filter((m) => step.after.includes(m.quote)), kind: step.replyTo ? 'answer' : 'announcement', state, ...(step.replyTo && { replyTo: step.replyTo }), ...sent });
 }
 
 export async function stepDone(ctx: Context, planId: string, stepId: string): Promise<void> {

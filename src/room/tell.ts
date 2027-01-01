@@ -110,10 +110,11 @@ export async function tell(ctx: Context, text: string): Promise<string> {
     merged = got.tell && wishes.length > 0;
     const only = channelsOf([...got.channels, ...wishes.flatMap((w) => w.channels)]);
     const plan = (await ctx.read()).room.plans.find((p) => p.id === planId)!;
-    const skip = plan.steps.filter((s) => s.state === 'skipped' || (!s.before && !s.postId && (!got.tell || (only.length > 0 && !only.includes(s.channelId))))).map((s) => s.id);
+    const skip = plan.steps.filter((s) => s.state === 'skipped' || (!s.before && !s.postId && !s.replyTo && (!got.tell || (only.length > 0 && !only.includes(s.channelId))))).map((s) => s.id);
     await editPlan(ctx, { planId, skip, ...(got.pin && { pin: true }) });
     const edits = plan.steps.filter((s) => s.before).length;
-    add(plan.changes.map((c) => `${c.topic}: ${c.to}`).join(', '), { planId, detail: [plan.changes.map((c) => (c.from ? `Before: ${c.from}` : 'Not decided before')).join(', '), edits && `${edits} old ${edits === 1 ? 'post' : 'posts'} will be corrected`].filter(Boolean).join('. ') });
+    const again = plan.steps.filter((s) => s.replyTo).length;
+    add(plan.changes.map((c) => `${c.topic}: ${c.to}`).join(', '), { planId, detail: [plan.changes.map((c) => (c.from ? `Before: ${c.from}` : 'Not decided before')).join(', '), edits && `${edits} old ${edits === 1 ? 'post' : 'posts'} will be corrected`, again && `${again} ${again === 1 ? 'person who got the old answer hears' : 'people who got the old answer hear'} of it`].filter(Boolean).join('. ') });
   }
   if (!merged && !order.ask && wishes.length) {
     const wish = wishes.map((w) => w.text!.trim()).join('. ');
@@ -140,8 +141,10 @@ export async function tell(ctx: Context, text: string): Promise<string> {
     const fact = p.id ? named(room.facts, p.id, (f) => f.topic, (f) => f.question) : undefined;
     if (p.kind === 'task' && p.title?.trim()) {
       const at = p.at && !Number.isNaN(Date.parse(p.at)) ? new Date(p.at).toISOString() : undefined;
-      const when = fact && momentOf(fact, room.zone) !== undefined ? { factId: fact.id, offset: Math.round(p.minutes ?? 0) } : at ? { at } : {};
-      const due = dueOf(room, when);
+      // "2 hours before" counts from the time that was given in the same breath, not from the old one.
+      const then = { ...room, facts: room.facts.map((f) => (told[f.id] ? { ...f, ...told[f.id] } : f)) };
+      const when = fact && momentOf(then.facts.find((f) => f.id === fact.id), room.zone) !== undefined ? { factId: fact.id, offset: Math.round(p.minutes ?? 0) } : at ? { at } : {};
+      const due = dueOf(then, when);
       add(p.title.trim().slice(0, 200), { detail: [p.owner?.trim() ? `For ${p.owner.trim()}` : 'For the crew', due && `by ${clock(due, room.zone)}`].filter(Boolean).join(', '), do: { do: 'add-task', title: p.title.trim().slice(0, 200), when, ...(p.owner?.trim() && { owner: p.owner.trim().slice(0, 40) }) } });
     } else if (p.kind === 'reminder' && fact) {
       const changed = told[fact.id];

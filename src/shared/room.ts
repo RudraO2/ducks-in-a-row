@@ -236,6 +236,9 @@ export interface Step {
   postId?: string;
   /** For a page: the fact this line states. */
   factId?: string;
+  /** For post: somebody was told something that is not true any more. This goes to them, under the message they wrote. */
+  replyTo?: string;
+  who?: string;
   /** For edit and hand: the words now there. */
   before?: string;
   after: string;

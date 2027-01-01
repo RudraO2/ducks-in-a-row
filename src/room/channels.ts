@@ -29,6 +29,8 @@ export interface Once {
   /** Same for every try to send the same thing. */
   once: string;
   replyTo?: string;
+  /** The person who gets the reply should hear of it. */
+  ping?: boolean;
 }
 
 type Obj = Record<string, unknown>;
@@ -47,7 +49,7 @@ export async function send(wire: Wire, channel: Channel, text: string, how: Once
     const m = o(
       await wire.ask({
         service: 'discord', what, method: 'POST', path: '/channels/{channel_id}/messages', params: { channel_id: id }, repeatable: true,
-        body: { content: text.slice(0, 2_000), nonce: how.once.slice(0, 25), enforce_nonce: true, allowed_mentions: QUIET, flags: NO_PREVIEW, ...(how.replyTo && { message_reference: { message_id: how.replyTo, fail_if_not_exists: false } }) },
+        body: { content: text.slice(0, 2_000), nonce: how.once.slice(0, 25), enforce_nonce: true, allowed_mentions: { ...QUIET, replied_user: !!how.ping }, flags: NO_PREVIEW, ...(how.replyTo && { message_reference: { message_id: how.replyTo, fail_if_not_exists: false } }) },
       }),
     );
     return { remoteId: str(m.id), text: str(m.content), ...link(channel, str(m.id)) };

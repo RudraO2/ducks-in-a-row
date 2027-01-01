@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Model } from '../engine/model.js';
-import type { Room } from '../shared/room.js';
-import { left, onlyKnownNumbers, readFact, retime, sameValue, shifted } from '../room/facts.js';
+import type { Fact, Room } from '../shared/room.js';
+import { findMentions, left, onlyKnownNumbers, readFact, retime, sameValue, shifted } from '../room/facts.js';
 
 const old = { kind: 'instant', iso: '2027-01-03T12:30:00.000Z', precision: 'minute', zone: 'Asia/Kolkata' } as const;
 const room = { title: 'Test', zone: 'Asia/Kolkata' };
@@ -83,9 +83,20 @@ test('an answer may repeat what is known, and never a time or price that only th
   assert.equal(ok('Yes, the venue is step-free. A quiet room is available.', 'The venue is step-free; quiet room on request.'), true);
   assert.equal(ok('Arranca el 15 de enero de 2027 a las 18:00.', 'Starts 15 Jan 2027, 6:00 pm CET'), true);
   assert.equal(ok('Yes, 4 is fine. Teams have 1 to 5 people.', '1 to 5 people', 'we are 4, ok?'), true);
+  // "No" opens an answer. In front of a noun it is a zero, and a zero needs a source.
+  assert.equal(ok('No, teams can have 1 to 4 people.', '1 to 4 people', 'can we be 5?'), true);
+  assert.equal(ok('There is no fee.', '1 to 4 people'), false);
   assert.equal(ok('Yes, until 9 pm.', '3 Jan 2027, 8:00 pm IST', 'open until 9 pm, right?'), false);
   assert.equal(ok('Yes, until 9.', '3 Jan 2027, 8:00 pm IST', 'open until 9 right?'), false);
   assert.equal(ok('Yes, it costs 500.', 'There is a fee', 'is it 500 rs?'), false);
   assert.equal(ok('Yes, on 4 Jan.', '3 Jan 2027', 'is it 4 jan?'), false);
   assert.equal(ok('There are 300 seats.', 'Seats are limited'), false);
+});
+
+test('an undecided "how many" is only answered by words with an amount in them', async () => {
+  const fact = { id: 'team', topic: 'Team size', question: 'How many people can be in a team?', value: '', state: 'open', shown: true, source: { label: '' }, updatedAt: '', history: [] } satisfies Fact;
+  const reads = (quote: string): Model => ({ deadline: Infinity, ask: async () => ({ mentions: [{ post: 'p', fact: 'team', quote }] }) }) as unknown as Model;
+  const found = async (text: string, quote: string) => (await findMentions(reads(quote), [fact], [{ id: 'p', text, asked: 'can we be 5?' }])).get('p')!.map((m) => m.quote);
+  assert.deepEqual(await found('Sorry, four at most.', 'four at most'), ['four at most']);
+  assert.deepEqual(await found('No glue. Paper and tape only.', 'Paper and tape only'), []);
 });

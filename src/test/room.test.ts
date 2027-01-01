@@ -131,7 +131,7 @@ test('a deadline that would fall behind another date is pointed out', async () =
   assert.ok((await room(ctx)).plans.find((p) => p.id === planId)!.notes.some((n) => /after Results/.test(n)));
 });
 
-const sorted = (groups: object[]): Say => () => ({ groups: groups.map((g) => ({ card: null, title: 'T', why: '', grounds: [], answer: null, kind: 'question', ...g })) });
+const sorted = (groups: object[]): Say => () => ({ mentions: [], groups: groups.map((g) => ({ card: null, title: 'T', why: '', grounds: [], answer: null, kind: 'question', ...g })) });
 const heard = (id: string, text: string, channelId = 'help') => ({ id, channelId, who: 'Zoe', text, at: new Date().toISOString(), remoteId: id, bot: false });
 
 test('an answer goes out alone only when a decided fact proves it', async () => {
@@ -174,6 +174,75 @@ test('one answer reaches everybody who asked and is known the next time', async 
   assert.deepEqual(r.posts.slice(-2).map((p) => p.channelId).sort(), ['group', 'help']);
   assert.equal(r.notes.at(-1)!.text, 'Yes, by mail.');
   await assert.rejects(act(ctx, { do: 'answer', cardId: cards[0]!.id, text: 'Again', keep: false }, me, '', far), /already answered/);
+});
+
+/** Answers like the real model would, one job at a time. */
+const clever: Say = (system, prompt) => {
+  if (system.startsWith('Somebody') || /groups/.test(system)) return { groups: [] };
+  if (system.startsWith('You get facts about an event')) {
+    const posts = prompt.split('<posts>\n')[1]!.split('\n</posts>')[0]!.split('\n').map((l) => JSON.parse(l) as { id: string; text: string });
+    return { mentions: posts.flatMap((p) => { const quote = /4 is the maximum|four at most/i.exec(p.text)?.[0]; return quote ? [{ post: p.id, fact: 'team', quote }] : []; }) };
+  }
+  if (system.startsWith('Messages were sent in the chats')) return { messages: prompt.split('\n').map((l) => JSON.parse(l) as { id: string; message: string }).map((m) => ({ id: m.id, text: `${m.message.startsWith('Update: ') ? 'Update: ' : ''}Yes, teams can have {new1}.`, turned: !/yes/i.test(m.message) })) };
+  throw new Error('down');
+};
+
+test('a "no" that was given before anybody had decided becomes a "yes" when the rule allows it', async () => {
+  for (const no of ['No, 4 is the maximum.', 'Sorry, four at most.']) {
+    let say: Say = sorted([{ messages: ['a', 'b'], title: 'Can a team have 5 people?' }]);
+    const ctx = await practice(model((system, prompt) => say(system, prompt)));
+    const { cards } = await take(ctx, [heard('a', 'can we be 5 people in one team?'), { ...heard('b', 'is a team of five ok?', 'group'), who: 'Max' }]);
+    assert.equal((await room(ctx)).facts.find((f) => f.id === 'team')!.state, 'open');
+    say = clever;
+    await act(ctx, { do: 'answer', cardId: cards[0]!.id, text: no, keep: false }, me, '', far);
+    const { planId } = await act(ctx, { do: 'set-fact', factId: 'team', value: 'up to 5 people' }, me, '', far);
+    const plan = (await room(ctx)).plans.find((p) => p.id === planId)!;
+    assert.equal(plan.steps.filter((s) => s.kind === 'edit' && s.before?.startsWith(no)).length, 2, no);
+    await act(ctx, { do: 'approve-plan', planId: planId! }, me, '', far);
+    const told = (await room(ctx)).posts.filter((p) => p.kind === 'answer' && p.id.startsWith(cards[0]!.id));
+    assert.deepEqual(told.map((p) => p.text), ['Yes, teams can have up to 5 people.', 'Yes, teams can have up to 5 people.']);
+    assert.ok(told.every((p) => p.mentions.some((m) => m.factId === 'team')));
+  }
+});
+
+test('whoever was told "no" gets a reply when it becomes a "yes", once, and never the whole channel', async () => {
+  let say: Say = sorted([{ messages: ['a', 'b'], title: 'Can a team have 5 people?' }]);
+  const ctx = await practice(model((system, prompt) => say(system, prompt)));
+  const { cards } = await take(ctx, [heard('a', 'can we be 5 people in one team?'), { ...heard('b', 'is a team of five ok?', 'group'), who: 'Max' }]);
+  say = clever;
+  await act(ctx, { do: 'answer', cardId: cards[0]!.id, text: 'No, 4 is the maximum.', keep: false }, me, '', far);
+  const change = async (value: string) => {
+    const { planId } = await act(ctx, { do: 'set-fact', factId: 'team', value }, me, '', far);
+    return (await room(ctx)).plans.find((p) => p.id === planId)!;
+  };
+  const first = await change('up to 5 people');
+  const replies = first.steps.filter((s) => s.replyTo);
+  assert.deepEqual(replies.map((s) => [s.channelId, s.who, s.replyTo, s.after]).sort(), [['group', 'Max', 'b', 'Update: Yes, teams can have up to 5 people.'], ['help', 'Zoe', 'a', 'Update: Yes, teams can have up to 5 people.']]);
+  // Other words for the news do not change what these two read, and a place can be left out.
+  await act(ctx, { do: 'edit-plan', planId: first.id, text: 'New rule: up to 5 people.', skip: [replies.find((s) => s.channelId === 'group')!.id], pin: true }, me, '', far);
+  await act(ctx, { do: 'approve-plan', planId: first.id }, me, '', far);
+  const sent = (await room(ctx)).posts.filter((p) => p.text.startsWith('Update: '));
+  assert.deepEqual(sent.map((p) => [p.channelId, p.kind, p.replyTo, p.pinned ?? false]), [['help', 'answer', 'a', false]]);
+  // Still a yes: the words are corrected, and nobody is called a second time.
+  const second = await change('up to 6 people');
+  assert.equal(second.steps.filter((s) => s.replyTo).length, 0);
+  await act(ctx, { do: 'approve-plan', planId: second.id }, me, '', far);
+  assert.equal((await room(ctx)).posts.find((p) => p.id === sent[0]!.id)!.text, 'Update: Yes, teams can have up to 6 people.');
+});
+
+test('a correction never contradicts itself, also when no model answers', async () => {
+  const ctx = await practice();
+  await ctx.save(({ room }) => {
+    Object.assign(room.facts.find((f) => f.id === 'team')!, { value: '1 to 4 people', state: 'set', typed: { kind: 'number', min: 1, max: 4, unit: 'people', bound: 'limit' } });
+    room.posts.push({ id: 'told', channelId: 'help', at: new Date().toISOString(), kind: 'answer', state: 'sent', remoteId: 'told', text: 'Teams can have 1 to 4 people, so a team of 5 is not allowed.', mentions: [{ factId: 'team', quote: '1 to 4 people' }] });
+    room.posts.push({ id: 'plain', channelId: 'help', at: new Date().toISOString(), kind: 'announcement', state: 'sent', remoteId: 'plain', text: 'Team size: 1 to 4 people.', mentions: [{ factId: 'team', quote: '1 to 4 people' }] });
+  });
+  const { planId } = await act(ctx, { do: 'set-fact', factId: 'team', value: 'up to 5 people' }, me, '', far);
+  const steps = (await room(ctx)).plans.find((p) => p.id === planId)!.steps;
+  const after = (id: string): string => steps.find((s) => s.postId === id)!.after;
+  assert.ok(!/up to 5 people, so a team of 5 is not allowed/i.test(after('told')), after('told'));
+  assert.match(after('told'), /up to 5 people/i);
+  assert.equal(after('plain'), 'Team size: Up to 5 people.');
 });
 
 test('keys are hidden before anything is stored', async () => {
