@@ -4,7 +4,7 @@ import { store } from '../server/store.js';
 import * as channels from './channels.js';
 import { Context, Refusal } from './context.js';
 import { discordPlace } from './discord.js';
-import { awake, closeMailbox, heardOf, deskKey, heardFrom, helperKey, type Job, mailbox, type Poll, type Switch, visit } from './helper.js';
+import { awake, closeMailbox, heardOf, heardFrom, helperKey, type Job, mailbox, type Poll, type Switch, visit } from './helper.js';
 import { take } from './inbox.js';
 import { fromPoll, tally } from './vote.js';
 import { joined } from './welcome.js';
@@ -25,8 +25,6 @@ const pairing = (code: string): string => `pairing/${code}.json`;
 const group = (chatId: string): string => `telegram/${chatId.replace('-', 'n')}.json`;
 export const clockKey = (roomId: string): string => `clock/${roomId}.json`;
 
-/** Where the WhatsApp program shows its window, on the organiser's own computer. */
-const HELPER = 'http://localhost:8799';
 const NAMES: Record<ChannelKind, string> = { discord: 'Discord', telegram: 'Telegram group', slack: 'Slack', whatsapp: 'WhatsApp group', email: 'Mailing list', page: 'Page' };
 
 /** View, send, manage messages, read history, pin. Nothing else. */
@@ -44,14 +42,12 @@ async function telegramInvite(ctx: Context, code: string): Promise<string | unde
   return botName && `https://t.me/${botName}?startgroup=${code}`;
 }
 
-export async function connect(ctx: Context, a: { kind: ChannelKind; name?: string | undefined; address?: string | undefined; live?: boolean | undefined }): Promise<{ link?: string }> {
+export async function connect(ctx: Context, a: { kind: ChannelKind; name?: string | undefined; address?: string | undefined }): Promise<{ link?: string }> {
   const { room } = await ctx.read();
   const id = newKey();
   const name = a.name?.trim().slice(0, 60);
   if (room.practice && a.kind !== 'page') throw new Refusal('This is the practice event. Start your own event to connect real channels');
   if (room.channels.length >= 30) throw new Refusal('That is a lot of channels. Remove one first');
-  // The program on their computer shows all groups, each with its own switch. Nothing is connected until one is turned on there.
-  if (a.kind === 'whatsapp' && a.live) return { link: `${HELPER}/#desk=${encodeURIComponent(ctx.home || 'http://localhost:8787')}&key=${deskKey(room.id)}` };
   if (a.kind === 'whatsapp' || a.kind === 'email' || a.kind === 'page') {
     const url = a.address?.trim();
     if (url && !/^https?:\/\//i.test(url)) throw new Refusal('Paste the whole link, with https://');
@@ -95,8 +91,8 @@ export async function checkChannel(ctx: Context, channelId: string): Promise<voi
   if (!channel) throw new Refusal('That channel is not here any more');
   if (channel.mode !== 'live') return;
   if (channel.kind === 'whatsapp') {
-    if (!awake(await mailbox(channelId))) throw new Refusal('The WhatsApp helper is not running. Start it on your computer');
-    if (channel.state === 'pairing') throw new Refusal('This group is off. Turn it on in the WhatsApp window');
+    if (!awake(await mailbox(channelId))) throw new Refusal('The WhatsApp program is not running. Start it on your computer');
+    if (channel.state === 'pairing') throw new Refusal('This group is off. Turn it on again under My WhatsApp groups');
     return;
   }
   if (channel.kind === 'telegram') {
@@ -160,7 +156,7 @@ export async function sync(ctx: Context): Promise<void> {
   if (process.env.DUCKS_LOCAL && room.channels.some((c) => c.kind === 'telegram' && c.mode === 'live')) await pollTelegram(ctx).catch(() => undefined);
   const live = room.channels.filter((c) => c.mode === 'live' && c.state !== 'pairing' && c.kind !== 'telegram' && c.kind !== 'whatsapp');
   for (const channel of room.channels.filter((c) => c.kind === 'whatsapp' && c.mode === 'live' && c.state === 'on'))
-    if (!awake(await mailbox(channel.id))) await broken(ctx, channel, 'The WhatsApp helper is not running. Start it again on your computer');
+    if (!awake(await mailbox(channel.id))) await broken(ctx, channel, 'The WhatsApp program is not running. Start it again on your computer');
   const arrived: [string, string[]][] = [];
   const heard = await Promise.all(
     live.map(async (channel) => {
@@ -207,7 +203,7 @@ export interface GroupState {
   auto: boolean;
   code: string;
 }
-/** The organiser turned a group on or off in the WhatsApp window. Groups that were never turned on are not mentioned here at all. */
+/** The program on the organiser's computer turned a group on or off. Groups that were never turned on are not mentioned here at all. */
 export async function switchGroup(roomId: string, input: Switch, make: (roomId: string) => Context): Promise<{ title: string; groups: GroupState[] }> {
   const { group: g, on: wanted, auto } = input;
   const live = (c: Channel): boolean => c.kind === 'whatsapp' && c.mode === 'live' && !!c.address;
@@ -248,7 +244,7 @@ export async function switchGroup(roomId: string, input: Switch, make: (roomId: 
   const { room } = saved;
   return { title: room.title, groups: room.channels.filter((c) => live(c) && c.state !== 'pairing').map((c) => ({ id: c.address!, name: c.name, auto: !c.ask, code: helperKey(room.id, c.id) })) };
 }
-const OFF = 'Turn it on again in the WhatsApp window on your computer';
+const OFF = 'Turn it on again under My WhatsApp groups';
 
 /** The program on the organiser's computer comes by every few seconds. */
 export async function fromHelper(place: Place, poll: Poll, make: (roomId: string) => Context, later: (work: Promise<unknown>) => void): Promise<{ jobs: Job[]; name?: string }> {

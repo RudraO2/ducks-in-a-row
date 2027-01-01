@@ -24,7 +24,7 @@ const { ring } = await import('../room/clock.js');
 const { store } = await import('../server/store.js');
 const { eventPage, eventCalendar, join: joinEvent } = await import('../room/event.js');
 const { fromTelegram, fromHelper, switchGroup } = await import('../room/connect.js');
-const { awake, closeMailbox, isDesk, mailbox, openedBy, Poll, Switch, visit, ask: helperAsk } = await import('../room/helper.js');
+const { awake, closeMailbox, deskKey, deskOf, mailbox, openedBy, Poll, Switch, visit, ask: helperAsk } = await import('../room/helper.js');
 
 type Say = (system: string, prompt: string) => unknown;
 /** A model that answers from a function, and fails like the real one when the function throws. */
@@ -499,10 +499,9 @@ test('a WhatsApp group works through the helper, and nothing is said there witho
     return sorts(system, prompt);
   });
   const { ctx } = await begin({ title: 'Real' }, (id) => context(id, m, { sleep: async () => new Promise((r) => setTimeout(r, 5)) }), '', far);
-  // One link for the whole WhatsApp. It names no group, and opening it connects none.
-  const { link } = (await act(ctx, { do: 'connect', kind: 'whatsapp', live: true }, me, '', far)) as { link: string };
-  const key = new URLSearchParams(new URL(link).hash.slice(1)).get('key')!;
-  assert.ok(isDesk(openedBy(key)!));
+  // One key for the whole WhatsApp of one person. It names no group, and using it connects none.
+  const key = deskKey(ctx.id, 'owner');
+  assert.equal(deskOf(openedBy(key)!), 'owner');
   assert.equal(openedBy(key.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A'))), undefined);
   assert.equal((await room(ctx)).channels.length, 0);
   const flip = (more: object) => switchGroup(ctx.id, Switch.parse(more), (id) => context(id, m));

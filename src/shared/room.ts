@@ -427,6 +427,32 @@ export interface Room {
   counts: { answered: number; alone: number; corrected: number; stopped: number; quiet?: number };
 }
 
+/** The WhatsApp of one crew member, as the program on their computer sees it. Nobody else in the crew gets this. */
+export interface Phone {
+  /** away: the program is not running. off: another copy of it took over. */
+  state: 'away' | 'starting' | 'qr' | 'on' | 'off';
+  /** The line that starts the program for this desk. */
+  start: string;
+  /** The code to scan, as a picture. */
+  qr?: string;
+  /** The name of the WhatsApp account. */
+  who?: string;
+  /** Groups are read, nothing is written. */
+  paused?: boolean;
+  /** Missing until the program has brought them. */
+  groups?: { id: string; name: string; size: number; on: boolean; auto: boolean }[];
+  /** What the program said about the last press that failed. */
+  wrong?: string;
+  /** Presses that are on their way. */
+  waiting: PhonePress[];
+}
+export type PhonePress =
+  /** back: days of older messages to read once. auto: answers that the facts prove go out without asking. */
+  | { do: 'group'; group: string; on?: boolean; auto?: boolean; back?: number }
+  | { do: 'pause'; paused: boolean }
+  | { do: 'refresh' }
+  | { do: 'unlink' };
+
 /** What anybody can see at /e/:id. */
 export interface EventPage {
   id: string;
@@ -486,8 +512,8 @@ export type Action =
   | { do: 'come-in'; channelId: string; who: string }
   /** Somebody asked in WhatsApp or anywhere else. Gives a card with the answer to paste back. */
   | { do: 'ask-for'; text: string; channelId?: string }
-  /** live: for WhatsApp, through the helper program. Without it a person pastes. */
-  | { do: 'connect'; kind: ChannelKind; name?: string; address?: string; live?: boolean }
+  /** For WhatsApp this is a group that a person pastes into. Groups that write by themselves are switched on in the WhatsApp panel, see `Phone`. */
+  | { do: 'connect'; kind: ChannelKind; name?: string; address?: string }
   /** ask: read this channel, but wait for a yes before each answer. */
   | { do: 'channel'; channelId: string; ask: boolean }
   | { do: 'check-channel'; channelId: string }

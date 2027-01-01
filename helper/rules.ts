@@ -59,10 +59,11 @@ export function countVotes(options: number, votes: Record<string, number[]>): nu
   return counts;
 }
 
-/** The address of a desk and its key, as they stand in the link of the desk. */
-export function readLink(desk: string, key: string): { site: string; key: string } | undefined {
-  if (!/^[\w-]{6,}\.[\w-]{6,}\.[\w-]{24}$/.test(key) || !URL.canParse(desk)) return undefined;
-  const { protocol, hostname, origin } = new URL(desk);
+/** The address of a desk with its key, as the desk shows it: https://site/w/key */
+export function readAddress(text: string): { site: string; key: string } | undefined {
+  if (!URL.canParse(text)) return undefined;
+  const { protocol, hostname, origin, pathname } = new URL(text);
+  const key = /^\/w\/([\w-]{4,}\.[\w-]{4,}\.[\w-]{24})$/.exec(pathname)?.[1];
   // The key travels with every request, so only encrypted, or to this computer.
-  return protocol === 'https:' || (protocol === 'http:' && hostname === 'localhost') ? { site: origin, key } : undefined;
+  return key && (protocol === 'https:' || (protocol === 'http:' && hostname === 'localhost')) ? { site: origin, key } : undefined;
 }

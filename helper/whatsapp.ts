@@ -1,24 +1,21 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { join } from 'node:path';
 import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, jidNormalizedUser, makeCacheableSignalKeyStore, normalizeMessageContent, proto, useMultiFileAuthState, type WAMessage, type WAMessageKey, type WASocket } from 'baileys';
 import QRCode from 'qrcode';
-import { allowed, canEdit, countVotes, fingerprint, gap, nameOf, personOf, readLink, withoutNumbers, type Heard, type Job, type Result } from './rules.ts';
-import { page } from './page.ts';
+import { allowed, canEdit, countVotes, fingerprint, gap, nameOf, personOf, readAddress, withoutNumbers, type Heard, type Job, type Result } from './rules.ts';
 
 /**
- * Connects WhatsApp groups to a Ducks in a Row desk. Run `npm start`, then press "Open my WhatsApp
- * groups" at the desk.
+ * Connects WhatsApp groups to a Ducks in a Row desk. Your desk shows the line that starts it, under
+ * Channels, WhatsApp. Everything else happens there: scan the code, switch groups on, pause.
  *
  * It is linked like WhatsApp Web. The login stays in ./.data on this computer. Every group starts
- * switched off. Only the groups you switch on are read. Other groups and private chats never leave
- * this process, not even their names.
+ * switched off, and only the groups you switch on are read. The names of the others are shown to you
+ * at your desk while you choose, and to nobody else. Private chats never leave this process.
  */
 
 const HOME = process.env.DUCKS_HELPER_DATA ?? join(import.meta.dirname, '.data');
 const LOGIN = join(HOME, 'login');
-const PORT = Number(process.env.PORT ?? 8799);
 /** For a test with one phone: treat what you type yourself like the message of a member. */
 const TEST = process.argv.includes('--test');
 
@@ -68,12 +65,13 @@ function keep(): void {
 }
 
 const pause = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-const lines: { at: number; text: string }[] = [];
-function say(text: string): void {
-  lines.unshift({ at: Date.now(), text });
-  lines.length = Math.min(lines.length, 40);
-  console.log(new Date().toLocaleTimeString('en-GB'), text);
-}
+const say = (text: string): void => console.log(new Date().toLocaleTimeString('en-GB'), text);
+/** Ends the rest of the loop that talks to the desk, because there is something to show. */
+let wake = (): void => {};
+const rest = (ms: number): Promise<void> => new Promise((r) => {
+  const timer = setTimeout(r, ms);
+  wake = () => (clearTimeout(timer), r());
+});
 
 // WhatsApp
 
@@ -136,6 +134,7 @@ async function list(): Promise<void> {
   groups.clear();
   // A community has a parent entry that nobody writes in.
   for (const g of all) if (!g.isCommunity) groups.set(g.id, { name: g.subject, size: g.participants.length });
+  wake();
 }
 
 async function connect(): Promise<void> {
@@ -183,19 +182,25 @@ async function connect(): Promise<void> {
     const link = kept.on.find((l) => l.jid === id);
     if (link && action === 'add') arrived.set(link, (arrived.get(link) ?? 0) + participants.length);
   });
-  s.ev.on('groups.upsert', (list) => list.forEach((g) => groups.set(g.id, { name: g.subject, size: g.participants?.length ?? g.size ?? 0 })));
+  s.ev.on('groups.upsert', (list) => {
+    for (const g of list) groups.set(g.id, { name: g.subject, size: g.participants?.length ?? g.size ?? 0 });
+    wake();
+  });
   s.ev.on('connection.update', (u) => {
     if (s !== sock) return;
     if (u.qr) {
       state = 'qr';
-      void QRCode.toDataURL(u.qr, { margin: 1, width: 320 }).then((image) => (qr = image));
+      void QRCode.toDataURL(u.qr, { margin: 1, width: 320 }).then((image) => {
+        qr = image;
+        wake();
+      });
     }
     if (u.connection === 'open') {
       state = 'on';
       tries = 0;
       qr = '';
       say('WhatsApp is connected');
-      void list().catch(() => say('WhatsApp did not give us the list of groups. Press Refresh'));
+      void list().catch(() => say('WhatsApp did not give us the list of groups. Press Refresh at your desk'));
     }
     if (u.connection !== 'close') return;
     const code = (u.lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)?.output?.statusCode;
@@ -229,7 +234,7 @@ async function work(link: Link, job: Job): Promise<Result> {
   const before = kept.sent.find((s) => s.job === id);
   if (before && (job.do === 'post' || job.do === 'poll')) return { id, ok: true, remoteId: before.id };
   if (!kept.on.includes(link)) return no('This group was just switched off');
-  if (kept.paused) return no('Writing is paused in the WhatsApp window on your computer');
+  if (kept.paused) return no('Writing in WhatsApp is paused. Switch it on under My WhatsApp groups');
   if (!sock || state !== 'on') return no('WhatsApp is not connected on the helper computer');
   const { jid } = link;
   const target = kept.sent.find((s) => s.id === job.target);
@@ -364,7 +369,7 @@ function off(link: Link): void {
 /** `back`: days of older messages to read once. */
 async function turn(jid: string, on: boolean, back: number): Promise<void> {
   const desk = kept.desk;
-  if (!desk) throw new Error('Open this window from your desk first');
+  if (!desk) throw new Error('This program does not know your desk yet');
   const group = { id: fingerprint(jid), name: (groups.get(jid)?.name || 'WhatsApp group').slice(0, 120) };
   const now = kept.on.find((l) => l.jid === jid);
   if (!on) {
@@ -419,76 +424,88 @@ async function open(site: string, key: string): Promise<void> {
   say(`Working for ${known.title}`);
 }
 
-// The page on this computer
+// The panel at the desk
 
-const view = (): unknown => ({
-  state, qr, paused: kept.paused,
-  me: sock?.user?.name,
-  desk: kept.desk && { title: kept.desk.title, site: kept.desk.site },
-  groups: [...groups]
-    .map(([jid, g]) => {
-      const link = kept.on.find((l) => l.jid === jid);
-      return { id: fingerprint(jid), ...g, on: !!link, auto: !!link?.auto };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name)),
-  lines: lines.slice(0, 12),
-});
-
-const host = `localhost:${PORT}`;
-createServer(async (req, res) => {
-  const reply = (status: number, body: unknown): void => void res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body));
-  // Only this page may talk to us, not a website that you have open.
-  if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== `http://${host}`)) return reply(403, { error: 'Not allowed' });
-  if (req.method === 'GET' && req.url === '/') return void res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page);
-  if (req.method === 'GET' && req.url === '/state') return reply(200, view());
-  if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json') return reply(404, { error: 'Nothing here' });
-  let text = '';
-  for await (const part of req) text += part;
-  const input = JSON.parse(text || '{}') as { desk?: string; key?: string; group?: string; on?: boolean; auto?: boolean; back?: number; paused?: boolean };
-  try {
-    switch (req.url) {
-      // A website could open this window with its own desk in the address. So the page shows the name first, and you press the button.
-      case '/look':
-      case '/desk': {
-        const got = readLink(input.desk ?? '', input.key ?? '');
-        if (!got) return reply(400, { error: 'This link is damaged. Press the button at your desk again' });
-        const same = kept.desk?.key === got.key && kept.desk.site === got.site;
-        if (req.url === '/look') return reply(200, { same, site: got.site, title: (await call<Known>(got.site, got.key, {})).title });
-        await open(got.site, got.key);
-        return reply(200, {});
-      }
-      case '/leave':
-        for (const link of [...kept.on]) await turn(link.jid, false, 0).catch(() => undefined);
-        delete kept.desk;
-        keep();
-        return reply(200, {});
-      case '/pause':
-        kept.paused = !!input.paused;
-        keep();
-        say(kept.paused ? 'Paused. Groups are read, nothing is written' : 'Writing again in the groups that are on');
-        return reply(200, {});
-      case '/refresh':
-        await Promise.all([list(), compare()]);
-        return reply(200, {});
-      case '/unlink':
-        await sock?.logout().catch(() => undefined);
-        return reply(200, {});
-      case '/group': {
-        const jid = [...groups.keys()].find((g) => fingerprint(g) === input.group);
-        if (!jid) return reply(400, { error: 'This group is not in your WhatsApp any more' });
-        if (input.on !== undefined) await turn(jid, input.on, Math.min(7, Math.max(0, Number(input.back) || 0)));
-        if (input.auto !== undefined) await mode(jid, input.auto);
-        return reply(200, {});
-      }
-    }
-  } catch (error) {
-    return reply(502, { error: (error as Error).message });
+interface Press {
+  id: string;
+  press: { do: 'group'; group: string; on?: boolean; auto?: boolean; back?: number } | { do: 'pause'; paused: boolean } | { do: 'refresh' } | { do: 'unlink' };
+}
+async function press({ press: p }: Press): Promise<void> {
+  if (p.do === 'refresh') await Promise.all([list(), compare()]);
+  if (p.do === 'unlink') await sock?.logout();
+  if (p.do === 'pause') {
+    kept.paused = p.paused;
+    keep();
+    say(p.paused ? 'Paused. Groups are read, nothing is written' : 'Writing again in the groups that are on');
   }
-  return reply(404, { error: 'Nothing here' });
-}).listen(PORT, '127.0.0.1', () => {
-  console.log(`\nOpen http://${host} to link WhatsApp and switch your groups on.\nThis program has to stay open. Ctrl+C stops it.\n`);
-});
+  if (p.do === 'group') {
+    const jid = [...groups.keys()].find((g) => fingerprint(g) === p.group);
+    if (!jid) throw new Error('This group is not in your WhatsApp any more');
+    if (p.on !== undefined) await turn(jid, p.on, p.back ?? 0);
+    if (p.auto !== undefined) await mode(jid, p.auto);
+  }
+}
+const overview = (): { id: string; name: string; size: number; on: boolean; auto: boolean }[] =>
+  [...groups].map(([jid, g]) => {
+    const link = kept.on.find((l) => l.jid === jid);
+    return { id: fingerprint(jid), name: g.name.slice(0, 120), size: g.size, on: !!link, auto: !!link?.auto };
+  });
+
+/** Shows the desk what this program sees while you look at it there, and does what you press. */
+async function mirror(): Promise<void> {
+  let look = false;
+  let told = '';
+  let wrong = '';
+  let did: string[] = [];
+  let silent = 0;
+  for (;;) {
+    const desk = kept.desk;
+    if (!desk) {
+      say('Start this program with the line from your desk. You find it under Channels, WhatsApp');
+      process.exit(1);
+    }
+    const all = look ? overview() : [];
+    const now = JSON.stringify(all);
+    const phone: Record<string, unknown> = { state, ...(look && { ...(qr && state === 'qr' && { qr }), ...(sock?.user?.name && { who: sock.user.name.slice(0, 80) }), paused: kept.paused, ...(wrong && { wrong: wrong.slice(0, 300) }), ...(state === 'on' && now !== told && { groups: all }) }), did };
+    try {
+      const got: { look: boolean; presses: Press[] } = await call(desk.site, desk.key, { phone });
+      if (silent) say('The desk answers again');
+      silent = 0;
+      did = [];
+      // Somebody just opened the panel, so everything is shown once. Later only what changed.
+      const began = got.look && !look;
+      told = got.look && look && state === 'on' ? now : '';
+      look = got.look;
+      for (const p of got.presses) {
+        wrong = await press(p).then(() => '', (error: unknown) => (error as Error).message);
+        did.push(p.id);
+      }
+      if (!began && !got.presses.length) await rest(look ? 1_200 : 8_000);
+    } catch (error) {
+      if ((error as { gone?: boolean }).gone) {
+        say((error as Error).message);
+        process.exit(1);
+      }
+      if (silent++ % 20 === 0) say(`Your desk did not answer: ${(error as Error).message}. Trying again`);
+      await rest(Math.min(30_000, 2_000 * silent));
+    }
+  }
+}
 
 process.on('unhandledRejection', (error) => say(`Something went wrong: ${error instanceof Error ? error.message : String(error)}`));
+const address = process.argv.slice(2).find((a) => !a.startsWith('--'));
+if (address) {
+  const got = readAddress(address);
+  if (!got) {
+    say('This address is not complete. Copy the whole line from your desk, under Channels, WhatsApp');
+    process.exit(1);
+  }
+  await open(got.site, got.key).catch((error: unknown) => {
+    say(`Your desk did not take this address: ${(error as Error).message}`);
+    process.exit(1);
+  });
+}
 for (const link of kept.on) void serve(link);
+void mirror();
 await connect();
+console.log('\nOpen your desk, then Channels, WhatsApp. The code to scan and your groups are there.\nThis program has to stay open. Ctrl+C stops it.\n');

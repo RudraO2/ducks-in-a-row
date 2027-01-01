@@ -16,6 +16,18 @@ export interface Store {
   keys(prefix: string): Promise<string[]>;
 }
 
+/** Change one small file that several callers write. `change` may run more than once. Undefined: too many at the same moment. */
+export async function amend<V, T>(key: string, blank: () => V, change: (value: V) => T): Promise<{ out: T } | undefined> {
+  for (let tries = 0; tries < 12; tries++) {
+    const entry = await store.entry<V>(key);
+    const value = entry?.value ?? blank();
+    const out = change(value);
+    if (await store.write(key, value, entry?.version)) return { out };
+    await new Promise((r) => setTimeout(r, 30 + Math.random() * 90 * (tries + 1)));
+  }
+  return undefined;
+}
+
 class Files implements Store {
   constructor(private readonly root: string) {}
   async read<T>(key: string): Promise<T | undefined> {

@@ -1,5 +1,5 @@
 import {endpoint, mock} from './api'
-import type {Action, Card, EventPage, Room, RoomEvent} from '../../src/shared/room'
+import type {Action, Card, EventPage, Phone, PhonePress, Room, RoomEvent} from '../../src/shared/room'
 export type Start = {practice?:true; link?:string; title?:string; pasted?:{label:string;text:string}[]}
 export type Done = Extract<RoomEvent,{type:'done'}>
 export type Listener = (event:RoomEvent)=>void
@@ -48,6 +48,11 @@ export async function send(input:Action|Start,onEvent:Listener,id?:string):Promi
 export async function readRoom(id:string):Promise<{room:Room;me:string}>{
   if(mock) return {room:(await import('./mock/room')).read(id),me:'owner'}
   return (await request(endpoint('room',id),undefined,id)).json()
+}
+/** Looks at the crew member's own WhatsApp, or presses something there. */
+export async function phone(id:string,press?:PhonePress):Promise<Phone>{
+  if(mock) return {state:'away',start:'npm start '+location.origin+'/w/your-key',waiting:[]}
+  return (await request(press?'/api/room/phone':endpoint('room/phone',id),press&&{id,press},id)).json()
 }
 export async function page(id:string):Promise<EventPage>{
   if(mock) return (await import('./mock/room')).page(id)

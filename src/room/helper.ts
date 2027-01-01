@@ -2,7 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import type { Channel } from '../shared/room.js';
 import { SECRET } from '../server/secret.js';
-import { store } from '../server/store.js';
+import { amend, store } from '../server/store.js';
 import type { Heard, Sent } from './channels.js';
 import { now, personKey } from './state.js';
 import { type Wire, WireError } from './wire.js';
@@ -39,12 +39,13 @@ const box = (channelId: string): string => `helper/${channelId}.json`;
 const sign = (roomId: string, channelId: string): string => createHmac('sha256', SECRET).update(`helper:${roomId}:${channelId}`).digest('base64url').slice(0, 24);
 
 /**
- * One key links the program to the whole desk. With it, the program can say which groups the organiser
- * switched on, and gets the key of each of those groups. Then every group has its own mailbox.
+ * One key links the program to the whole desk, for one member of the crew. With it, the program can say which
+ * groups this person switched on, and gets the key of each of those groups. Then every group has its own mailbox.
  */
-const DESK = 'whatsapp';
-export const deskKey = (roomId: string): string => helperKey(roomId, DESK);
-export const isDesk = (place: { channelId: string }): boolean => place.channelId === DESK;
+const DESK = 'whatsapp-';
+export const deskKey = (roomId: string, memberId: string): string => helperKey(roomId, DESK + memberId);
+/** Whose WhatsApp this is, when the key opens a whole desk. */
+export const deskOf = (place: { channelId: string }): string | undefined => (place.channelId.startsWith(DESK) ? place.channelId.slice(DESK.length) : undefined);
 
 /** Opens one group of one room, and nothing else. */
 export const helperKey = (roomId: string, channelId: string): string => `${roomId}.${channelId}.${sign(roomId, channelId)}`;
@@ -91,16 +92,14 @@ export const Poll = z.object({
 export type Poll = z.infer<typeof Poll>;
 
 async function edit<T>(channelId: string, change: (m: Mailbox) => T): Promise<T> {
-  for (let tries = 0; tries < 12; tries++) {
-    const entry = await store.entry<Mailbox>(box(channelId));
-    const mail = entry?.value ?? { seenAt: '1970-01-01T00:00:00.000Z', jobs: [] };
+  const done = await amend<Mailbox, T>(box(channelId), () => ({ seenAt: '1970-01-01T00:00:00.000Z', jobs: [] }), (mail) => {
     const out = change(mail);
     // Finished jobs stay for a while, so that a late reader still finds the result.
     mail.jobs = mail.jobs.filter((j) => Date.now() - Date.parse(j.at) < 10 * 60_000).slice(-60);
-    if (await store.write(box(channelId), mail, entry?.version)) return out;
-    await new Promise((r) => setTimeout(r, 30 + Math.random() * 90 * (tries + 1)));
-  }
-  throw new WireError('busy', 'WhatsApp is busy. Try again in a minute');
+    return out;
+  });
+  if (!done) throw new WireError('busy', 'WhatsApp is busy. Try again in a minute');
+  return done.out;
 }
 
 /** The program writes at least this often while it runs. */
@@ -138,11 +137,11 @@ export async function ask(wire: Wire, channel: Channel, what: string, job: Omit<
   const log = (status: number, outcome: 'ok' | 'failed', note?: string): void => wire.note({ via: 'helper', service: 'WhatsApp', what, status, ms: Date.now() - began, outcome, ...(note && { note }) });
   if (channel.state === 'pairing') {
     log(403, 'failed', 'The group is off');
-    throw new WireError('refused', 'This group is off. Turn it on in the WhatsApp window first');
+    throw new WireError('refused', 'This group is off. Turn it on first, under My WhatsApp groups');
   }
   if (!awake(await mailbox(channel.id))) {
     log(503, 'failed', 'The helper is not running');
-    throw new WireError('down', 'The WhatsApp helper is not running. Start it on your computer, then try again');
+    throw new WireError('down', 'The WhatsApp program is not running. Start it on your computer, then try again');
   }
   const id = job.id ?? randomUUID();
   await edit(channel.id, (m) => {
@@ -168,7 +167,7 @@ export async function ask(wire: Wire, channel: Channel, what: string, job: Omit<
     return slot?.state !== 'waiting';
   });
   log(504, 'failed', taken ? 'No result. It may have arrived, so we do not send it twice' : 'The helper did not pick it up');
-  throw taken ? new WireError('maybe', 'WhatsApp did not confirm it. The message may have arrived. Look before you send it again') : new WireError('down', 'The WhatsApp helper did not pick it up. Check that it is running, then try again');
+  throw taken ? new WireError('maybe', 'WhatsApp did not confirm it. The message may have arrived. Look before you send it again') : new WireError('down', 'The WhatsApp program did not pick it up. Check that it is running, then try again');
 }
 
 export const heardFrom = (channel: Channel, list: Poll['heard'], old: boolean): Heard[] =>

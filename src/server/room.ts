@@ -6,13 +6,14 @@ import { act } from '../room/act.js';
 import { ring } from '../room/clock.js';
 import { clockKey, fromHelper, switchGroup, fromTelegram, sync } from '../room/connect.js';
 import { Context, Refusal } from '../room/context.js';
-import { isDesk, openedBy, Poll, Switch } from '../room/helper.js';
+import { deskOf, openedBy, Poll, Switch } from '../room/helper.js';
 import { interact, signed } from '../room/discord.js';
 import { readDocs } from '../room/docs.js';
 import { patrol } from '../room/follow.js';
 import { eventCalendar, eventPage, join } from '../room/event.js';
 import { answer, ask } from '../room/inbox.js';
 import { resume } from '../room/plan.js';
+import { come, forget, look, Press, press, Shown } from '../room/phone.js';
 import { notify, permitted, pushKey, subscribe } from '../room/push.js';
 import { begin } from '../room/start.js';
 import { evening } from '../room/digest.js';
@@ -58,7 +59,7 @@ const Actions = z.discriminatedUnion('do', [
   z.object({ do: z.literal('say'), channelId: Id, who: z.string().max(40), text: Long }),
   z.object({ do: z.literal('come-in'), channelId: Id, who: z.string().trim().min(1).max(40) }),
   z.object({ do: z.literal('ask-for'), text: Long, channelId: Id.optional() }),
-  z.object({ do: z.literal('connect'), kind: Kinds, name: z.string().max(60).optional(), address: z.string().max(500).optional(), live: z.boolean().optional() }),
+  z.object({ do: z.literal('connect'), kind: Kinds, name: z.string().max(60).optional(), address: z.string().max(500).optional() }),
   z.object({ do: z.literal('channel'), channelId: Id, ask: z.boolean() }),
   z.object({ do: z.literal('check-channel'), channelId: Id }),
   z.object({ do: z.literal('remove-channel'), channelId: Id }),
@@ -92,6 +93,9 @@ const Join = z.object({ id: RoomId, name: z.string().trim().min(1).max(80), emai
 const Ballot = z.object({ id: RoomId, voteId: Id, option: z.number().int().min(0).max(11), voter: z.string().min(12).max(60) });
 const Subscribe = z.object({ id: RoomId, subscription: z.object({ endpoint: z.url().max(1_000).refine((u) => u.startsWith('https://')), keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }) }) });
 
+/** The WhatsApp program shows what it sees, or says that a group was switched. */
+const Visit = z.union([z.strictObject({ phone: Shown }), Switch.strict()]);
+
 /** Actions that ask the model or a paid service. The rest is only saved. */
 const THINKS = new Set<Action['do']>(['set-fact', 'announce', 'edit-plan', 'say', 'ask-for', 'suggest-tasks', 'draft-mail', 'answer', 'reply', 'accept', 'tell', 'order', 'vote', 'recap', 'sync']);
 const PAID = new Set<Action['do']>(['check-pages', 'find-leads', 'add-doc', 'read-docs']);
@@ -114,6 +118,11 @@ const plain = (error: unknown): string => {
   if (error instanceof Refusal) return error.message;
   console.error(error);
   return 'Something broke on our side. Nothing was lost. Try again in a moment';
+};
+
+/** A no with a reason is for the person at the desk to read. */
+const said = (error: unknown): never => {
+  throw error instanceof Refusal ? new Problem(409, error.message) : error;
 };
 
 /** Tell the phones of the crew after the cards are saved, never before. */
@@ -175,6 +184,15 @@ export async function roomRoutes(req: Request, url: URL, path: string, home: str
     case 'GET /api/room': {
       const { room } = await roomOf(query);
       return json({ room, me: crewOf(req, room).id });
+    }
+    case 'GET /api/room/phone': {
+      const { room } = await roomOf(query);
+      return json(await look(room, crewOf(req, room).id, home).catch(said));
+    }
+    case 'POST /api/room/phone': {
+      const input = await body(req, z.object({ id: RoomId, press: Press }));
+      const { room } = await roomOf(input.id);
+      return json(await press(room, crewOf(req, room).id, input.press, home).catch(said));
     }
     case 'POST /api/room/do': {
       const raw = await body(req, z.looseObject({ id: RoomId, do: z.string() }));
@@ -282,11 +300,15 @@ export async function roomRoutes(req: Request, url: URL, path: string, home: str
     }
     case 'POST /api/helper': {
       const place = openedBy(req.headers.get('x-helper-key') ?? '');
-      if (!place) throw new Problem(403, 'This link does not open a desk. Press "Open my WhatsApp groups" at your desk again');
+      if (!place) throw new Problem(403, 'This address does not open a desk. Copy the line from your desk again, under Channels, WhatsApp');
       const refused = (error: unknown): never => {
         throw error instanceof Refusal ? new Problem(410, error.message) : error;
       };
-      if (isDesk(place)) return json(await switchGroup(place.roomId, await body(req, Switch), (id) => new Context(id, 'WhatsApp window')).catch(refused));
+      const owner = deskOf(place);
+      if (owner) {
+        const input = await body(req, Visit);
+        return json(await ('phone' in input ? come(place, owner, input.phone) : switchGroup(place.roomId, input, (id) => new Context(id, 'WhatsApp'))).catch(refused));
+      }
       const poll = await body(req, Poll);
       return json(
         await fromHelper(place, poll, (id) => quietly(id, home, deadline), waitUntil).catch(refused),
@@ -305,6 +327,7 @@ export async function roomRoutes(req: Request, url: URL, path: string, home: str
 /** The clock: reminders, new messages and plans that were cut off, in every room that has something to do. */
 export async function tickRooms(home: string, deadline: number): Promise<{ rooms: number; reminders: number }> {
   const totals = { rooms: 0, reminders: 0 };
+  await forget().catch((error: unknown) => console.error(error));
   const keys = await store.keys(clockKey('').replace('.json', ''));
   for (let i = 0; i < keys.length && Date.now() < deadline - 30_000; i += 4) {
     await Promise.all(

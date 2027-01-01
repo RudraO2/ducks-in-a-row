@@ -5,6 +5,7 @@ import {CopyText,date,Form,Out,Roll,val} from './ui'
 import {Icon,Sign} from './art'
 import {path} from './room-api'
 import {safeUrl} from './api'
+import {WhatsApp} from './phone'
 
 function duration(minutes:number){
   let left=Math.abs(minutes)
@@ -92,26 +93,6 @@ export function People(){
     </section>)}</>}
   </>
 }
-const GET_HELPER='git clone https://github.com/RudraO2/ducks-in-a-row && cd ducks-in-a-row/helper && npm install'
-/** One link for the whole WhatsApp. Which groups count is decided by the switches in the window it opens. */
-function WhatsApp(){
-  const {run,busy,r}=useRoom()
-  const [link,set]=useState('')
-  if(r.practice)return <p>Practice events have made-up groups. Connect your WhatsApp from your own event.</p>
-  return <div class="stack">
-    <p>You scan one QR code. Then you see all your groups, each with its own switch. Everything starts off, and only the groups you turn on are read.</p>
-    <ol class="pairingSteps">
-      <li><strong>Get the program once</strong><p>It runs on your computer and keeps your login there. You need Node 22 or newer.</p><div class="actions"><code>{GET_HELPER}</code><CopyText text={GET_HELPER}/></div></li>
-      <li><strong>Start it and leave it open</strong><div class="actions"><code>npm start</code><CopyText text="npm start"/></div></li>
-      <li><strong>Choose your groups</strong><div class="actions"><button type="button" class="cta" disabled={busy('connect')} onClick={async()=>{
-        const done=await run({do:'connect',kind:'whatsapp',live:true})
-        if(!done?.link)return
-        set(done.link);window.open(done.link,'_blank','noopener')
-      }}>Open my WhatsApp groups <Icon name="external" size={18}/></button>{link&&<a href={link} target="_blank" rel="noopener noreferrer">Open it again</a>}</div></li>
-    </ol>
-    <small>It speaks with your own number. In each group you choose if proven answers go out by themselves, or if every answer waits for your yes.</small>
-  </div>
-}
 const VIA={produck:'through Produck',direct:'direct',helper:'through your computer',practice:'practice'}
 /** Every call, newest first, so that a person can see what happened when something went wrong. */
 function CallLog(){
@@ -129,12 +110,13 @@ export function Channels(){
   const [place,choose]=useState<ChannelKind|'whatsapp-hand'>(r.practice?'page':'discord')
   const kind=place==='whatsapp-hand'?'whatsapp':place, helper=place==='whatsapp'
   const places=<><option value="discord">Discord</option><option value="telegram">Telegram</option><option value="slack">Slack</option><option value="whatsapp">WhatsApp</option><option value="whatsapp-hand">WhatsApp by hand</option><option value="page">Page by hand</option></>
-  const [recent,set]=useState('')
+  const [recent,set]=useState(''),[open,unfold]=useState(!r.practice&&!r.channels.length),[shown,show]=useState(false)
+  const groups=r.channels.some(c=>c.kind==='whatsapp'&&c.mode==='live')
   const channels=r.channels.slice().sort((a,b)=>Number(b.id===recent)-Number(a.id===recent)||Number(b.state==='pairing')-Number(a.state==='pairing'))
   return <>
-    <details class="panel" open={!r.practice&&!r.channels.length}><summary>Connect a place</summary>
+    <details class="panel" open={open} onToggle={e=>unfold(e.currentTarget.open)}><summary>Connect a place</summary>
       {helper&&<label>Place<select value={place} onChange={e=>choose(e.currentTarget.value as typeof place)}>{places}</select></label>}
-      {helper?<WhatsApp/>:<Form submit={async(d,form)=>{
+      {helper?open&&<WhatsApp/>:<Form submit={async(d,form)=>{
         const done=await run({do:'connect',kind,name:val(d,'name')||undefined,address:val(d,'address')||undefined})
         const added=done?.room.channels.find(c=>c.kind===kind&&!r.channels.some(prev=>prev.id===c.id))
         if(!added)return
@@ -149,6 +131,7 @@ export function Channels(){
         {r.practice&&<small>Practice events can add pages. Connect real chats from your own event.</small>}
       </Form>}
     </details>
+    {groups&&!(helper&&open)&&<details class="panel" onToggle={e=>show(e.currentTarget.open)}><summary>My WhatsApp groups</summary>{shown&&<WhatsApp/>}</details>}
     {channels.map(c=>{
       const link=sessionStorage.getItem('pair:'+r.id+':'+c.id)
       const check=c.mode==='live'&&c.kind!=='telegram'&&c.kind!=='whatsapp'
