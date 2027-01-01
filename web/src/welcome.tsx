@@ -16,23 +16,34 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function Night(){
   const [step,tick]=useState(0)
+  const picture=useRef<HTMLButtonElement>(null)
+  const [visible,setVisible]=useState(false)
   useEffect(()=>{
+    const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting))
+    observer.observe(picture.current!)
+    return ()=>observer.disconnect()
+  },[])
+  useEffect(()=>{
+    if(!visible)return
     const media=matchMedia('(prefers-reduced-motion: reduce)')
     let timer:number
     function schedule(){
       clearTimeout(timer)
-      if(!media.matches) timer=window.setTimeout(()=>tick(s=>s+1),step%2?1600:1050)
+      if(media.matches)tick(s=>s%2?s:s+1)
+      else timer=window.setTimeout(()=>tick(s=>s+1),step%2?1600:1050)
     }
     schedule()
     media.addEventListener('change',schedule)
     return ()=>{clearTimeout(timer);media.removeEventListener('change',schedule)}
-  },[step])
+  },[step,visible])
   const current=Math.floor(step/2)
-  return <button class="lp-night" aria-label="Next question" onClick={()=>tick((current+1)*2)}>
+  // Alternate slots so an answered message stays in place as the next one arrives.
+  const slots=current%2?[current,current-1]:[current-1,current]
+  return <button ref={picture} class="lp-night" aria-label="Next question" onClick={()=>tick((current+1)*2)}>
     <span class="lp-moon"/>
     {[12,27,79,91,7,85,20,70,47,95,6,75].map((x,i)=><i key={i} style={{left:x+'%',top:[25,14,22,40,56,68,77,8,6,58,38,80][i]+'%'}}/>)}
     <span class="lp-phone">03:04</span>
-    {[current-1,current].map(n=>{
+    {slots.map(n=>{
       const index=(n+3)%3
       return <span class="lp-message" key={n}><Sign kind={apps[index]} plain size={25}/>
         <span>{questions[index]}{(n<current||step%2===1||reduced())&&<small><Icon name="check" size={16}/> Answered in 3 s</small>}</span>
@@ -60,6 +71,10 @@ function Play(){
 export function Welcome(){
   const [form,show]=useState(false),[status,set]=useState(''),[error,fail]=useState('')
   const [changed,move]=useState(false),[facts,list]=useState<string[]>([])
+  const [film,watch]=useState(false)
+  useEffect(()=>{
+    if(error)document.querySelector('.lp-invite [role=alert]')?.scrollIntoView({block:'nearest'})
+  },[error])
   const last=localStorage.getItem('last-room')
   const shared=new URLSearchParams(location.search).get('text')
   async function start(input:Start){
@@ -72,14 +87,21 @@ export function Welcome(){
       location.assign(path('desk',room.id)+(shared?(mock?'&':'?')+'text='+encodeURIComponent(shared):''))
     }catch(e){fail(issue(e));set('')}
   }
-  const boats:Place[]=(['discord','telegram','whatsapp','slack'] as const).map(kind=>({id:kind,kind,name:{discord:'Discord',telegram:'Telegram',whatsapp:'WhatsApp',slack:'Slack'}[kind],label:changed?'Yes, up to 5':'No, 4 at most',away:!changed}))
-  const [film,watch]=useState(false)
+  const boats:Place[]=apps.map((kind,i)=>({
+    id:kind,kind,name:names[i],label:changed?'Yes, up to 5':'No, 4 at most',away:!changed
+  }))
   const doors=()=><div class="lp-doors">
     <div class="lp-actions">
       <button class="lp-primary" disabled={!!status} onClick={()=>{window.scrollTo(0,0);void start({practice:true})}}>Try it now, no login<Icon name="arrow" size={20}/></button>
       <button class="lp-watch" onClick={()=>watch(true)}><Play/>Watch the film, 2:28</button>
     </div>
-    <button class="lp-link" disabled={!!status} onClick={()=>{show(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.lp-invite input')?.focus())}}>Start with my event</button>
+    <button class="lp-link" disabled={!!status} onClick={()=>{
+      show(true)
+      requestAnimationFrame(()=>{
+        document.querySelector('.lp-invite form')?.scrollIntoView({block:'nearest'})
+        document.querySelector<HTMLInputElement>('.lp-invite input')?.focus()
+      })
+    }}>Start with my event</button>
   </div>
   return <main class="lp-main">
     <header class="lp-wrap lp-header"><Brand/><nav class="lp-actions">
@@ -178,6 +200,7 @@ function Comparison(){
   const [split,slide]=useState(50)
   const [scene,select]=useState(0)
   const [beat,setBeat]=useState(12)
+  const [run,replay]=useState(0)
   const frame=useRef(0),started=useRef(false)
   function stop(){
     started.current=true
@@ -187,14 +210,18 @@ function Comparison(){
   function play(i:number){
     stop()
     select(i)
+    replay(r=>r+1)
     if(reduced()){slide(50);return}
     const start=performance.now()
     const ease=(x:number)=>1-(1-Math.min(1,Math.max(0,x)))**3
-    const side=innerWidth<760?90:74
+    // Small screens give each scene the whole stage before the split settles.
+    const side=innerWidth<1200?100:74
     function animate(now:number){
-      const t=now-start
+      const t=Math.max(0,now-start)
       if(reduced()){stop();slide(50);return}
-      const pos=split+(side-split)*ease(t/550)+(100-2*side)*ease((t-3400)/750)+(side-50)*ease((t-6200)/650)
+      const pos=split+(side-split)*ease(t/550)
+        +(100-2*side)*ease((t-3400)/750)
+        +(side-50)*ease((t-6200)/650)
       slide(Math.round(pos*10)/10)
       setBeat(Math.min(12,Math.floor(t/480)))
       if(t<6900)frame.current=requestAnimationFrame(animate)
@@ -215,8 +242,8 @@ function Comparison(){
   return <section class="lp-block lp-wrap lp-compare">
     <h2>The same day, without it and with it.</h2>
     <div class={'lp-stage'+(scene===2?' lp-late':'')} ref={stage} style={{'--split':split+'%'}}>
-      <Layer scene={scene} beat={beat} auto={false}/>
-      <Layer scene={scene} beat={beat} auto/>
+      <Layer key={run} scene={scene} beat={beat} auto={false}/>
+      <Layer key={-run-1} scene={scene} beat={beat} auto/>
       <div class="lp-divider"><div role="slider" aria-label="Without and with Ducks in a Row" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split)} tabIndex={0}
         onPointerDown={e=>{stop();e.currentTarget.setPointerCapture(e.pointerId)}}
         onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))drag(e.clientX)}}
@@ -235,29 +262,48 @@ function Layer({scene,beat,auto}:{scene:number;beat:number;auto:boolean}){
   const done=beat>=9
   const count=auto?scene+Number(done):Math.min(totals[scene],(totals[scene-1]||0)+beat)
   const sent=auto?(done?4:0):beat-(scene?0:2)
+  const prompt=scene?'Submissions close one day later. Tell everyone.':'Write the announcement for tonight.'
   return <div class={'lp-layer '+(auto?'lp-with':'lp-without')}>
     <div class="lp-pane">
       <div class="lp-score"><span>You did <strong key={count}>{count}</strong></span>{auto?'With Ducks in a Row':'Without'}</div>
       {scene===2?<div class="lp-midnight">
-        {auto?<Keeper pose="sleep" size={155}/>:<div key={beat} class="lp-buzz">03:04</div>}
-        {questions.map((q,i)=>i<(auto?beat-6:beat+1)&&<div key={q} class="lp-question">{q}
-          {i<4&&i<(auto?beat-7:beat)&&<b>{auto?'Answered in 3 s':<Typed text={replies[i]}/>}</b>}
-          {i===4&&auto&&<b>Waits for you</b>}
+        {auto?<Keeper pose="sleep" size={155}/>:<div key={Math.min(beat,5)} class="lp-buzz">03:04</div>}
+        {questions.map((q,i)=>i<(auto?beat-6:beat+1)&&<div key={q} class="lp-question"><span>{q}</span>
+          {i<4&&i<(auto?beat-7:beat)&&<b>{auto?<><Icon name="check" size={17}/>{replies[i]}</>:<Typed text={replies[i]}/>}</b>}
+          {i===4&&auto&&<b>
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-label="Morning" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">
+              <path d="M2 17h20M5 21h14M6 17a6 6 0 1 1 12 0M12 3v4M3 7l3 3M21 7l-3 3"/>
+            </svg>Waits for you
+          </b>}
         </div>)}
       </div>:<div class="lp-posts">
-        <div class="lp-command">{auto?<><span>{scene?'Submissions close one day later. Tell everyone.':'Write the announcement for tonight.'}</span><b key={String(done)} class={done?'lp-pressed':''}>Do it</b></>:
-          scene?<span>31 Dec <Icon name="arrow"/> 1 Jan</span>:<><span><Typed text="Submissions close 31 Dec"/></span>{beat>=2&&<b key={beat}>{beat===2?'Copy':'Paste'}</b>}</>}</div>
+        <div class="lp-command">
+          {auto?<><span>{beat<8?<span class="lp-dots" aria-hidden="true"><i/><i/><i/></span>:beat===8?<Typed text={prompt}/>:prompt}</span>
+            <b key={String(done)} class={done?'lp-pressed':''}>Do it{beat===9&&<Hand/>}</b></>:
+            scene?<span><del>31 Dec</del> <Icon name="arrow"/> 1 Jan</span>:
+            <><span><Typed text="Submissions close 31 Dec"/></span>
+              {beat>=2&&<b key={Math.min(beat,6)}>{beat===2?<>Copy<Hand/></>:'Paste'}</b>}</>}
+        </div>
         <div class="lp-notes">{apps.map((kind,i)=>{
           const updated=i<sent
           return <div class="lp-note" key={kind+updated}>
             <div><Sign kind={kind} plain size={22}/><span>{names[i]}</span>
             {auto&&done&&<svg width="20" height="20" viewBox="0 0 24 24" aria-label="Pinned"><path fill="currentColor" d="M14 1l9 9-3 1-5 5v5l-5-5-8 6 6-8-5-5h5l5-5z"/></svg>}</div>
-            {(scene===1||updated)&&<><span>Submissions close</span><strong>{scene&&updated?'1 Jan':'31 Dec'}</strong></>}
+            {(scene===1||updated)&&<><span>Submissions close</span>
+              <strong>{scene&&updated?<>{!auto&&<del>31 Dec</del>}1 Jan</>:'31 Dec'}</strong></>}
+            {!auto&&sent===i+1&&<Hand/>}
           </div>
         })}</div>
       </div>}
     </div>
   </div>
+}
+
+function Hand(){
+  return <svg class="lp-point" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M20 39L6 31Q2 27 7 25L16 27L6 11Q4 6 9 6Q11 6 13 9L20 19Q21 14 26 16Q29 11 34 15Q38 13 41 19L45 29L44 36L26 45Z" fill="white" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M20 19L23 23M26 16L29 21M34 15L36 19M22 40L43 31" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </svg>
 }
 
 function Typed({text}:{text:string}){
