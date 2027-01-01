@@ -1,11 +1,61 @@
-import {useState} from 'preact/hooks'
-import {Icon,Keeper} from './art'
+import {useEffect,useRef,useState} from 'preact/hooks'
+import {Icon,Keeper,Sign} from './art'
 import {mock,safeUrl} from './api'
 import {Brand,Form,ErrorLine,val} from './ui'
 import {path,issue,send} from './room-api'
 import type {Start} from './room-api'
 import {Row} from './water'
 import type {Place} from './water'
+
+import './landing.css'
+
+const apps=['discord','whatsapp','telegram','slack'] as const
+const names=['Discord','WhatsApp','Telegram','Slack']
+const questions=['when is it due?','can i join solo?','submission kab tak hai?','what time?','team size?']
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function Night(){
+  const [step,tick]=useState(0)
+  useEffect(()=>{
+    const media=matchMedia('(prefers-reduced-motion: reduce)')
+    let timer:number
+    function schedule(){
+      clearTimeout(timer)
+      if(!media.matches) timer=window.setTimeout(()=>tick(s=>s+1),step%2?1600:1050)
+    }
+    schedule()
+    media.addEventListener('change',schedule)
+    return ()=>{clearTimeout(timer);media.removeEventListener('change',schedule)}
+  },[step])
+  const current=Math.floor(step/2)
+  return <button class="lp-night" aria-label="Next question" onClick={()=>tick((current+1)*2)}>
+    <span class="lp-moon"/>
+    {[12,27,79,91,7,85,20,70,47,95,6,75].map((x,i)=><i key={i} style={{left:x+'%',top:[25,14,22,40,56,68,77,8,6,58,38,80][i]+'%'}}/>)}
+    <span class="lp-phone">03:04</span>
+    {[current-1,current].map(n=>{
+      const index=(n+3)%3
+      return <span class="lp-message" key={n}><Sign kind={apps[index]} plain size={25}/>
+        <span>{questions[index]}{(n<current||step%2===1||reduced())&&<small><Icon name="check" size={16}/> Answered in 3 s</small>}</span>
+      </span>
+    })}
+    <Keeper pose="sleep" size={310}/>
+  </button>
+}
+
+function Film({close}:{close:()=>void}){
+  const ref=useRef<HTMLDialogElement>(null)
+  const [playing,play]=useState(false)
+  useEffect(()=>{ref.current?.showModal()},[])
+  return <dialog class="lp-film" aria-label="Watch the film" ref={ref} onClose={close}>
+    <button class="lp-close" aria-label="Close film" onClick={()=>ref.current?.close()}>×</button>
+    {playing?<iframe title="Ducks in a Row" src="https://www.youtube-nocookie.com/embed/z4yoQ2uDd28?autoplay=1&rel=0" allow="autoplay; fullscreen; picture-in-picture"/>:
+      <button class="lp-poster" aria-label="Play film" onClick={()=>play(true)}><img src="/film.jpg" alt=""/><Play/></button>}
+  </dialog>
+}
+
+function Play(){
+  return <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg>
+}
 
 export function Welcome(){
   const [form,show]=useState(false),[status,set]=useState(''),[error,fail]=useState('')
@@ -23,21 +73,25 @@ export function Welcome(){
     }catch(e){fail(issue(e));set('')}
   }
   const boats:Place[]=(['discord','telegram','whatsapp','slack'] as const).map(kind=>({id:kind,kind,name:{discord:'Discord',telegram:'Telegram',whatsapp:'WhatsApp',slack:'Slack'}[kind],label:changed?'Yes, up to 5':'No, 4 at most',away:!changed}))
-  const doors=()=><div class="doors">
-    <button class="cta" disabled={!!status} onClick={()=>{window.scrollTo(0,0);void start({practice:true})}}>Try a practice event<Icon name="arrow" size={19}/></button>
-    <button class="sub" disabled={!!status} onClick={()=>{window.scrollTo(0,0);show(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.invitation input')?.focus())}}>Start with my event</button>
+  const [film,watch]=useState(false)
+  const doors=()=><div class="lp-doors">
+    <div class="lp-actions">
+      <button class="lp-primary" disabled={!!status} onClick={()=>{window.scrollTo(0,0);void start({practice:true})}}>Try it now, no login<Icon name="arrow" size={20}/></button>
+      <button class="lp-watch" onClick={()=>watch(true)}><Play/>Watch the film, 2:28</button>
+    </div>
+    <button class="lp-link" disabled={!!status} onClick={()=>{show(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.lp-invite input')?.focus())}}>Start with my event</button>
   </div>
-  return <main class="landing">
-    <header class="mast"><Brand/><div class="actions">
+  return <main class="lp-main">
+    <header class="lp-wrap lp-header"><Brand/><nav class="lp-actions">
       {last?.startsWith('/desk/')&&<a href={last}>My desk</a>}
-      <a href={path('check')}>Check a link</a></div></header>
-    <section class="pitch">
-      <div class="invitation">
-        <h1>Bots answer and forget.<br/>This one goes back.</h1>
-        <p>Ducks in a Row is the community manager for your Slack, Discord, Telegram and WhatsApp. When a rule changes, it fixes what it already told people. When nobody has decided yet, it asks you. When somebody is stuck, it stays until it works.</p>
+      <a href={path('check')}>Check a link</a></nav></header>
+    <section class="lp-wrap lp-hero">
+      <div class="lp-invite">
+        <h1>The community manager that works <em>while you sleep.</em></h1>
+        <p>Running a hackathon is a headache, but so is any other community event you try to host. Set this up one time, and it takes care of your Discord, WhatsApp, Telegram and Slack.</p>
         {shared&&!status&&<p>Open a desk to answer the message you shared.</p>}
-        {status?<div class="stack" role="status"><strong><span class="spin" style={{display:'inline-block',verticalAlign:'-3px',marginRight:'9px'}}/>{status}</strong>{facts.map(f=><span key={f}>{f}</span>)}</div>:form?
-        <Form submit={data=>{
+        {status?<div class="lp-stack" role="status"><strong>{status}</strong>{facts.map(f=><span key={f}>{f}</span>)}</div>:form?
+        <Form className="lp-stack" submit={data=>{
           const typed=val(data,'link'),text=val(data,'pasted')
           const link=typed?safeUrl(typed.replace(/^(?!https?:\/\/)/i,'https://')):undefined
           if(typed&&!link)return fail('That does not look like a web address.')
@@ -46,42 +100,173 @@ export function Welcome(){
         }}>
           <label>Link of your event<input name="link" inputMode="url" placeholder="https://…"/></label>
           <label>No page yet? Paste the announcement<textarea name="pasted" rows={4}/></label>
-          {mock&&<small>Sample mode uses a made-up event.</small>}
-          <div class="actions"><button class="cta">Open my desk<Icon name="arrow" size={19}/></button><button type="button" onClick={()=>{show(false);fail('')}}>Back</button></div>
+          {mock&&<small>Sample mode uses a made up event.</small>}
+          <div class="lp-actions"><button class="lp-primary">Open my desk<Icon name="arrow" size={19}/></button><button type="button" onClick={()=>{show(false);fail('')}}>Back</button></div>
         </Form>:doors()}
         <ErrorLine text={error}/>
       </div>
-      <div class="stage">
-        <div class="talk asked"><p><b>Ravi</b>can we be 5 people in one team?</p>{changed&&<p class="mine"><b>To Ravi</b>Update: yes, a team can have up to 5 people.</p>}</div>
-        <Keeper pose={changed?'party':'think'} size={340} className="bridge"/>
-        <Row boats={boats} large/>
-        <div class="order demo"><span>{changed?'The no is a yes now, and Ravi knows.':'“Teams can have up to 5 people now. Tell everyone.”'}</span>
-          <button class={changed?'sub':'dark'} onClick={()=>move(!changed)}>{changed?'Again':'Do it'}<Icon name={changed?'retry':'check'} size={17}/></button></div>
-      </div>
+      <Night/>
     </section>
-    <section class="scenes"><div>
-      <h2>It remembers what it told whom.</h2>
-      <div class="scene"><Keeper pose="read" size={150}/><div><h3>It knows which answers broke</h3><p>“Yes, that covers it” has no price in it, so no search finds it. The day the price goes up, it is wrong. Ducks reads its answers again, each one next to the question, and shows you the ones that are not true any more.</p></div>
-        <div class="talk"><p><b>Noor</b>is 200 enough for the whole weekend?</p><p class="mine"><del>Yes, that covers it.</del><br/>No, it is 350 per person.</p><span class="chip leaf">Noor was told</span></div></div>
-      <div class="scene"><Keeper pose="think" size={150}/><div><h3>It asks instead of guessing</h3><p>Nobody decided yet? You get one card for everybody who asked. Answer once, and the next person gets it at once.</p></div>
-        <div class="talk"><p><b>Ana</b>do we get a certificate for taking part?</p><span class="chip gold">Waits for you, 2 people asked</span></div></div>
-      <div class="scene"><Keeper pose="rescue" size={150}/><div><h3>It stays with people</h3><p>Somebody stuck stays on your list until they say that it works. An answer that was sent is not the end.</p></div>
-        <div class="talk"><p><b>Meera</b>the upload keeps failing, thinking of dropping out</p><p class="mine">Export it as MP4 and try once more. We are here until it works.</p><p><b>Meera</b>it went through!!</p><span class="chip leaf">Solved</span></div></div>
-      <div class="scene"><Keeper pose="announce" size={150}/><div><h3>It answers what you decided</h3><p>In seconds, in their language, with a link to where it says so. Only when one of your facts proves it.</p></div>
-        <div class="talk"><p><b>Isha</b>entry kab tak hai?</p><p class="mine">Sunday, 9 pm tak. Form event page par hai.<br/><small>From: Event page</small></p></div></div>
-      <div class="scene"><Keeper pose="shield" size={150}/><div><h3>It leaves the rest alone</h3><p>Friends talking to friends get no bot in the middle. You see every message, and why nothing was said.</p></div>
-        <div class="talk"><p><b>Leo</b>good luck everyone, may your boats float</p><span class="chip">Left alone</span><p><b>Nitro Gifts</b>FREE nitro, claim now</p><span class="chip coral">Not safe</span></div></div>
+    <Comparison/>
+    <Chat/>
+    <section class="lp-wrap lp-block lp-ravi">
+      <h2>It goes back to people.</h2>
+      <div class="lp-person">
+        <Keeper pose={changed?'party':'think'} size={205}/>
+        <div aria-live="polite"><div class="lp-bubble"><b>Ravi</b>can we be 5 people in one team?</div>
+        {changed&&<div class="lp-reply">Update: yes, a team can have up to 5 people.</div>}</div>
+      </div>
+      <Row boats={boats} large/>
+      <button class="lp-green" onClick={()=>move(!changed)}>{changed?'Again':'Teams can have up to 5 people now. Tell everyone.'}<Icon name={changed?'retry':'arrow'}/></button>
+    </section>
+    <Communities/>
+    <section class="lp-proof"><div class="lp-wrap">
+      <h2><em>144 of 144</em> answers right again after the rules changed.</h2>
+      <div><p>Another model wrote 36 made up communities. These are the last four, three runs each. One careful prompt with the same model got 138.</p>
+      <a href="https://github.com/RudraO2/ducks-in-a-row/blob/main/docs/BENCHMARK.md">Every round and every miss <Icon name="external" size={18}/></a>
+      <p>Slack, web pages and web search run through Produck.</p></div>
     </div></section>
-    <section class="proof"><div>
-      <h2>Search and replace would miss nearly all of it.</h2>
-      <p>Another model wrote 36 made-up communities for this test. Then we changed their rules and looked at what was still true.</p>
-      <ul>
-        <li><strong>4 of 720</strong>wrong messages held the old value word for word</li>
-        <li><strong>144 of 144</strong>answers that had turned around were right again</li>
-        <li><strong>144 of 144</strong>people who had heard the opposite were told</li>
-      </ul>
-      <p>The last two are from four communities that nobody had read before, three runs each. One careful prompt with the same model got 138 and 144. <a href="https://github.com/RudraO2/ducks-in-a-row/blob/main/docs/BENCHMARK.md">Every round and every miss</a></p>
-    </div></section>
-    <section class="closing"><Keeper pose="wave" size={170}/><h2>Try it before you trust it.</h2><p>The practice event has made-up people who ask, complain and answer back.</p>{doors()}</section>
+    <section class="lp-wrap lp-block lp-end"><Keeper pose="wave" size={200}/><h2>Set it up one time. It takes care of your community.</h2>{doors()}</section>
+    {film&&<Film close={()=>watch(false)}/>}
   </main>
+}
+
+const prompts=['when does it close?','submission kab tak hai?','can i enter alone?','good luck everyone','You won a free iPhone, claim it now']
+function Chat(){
+  const [{index,id},ask]=useState({index:0,id:0})
+  const [answer,decide]=useState('')
+  return <section class="lp-mint"><div class="lp-wrap lp-demo">
+    <div><h2>Ask it something.</h2>
+      <div class="lp-options">{prompts.map((q,i)=><button key={q} aria-pressed={index===i} onClick={()=>{ask({index:i,id:id+1});decide('')}}>{q}</button>)}</div>
+    </div>
+    <div class="lp-chat" aria-live="polite"><div key={id}>
+      <div class="lp-bubble"><b>{['Noor','Sana','Ana','Leo','Nitro Gifts'][index]}</b>{prompts[index]}</div>
+      {index<2?<div class="lp-reply">{index?'1 Jan 2027, 8:00 pm IST tak.':'1 Jan 2027, 8:00 pm IST.'}
+        <small>Answered in {index?2:3} s</small>{!index&&<small>From: Submissions close</small>}</div>:
+      index===2?answer?<><div class="lp-reply">{answer}</div><div class="lp-bubble"><b>Mei</b>{prompts[2]}</div><div class="lp-reply">{answer}<small>You answered once</small></div></>:
+        <div class="lp-reply">Waits for you<div class="lp-actions">{['Yes','No'].map(a=><button class="lp-green" key={a} onClick={()=>decide(a)}>{a}</button>)}</div></div>:
+      index===3?<small>Left alone, 0 AI calls</small>:<div class="lp-danger">Not safe <strong>CAUGHT</strong></div>}
+    </div></div>
+  </div></section>
+}
+
+const communities=[
+  ['Hackathon',prompts[0],'1 Jan 2027, 8:00 pm IST.'],
+  ['College fest','is the pass valid for both days?','Yes, one pass covers both days.'],
+  ['Gaming server','scrim moved?','Yes, it starts at 9 pm now.'],
+  ['Workshop','do i need to install anything?','Yes, Python 3.12. The link is in the invite.']
+]
+function Communities(){
+  const [selected,choose]=useState(0)
+  return <section class="lp-mint"><div class="lp-wrap lp-demo">
+    <div><h2>Any community.</h2>
+      <div class="lp-choices">{communities.map(([name],i)=><button key={name} aria-pressed={selected===i} onClick={()=>choose(i)}>{name}{selected===i&&<Icon name="arrow"/>}</button>)}</div>
+    </div>
+    <div class="lp-chat lp-community" aria-live="polite"><div key={selected}>
+      <Sign kind={apps[selected]} size={42} plain/>
+      <div class="lp-bubble">{communities[selected][1]}</div>
+      <div class="lp-reply">{communities[selected][2]}</div>
+    </div></div>
+  </div></section>
+}
+
+const scenes=['Announce it','The date changes','3:04 in the night']
+const totals=[6,10,14]
+const replies=['1 Jan','Yes','1 Jan tak','8 pm IST']
+function Comparison(){
+  const stage=useRef<HTMLDivElement>(null)
+  const [split,slide]=useState(50)
+  const [scene,select]=useState(0)
+  const [beat,setBeat]=useState(12)
+  const frame=useRef(0),started=useRef(false)
+  function stop(){
+    started.current=true
+    cancelAnimationFrame(frame.current)
+    setBeat(12)
+  }
+  function play(i:number){
+    stop()
+    select(i)
+    if(reduced()){slide(50);return}
+    const start=performance.now()
+    const ease=(x:number)=>1-(1-Math.min(1,Math.max(0,x)))**3
+    const side=innerWidth<760?90:74
+    function animate(now:number){
+      const t=now-start
+      if(reduced()){stop();slide(50);return}
+      const pos=split+(side-split)*ease(t/550)+(100-2*side)*ease((t-3400)/750)+(side-50)*ease((t-6200)/650)
+      slide(Math.round(pos*10)/10)
+      setBeat(Math.min(12,Math.floor(t/480)))
+      if(t<6900)frame.current=requestAnimationFrame(animate)
+    }
+    animate(start)
+  }
+  useEffect(()=>{
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)&&!started.current){observer.disconnect();play(0)}
+    },{threshold:.4})
+    observer.observe(stage.current!)
+    return ()=>{observer.disconnect();cancelAnimationFrame(frame.current)}
+  },[])
+  function drag(x:number){
+    const rect=stage.current!.getBoundingClientRect()
+    slide(Math.max(0,Math.min(100,Math.round(100*(x-rect.left)/rect.width))))
+  }
+  return <section class="lp-block lp-wrap lp-compare">
+    <h2>The same day, without it and with it.</h2>
+    <div class={'lp-stage'+(scene===2?' lp-late':'')} ref={stage} style={{'--split':split+'%'}}>
+      <Layer scene={scene} beat={beat} auto={false}/>
+      <Layer scene={scene} beat={beat} auto/>
+      <div class="lp-divider"><div role="slider" aria-label="Without and with Ducks in a Row" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split)} tabIndex={0}
+        onPointerDown={e=>{stop();e.currentTarget.setPointerCapture(e.pointerId)}}
+        onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))drag(e.clientX)}}
+        onKeyDown={e=>{
+          const positions:Record<string,number>={ArrowLeft:split-5,ArrowRight:split+5,ArrowUp:split+5,ArrowDown:split-5,Home:0,End:100}
+          if(e.key in positions){e.preventDefault();stop();slide(Math.max(0,Math.min(100,positions[e.key])))}
+        }}>
+        <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><path d="M11 5L4 12L11 19M23 5L30 12L23 19" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div></div>
+    </div>
+    <div class="lp-tabs">{scenes.map((name,i)=><button key={name} aria-pressed={scene===i} onClick={()=>play(i)}><Play/>{name}</button>)}</div>
+  </section>
+}
+
+function Layer({scene,beat,auto}:{scene:number;beat:number;auto:boolean}){
+  const done=beat>=9
+  const count=auto?scene+Number(done):Math.min(totals[scene],(totals[scene-1]||0)+beat)
+  const sent=auto?(done?4:0):beat-(scene?0:2)
+  return <div class={'lp-layer '+(auto?'lp-with':'lp-without')}>
+    <div class="lp-pane">
+      <div class="lp-score"><span>You did <strong key={count}>{count}</strong></span>{auto?'With Ducks in a Row':'Without'}</div>
+      {scene===2?<div class="lp-midnight">
+        {auto?<Keeper pose="sleep" size={155}/>:<div key={beat} class="lp-buzz">03:04</div>}
+        {questions.map((q,i)=>i<(auto?beat-6:beat+1)&&<div key={q} class="lp-question">{q}
+          {i<4&&i<(auto?beat-7:beat)&&<b>{auto?'Answered in 3 s':<Typed text={replies[i]}/>}</b>}
+          {i===4&&auto&&<b>Waits for you</b>}
+        </div>)}
+      </div>:<div class="lp-posts">
+        <div class="lp-command">{auto?<><span>{scene?'Submissions close one day later. Tell everyone.':'Write the announcement for tonight.'}</span><b key={String(done)} class={done?'lp-pressed':''}>Do it</b></>:
+          scene?<span>31 Dec <Icon name="arrow"/> 1 Jan</span>:<><span><Typed text="Submissions close 31 Dec"/></span>{beat>=2&&<b key={beat}>{beat===2?'Copy':'Paste'}</b>}</>}</div>
+        <div class="lp-notes">{apps.map((kind,i)=>{
+          const updated=i<sent
+          return <div class="lp-note" key={kind+updated}>
+            <div><Sign kind={kind} plain size={22}/><span>{names[i]}</span>
+            {auto&&done&&<svg width="20" height="20" viewBox="0 0 24 24" aria-label="Pinned"><path fill="currentColor" d="M14 1l9 9-3 1-5 5v5l-5-5-8 6 6-8-5-5h5l5-5z"/></svg>}</div>
+            {(scene===1||updated)&&<><span>Submissions close</span><strong>{scene&&updated?'1 Jan':'31 Dec'}</strong></>}
+          </div>
+        })}</div>
+      </div>}
+    </div>
+  </div>
+}
+
+function Typed({text}:{text:string}){
+  const [length,setLength]=useState(reduced()?text.length:0)
+  useEffect(()=>{
+    if(reduced())return
+    let i=0
+    const timer=setInterval(()=>{setLength(++i);if(i>=text.length)clearInterval(timer)},Math.floor(420/text.length))
+    return ()=>clearInterval(timer)
+  },[text])
+  return <>{text.slice(0,length)}</>
 }
