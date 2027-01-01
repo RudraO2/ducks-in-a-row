@@ -183,7 +183,11 @@ const clever: Say = (system, prompt) => {
     const posts = prompt.split('<posts>\n')[1]!.split('\n</posts>')[0]!.split('\n').map((l) => JSON.parse(l) as { id: string; text: string });
     return { mentions: posts.flatMap((p) => { const quote = /4 is the maximum|four at most/i.exec(p.text)?.[0]; return quote ? [{ post: p.id, fact: 'team', quote }] : []; }) };
   }
-  if (system.startsWith('Messages were sent in the chats')) return { messages: prompt.split('\n').map((l) => JSON.parse(l) as { id: string; message: string }).map((m) => ({ id: m.id, text: `${m.message.startsWith('Update: ') ? 'Update: ' : ''}Yes, teams can have {new1}.`, turned: !/yes/i.test(m.message) })) };
+  if (system.startsWith('You look after the chats')) {
+    const value = /"new":"([^"]+)"/.exec(prompt)![1]!;
+    const sent = prompt.split('<messages>\n')[1]!.split('\n</messages>')[0]!.split('\n').map((l) => JSON.parse(l) as { id: string; message: string });
+    return { messages: sent.filter((m) => /maximum|at most|up to/.test(m.message)).map((m) => ({ id: m.id, rules: ['team'], text: `${m.message.startsWith('Update: ') ? 'Update: ' : ''}Yes, teams can have ${value}.`, turned: !/yes/i.test(m.message) })) };
+  }
   throw new Error('down');
 };
 
@@ -228,6 +232,28 @@ test('whoever was told "no" gets a reply when it becomes a "yes", once, and neve
   assert.equal(second.steps.filter((s) => s.replyTo).length, 0);
   await act(ctx, { do: 'approve-plan', planId: second.id }, me, '', far);
   assert.equal((await room(ctx)).posts.find((p) => p.id === sent[0]!.id)!.text, 'Update: Yes, teams can have up to 6 people.');
+});
+
+test('an answer that never names the rule is found too, and a change that touches nothing needs no plan', async () => {
+  let say: Say = sorted([{ messages: ['a'], title: 'Do we pay on the bus?' }]);
+  const ctx = await practice(model((system, prompt) => say(system, prompt)));
+  await ctx.save(({ room }) => void room.facts.push({ ...room.facts.find((f) => f.id === 'fee')!, id: 'bus', topic: 'Bus', question: 'What does the bus cost?' }));
+  const { cards } = await take(ctx, [heard('a', 'do i need coins for the shuttle?')]);
+  say = () => { throw new Error('down'); };
+  await act(ctx, { do: 'answer', cardId: cards[0]!.id, text: 'No, just get on.', keep: false }, me, '', far);
+  assert.ok((await room(ctx)).posts.every((p) => !p.mentions.some((m) => m.factId === 'bus')), 'no quote ties it to the bus');
+  let wrong = false;
+  say = (system) => {
+    if (!system.startsWith('You look after the chats')) throw new Error('down');
+    return { messages: wrong ? [{ id: `${cards[0]!.id}-help`, rules: ['bus'], text: 'Yes, the bus costs 2 euros.', turned: true }] : [] };
+  };
+  assert.deepEqual(await act(ctx, { do: 'set-fact', factId: 'bus', value: 'Free for everybody' }, me, '', far), {});
+  assert.equal((await room(ctx)).facts.find((f) => f.id === 'bus')!.value, 'Free for everybody');
+  wrong = true;
+  const { planId } = await act(ctx, { do: 'set-fact', factId: 'bus', value: '2 euros' }, me, '', far);
+  const plan = (await room(ctx)).plans.find((p) => p.id === planId)!;
+  assert.equal(plan.steps.find((s) => s.kind === 'edit')!.after, 'Yes, the bus costs 2 euros.');
+  assert.equal(plan.steps.find((s) => s.replyTo)!.who, 'Zoe');
 });
 
 test('a correction never contradicts itself, also when no model answers', async () => {

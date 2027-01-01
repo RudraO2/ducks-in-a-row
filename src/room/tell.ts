@@ -114,7 +114,7 @@ export async function tell(ctx: Context, text: string): Promise<string> {
     await editPlan(ctx, { planId, skip, ...(got.pin && { pin: true }) });
     const edits = plan.steps.filter((s) => s.before).length;
     const again = plan.steps.filter((s) => s.replyTo).length;
-    add(plan.changes.map((c) => `${c.topic}: ${c.to}`).join(', '), { planId, detail: [plan.changes.map((c) => (c.from ? `Before: ${c.from}` : 'Not decided before')).join(', '), edits && `${edits} old ${edits === 1 ? 'post' : 'posts'} will be corrected`, again && `${again} ${again === 1 ? 'person who got the old answer hears' : 'people who got the old answer hear'} of it`].filter(Boolean).join('. ') });
+    add(plan.changes.map((c) => `${c.topic}: ${c.to}`).join(', '), { planId, detail: [plan.changes.map((c) => (c.from ? `Before: ${c.from}` : 'Not decided before')).join(', '), edits && `${edits} ${edits === 1 ? 'place still says' : 'places still say'} the old thing`, again && `${again} ${again === 1 ? 'person who got the old answer hears' : 'people who got the old answer hear'} of it`].filter(Boolean).join('. ') });
   }
   if (!merged && !order.ask && wishes.length) {
     const wish = wishes.map((w) => w.text!.trim()).join('. ');

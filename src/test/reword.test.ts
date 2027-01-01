@@ -1,22 +1,28 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Model } from '../engine/model.js';
-import { asWritten, fill, leans, onceOnly, reword, stutters } from '../room/reword.js';
-import type { Post, Room } from '../shared/room.js';
+import { wrongNumber } from '../room/facts.js';
+import { asWritten, fill, leans, onceOnly, review, stutters, type Said } from '../room/reword.js';
+import type { Room } from '../shared/room.js';
 
-const source = 'Source: https://ducks.example/e/abc';
-const post = (more: Partial<Post> = {}): Post => ({ id: 'p', channelId: 'c', at: '', kind: 'answer', state: 'sent', replyTo: 'q', source, text: `Teams can have 1 to 4 people, so a team of 5 is not allowed.\n${source}`, mentions: [{ factId: 'team', quote: '1 to 4 people' }], ...more });
-const room = { chat: [{ id: 'q', text: 'Can a team have 5 people?' }], cards: [] } as unknown as Room;
+const room = {
+  title: 'Pond Days', about: 'A weekend', facts: [
+    { id: 'team', topic: 'Team size', question: 'How big can a team be?', value: '1 to 4 people', state: 'set', history: [] },
+    { id: 'fee', topic: 'Entry fee', question: 'What does it cost?', value: 'Free', state: 'set', history: [] },
+  ],
+} as unknown as Room;
 const told = { team: { topic: 'Team size', question: 'How big can a team be?', value: 'Up to 5 people' } };
-const says = (...answers: (string | Error)[]) => {
+const said: Said = { id: 'p', text: 'Teams can have 1 to 4 people, so a team of 5 is not allowed. https://ducks.example/rules', asked: 'Can a team have 5 people?' };
+const LINK = ' https://ducks.example/rules';
+const says = (...answers: (string | Error | undefined)[]) => {
   const asked: string[] = [];
   const model = { deadline: Infinity, ask: async (_: unknown, __: string, words: string) => {
     asked.push(words);
-    const next = answers.shift() ?? new Error('down');
+    const next = answers.length ? answers.shift() : new Error('down');
     if (next instanceof Error) throw next;
-    return { messages: [{ id: 'p', text: next }] };
+    return { messages: next === undefined ? [] : [{ id: 'p', rules: ['team', 'made up'], text: next, turned: true }] };
   } } as unknown as Model;
-  return { asked, run: async (p = post()) => (await reword(model, room, [p], told, () => '1 to 4 people')).get('p')?.text };
+  return { asked, run: (message: Said = said) => review(model, room, [message], told, () => '1 to 4 people') };
 };
 
 test('a value fits into the middle of a sentence, and a name keeps its letter', () => {
@@ -36,29 +42,59 @@ test('a unit is said once, whoever brought it', () => {
   assert.ok(!stutters('Teams of up to 5, up from 4.'));
 });
 
-test('a "yes" can become a "no"', async () => {
-  const yes = post({ text: 'Yes, 5 is fine.', mentions: [{ factId: 'team', quote: '5 is fine' }] });
-  delete yes.source;
-  assert.equal(await says('No, a team can have {new1}.').run(yes), 'No, a team can have up to 5 people.');
-});
-
-test('what followed from the old value is changed too, and the source line stays', async () => {
-  const m = says('Teams can have {new1}, so a team of 5 is fine.');
-  assert.equal(await m.run(), `Teams can have up to 5 people, so a team of 5 is fine.\n${source}`);
+test('an answer is written again as a whole, and the question goes along', async () => {
+  const m = says(`Yes, a team can have up to 5 people.${LINK}`);
+  const { fixed, refused, read } = await m.run();
+  assert.deepEqual(fixed.get('p'), { text: `Yes, a team can have up to 5 people.${LINK}`, turned: true });
+  assert.equal(refused.size, 0);
+  assert.ok(read.has('p'));
   assert.match(m.asked[0]!, /Can a team have 5 people/);
+  assert.match(m.asked[0]!, /"old":"1 to 4 people","new":"Up to 5 people"/);
+  assert.match(m.asked[0]!, /"still":"Free"/);
+  // Nobody had asked, so there is nobody to call.
+  assert.equal((await says('Teams can have up to 5 people.').run({ id: 'p', text: 'Teams can have 1 to 4 people.' })).fixed.get('p')!.turned, false);
 });
 
-test('a rewrite that can not be trusted is asked for once more, then left to the caller', async () => {
-  const good = 'Teams can have {new1}.';
-  for (const bad of ['{new1}', 'Teams can have up to 5 people.', 'Teams can have {new1}, not 1 to 4 people.', 'Teams can have {new1}. You have until 9 pm.', 'Teams can have {new1}. See https://other.example', 'Teams can have {new1} and {new2}.', `Teams can have {new1}. ${'Really. '.repeat(30)}`]) {
-    const m = says(bad, good);
-    assert.equal(await m.run(), `Teams can have up to 5 people.\n${source}`, bad);
-    assert.equal(m.asked.length, 2);
-    assert.equal(await says(bad, bad).run(), undefined);
+test('a message that is still true is read and left alone', async () => {
+  for (const same of [undefined, said.text]) {
+    const { fixed, refused, read } = await says(same).run();
+    assert.deepEqual([fixed.size, refused.size, read.has('p')], [0, 0, true]);
   }
-  assert.equal(await says(new Error('down')).run(), undefined);
-  // The unit came with the value, so this one is repaired and not thrown away.
-  assert.equal(await says('Teams can have {new1} people.').run(), 'Teams can have up to 5 people.\n' + source);
+  assert.equal((await says(new Error('down')).run()).read.size, 0, 'nobody has read it, so the caller has to look itself');
+});
+
+test('new words that can not be trusted are asked for once more, with the reason, then left to the caller', async () => {
+  const good = `Yes, 5 is fine.${LINK}`;
+  const bad: [string, RegExp][] = [
+    [`Teams can have 1 to 4 people.${LINK}`, /number 1 of the old rule|number 4 of the old rule/],
+    [`Up to 5 people, and you have until 9 pm.${LINK}`, /number 9|9 is in no rule|is in no rule/],
+    ['Yes, 5 is fine. https://other.example', /links/],
+    ['Yes, 5 is fine.', /links/],
+    [`Yes, up to up to 5 people.${LINK}`, /twice/],
+    [`Yes, 5 is fine. ${'Really. '.repeat(50)}${LINK}`, /longer/],
+  ];
+  for (const [text, why] of bad) {
+    const m = says(text, good);
+    assert.equal((await m.run()).fixed.get('p')?.text, good, text);
+    assert.match(/"refused":"([^"]+)"/.exec(m.asked[1]!)![1]!, why);
+    const twice = await says(text, text).run();
+    assert.deepEqual([twice.fixed.size, twice.refused.get('p')], [0, ['team']], text);
+    // It was wrong the first time, so silence the second time does not make it true.
+    assert.deepEqual((await says(text, undefined).run()).refused.get('p'), ['team']);
+  }
+});
+
+test('every number in new words comes from a rule, the question or the message', () => {
+  const rules = { old: ['1 to 4 people', '10 Jan, 6:00 pm'], now: ['Up to 5 people', '10 Jan, 9:00 pm', 'Free'] };
+  const wrong = (text: string, before: string, asked = ''): string | undefined => wrongNumber(text, before, asked, rules);
+  assert.equal(wrong('Yes, a team of five is fine.', 'No, four at most.', 'Can we be 5?'), undefined);
+  assert.equal(wrong('Entries close on 10 Jan at 9 pm.', 'Entries close on 10 Jan at 6 pm.'), undefined, 'the day stays, only the hour moved');
+  assert.match(wrong('Entries close at 6 pm.', 'Entries close at 6 pm today.')!, /6 of the old rule/);
+  assert.match(wrong('That is 3 hours later.', 'Entries close at 6 pm.')!, /3 is in no rule/);
+  assert.match(wrong('No, four at most.', 'No, four at most.')!, /4 of the old rule/);
+  // One of the two fours was never about teams.
+  assert.equal(wrong('There are 4 judges, and a team can have up to 5 people.', 'There are 4 judges, and a team can have 4 people.'), undefined);
+  assert.match(wrong('There are 4 judges, and a team can have 4 people.', 'There are 4 judges, and a team can have 4 people.')!, /4 of the old rule/);
 });
 
 test('a message that draws a conclusion from the value leans on it, and a plain one does not', () => {

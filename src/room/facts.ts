@@ -242,6 +242,24 @@ export function onlyKnownNumbers(answer: string, grounds: string[], asked = ''):
   return [...counted(answer)].every((n) => known.has(n));
 }
 
+/**
+ * For a message that was written again after a rule changed. Every number in it must come from somewhere, and a number
+ * that only the old rule had must be gone. Returns what is wrong in plain words, for the second try.
+ */
+export function wrongNumber(text: string, before: string, asked: string, rules: { old: string[]; now: string[] }): string | undefined {
+  const all = (s: string): number[] => [...counted(s), ...clocks(s)];
+  const now = new Set([...rules.now, asked].flatMap(all));
+  const known = new Set([...now, ...all(before)]);
+  const over = new Set(rules.old.flatMap(all).filter((n) => !now.has(n)));
+  // "4 judges, and at most 4 in a team" keeps one of its two fours.
+  const times = (s: string, n: number): number => (s.match(/\d+(?:[.,]\d+)*|\p{L}+/gu) ?? []).filter((w) => counted(w).has(n)).length;
+  for (const n of all(text)) {
+    if (!known.has(n)) return `the number ${n} is in no rule, not in the question and not in the message`;
+    if (over.has(n) && times(text, n) >= Math.max(1, times(before, n))) return `it still has the number ${n} of the old rule`;
+  }
+  return undefined;
+}
+
 export function left(ms: number): string {
   const minutes = Math.max(0, Math.round(ms / 60_000));
   if (minutes < 90) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;

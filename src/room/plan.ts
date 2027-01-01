@@ -8,7 +8,7 @@ import { sample, store } from '../server/store.js';
 import { Context, Refusal } from './context.js';
 import { findMentions, momentOf, onlyKnownNumbers, readFact, retime, sameValue, type Told } from './facts.js';
 import { agrees } from './pages.js';
-import { asWritten, fill, leans, onceOnly, reword, stutters, type Fixed } from './reword.js';
+import { asWritten, fill, leans, onceOnly, review, stutters, type Said } from './reword.js';
 import { withNewSource } from './source.js';
 import { factOf, messageOf, newKey, now, type SavedRoom } from './state.js';
 import { WireError } from './wire.js';
@@ -69,18 +69,26 @@ export async function setFact(ctx: Context, a: { factId?: string | undefined; to
     await ctx.save(({ room }) => apply(room, old.id, told, ctx.by));
     return {};
   }
-  // Said nowhere yet: nothing to correct, so it is simply true from now on.
-  const { own } = await ctx.read();
+  const saved = await ctx.read();
   const said = room.posts.some((p) => p.state !== 'failed' && p.mentions.some((m) => m.factId === old.id));
-  const onPages = !!own.questions[old.id] && !!room.check;
+  const onPages = !!saved.own.questions[old.id] && !!room.check;
+  let found: Places | undefined;
   if (!said && !(onPages && old.state === 'set')) {
-    await ctx.save(({ room }) => {
-      const fact = apply(room, old.id, told, ctx.by);
-      if (fact) ctx.emit({ type: 'fact', fact });
-    });
-    if (!onPages) return {};
+    // "Yes, that covers everything" names no rule and can be wrong all the same. Only reading it shows that.
+    const answered = room.posts.some((p) => p.kind === 'answer' && p.state !== 'failed') || ourNotes(room).length > 0;
+    if (answered) ctx.emit({ type: 'say', text: 'Reading the answers that were given before' });
+    found = answered ? await places(ctx, saved, { [old.id]: told }) : undefined;
+    // Said nowhere yet: nothing to correct, so it is simply true from now on.
+    if (!found?.steps.length && !Object.keys(found?.notes ?? {}).length) {
+      await ctx.save(({ room }) => {
+        const fact = apply(room, old.id, told, ctx.by);
+        if (fact) ctx.emit({ type: 'fact', fact });
+      });
+      if (!onPages) return {};
+      found = undefined;
+    }
   }
-  return { planId: await draft(ctx, { [old.id]: told }, undefined, a.wish) };
+  return { planId: await draft(ctx, { [old.id]: told }, undefined, a.wish, found) };
 }
 
 /** Make the fact true, move everything that hangs on it, and keep the old value. */
@@ -106,7 +114,7 @@ function apply(room: Room, id: string, told: Told, by: string): Fact | undefined
 }
 
 /** The newest draft takes the change in, so that three changes at once are one announcement. */
-export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { doc: Doc; quotes: Record<string, string> }, wish?: string): Promise<string> {
+export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { doc: Doc; quotes: Record<string, string> }, wish?: string, known?: Places): Promise<string> {
   const saved = await ctx.read();
   const { room } = saved;
   const open = room.plans.findLast((p) => p.state === 'draft' && p.changes.length > 0 && p.docId === from?.doc.id);
@@ -120,7 +128,7 @@ export async function draft(ctx: Context, fresh: Record<string, Told>, from?: { 
   });
 
   ctx.emit({ type: 'say', text: 'Looking for every place that says the old thing' });
-  const [found, words] = await Promise.all([places(ctx, saved, told), announcement(ctx, room, changes, wish)]);
+  const [found, words] = await Promise.all([known && !open ? known : places(ctx, saved, told), announcement(ctx, room, changes, wish)]);
   const id = open?.id ?? newKey();
   const plan: Plan = {
     id,
@@ -160,6 +168,8 @@ export function sentence(text: string, quote: string): string {
   return quote;
 }
 
+/** The newest of our messages that are read again when a rule changes. */
+const REVIEWED = 300;
 /** More than this at once in one channel is noise. The news reaches the others. */
 const MOST_REPLIES = 5;
 /**
@@ -180,8 +190,15 @@ function replies(room: Room, steps: Step[], turned: (postId: string) => boolean)
 }
 const UPDATE = 'Update: ';
 
-/** Old posts, notes and public pages that state a changed fact, with their corrected words. */
-async function places(ctx: Context, { room, own }: SavedRoom, told: Record<string, Told>): Promise<{ steps: Step[]; notes: Record<string, string> }> {
+/** A document stays as its crew wrote it. Our own answers are said again tomorrow, so they have to be right as well. */
+const ourNotes = (room: Room): Room['notes'] => room.notes.filter((n) => !n.docId && n.text.length < 600);
+
+interface Places {
+  steps: Step[];
+  notes: Record<string, string>;
+}
+/** Old posts, notes and public pages that a changed fact makes wrong, with their corrected words. */
+async function places(ctx: Context, { room, own }: SavedRoom, told: Record<string, Told>): Promise<Places> {
   const report = emptyReport({});
   const texts = new Map<string, { text: string; post?: Post; noteId?: string; page?: { channelId: string; factId: string } }>();
   const questions = new Map<string, Question>();
@@ -206,24 +223,28 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
   const swapped = new Map<string, { post: Post; text: string }>();
   const stale = (post: Post): Post['mentions'] => post.mentions.filter((m) => told[m.factId] && m.quote !== asWritten(m.quote, told[m.factId]!.value));
   const swap = (text: string, m: Post['mentions'][number]): string => fill(text, m.quote, told[m.factId]!.value);
-  const posts = room.posts.filter((p) => p.state !== 'failed' && !p.stuck && stale(p).length);
   const leaning = (p: Post): boolean => p.kind !== 'vote' && leans(p.source ? p.text.replace(p.source, '') : p.text, stale(p).map((m) => m.quote), stale(p).every((m) => told[m.factId]!.typed?.kind === 'instant'), stale(p).map((m) => before(m.factId) ?? ''));
-  // A new time fits where the old one stood. New words may not, and the sentence behind them can be wrong as well.
-  const wordy = posts.filter((p) => p.kind !== 'vote' && (leaning(p) || stale(p).some((m) => (told[m.factId]!.typed?.kind ?? 'text') === 'text' || m.quote !== asWritten(m.quote, before(m.factId) ?? '') || p.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)))));
-  const changed = room.facts.filter((f) => told[f.id]).map((f) => ({ ...f, value: f.value === told[f.id]!.value ? (f.history.at(-1)?.from ?? '') : f.value }));
-  const [reworded, inNotes] = await Promise.all([
-    wordy.length ? reword(ctx.model, room, wordy.map((p) => ({ ...p, mentions: stale(p) })), told, before) : new Map<string, Fixed>(),
-    room.notes.length ? findMentions(ctx.model, changed, room.notes.map((n) => ({ ...n, asked: n.title }))) : new Map<string, Post['mentions']>(),
-  ]);
+  const body = (p: Post): string => (p.source ? p.text.replace(p.source, '').trimEnd() : p.text);
+  const answers = ourNotes(room);
+  const said: Said[] = [
+    ...room.posts.filter((p) => p.state !== 'failed' && !p.stuck && p.kind !== 'vote').slice(-REVIEWED).map((p) => {
+      const asked = messageOf(room, p.replyTo)?.text;
+      return { id: p.id, text: body(p), ...(asked && { asked }) };
+    }),
+    ...answers.map((n) => ({ id: n.id, text: n.text, asked: n.title })),
+  ];
+  const seen = await review(ctx.model, room, said, told, before);
+  const exactly = (post: Post): Post['mentions'] => stale(post).filter((m) => m.quote === asWritten(m.quote, before(m.factId) ?? ''));
+  const posts = room.posts.filter((p) => p.state !== 'failed' && !p.stuck && (seen.fixed.has(p.id) || seen.refused.has(p.id) || (seen.read.has(p.id) ? exactly(p) : stale(p)).length));
   for (const post of posts) {
     const hits = stale(post);
-    const again = reworded.get(post.id)?.text;
+    const again = seen.fixed.get(post.id)?.text;
     if (again) {
-      swapped.set(post.id, { post, text: again });
+      swapped.set(post.id, { post, text: again + (post.source ? `\n${post.source}` : '') });
       continue;
     }
     // Our own words, copied from the list. Code can swap them everywhere, in any language, when nothing else leans on them.
-    const plain = !leaning(post) && hits.every((m) => m.quote === asWritten(m.quote, before(m.factId) ?? '') && !post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
+    const plain = !seen.refused.has(post.id) && !leaning(post) && hits.every((m) => m.quote === asWritten(m.quote, before(m.factId) ?? '') && !post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
     if (hits.length && plain) {
       swapped.set(post.id, { post, text: hits.reduce(swap, post.text) });
       continue;
@@ -231,27 +252,25 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     // "Now 9 pm, before it was 6 pm", and now it is 6 pm again. Swapping the value would make nonsense, so the news is added.
     // "Yes, 5 is fine" would become "Yes, 4 is fine", so a message that leans on its value gets the news below it as well.
     const back = hits.some((m) => post.text.replaceAll(m.quote, '').includes(briefly(told[m.factId]!.value, m.quote)));
-    if (back || leaning(post)) {
-      swapped.set(post.id, { post, text: `${post.text}\n\n${update(hits.map((m) => m.factId))}` });
+    const wrongBy = seen.refused.get(post.id) ?? [];
+    if (back || wrongBy.length || leaning(post)) {
+      swapped.set(post.id, { post, text: `${post.text}\n\n${update([...hits.map((m) => m.factId), ...wrongBy])}` });
       continue;
     }
     for (const m of hits) wrong(m.factId, claimOf(post.id, sentence(post.text, m.quote), m.quote, factOf(room, m.factId)?.typed ?? { kind: 'text', text: m.quote }, post.text));
     if (hits.length) texts.set(post.id, { text: post.text, post });
   }
   const swappedNotes: Record<string, string> = {};
-  // A saved answer is said again tomorrow, so it has to turn around like the message it came from. A document stays as its crew wrote it.
-  const answers = room.notes.filter((n) => {
-    const hits = inNotes.get(n.id) ?? [];
-    return !n.docId && n.text.length < 600 && hits.length > 0 && leans(n.text, hits.map((m) => m.quote), hits.every((m) => told[m.factId]!.typed?.kind === 'instant'), hits.map((m) => before(m.factId) ?? ''));
-  });
-  const fresh = answers.length ? await reword(ctx.model, room, answers.map((n) => ({ id: n.id, channelId: '', at: n.at, kind: 'answer', state: 'sent', text: n.text, mentions: inNotes.get(n.id)!, asked: n.title })), told, before) : new Map<string, Fixed>();
-  if (room.notes.length) {
-    for (const note of room.notes) {
+  for (const note of answers) {
+    const again = seen.fixed.get(note.id)?.text ?? (seen.refused.has(note.id) ? `${note.text}\n\n${update(seen.refused.get(note.id)!)}` : undefined);
+    if (again) swappedNotes[note.id] = again;
+  }
+  const changed = room.facts.filter((f) => told[f.id]).map((f) => ({ ...f, value: f.value === told[f.id]!.value ? (f.history.at(-1)?.from ?? '') : f.value }));
+  const rest = room.notes.filter((n) => !seen.read.has(n.id));
+  if (rest.length) {
+    const inNotes = await findMentions(ctx.model, changed, rest.map((n) => ({ ...n, asked: n.title })));
+    for (const note of rest) {
       const hits = inNotes.get(note.id) ?? [];
-      if (answers.includes(note)) {
-        swappedNotes[note.id] = fresh.get(note.id)?.text ?? `${note.text}\n\n${update(hits.map((m) => m.factId))}`;
-        continue;
-      }
       // The value stands there as it is in the list, so code can swap it.
       if (hits.length && hits.every((m) => m.quote === before(m.factId) && !note.text.includes(told[m.factId]!.value))) {
         swappedNotes[note.id] = hits.reduce((text, m) => text.replaceAll(m.quote, () => told[m.factId]!.value), note.text);
@@ -303,7 +322,7 @@ async function places(ctx: Context, { room, own }: SavedRoom, told: Record<strin
     if (channel) steps.push({ id: newKey(), channelId, kind: channel.mode === 'hand' || !post?.remoteId ? 'hand' : 'edit', ...(post && { postId: post.id }), ...(factId && { factId }), before, after, state: 'ready' });
   };
   for (const { post, text } of swapped.values()) correct(post.channelId, post.text, text, post);
-  steps.push(...replies(room, steps, (id) => !!reworded.get(id)?.turned));
+  steps.push(...replies(room, steps, (id) => !!seen.fixed.get(id)?.turned));
   for (const [id, place] of texts) {
     const claims = report.claims.filter((c) => c.sourceId === id);
     let text = place.text;
