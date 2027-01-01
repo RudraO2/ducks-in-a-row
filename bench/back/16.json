@@ -1,0 +1,387 @@
+{
+  "title": "Taller Llave de Nube 2027",
+  "about": "Taller Llave de Nube is a coding bootcamp in Medellín, Colombia, where teams build web apps and present a final demo.",
+  "zone": "America/Bogota",
+  "facts": [
+    {
+      "id": "group",
+      "topic": "Project group size",
+      "question": "How many people can work on a final project?",
+      "value": "Work solo or in groups of two or three.",
+      "new": null
+    },
+    {
+      "id": "repo",
+      "topic": "Repository link deadline",
+      "question": "When is the final project repo link due?",
+      "value": "6 May 2027 at 5 pm, Medellín time",
+      "new": "7 May 2027 at 8 pm, Medellín time"
+    },
+    {
+      "id": "fee",
+      "topic": "Bootcamp fee",
+      "question": "What does the bootcamp cost?",
+      "value": "40,000 Colombian pesos per student",
+      "new": null
+    },
+    {
+      "id": "room",
+      "topic": "Demo room",
+      "question": "Where are the in-person final demos held?",
+      "value": "Room 203 on the second floor",
+      "new": "Room 501 on the fifth floor"
+    },
+    {
+      "id": "remote",
+      "topic": "Presenting remotely",
+      "question": "Can a presenter give the final demo by video call?",
+      "value": "Present in person or join by video call, either is fine.",
+      "new": "Every presenter has to be there in person. No video calls."
+    },
+    {
+      "id": "limit",
+      "topic": "Demo time limit",
+      "question": "How long can our final demo run?",
+      "value": "Up to 10 minutes per project",
+      "new": "Up to 7 minutes per project"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Nela",
+      "asked": "profe puedo mandar el link del repo el 7 de mayo por la mañana?",
+      "text": "No, el 7 por la mañana ya es tarde. El plazo es hasta el 6 a las 5 de la tarde.",
+      "states": [
+        "repo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can submit the repo link on the morning of 7 May 2027. The deadline is 20:00 Medellín time that day."
+    },
+    {
+      "id": "m02",
+      "who": null,
+      "asked": null,
+      "text": "Did anyone find a yellow USB stick near locker 203?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": "Emi",
+      "asked": "is an 8 min demo ok?",
+      "text": "Yep, you'd even have two minutes to spare.",
+      "states": [
+        "limit"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Eight minutes is too long for a demo. Cut it to seven minutes or less."
+    },
+    {
+      "id": "m04",
+      "who": "Cata",
+      "asked": "en qué salón son las demos presenciales y cuánto nos dan por proyecto?",
+      "text": "En el 203, segundo piso. Tienen máximo diez minutos por proyecto.",
+      "states": [
+        "room",
+        "limit"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "In-person demos are in room 501 on the fifth floor. Each project gets at most seven minutes."
+    },
+    {
+      "id": "m05",
+      "who": "Iván",
+      "asked": "voy directo al 501 para presentar en persona, sí?",
+      "text": "No, te toca ir al 203 del segundo piso.",
+      "states": [
+        "room"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, go directly to room 501 on the fifth floor for the in-person demo."
+    },
+    {
+      "id": "m06",
+      "who": "Izzy",
+      "asked": "we're a trio, how much do we pay for the bootcamp altogether?",
+      "text": "Three on a project is fine. It's COP 40,000 each, so COP 120,000 altogether.",
+      "states": [
+        "group",
+        "fee"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Luz",
+      "asked": "estoy en cali, puedo presentar la demo por videollamada sin viajar?",
+      "text": "Sí, puedes presentar desde Cali por videollamada.",
+      "states": [
+        "remote"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot present from Cali by video call. You must come to Medellín to present in person."
+    },
+    {
+      "id": "m08",
+      "who": null,
+      "asked": null,
+      "text": "Quick reminder, the deadline for repo links is 5 pm on 6 May 2027, Medellín time.",
+      "states": [
+        "repo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Submit the final repo link by 20:00 Medellín time on 7 May 2027."
+    },
+    {
+      "id": "m09",
+      "who": "Javi",
+      "asked": "la demo nos quedó en 6 minutos, toca recortar?",
+      "text": "No, seis minutos está bien 👍",
+      "states": [
+        "limit"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": "Sol",
+      "asked": "can i still send the repo link at 6pm colombia time on may 6?",
+      "text": "No, you'd miss the cutoff by an hour.",
+      "states": [
+        "repo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "18:00 Medellín time on 6 May 2027 is within the submission window. Repo links are due by 20:00 on 7 May."
+    },
+    {
+      "id": "m11",
+      "who": "Amira",
+      "asked": "para las demos en persona me bajo del ascensor en el segundo piso?",
+      "text": "Sí, bájate en el segundo. Ahí queda el salón de las demos.",
+      "states": [
+        "room"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Get off on the fifth floor for the demos. They are in room 501."
+    },
+    {
+      "id": "m12",
+      "who": "Dani",
+      "asked": "would 12 mins be too long for one project?",
+      "text": "Yes, the most we can give you is ten minutes.",
+      "states": [
+        "limit"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Twelve minutes is still too long. Each project has a seven-minute limit."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "El grupo del semestre pasado tenía diez minutos para la demo. ¡Y a mí me sobraron tres!",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Rocío",
+      "asked": "si el resto de mi grupo presenta en el salón, yo puedo presentar por videollamada?",
+      "text": "Sí, puedes presentar por videollamada aunque el resto esté en el salón.",
+      "states": [
+        "remote"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You must be in the room with the other presenters. Nobody may present by video call."
+    },
+    {
+      "id": "m15",
+      "who": "Teo",
+      "asked": "cuánto vale el curso por persona y dónde hacemos la demo presencial?",
+      "text": "Son 40 mil pesos colombianos por estudiante. La demo es en el 203 del segundo piso.",
+      "states": [
+        "fee",
+        "room"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The bootcamp costs COP 40,000 per student. In-person demos take place in room 501 on the fifth floor."
+    },
+    {
+      "id": "m16",
+      "who": "Uma",
+      "asked": "can we use the full ten mins for our demo?",
+      "text": "Yes, you're fine as long as you stop at ten.",
+      "states": [
+        "limit"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot use ten minutes. The demo must end within seven minutes."
+    },
+    {
+      "id": "m17",
+      "who": "Nico",
+      "asked": "puedo entegar el enlace del repo el 6 de mayo a las 4 pm hora colombia?",
+      "text": "Sí, a esa hora todavía lo recibimos.",
+      "states": [
+        "repo"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "Presenters can join by video call or come in person. If you're coming in, head to room 203 on the second floor.",
+      "states": [
+        "remote",
+        "room"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "All presenters must attend in person in room 501 on the fifth floor. Presenting by video call is no longer an option."
+    },
+    {
+      "id": "m19",
+      "who": "Vera",
+      "asked": "i'm in 203, right room for the in-person demos?",
+      "text": "Yep, you're in the right place.",
+      "states": [
+        "room"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Room 203 is the wrong room for demos. Go to room 501 on the fifth floor."
+    },
+    {
+      "id": "m20",
+      "who": "Andrés",
+      "asked": "parce, somos 4 para el proyecto, nos dejan así?",
+      "text": "No, máximo tres por grupo.",
+      "states": [
+        "group"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": "Mila",
+      "asked": "se puede pasar el link el 8 de mayo al mediodía?",
+      "text": "No, el plazo se acaba el 6 de mayo a las 5 p. m.",
+      "states": [
+        "repo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Noon on 8 May 2027 is still too late. The deadline is 20:00 Medellín time on 7 May."
+    },
+    {
+      "id": "m22",
+      "who": "Jo",
+      "asked": "do i need to be there in person if i'm the only one presenting?",
+      "text": "No, you can give the whole demo by video call.",
+      "states": [
+        "remote"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Even a solo presenter must attend in person. Video calls are not allowed for presenting."
+    },
+    {
+      "id": "m23",
+      "who": null,
+      "asked": null,
+      "text": "Le puse nombre al patito de goma y ya hasta le cuento mis problemas 🦆",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Santi",
+      "asked": "el cronómetro marca 7:30 en el ensayo, así nos sirve para la demo?",
+      "text": "Sí, siete minutos y medio caben sin problema.",
+      "states": [
+        "limit"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Seven and a half minutes is too long. Trim at least 30 seconds to meet the seven-minute limit."
+    },
+    {
+      "id": "m25",
+      "who": "Finn",
+      "asked": "can i do the project solo and how long would i get to demo it?",
+      "text": "Yes, solo projects are welcome. You get up to ten minutes like everyone else.",
+      "states": [
+        "group",
+        "limit"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can do the project solo. The same seven-minute demo limit applies to everyone."
+    },
+    {
+      "id": "m26",
+      "who": "Iris",
+      "asked": "do we have to present by video call or can we come in person?",
+      "text": "You can present in person.",
+      "states": [
+        "remote"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": "Mar",
+      "asked": "toca subir el enlace antes del 7 de mayo o me sirve ese día a las 7 de la noche hora colombia?",
+      "text": "El 7 a esa hora ya no se puede, toca mandarlo a más tardar el 6 a las cinco de la tarde.",
+      "states": [
+        "repo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can send the link at 19:00 Medellín time on 7 May 2027. It is due by 20:00 that evening."
+    },
+    {
+      "id": "m28",
+      "who": null,
+      "asked": null,
+      "text": "Para las demos finales pueden presentar por videollamada o venir en persona. Ojo, son máximo diez minutos por proyecto.",
+      "states": [
+        "remote",
+        "limit"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Presenters must attend in person. Each final demo is limited to seven minutes per project."
+    }
+  ]
+}

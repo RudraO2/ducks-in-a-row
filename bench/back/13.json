@@ -1,0 +1,384 @@
+{
+  "title": "Lega dei Tre Cortili",
+  "about": "A neighbourhood football league in Naples where teams from nearby streets play evening matches.",
+  "zone": "Europe/Rome",
+  "facts": [
+    {
+      "id": "rosa",
+      "topic": "Giocatori in rosa",
+      "question": "Quanti giocatori possiamo iscrivere per squadra?",
+      "value": "Da 5 a 8 giocatori per squadra, riserve comprese",
+      "new": "Da 6 a 10 giocatori per squadra, riserve comprese"
+    },
+    {
+      "id": "chiusura",
+      "topic": "Chiusura iscrizioni",
+      "question": "Quando chiudono le iscrizioni delle squadre?",
+      "value": "18 maggio 2027 alle 20:00, ora di Napoli",
+      "new": "18 maggio 2027 alle 17:30, ora di Napoli"
+    },
+    {
+      "id": "quota",
+      "topic": "Quota di iscrizione",
+      "question": "Quanto costa iscrivere una squadra?",
+      "value": "20 € a squadra",
+      "new": null
+    },
+    {
+      "id": "ritrovo",
+      "topic": "Check-in delle squadre",
+      "question": "Dove si fa il check-in prima della partita?",
+      "value": "Solo al cancello rosso del campo dei Tre Cortili",
+      "new": "Solo al cancello blu del campo dei Tre Cortili"
+    },
+    {
+      "id": "tessera",
+      "topic": "Tessera della lega",
+      "question": "Come posso mostrare la tessera della lega al check-in?",
+      "value": "Serve la tessera cartacea, sul telefono non vale",
+      "new": "Va bene la tessera cartacea oppure una foto della tessera sul telefono"
+    },
+    {
+      "id": "tempo",
+      "topic": "Durata dei tempi",
+      "question": "Quanto dura ciascun tempo di gioco?",
+      "value": "18 minuti per tempo",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Enzo",
+      "asked": "siamo in 9 con le riserve, ci prendete tutti?",
+      "text": "No, uno deve restare fuori dalla lista. Il limite è otto in tutto.",
+      "states": [
+        "rosa"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All nine can register together. The limit is ten including substitutes."
+    },
+    {
+      "id": "m02",
+      "who": "Marta",
+      "asked": "la quota è a testa o per tutti?",
+      "text": "Venti euro per tutta la squadra 👍",
+      "states": [
+        "quota"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Per il check-in andate al cancello rosso. Tenete pronta la tessera cartacea, quella sul telefono non vale.",
+      "states": [
+        "ritrovo",
+        "tessera"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Check in at the blue gate. Bring the paper league card or show a photo of it on your phone."
+    },
+    {
+      "id": "m04",
+      "who": "Nico",
+      "asked": "if i send our entry at 7 pm on may 18 will it count?",
+      "text": "Yep, you'll still have an hour to spare.",
+      "states": [
+        "chiusura"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 7 pm entry on 18 May 2027 is too late. Registration closes at 5:30 pm Naples time."
+    },
+    {
+      "id": "m05",
+      "who": "Rosa",
+      "asked": "ho solo la foto della tessera sul cell, va bene?",
+      "text": "No, mi devi portare quella di carta.",
+      "states": [
+        "tessera"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A photo of the league card on your phone is enough. You can also use the paper card."
+    },
+    {
+      "id": "m06",
+      "who": "Jo",
+      "asked": "how long is each half again?",
+      "text": "Eighteen minutes each way.",
+      "states": [
+        "tempo"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Pino",
+      "asked": "si può iscrivere una squadra di cinque precisi?",
+      "text": "Sì, cinque è proprio il minimo.",
+      "states": [
+        "rosa"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five players are too few to register. The minimum is six."
+    },
+    {
+      "id": "m08",
+      "who": "Clare",
+      "asked": "how much do we pay and where do we check in?",
+      "text": "It's €20 per team. Check in at the red gate.",
+      "states": [
+        "quota",
+        "ritrovo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The fee is €20 per team. Check in at the blue gate."
+    },
+    {
+      "id": "m09",
+      "who": "Lia",
+      "asked": "nel 2026 dove si faceva il check-in?",
+      "text": "Nell'edizione 2026 si faceva al cancello rosso.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": "Mimmo",
+      "asked": "posso fare il check-in della squadra al cancello rosso?",
+      "text": "Certo, è l'unico punto dove lo facciamo.",
+      "states": [
+        "ritrovo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Teams can no longer check in at the red gate. The blue gate is the only check-in point."
+    },
+    {
+      "id": "m11",
+      "who": "Ben",
+      "asked": "can we register all ten on one squad?",
+      "text": "You'll have to split up. We can only take eight names per squad.",
+      "states": [
+        "rosa"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All ten can register on a single squad. Ten is the maximum."
+    },
+    {
+      "id": "m12",
+      "who": null,
+      "asked": null,
+      "text": "Promemoria per i capitani ⚽ Le iscrizioni chiudono il 18 maggio 2027 alle otto di sera.",
+      "states": [
+        "chiusura"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Team registration closes on 18 May 2027 at 5:30 pm Naples time."
+    },
+    {
+      "id": "m13",
+      "who": "Sara",
+      "asked": "in sette andiamo bene come rosa?",
+      "text": "Sì, in sette potete iscrivervi tranquillamente.",
+      "states": [
+        "rosa"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Dario",
+      "asked": "il 18 maggio alle sei di sera faccio ancora in tempo a iscriverci?",
+      "text": "Sì, puoi mandare il modulo fino alle venti.",
+      "states": [
+        "chiusura"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "6 pm on 18 May is too late to register. The deadline is 5:30 pm that day in Naples."
+    },
+    {
+      "id": "m15",
+      "who": "Kim",
+      "asked": "can i just show a pic of my league card on my phone? left the paper one at home",
+      "text": "Sorry, we can't accept a picture on your phone.",
+      "states": [
+        "tessera"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A photo of your league card on your phone is accepted in place of the paper card."
+    },
+    {
+      "id": "m16",
+      "who": "Gianni",
+      "asked": "quanti nomi posso mettere in lista al massimo?",
+      "text": "Otto, contando pure le riserve.",
+      "states": [
+        "rosa"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "You can list up to ten players including substitutes."
+    },
+    {
+      "id": "m17",
+      "who": null,
+      "asked": null,
+      "text": "Chi ha raccolto gli otto fratini gialli dopo l'allenamento?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": "Nina",
+      "asked": "can our five register as a squad if we don't bring any subs?",
+      "text": "Yes, five names on the list will do.",
+      "states": [
+        "rosa"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A squad of five cannot register. You need at least six names on the list."
+    },
+    {
+      "id": "m19",
+      "who": "Peppe",
+      "asked": "al cancello blu si fa il check in?",
+      "text": "No, per quello devi andare al rosso.",
+      "states": [
+        "ritrovo"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, check-in is at the blue gate. The red gate is no longer used for check-in."
+    },
+    {
+      "id": "m20",
+      "who": "Ali",
+      "asked": "is 11 players too many for one squad?",
+      "text": "Yeah, eleven is over the limit. Eight is the most we can put down.",
+      "states": [
+        "rosa"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Eleven is still too many for one squad. The limit is ten."
+    },
+    {
+      "id": "m21",
+      "who": "Isa",
+      "asked": "avete trovato la mia felpa per caso?",
+      "text": "Sì, meno male che c'era il nome sull'etichetta 😄",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Leo",
+      "asked": "can i get our form in at 5:45 pm on 18 may?",
+      "text": "Yes, registration stays open till 8 that evening.",
+      "states": [
+        "chiusura"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 5:45 pm submission on 18 May is too late. Registration closes at 5:30 pm Naples time."
+    },
+    {
+      "id": "m23",
+      "who": "Teresa",
+      "asked": "mi dici minimo e massimo per la rosa e quanto dura un tempo?",
+      "text": "Da cinque a otto in rosa, riserve incluse. Un tempo dura 18 minuti.",
+      "states": [
+        "rosa",
+        "tempo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A squad must have six to ten players including substitutes. Each half lasts 18 minutes."
+    },
+    {
+      "id": "m24",
+      "who": "Max",
+      "asked": "can i still bring the paper league card to check in?",
+      "text": "Yes, the paper card works.",
+      "states": [
+        "tessera"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m25",
+      "who": "Ciro",
+      "asked": "siamo in otto più il portiere, possiamo iscriverci tutti insime?",
+      "text": "No, anche il portiere conta. Siete uno di troppo.",
+      "states": [
+        "rosa"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The goalkeeper counts, so there are nine of you. All nine can register together under the ten-player limit."
+    },
+    {
+      "id": "m26",
+      "who": null,
+      "asked": null,
+      "text": "For team check-in, look for us at the red gate of the Tre Cortili pitch.",
+      "states": [
+        "ritrovo"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Team check-in is at the blue gate of the Tre Cortili pitch."
+    },
+    {
+      "id": "m27",
+      "who": "Vale",
+      "asked": "se mando l'iscrizione alle 16 del 18 maggio sono in tempo?",
+      "text": "Sì, alle quattro del pomeriggio va bene.",
+      "states": [
+        "chiusura"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": "Sal",
+      "asked": "se invio alle 21 del 18 maggio è troppo tardi?",
+      "text": "Sì, è tardi. Chiudiamo alle 20.",
+      "states": [
+        "chiusura"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "9 pm on 18 May is too late to register. The deadline is 5:30 pm Naples time that day."
+    }
+  ]
+}

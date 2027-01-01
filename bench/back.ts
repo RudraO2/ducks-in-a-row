@@ -107,7 +107,54 @@ async function grade(items: Item[]): Promise<{ ok: boolean; why: string }[]> {
   }));
   return out;
 }
+const Languages = z.object({ list: z.array(z.object({ n: z.number(), old: z.string().describe('Main language of old, one word: English, Hinglish, Spanish, ...'), new: z.string().describe('Main language of new, one word') })) });
+/** The grader forgave an English answer to an Italian question, more often for the other side than for ours. So this is asked on its own. */
+async function switched(texts: { before: string; after: string }[]): Promise<boolean[]> {
+  const out = texts.map(() => false);
+  const model = new Model();
+  await Promise.all(Array.from({ length: Math.ceil(texts.length / 20) }, async (_, i) => {
+    const reply = await model.ask(Languages, 'Name the main language of each text. Hindi in Latin letters is Hinglish, also when English words are mixed in. A date, a name or a label in another language does not count.', texts.slice(i * 20, i * 20 + 20).map((t, n) => JSON.stringify({ n, old: t.before, new: t.after })).join('\n'), { effort: 'low', maxTokens: 4_000 });
+    for (const x of reply.list) out[i * 20 + x.n] = x.old.toLowerCase() !== x.new.toLowerCase();
+  }));
+  return out;
+}
 const hash = (x: Item): number => [...`${x.id}${x.text}`].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+
+interface Mark { who: string; title: string; run: number; id: string; now: 'wrong' | 'fine'; turned: boolean; asked: string | null; before: string; after: string | null; ok: boolean; why: string; told: boolean; language?: boolean }
+const LINES: Record<string, (x: Mark) => boolean | undefined> = {
+  'The answer turned around, and it is right now': (x) => (x.turned ? x.ok && !x.language : undefined),
+  'Another old value in it, and it is right now': (x) => (x.now === 'wrong' && !x.turned ? x.ok && !x.language : undefined),
+  'Still true, and left alone': (x) => (x.now === 'fine' ? x.after === null : undefined),
+  'Told whoever got the opposite answer': (x) => (x.turned ? x.told : undefined),
+  'Nobody else was told': (x) => (!x.turned && x.asked ? !x.told : undefined),
+  'New words that are wrong': (x) => (x.after !== null ? !x.ok : undefined),
+  'New words in another language': (x) => (x.after !== null ? !!x.language : undefined),
+};
+const WAYS = ['ours', 'one prompt', 'find and replace'];
+async function finish(rows: Mark[], more: object, name: string): Promise<void> {
+  const written = rows.filter((x) => x.after !== null);
+  const other = await switched(written.map((x) => ({ before: x.before, after: x.after! })));
+  written.forEach((x, i) => (x.language = other[i]!));
+  const table: Record<string, Record<string, string>> = {};
+  for (const [line, ok] of Object.entries(LINES)) {
+    table[line] = {};
+    for (const who of WAYS) {
+      const marks = rows.filter((x) => x.who === who).map(ok).filter((x) => x !== undefined);
+      table[line][who] = `${marks.filter(Boolean).length} of ${marks.length}`;
+    }
+  }
+  console.table(table);
+  writeFileSync(new URL(`./results/${name}`, import.meta.url), JSON.stringify({ ...more, table, rows }, null, 1) + '\n');
+}
+// `-- again <file>` reads the languages of a finished run, without asking either side again.
+if (process.argv[2] === 'again') {
+  await Promise.all(process.argv.slice(3).map(async (name) => {
+    const { rows, table: _, ...more } = JSON.parse(readFileSync(new URL(`./results/${name}`, import.meta.url), 'utf8')) as { rows: Mark[]; table: unknown };
+    console.log(name);
+    await finish(rows, more, name);
+  }));
+  process.exit();
+}
 
 const runs = Number(process.argv[2] ?? 1);
 const dir = new URL('./back/', import.meta.url);
@@ -123,27 +170,9 @@ const all = (await Promise.all(Object.entries(ways).flatMap(([who, way]) => case
 })))));
 const items = all.flatMap((r) => [...r.got.texts].map(([id, text]) => ({ r, c: r.c, id, text })));
 const grades = await grade(items);
-const rows = all.flatMap((r) => r.c.messages.map((m) => {
+const rows = all.flatMap((r) => r.c.messages.map((m): Mark => {
   const i = items.findIndex((x) => x.r === r && x.id === m.id);
   return { who: r.who, title: r.c.title, run: r.run, id: m.id, now: m.now, turned: m.turned, asked: m.asked, before: m.text, after: i < 0 ? null : items[i]!.text, ok: i < 0 ? m.now === 'fine' : grades[i]!.ok, why: i < 0 ? '' : grades[i]!.why, told: r.got.told.has(m.id) };
 }));
-
-const LINES: Record<string, (x: (typeof rows)[number]) => boolean | undefined> = {
-  'The answer turned around, and it is right now': (x) => (x.turned ? x.ok : undefined),
-  'Another old value in it, and it is right now': (x) => (x.now === 'wrong' && !x.turned ? x.ok : undefined),
-  'Still true, and left alone': (x) => (x.now === 'fine' ? x.after === null : undefined),
-  'Told whoever got the opposite answer': (x) => (x.turned ? x.told : undefined),
-  'Nobody else was told': (x) => (!x.turned && x.asked ? !x.told : undefined),
-  'New words that are wrong': (x) => (x.after !== null ? !x.ok : undefined),
-};
-const table: Record<string, Record<string, string>> = {};
-for (const [name, ok] of Object.entries(LINES)) {
-  table[name] = {};
-  for (const who of Object.keys(ways)) {
-    const marks = rows.filter((x) => x.who === who).map(ok).filter((x) => x !== undefined);
-    table[name][who] = `${marks.filter(Boolean).length} of ${marks.length}`;
-  }
-}
-console.table(table);
-console.log('slowest', Object.keys(ways).map((w) => `${w} ${(Math.max(...all.filter((r) => r.who === w).map((r) => r.ms)) / 1000).toFixed(1)} s`).join(', '));
-writeFileSync(new URL(`./results/back-${new Date().toISOString().slice(0, 19).replaceAll(':', '')}.json`, import.meta.url), JSON.stringify({ runs, files, table, rows }, null, 1) + '\n');
+await finish(rows, { runs, files }, `back-${new Date().toISOString().slice(0, 19).replaceAll(':', '')}.json`);
+console.log('slowest', WAYS.map((w) => `${w} ${(Math.max(...all.filter((r) => r.who === w).map((r) => r.ms)) / 1000).toFixed(1)} s`).join(', '));

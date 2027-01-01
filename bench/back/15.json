@@ -1,0 +1,385 @@
+{
+  "title": "De Scheve Pion 2027",
+  "about": "De Scheve Pion is a board game convention in Utrecht, the Netherlands, with a team dice tournament and an open games library.",
+  "zone": "Europe/Amsterdam",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Tournament team size",
+      "question": "How many players can we enter on one team?",
+      "value": "2 to 4 players per team",
+      "new": "2 to 6 players per team"
+    },
+    {
+      "id": "entries",
+      "topic": "Tournament entry deadline",
+      "question": "When do tournament entries close?",
+      "value": "13 February 2027 at 18:00 Utrecht time",
+      "new": "13 February 2027 at 16:00 Utrecht time"
+    },
+    {
+      "id": "ticket",
+      "topic": "Day ticket",
+      "question": "How much is a day ticket?",
+      "value": "€12 per person",
+      "new": "€9 per person"
+    },
+    {
+      "id": "desk",
+      "topic": "Games library",
+      "question": "Where can we borrow games?",
+      "value": "At the blue counter in the Glass Hall",
+      "new": null
+    },
+    {
+      "id": "dice",
+      "topic": "Tournament dice",
+      "question": "Can we roll our own dice in the tournament?",
+      "value": "You can use your own dice or the ones we provide.",
+      "new": "Only the dice we provide may be used."
+    },
+    {
+      "id": "round",
+      "topic": "Round length",
+      "question": "How long is a tournament round?",
+      "value": "45 minutes",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Fenne",
+      "asked": "we zijn met zn vijven, kan dat in 1 team?",
+      "text": "Nee, met vijf moet je je opsplitsen.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five players can enter together as one team."
+    },
+    {
+      "id": "m02",
+      "who": null,
+      "asked": null,
+      "text": "Day tickets are €12 each. Borrow games at the blue counter in the Glass Hall.",
+      "states": [
+        "ticket",
+        "desk"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Day tickets cost €9 each. Games are available to borrow at the blue counter in the Glass Hall."
+    },
+    {
+      "id": "m03",
+      "who": "Lio",
+      "asked": "is a trio ok for the tournament?",
+      "text": "Yep, three works 👍",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Noud",
+      "asked": "kan ik me 13 feb om half 5 's middags nog inschrijven voor het toernooi?",
+      "text": "Ja hoor, je hebt die dag tot zes uur 's avonds.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "An entry at 16:30 on 13 February 2027 is too late. Entries close at 16:00 Utrecht time that day."
+    },
+    {
+      "id": "m05",
+      "who": "Ada",
+      "asked": "can i play with my own wooden dice in the tournament?",
+      "text": "Sure, bring them along and roll away.",
+      "states": [
+        "dice"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot play with your wooden dice in the tournament. Only the supplied dice are allowed."
+    },
+    {
+      "id": "m06",
+      "who": null,
+      "asked": null,
+      "text": "Wie heeft er vier rode pionnen bij de koffieautomaat laten liggen?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Bram",
+      "asked": "hoeveel kost een dagkaatrje ook alweer?",
+      "text": "Twaalf euro per persoon.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A day ticket costs €9 per person."
+    },
+    {
+      "id": "m08",
+      "who": "Jin",
+      "asked": "got €20 for two day passes, enough for both of us?",
+      "text": "No, you'd need another four euros for the pair.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "€20 is enough for two day tickets. The pair costs €18."
+    },
+    {
+      "id": "m09",
+      "who": "Maud",
+      "asked": "waar leen ik spelletjes en hoe lang duurt een ronde?",
+      "text": "Bij de blauwe balie in de Glashal kun je spellen lenen. Een toernooironde duurt drie kwartier.",
+      "states": [
+        "desk",
+        "round"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": "Owen",
+      "asked": "can 7 of us go in as one team?",
+      "text": "No, the cap is four per team.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Seven still cannot enter as one team. The maximum is six players."
+    },
+    {
+      "id": "m11",
+      "who": "Roos",
+      "asked": "mag ik voor het toernooi m'n eigen dobbelstenen gebruiken als ze even groot zijn als die van jullie?",
+      "text": "Ja, dat mag ook met je eigen setje.",
+      "states": [
+        "dice"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Even matching dice from home are not allowed in the tournament. Use only the dice we supply."
+    },
+    {
+      "id": "m12",
+      "who": "Tess",
+      "asked": "is 5pm on feb 13 too late to enter the tournament?",
+      "text": "Nope, we'll still be taking entries then.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "17:00 on 13 February 2027 is too late to enter. Registration closes at 16:00 Utrecht time."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "Vorig jaar betaalde ik twaalf euro voor een dagkaartje. Ik had het precies gepast bij me 😅",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m14",
+      "who": "Pim",
+      "asked": "tot hoe laat kan ik m'n team aanmelden op 13 feb?",
+      "text": "Tot 18.00 uur die dag. Minimaal twee spelers per team, maximaal vier.",
+      "states": [
+        "entries",
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entries close at 16:00 Utrecht time on 13 February 2027. Each team can have two to six players."
+    },
+    {
+      "id": "m15",
+      "who": "Isa",
+      "asked": "three couples here, can all six of us play as one team?",
+      "text": "Afraid not, that's two players over the limit.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All six can play on one team. Six is the maximum."
+    },
+    {
+      "id": "m16",
+      "who": "Yara",
+      "asked": "ik heb een tientje voor een dagkaart, red ik dat?",
+      "text": "Nee, je komt twee euro tekort.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Ten euros is enough for a €9 day ticket."
+    },
+    {
+      "id": "m17",
+      "who": "Mo",
+      "asked": "can i use the dice you hand out in the tournament?",
+      "text": "Yes, you can use ours.",
+      "states": [
+        "dice"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "Neem gerust je eigen dobbelstenen mee om in het toernooi te gebruiken 🎲",
+      "states": [
+        "dice"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Only the dice provided by the organisers may be used in the tournament."
+    },
+    {
+      "id": "m19",
+      "who": "Suze",
+      "asked": "we zijn met vier, moeten we nee zeggen tegen een vijfde als we één team willen blijven?",
+      "text": "Ja, vier is echt de grens voor één team.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can add the fifth player and stay together. One team can have up to six players."
+    },
+    {
+      "id": "m20",
+      "who": "Nel",
+      "asked": "i finish work at 3, can i enter at 3:30 pm on 13 feb local time?",
+      "text": "Yes, entries are still open at half past three that afternoon.",
+      "states": [
+        "entries"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m21",
+      "who": "Evi",
+      "asked": "is inschrijven om 19u op 13 feb nog mogelijk voor het toernooi?",
+      "text": "Nee, de inschrijving sluit die dag al om zes uur 's avonds.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "19:00 on 13 February 2027 is still too late. Entries close at 16:00 Utrecht time that day."
+    },
+    {
+      "id": "m22",
+      "who": "Kit",
+      "asked": "do i have to stick to the house dice for the tournament?",
+      "text": "No, you can play with your own instead.",
+      "states": [
+        "dice"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, you must use the organisers' dice throughout the tournament."
+    },
+    {
+      "id": "m23",
+      "who": null,
+      "asked": null,
+      "text": "Die pot met de houten kikkers was echt hilarisch 😂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m24",
+      "who": "Sam",
+      "asked": "how much for 3 day tickets and how long is a round?",
+      "text": "That's €36 for three tickets. Each tournament round lasts 45 minutes.",
+      "states": [
+        "ticket",
+        "round"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Three day tickets cost €27 in total. A tournament round lasts 45 minutes."
+    },
+    {
+      "id": "m25",
+      "who": "Daan",
+      "asked": "kan ik m'n team op 13 februari om kwart voor zes 's avonds nog aanmelden?",
+      "text": "Ja, dan ben je nog net op tijd.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "17:45 on 13 February 2027 is too late to enter a team. Entries close at 16:00 Utrecht time."
+    },
+    {
+      "id": "m26",
+      "who": "Bex",
+      "asked": "can i enter on my own as a team of one?",
+      "text": "No, you need at least two people on a team.",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m27",
+      "who": null,
+      "asked": null,
+      "text": "Even ter herinnering, je kunt je team tot 13 februari 2027 om 18.00 uur aanmelden voor het toernooi.",
+      "states": [
+        "entries"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Tournament entries close on 13 February 2027 at 16:00 Utrecht time."
+    },
+    {
+      "id": "m28",
+      "who": "Liv",
+      "asked": "can i cover all 4 day tickets with €40?",
+      "text": "No, four of them come to €48.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "€40 covers four day tickets. They cost €36 altogether."
+    }
+  ]
+}

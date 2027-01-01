@@ -1,0 +1,387 @@
+{
+  "title": "Gali Light Walkers",
+  "about": "A photography club in Hyderabad organising a walk through the lanes around a neighbourhood print market.",
+  "zone": "Asia/Kolkata",
+  "facts": [
+    {
+      "id": "booking",
+      "topic": "People per booking",
+      "question": "How many walkers can I put on one booking?",
+      "value": "Book for 2 to 5 people together",
+      "new": "Book solo or in a group of up to 4"
+    },
+    {
+      "id": "deadline",
+      "topic": "Booking deadline",
+      "question": "When do bookings close?",
+      "value": "9 August 2027 at 6 pm IST",
+      "new": "11 August 2027 at 1 pm IST"
+    },
+    {
+      "id": "fee",
+      "topic": "Walk fee",
+      "question": "What's the fee for the walk?",
+      "value": "₹500 per person",
+      "new": "₹350 per person"
+    },
+    {
+      "id": "start",
+      "topic": "Meeting point",
+      "question": "Where do we meet for the walk?",
+      "value": "By the blue shutters of Patang Print House in Nimbu Gali",
+      "new": null
+    },
+    {
+      "id": "tripod",
+      "topic": "Tripod use",
+      "question": "Can we use tripods on the walk?",
+      "value": "Tripods are fine, even the full-size ones",
+      "new": "No tripods on this walk, even mini ones"
+    },
+    {
+      "id": "route",
+      "topic": "Route length",
+      "question": "How far will we walk?",
+      "value": "3 km from start to finish",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Ritu",
+      "asked": "walk pe tripod laga sakti hu?",
+      "text": "Haan, bilkul laga sakti ho.",
+      "states": [
+        "tripod"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot use a tripod on this walk."
+    },
+    {
+      "id": "m02",
+      "who": "Neil",
+      "asked": "where do we meet and how far are we walking?",
+      "text": "Meet by the blue shutters of Patang Print House in Nimbu Gali. It's 3 km from there to the finish.",
+      "states": [
+        "start",
+        "route"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": "Farah",
+      "asked": "can i book just for myself?",
+      "text": "No, you'll need at least one more person on the booking.",
+      "states": [
+        "booking"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can book for yourself alone."
+    },
+    {
+      "id": "m04",
+      "who": null,
+      "asked": null,
+      "text": "Walk ki fees har bande ke liye 500 rupaye hai. Milna Nimbu Gali mein Patang Print House ke neele shutter ke paas hai 📷",
+      "states": [
+        "fee",
+        "start"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The walk costs ₹350 per person. Meet by the blue shutters of Patang Print House in Nimbu Gali."
+    },
+    {
+      "id": "m05",
+      "who": "Kabir",
+      "asked": "9 aug ko raat 8 baje booking ho jayegi kya?",
+      "text": "Nahi yaar, us din shaam 6 baje booking band ho jayegi.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can book at 8 pm on 9 August. Bookings close at 1 pm IST on 11 August 2027."
+    },
+    {
+      "id": "m06",
+      "who": "Devika",
+      "asked": "we're five incl me, can i put us all on one booking?",
+      "text": "Yep, five is the most you can book together.",
+      "states": [
+        "booking"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five people cannot share one booking. The maximum is four."
+    },
+    {
+      "id": "m07",
+      "who": "Omi",
+      "asked": "2026 wali walk ke kitne paise liye the?",
+      "text": "2026 wali walk mein har ek se paanch sau rupaye liye the.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Tara",
+      "asked": "is 400 enough for my walk fee?",
+      "text": "No, you're a hundred rupees short.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹400 is enough for one walker. The fee is ₹350."
+    },
+    {
+      "id": "m09",
+      "who": "Ishaan",
+      "asked": "what's the last date and time to book pls?",
+      "text": "We close bookings at six in the evening on 9 August 2027, Hyderabad time.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Bookings close at 1 pm IST on 11 August 2027."
+    },
+    {
+      "id": "m10",
+      "who": "Zoya",
+      "asked": "chhota wala tripod chalega na?",
+      "text": "Haan, chhota wala bhi chalega 🙂",
+      "states": [
+        "tripod"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Even a mini tripod is prohibited on the walk."
+    },
+    {
+      "id": "m11",
+      "who": null,
+      "asked": null,
+      "text": "Did anyone pick up a black pouch with five rolls of film in it?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Manu",
+      "asked": "hum dono ki fees 800 mein ho jaayegi?",
+      "text": "Nahi, do logon ke liye hazaar rupaye lagenge.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹800 will cover both of you. The total fee for two people is ₹700."
+    },
+    {
+      "id": "m13",
+      "who": "Anu",
+      "asked": "6 log ek hi booking pe aa sakte kya?",
+      "text": "Nahi, ek booking mein zyada se zyada paanch log aa sakte hain.",
+      "states": [
+        "booking"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Six people still cannot share one booking. Each booking can cover at most four people."
+    },
+    {
+      "id": "m14",
+      "who": "Shaan",
+      "asked": "teen logon ki booking ek saath ho sakti hai?",
+      "text": "Haan, teenon ki ek hi booking kar sakte ho.",
+      "states": [
+        "booking"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m15",
+      "who": "Beth",
+      "asked": "could i use a full size tripod for the group photo on the walk?",
+      "text": "Sure, a full-size tripod is fine for that.",
+      "states": [
+        "tripod"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You cannot use a full-size tripod for the group photo on the walk."
+    },
+    {
+      "id": "m16",
+      "who": "Nandu",
+      "asked": "10 august ko dopahar mein naam likhwa sakta hoon?",
+      "text": "Nahi, nau tareekh ki shaam ko hi naam lene band kar denge.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can register on the afternoon of 10 August. Registration closes at 1 pm IST on 11 August."
+    },
+    {
+      "id": "m17",
+      "who": null,
+      "asked": null,
+      "text": "Tripods are welcome on the walk. The route is 3 km, so pack light.",
+      "states": [
+        "tripod",
+        "route"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Tripods of any size are prohibited on the walk. The route is 3 km, so pack light."
+    },
+    {
+      "id": "m18",
+      "who": "Meera",
+      "asked": "mera lens cap mila kya?",
+      "text": "Haan, tumhare bag ki side pocket mein tha 😅",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Vik",
+      "asked": "me and my 4 cousins under one booking, ok?",
+      "text": "Yes, the five of you can go on one booking.",
+      "states": [
+        "booking"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You and your four cousins need more than one booking. The limit is four people per booking."
+    },
+    {
+      "id": "m20",
+      "who": "Sana",
+      "asked": "fees kitni hai aur kitna chalna hai?",
+      "text": "Har kisi ke 500 rupaye lagenge aur poora raasta teen kilometer ka hai.",
+      "states": [
+        "fee",
+        "route"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The fee is ₹350 per person and the route is 3 km long."
+    },
+    {
+      "id": "m21",
+      "who": "Pari",
+      "asked": "8 aug ko subah booking karun toh late toh nahi hoga?",
+      "text": "Nahi, 8 August ki subah aaram se book kar sakti ho.",
+      "states": [
+        "deadline"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Akhil",
+      "asked": "11 aug at noon ist, can i still sign up then?",
+      "text": "No, bookings will already be closed by then.",
+      "states": [
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, you can still sign up at noon IST on 11 August. Bookings close at 1 pm IST that day."
+    },
+    {
+      "id": "m23",
+      "who": "Jess",
+      "asked": "will ₹300 per person cover the walk fee?",
+      "text": "No, it's ₹500 per person.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "₹300 is still short of the ₹350 fee for one person."
+    },
+    {
+      "id": "m24",
+      "who": "Imran",
+      "asked": "nimbu gali mein kis dukaan ke paas milna hai?",
+      "text": "Patang Print House ke neele shutter ke paas milte hain.",
+      "states": [
+        "start"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m25",
+      "who": null,
+      "asked": null,
+      "text": "Ek booking mein kam se kam do log aur zyada se zyada paanch. Booking 9 August 2027 ko shaam 6 baje band hogi.",
+      "states": [
+        "booking",
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "One booking can cover one to four people. Bookings close on 11 August 2027 at 1 pm IST."
+    },
+    {
+      "id": "m26",
+      "who": "Leela",
+      "asked": "akeli aa rahi hoon, sirf apne naam se booking kar loon?",
+      "text": "Nahi, akele ke liye booking nahi hogi. Ek aur bande ko saath lena padega.",
+      "states": [
+        "booking"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "You can book just for yourself. You do not need a second walker."
+    },
+    {
+      "id": "m27",
+      "who": "Avi",
+      "asked": "is 500 metres the whole route?",
+      "text": "No, that's just half a kilometre. The whole walk is 3 km.",
+      "states": [
+        "route"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m28",
+      "who": "Simi",
+      "asked": "how much for the two of us and whens the booking deadline?",
+      "text": "It's a thousand rupees for both of you. Bookings close at 6 pm IST on 9 August 2027.",
+      "states": [
+        "fee",
+        "deadline"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The total for two walkers is ₹700. Book by 1 pm IST on 11 August 2027."
+    }
+  ]
+}

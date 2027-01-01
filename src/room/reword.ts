@@ -59,6 +59,7 @@ const Reviewed = z.object({
       z.object({
         id: z.string(),
         rules: z.array(z.string()).describe('Ids of the changed rules that make it wrong'),
+        language: z.string().describe('The language of the message as it was. The text stays in it'),
         text: z.string().describe('The whole message, true again, as plain text the way it goes into the chat'),
         turned: z.boolean().describe('True when the person who asked would do something else now: a no that became a yes, or a yes that became a no. False when the answer still points the same way, and only a number, a time or a place in it is new'),
       }),
@@ -81,6 +82,30 @@ const NO = 'no|nope|nahi+n?|nahin|non|nein|não|nao|tidak|nggak|gak';
 const BOTH = [[NO, YES], [YES, NO]].map(([a, b]) => new RegExp(String.raw`^[^\p{L}]*(?:${a})\s*[,.!:].*[.!?]\s+(?:${b})\s*[,.!:]`, 'isu'));
 /** "No, it is 275 each. Yes, 280 covers it." Two answers to one question are none. */
 export const bothWays = (text: string): boolean => BOTH.some((r) => r.test(text));
+
+const SMALL_WORDS: Record<string, string> = {
+  en: 'the is are you your can be to of in and for at it we not that this with up i yes on have',
+  es: 'el los las que de en y es son para por con un una puede pueden no sí del se hasta la lo te',
+  pt: 'o os as que de em e é são para por com um uma pode podem não sim do da até no na',
+  fr: 'le les des que de en et est sont pour par avec un une peut vous pas oui du la au non',
+  de: 'der die das und ist sind ihr ein eine nicht ja nein bis zu mit für könnt kann um auf',
+  it: 'il gli le che di in e è sono per con un una può potete non sì del della fino la al',
+  nl: 'de het en is zijn een niet ja nee tot met voor je jullie kan om van die dat',
+  hi: 'hai hain ka ki ke ko mein se par nahi haan aap log tak kar sakte sakti ho ek aur bhi',
+  id: 'yang di dan ini itu bisa tidak nggak ya untuk dengan kamu kalian orang sampai satu boleh',
+};
+const SETS = Object.entries(SMALL_WORDS).map(([name, words]) => [name, new Set(words.split(' '))] as const);
+/** By its small words, or nothing when the text is too short to tell. */
+function language(text: string): string | undefined {
+  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const [first, second] = SETS.map(([name, set]) => ({ name, n: words.filter((w) => set.has(w)).length })).sort((a, b) => b.n - a.n);
+  return first!.n >= 2 && first!.n > second!.n ? first!.name : undefined;
+}
+/** Messages in four languages lie next to each other, and now and then an answer comes back in the language of its neighbour. */
+export function switched(before: string, after: string): boolean {
+  const [a, b] = [language(before), language(after)];
+  return !!a && !!b && a !== b;
+}
 
 const links = (s: string): string => (s.match(/https?:\/\/\S+/g) ?? []).join(' ');
 
@@ -151,6 +176,7 @@ export async function review(model: Model, room: Room, said: Said[], told: Recor
           ?? (/^[{[]/.test(text) && !/^[{[]/.test(m.text) ? 'the text has to be the plain message, as it goes into the chat' : undefined)
           ?? (stutters(text) && !stutters(m.text) ? 'it says a word twice' : undefined)
           ?? (bothWays(text) && !bothWays(m.text) ? 'it says no and yes to the same question' : undefined)
+          ?? (switched(m.text, text) ? 'it is in another language than the message. Keep the language of the message' : undefined)
           ?? (text.length > m.text.length * 2 + 120 ? 'it is much longer than the message' : undefined);
         if (why) {
           out.refused.set(m.id, { rules: found.rules.filter((id) => told[id]), turned: found.turned && !!m.asked });

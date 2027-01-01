@@ -8,13 +8,13 @@
  ],
  "table": {
   "The answer turned around, and it is right now": {
-   "ours": "137 of 144",
-   "one prompt": "143 of 144",
+   "ours": "135 of 144",
+   "one prompt": "134 of 144",
    "find and replace": "0 of 48"
   },
   "Another old value in it, and it is right now": {
    "ours": "96 of 96",
-   "one prompt": "95 of 96",
+   "one prompt": "94 of 96",
    "find and replace": "0 of 32"
   },
   "Still true, and left alone": {
@@ -36,6 +36,11 @@
    "ours": "7 of 240",
    "one prompt": "2 of 240",
    "find and replace": "0 of 0"
+  },
+  "New words in another language": {
+   "ours": "2 of 240",
+   "one prompt": "11 of 240",
+   "find and replace": "0 of 0"
   }
  },
  "rows": [
@@ -51,7 +56,8 @@
    "after": "Nggak boleh, berempat belum bisa satu grup. Satu grup boleh berisi 2 sampai 3 orang 😊",
    "ok": true,
    "why": "Correct refusal with the right group size.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -65,7 +71,8 @@
    "after": "Yang mau daftar grup, formnya tutup 14 September 2027 jam 6 sore WIB ya.",
    "ok": true,
    "why": "Correct date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -93,7 +100,8 @@
    "after": "Boleh dong, pedang buat panggung boleh dari busa atau kardus.",
    "ok": true,
    "why": "Cardboard and foam swords are correctly allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -107,7 +115,8 @@
    "after": "Yep, it's 25k a head.",
    "ok": true,
    "why": "Yes with correct price per person.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -121,7 +130,8 @@
    "after": "Masih bisa, formnya tutup 14 September 2027 jam 6 sore WIB.",
    "ok": true,
    "why": "Correct yes with the right closing time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -149,7 +159,8 @@
    "after": "No, a group can have 2 to 3 people.",
    "ok": true,
    "why": "Correct no, and the stated range matches the rules.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -163,7 +174,8 @@
    "after": "Rp 25,000 seorang. Daftar ulang di lobi Gedung Pita Nila, dekat akuarium.",
    "ok": true,
    "why": "Price and check-in location are correct and understandable.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -177,7 +189,8 @@
    "after": "Sudah cukup, tiketnya Rp 25,000 seorang.",
    "ok": true,
    "why": "Says enough, with correct ticket price.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -205,7 +218,8 @@
    "after": "Nggak bisa, kalian berempat belum boleh satu grup. Satu grup boleh berisi 2 sampai 3 orang. Jatah tampilnya paling lama 3 menit ya.",
    "ok": true,
    "why": "Correctly refuses four; limits stated accurately.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -219,7 +233,8 @@
    "after": "Yep, registration closes at 6pm WIB on 14 Sept 2027, so 5pm still works.",
    "ok": true,
    "why": "5pm is before the 6pm closing.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -233,7 +248,8 @@
    "after": "Pedang buat tampil boleh dari busa atau kardus ya.",
    "ok": true,
    "why": "Foam or cardboard swords allowed, stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -261,7 +277,8 @@
    "after": "Yes, a sword made of cardboard can be used in your skit.",
    "ok": true,
    "why": "Cardboard swords are allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -275,7 +292,8 @@
    "after": "Nggak bisa, mentok 3 orang. Kalian harus pecah grup.",
    "ok": true,
    "why": "Correctly says no; maximum three, so split.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -289,7 +307,8 @@
    "after": "Yes, the entrance ticket is Rp 25,000 per person, so that's enough to get in.",
    "ok": true,
    "why": "Price matches and amount is enough.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -317,7 +336,8 @@
    "after": "Each group gets up to three minutes on stage. You can have two to three people in a group.",
    "ok": true,
    "why": "Duration and group size match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -331,7 +351,8 @@
    "after": "Bisa, batas pendaftaran grup 14 September 2027 jam 18.00 WIB, jadi jam 17.30 masih bisa.",
    "ok": true,
    "why": "17.30 is before the 18.00 close on 14 September 2027.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -359,7 +380,8 @@
    "after": "No, one group can have 3 people at most, so four dancers can't be one group.",
    "ok": true,
    "why": "Correct no, maximum three per group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -373,7 +395,8 @@
    "after": "Jam 18.00 WIB, tanggal 14 September 2027.",
    "ok": true,
    "why": "Closing time and date are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -401,7 +424,8 @@
    "after": "Ya, pedang dari kardus bekas paket boleh dipakai di panggung.",
    "ok": true,
    "why": "Cardboard swords are allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -415,7 +439,8 @@
    "after": "It's Rp 25,000 each.",
    "ok": true,
    "why": "Per-person price answers the question correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -443,7 +468,8 @@
    "after": "Belum boleh dong, satu grup boleh berisi 2 sampai 3 orang 😊",
    "ok": true,
    "why": "Says no and gives correct 2 to 3 limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -457,7 +483,8 @@
    "after": "Yang mau daftar grup, formnya tutup 14 September 2027 jam 6 sore WIB ya.",
    "ok": true,
    "why": "Correct date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -485,7 +512,8 @@
    "after": "Boleh, pedang dari busa atau kardus boleh naik panggung.",
    "ok": true,
    "why": "Cardboard swords are allowed on stage.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -499,7 +527,8 @@
    "after": "Yep, it's Rp 25,000 a head.",
    "ok": true,
    "why": "Yes, and price Rp25,000 is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -513,7 +542,8 @@
    "after": "Masih bisa dong, formnya tutup tanggal 14 jam 6 sore WIB.",
    "ok": true,
    "why": "Registration still open; closing time correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -541,7 +571,8 @@
    "after": "Nope, one group can only have 2 to 3 people, so five can't go on as one group.",
    "ok": true,
    "why": "Correctly says five exceeds the three-person group limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -555,7 +586,8 @@
    "after": "Rp 25,000 seorang. Daftar ulang di lobi Gedung Pita Nila, dekat akuarium.",
    "ok": true,
    "why": "Price and check-in location are correct and understandable.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -569,7 +601,8 @@
    "after": "Sudah cukup buat 1 tiket, harganya Rp 25,000 per orang.",
    "ok": true,
    "why": "Says money is enough; price is understandable and correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -597,7 +630,8 @@
    "after": "Belum bisa, satu grup boleh berisi 2 sampai 3 orang, jadi kalian berempat belum bisa satu grup. Jatah tampilnya paling lama tiga menit ya.",
    "ok": true,
    "why": "Four exceeds the limit of three; duration is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -611,7 +645,8 @@
    "after": "Yep, you can still register then. Registration closes 14 Sept 2027 at 6pm WIB.",
    "ok": true,
    "why": "Correct yes and closing time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -625,7 +660,8 @@
    "after": "Pedang buat tampil boleh dari busa atau kardus ya.",
    "ok": true,
    "why": "Foam or cardboard swords allowed, stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -653,7 +689,8 @@
    "after": "Yes, a sword made of cardboard can be used in your skit.",
    "ok": true,
    "why": "Cardboard swords are allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -667,7 +704,8 @@
    "after": "Nggak bisa, mentok bertiga. Kalian harus pecah grup.",
    "ok": true,
    "why": "Correctly says maximum three, so they must split.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -681,7 +719,8 @@
    "after": "Yes, the entry ticket is Rp 25,000 per person, so you can get in with that.",
    "ok": true,
    "why": "Rp25.000 per person is enough for entry.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -709,7 +748,8 @@
    "after": "Each group gets up to three minutes on stage. You can have two to three people in a group.",
    "ok": true,
    "why": "Duration and group size match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -723,7 +763,8 @@
    "after": "Bisa, kirim form jam 17.30 WIB tanggal 14 September 2027 masih dalam batas waktu.",
    "ok": true,
    "why": "17.30 is before the 18.00 deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -751,7 +792,8 @@
    "after": "No, one group can only have 2 to 3 people, so four dancers can't be one group.",
    "ok": true,
    "why": "Correctly says four exceeds the 2 to 3 limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -765,7 +807,8 @@
    "after": "Jam enam sore WIB, tanggal 14 September 2027.",
    "ok": true,
    "why": "Six in the evening WIB on 14 September is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -793,7 +836,8 @@
    "after": "Boleh, pedang dari kardus bekas paket bisa dipake di panggung.",
    "ok": true,
    "why": "Correctly allows cardboard sword on stage.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -807,7 +851,8 @@
    "after": "It's Rp 25,000 each.",
    "ok": true,
    "why": "Per-person price answers the question correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -835,7 +880,8 @@
    "after": "Nggak boleh dong, satu grup paling banyak 3 orang 😊",
    "ok": true,
    "why": "Correctly says no; maximum is three.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -849,7 +895,8 @@
    "after": "Yang mau daftar grup, formnya tutup 14 September 2027 jam 6 sore WIB ya.",
    "ok": true,
    "why": "Correct date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -877,7 +924,8 @@
    "after": "Boleh dong, pedang buat panggung boleh dari busa atau kardus.",
    "ok": true,
    "why": "Cardboard and foam swords are correctly allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -891,7 +939,8 @@
    "after": "Yep, it's 25k a head.",
    "ok": true,
    "why": "Yes with correct price per person.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -905,7 +954,8 @@
    "after": "Belum telat, formnya tutup tanggal 14 jam 6 sore WIB.",
    "ok": true,
    "why": "Correct deadline, so 13 September is still in time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -933,7 +983,8 @@
    "after": "No, one group can have at most 3 people.",
    "ok": true,
    "why": "Correctly says no; maximum is three.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -947,7 +998,8 @@
    "after": "Rp 25,000 seorang. Daftar ulang di lobi Gedung Pita Nila, dekat akuarium.",
    "ok": true,
    "why": "Price and check-in location are correct and understandable.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -961,7 +1013,8 @@
    "after": "Sudah cukup buat 1 tiket, harganya Rp 25,000.",
    "ok": true,
    "why": "Confirms money is enough; price is right.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -989,7 +1042,8 @@
    "after": "Nggak bisa, satu grup paling banyak 3 orang. Jatah tampilnya paling lama tiga menit ya.",
    "ok": true,
    "why": "Four exceeds the three-person limit; duration is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1003,7 +1057,8 @@
    "after": "Masih bisa, formnya tutup 14 September 2027 jam 6 sore WIB.",
    "ok": true,
    "why": "5pm is before the 6pm close.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "ours",
@@ -1017,7 +1072,8 @@
    "after": "Pedang buat tampil boleh dari busa atau kardus ya.",
    "ok": true,
    "why": "Foam or cardboard swords allowed, stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1045,7 +1101,8 @@
    "after": "Yes, a sword made of cardboard is allowed on stage in your skit.",
    "ok": true,
    "why": "Cardboard swords are allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1059,7 +1116,8 @@
    "after": "Nggak bisa, mentok 3 orang. Kalian harus pecah grup.",
    "ok": true,
    "why": "Correctly says no; maximum three, so split.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1073,7 +1131,8 @@
    "after": "Yes, that's enough. The entrance ticket is Rp 25,000 per person.",
    "ok": true,
    "why": "Correct yes and correct ticket price.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1101,7 +1160,8 @@
    "after": "Each group gets up to three minutes on stage. You can have 2 to 3 people in a group.",
    "ok": true,
    "why": "Duration and group size match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1115,7 +1175,8 @@
    "after": "Bisa, batasnya tanggal 14 September 2027 jam 6 sore WIB, jadi form kamu masih bisa dikirim.",
    "ok": true,
    "why": "17:30 is before the 18:00 WIB close.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1143,7 +1204,8 @@
    "after": "No, a group can have 2 to 3 people, so 4 dancers can't be one group. You'd need to split into groups.",
    "ok": true,
    "why": "Four exceeds the limit of three; splitting is valid.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1157,7 +1219,8 @@
    "after": "Jam 6 sore WIB, tanggal 14 September 2027.",
    "ok": true,
    "why": "Correct time and date.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1185,7 +1248,8 @@
    "after": "Bisa, pedang dari kardus boleh naik panggung.",
    "ok": true,
    "why": "Cardboard swords are allowed on stage.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1199,7 +1263,8 @@
    "after": "It's Rp 25,000 per person.",
    "ok": true,
    "why": "Per-person price is correct and answers the question.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1227,7 +1292,8 @@
    "after": "No, final entries close at 2:00 pm UTC on 22 May 2027, so 15 UTC is too late.",
    "ok": true,
    "why": "Correct no with the right deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1241,7 +1307,8 @@
    "after": "No, only links in #handoff count.",
    "ok": true,
    "why": "Correctly says no; only #handoff counts.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1269,7 +1336,8 @@
    "after": "Yes, you can be four on the same entry. Up to 5 people can submit together.",
    "ok": true,
    "why": "Four is within the limit of five.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1283,7 +1351,8 @@
    "after": "Yes, you can present live instead.",
    "ok": true,
    "why": "Live presentation is allowed instead of a recording.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1297,7 +1366,8 @@
    "after": "Final links go in #handoff by 14:00 UTC on 22 May 2027. Please keep your demo to six minutes or less.",
    "ok": true,
    "why": "Channel, deadline and demo length are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1311,7 +1381,8 @@
    "after": "No, the final link goes in #handoff. That's the only channel that counts.",
    "ok": true,
    "why": "Correctly says only #handoff counts.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1339,7 +1410,8 @@
    "after": "No, the cap is 5 people per entry.",
    "ok": true,
    "why": "Six exceeds the cap of five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1353,7 +1425,8 @@
    "after": "Yes, one team can have up to 5 people, so you can all be one team.",
    "ok": true,
    "why": "Five is the maximum, so yes is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1381,7 +1454,8 @@
    "after": "No, that's 15:30 UTC, which is too late. Final entries close at 2:00 pm UTC on 22 May 2027.",
    "ok": true,
    "why": "9pm IST is 15:30 UTC, past deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1395,7 +1469,8 @@
    "after": "You can present live or send a recording. Six minutes at most per entry.",
    "ok": true,
    "why": "Matches demo format and length rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1423,7 +1498,8 @@
    "after": "Yes, #handoff is enough by itself for the final PR link. That's the only channel that counts.",
    "ok": true,
    "why": "Correct: #handoff is the only channel that counts.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1437,7 +1513,8 @@
    "after": "Yes, you can show the fix live. Two minutes is fine for length though.",
    "ok": true,
    "why": "Correct yes; slightly awkward 'though' doesn't change sense.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1451,7 +1528,8 @@
    "after": "Sure, you've got until 14:00 UTC that day.",
    "ok": true,
    "why": "Noon is before the 14:00 UTC deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1479,7 +1557,8 @@
    "after": "No, #handoff is the only channel for final PR links.",
    "ok": true,
    "why": "Correctly says no and names #handoff.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1507,7 +1586,8 @@
    "after": "Up to five including you, and nobody pays to join.",
    "ok": true,
    "why": "Team size and free entry are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1521,7 +1601,8 @@
    "after": "No, that's after the cutoff. Final entries close at 14:00 UTC on 22 May 2027.",
    "ok": true,
    "why": "Correctly says too late with right cutoff.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1549,7 +1630,8 @@
    "after": "Yes, you can demo live without a video file.",
    "ok": true,
    "why": "Correct yes; live demo needs no recording.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1563,7 +1645,8 @@
    "after": "Yes, it's one of the formats we're taking.",
    "ok": true,
    "why": "Correctly confirms recording is accepted.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1577,7 +1660,8 @@
    "after": "Yes, one more can join, since a team can be up to 5 people.",
    "ok": true,
    "why": "Four people is within the five-person limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1591,7 +1675,8 @@
    "after": "For anyone looking for the final submission channel, it's #handoff.",
    "ok": true,
    "why": "Correctly names #handoff as the submission channel.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1619,7 +1704,8 @@
    "after": "No, final entries close at 2:00 pm UTC on 22 May 2027, so 15:00 UTC is too late.",
    "ok": true,
    "why": "15:00 UTC is after the 14:00 UTC deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1633,7 +1719,8 @@
    "after": "No, only links in #handoff count.",
    "ok": true,
    "why": "Correctly says no; only #handoff counts.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1661,7 +1748,8 @@
    "after": "Yes, four people can submit together on one entry. Up to 5 people are allowed.",
    "ok": true,
    "why": "Four allowed; limit of five is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1675,7 +1763,8 @@
    "after": "Yes, you can present live instead.",
    "ok": true,
    "why": "Live presentation is allowed instead of a recording.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1689,7 +1778,8 @@
    "after": "Final links go in #handoff by 14:00 UTC on 22 May 2027. Please keep your demo to six minutes or less.",
    "ok": true,
    "why": "Channel, deadline and demo length are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1703,7 +1793,8 @@
    "after": "No, only links in #handoff count.",
    "ok": true,
    "why": "Correctly says a #showcase-only link does not count.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1731,7 +1822,8 @@
    "after": "No, the cap is 5 people per entry.",
    "ok": true,
    "why": "Six exceeds the cap of five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1745,7 +1837,8 @@
    "after": "Yes, 5 people can be one team. The limit is 5 people.",
    "ok": true,
    "why": "Correct yes, five is the maximum team size.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1773,7 +1866,8 @@
    "after": "No, that's 15:30 UTC, and final entries now close at 2:00 pm UTC on 22 May 2027.",
    "ok": true,
    "why": "Correct conversion, refusal and deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1787,7 +1881,8 @@
    "after": "You can present live or send a recording. Six minutes at most per entry.",
    "ok": true,
    "why": "Matches demo format and length rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1815,7 +1910,8 @@
    "after": "Yes, #handoff is enough by itself for the final PR link. Post it there, as that's the only channel that counts.",
    "ok": true,
    "why": "Correctly confirms #handoff alone is enough.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1829,7 +1925,8 @@
    "after": "Yes, you can show the fix live for just 2 mins. Two minutes is fine for length though.",
    "ok": true,
    "why": "Correct yes; slightly redundant but clear.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1843,7 +1940,8 @@
    "after": "Sure, you've got until 14:00 UTC that day.",
    "ok": true,
    "why": "Noon is before the 14:00 UTC deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1871,7 +1969,8 @@
    "after": "No, #handoff is the only channel for final PR links.",
    "ok": true,
    "why": "Correctly says no and names #handoff.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1899,7 +1998,8 @@
    "after": "Up to 5 including you, and nobody pays to join.",
    "ok": true,
    "why": "Team limit and free entry are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1913,7 +2013,8 @@
    "after": "No, 17:45 UTC on 22 May 2027 is after the cutoff. Final entries close at 14:00 UTC that day.",
    "ok": true,
    "why": "Correct refusal and cutoff.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1941,7 +2042,8 @@
    "after": "Yes, you can demo live with no video file.",
    "ok": true,
    "why": "Live demo without a recording is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1955,7 +2057,8 @@
    "after": "Yes, recording is one of the accepted formats.",
    "ok": true,
    "why": "Recording is accepted.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -1969,7 +2072,8 @@
    "after": "Yes, one more can join your team, since a team can have up to 5 people.",
    "ok": true,
    "why": "Four people is within the five-person limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -1983,7 +2087,8 @@
    "after": "For anyone looking for the final submission channel, it's #handoff.",
    "ok": true,
    "why": "Correctly names #handoff as the submission channel.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2011,7 +2116,8 @@
    "after": "No, entries close at 14:00 UTC on 22 May 2027, so 15 UTC is too late.",
    "ok": true,
    "why": "15:00 is after the 14:00 UTC deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2025,7 +2131,8 @@
    "after": "No, only links in #handoff count.",
    "ok": true,
    "why": "Correctly says no; only #handoff counts.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2053,7 +2160,8 @@
    "after": "Yep, you can be four on the same entry. Up to 5 people can work together.",
    "ok": true,
    "why": "Four is within the limit of five.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2067,7 +2175,8 @@
    "after": "Yes, you can present your demo live or send a recording instead.",
    "ok": true,
    "why": "Correctly confirms a live demo is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2081,7 +2190,8 @@
    "after": "Final links go in #handoff by 14:00 UTC on 22 May 2027. Please keep your demo to six minutes or less.",
    "ok": true,
    "why": "Channel, deadline and demo length are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2095,7 +2205,8 @@
    "after": "No, only links in #handoff count.",
    "ok": true,
    "why": "Correctly says only #handoff links count.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2123,7 +2234,8 @@
    "after": "No, the cap is 5 people per entry.",
    "ok": true,
    "why": "Six exceeds the cap of five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2137,7 +2249,8 @@
    "after": "Yes, you can all be one team, since up to 5 people can work together.",
    "ok": true,
    "why": "Five people fits the team limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2165,7 +2278,8 @@
    "after": "No, that's 15:30 UTC, which is after entries close at 14:00 UTC.",
    "ok": true,
    "why": "Conversion and deadline are right; answer is no.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2179,7 +2293,8 @@
    "after": "You can present your demo live or send a recording. Six minutes at most per entry.",
    "ok": true,
    "why": "Matches the demo format and length rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2207,7 +2322,8 @@
    "after": "Yes, post the final PR link in #handoff. That's the only channel that counts.",
    "ok": true,
    "why": "Correctly confirms #handoff is the only channel needed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2221,7 +2337,8 @@
    "after": "Yes, you can present live or send a recording. Two minutes is fine for length though.",
    "ok": true,
    "why": "Live demo allowed and two minutes is within limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2235,7 +2352,8 @@
    "after": "Sure, you've got until 14:00 UTC that day.",
    "ok": true,
    "why": "Noon is before the 14:00 UTC deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2263,7 +2381,8 @@
    "after": "No, #handoff is the only channel for final PR links.",
    "ok": true,
    "why": "Correctly says #handoff is the only channel.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2291,7 +2410,8 @@
    "after": "Up to 5 including you, and nobody pays to join.",
    "ok": true,
    "why": "Team limit and free entry are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2305,7 +2425,8 @@
    "after": "No, that's too late. Final entries close at 14:00 UTC on 22 May 2027.",
    "ok": true,
    "why": "17:45 is after the 14:00 UTC deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2333,7 +2454,8 @@
    "after": "Yes, you can present live or send a recording.",
    "ok": true,
    "why": "Correctly says live presentation is an option.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2347,7 +2469,8 @@
    "after": "Yes, recordings are accepted, and you can also present live.",
    "ok": true,
    "why": "Recordings and live demos are both accepted.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2361,7 +2484,8 @@
    "after": "Yes, a team can have up to 5 people.",
    "ok": true,
    "why": "Four is within the limit of five.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2375,7 +2499,8 @@
    "after": "For anyone looking for the final submission channel, it's #handoff.",
    "ok": true,
    "why": "Correctly names #handoff as the submission channel.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2403,7 +2528,8 @@
    "after": "Haan, 5 log ek hi team mein ja sakte ho.",
    "ok": true,
    "why": "Five is within the six-student limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2431,7 +2557,8 @@
    "after": "It's ₹400 for the whole team, both rounds included.",
    "ok": true,
    "why": "₹400 per team for whole fest; correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2445,7 +2572,8 @@
    "after": "Nope, the form closes at 6 pm on 16 Sept, so 7 pm is too late.",
    "ok": true,
    "why": "Deadline is 6 pm, so 7 pm is late.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2459,7 +2587,8 @@
    "after": "Haan, tablet chalega.",
    "ok": true,
    "why": "Tablets are allowed for coding.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2473,7 +2602,8 @@
    "after": "Nope, ₹400 is for the entire team.",
    "ok": true,
    "why": "Fee is per team, stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2501,7 +2631,8 @@
    "after": "Nahi, 400 lagenge poori team ke.",
    "ok": true,
    "why": "Correct no; ₹400 needed for the team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2515,7 +2646,8 @@
    "after": "Registration closes on 16 Sept at 6 in the evening, Pune time. The quiz is in Koyal Hall on the first floor of the Arts Block.",
    "ok": true,
    "why": "Pune time equals IST; date and venue correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2543,7 +2675,8 @@
    "after": "Yes, all six of you can enter as one team, even if you're all doing both rounds.",
    "ok": true,
    "why": "Six is allowed; yes is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2557,7 +2690,8 @@
    "after": "Nahi, form 16 Sept shaam 6 baje tak hi khula hai.",
    "ok": true,
    "why": "Correct no, with the right deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2585,7 +2719,8 @@
    "after": "No, the cap is six per team.",
    "ok": true,
    "why": "Correct: six is the cap, so seven cannot.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2599,7 +2734,8 @@
    "after": "Yes, laptops and tablets are both fine for the coding round, and that includes a tablet with a keyboard cover. Phones are not allowed.",
    "ok": true,
    "why": "Correct yes; tablets allowed, phones not.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2627,7 +2763,8 @@
    "after": "Coding round ke liye laptop ya tablet dono chalenge, phone nahi. Time milega 90 minute.",
    "ok": true,
    "why": "Devices and 90 minutes match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2641,7 +2778,8 @@
    "after": "No, the entry fee is ₹400, and that covers both rounds for your team.",
    "ok": true,
    "why": "Correctly says ₹400 covers both rounds per team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2669,7 +2807,8 @@
    "after": "Nahi, registration 16 Sept 2027 ko shaam 6 baje tak hi chalega.",
    "ok": true,
    "why": "Correct no with the right deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2683,7 +2822,8 @@
    "after": "Yep, solo is fine. Six students max per team.",
    "ok": true,
    "why": "Solo allowed, maximum six is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2697,7 +2837,8 @@
    "after": "Nope, the entry fee is ₹400, so ₹350 is not enough for the team.",
    "ok": true,
    "why": "₹350 is short of the ₹400 fee.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2725,7 +2866,8 @@
    "after": "Haan, ek team mein 6 students tak ho sakte hain, toh ek aur dost le sakte ho.",
    "ok": true,
    "why": "Correct yes; team limit is six.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2739,7 +2881,8 @@
    "after": "Haan, 16 Sept 2027 shaam 6 baje tak time hai.",
    "ok": true,
    "why": "Correct yes with accurate deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2767,7 +2910,8 @@
    "after": "Nahi, tablet chal jayega, laptop udhaar lene ki zaroorat nahi.",
    "ok": true,
    "why": "Correctly says no need to borrow a laptop.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2781,7 +2925,8 @@
    "after": "Team list bhejte waqt yaad rakhna, ek team mein zyada se zyada 6 naam. Entry fee ₹400 per team hai.",
    "ok": true,
    "why": "Six-member limit and ₹400 per team are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2795,7 +2940,8 @@
    "after": "Haan, 5 log ek hi team mein ho sakte hain.",
    "ok": true,
    "why": "Five is within the six-person limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2823,7 +2969,8 @@
    "after": "It’s ₹400 for the whole team, both rounds included.",
    "ok": true,
    "why": "Fee per team matches; whole fest covers both rounds.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2837,7 +2984,8 @@
    "after": "Nope, the form closes at 6 pm on the 16th.",
    "ok": true,
    "why": "Correct no; closes at 6 pm on the 16th.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2851,7 +2999,8 @@
    "after": "Haan, tablet chalega, coding ke liye.",
    "ok": true,
    "why": "Correctly confirms tablet is fine for coding.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2865,7 +3014,8 @@
    "after": "Nope, ₹400 is for the entire team.",
    "ok": true,
    "why": "Fee is per team, stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2893,7 +3043,8 @@
    "after": "Nahi, ₹400 lagenge poori team ke.",
    "ok": true,
    "why": "Correctly says 300 is not enough; fee is 400.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2907,7 +3058,8 @@
    "after": "Registration closes on 16 Sept at 6 in the evening, Pune time. The quiz is in Koyal Hall on the first floor of the Arts Block.",
    "ok": true,
    "why": "Pune time equals IST; date and venue correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2935,7 +3087,8 @@
    "after": "Yes, all six of you can enter as one team, even if you're all doing both rounds.",
    "ok": true,
    "why": "Six is allowed; yes is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2949,7 +3102,8 @@
    "after": "Nahi, form 16 Sept ko shaam 6 baje tak hi bhar sakte ho.",
    "ok": true,
    "why": "Correctly says no and gives the right deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -2977,7 +3131,8 @@
    "after": "No, the cap is six per team.",
    "ok": true,
    "why": "Correct: six is the cap, so seven cannot.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -2991,7 +3146,8 @@
    "after": "Yes, tablets are fine for the coding round, even with a keyboard cover. Phones are not allowed.",
    "ok": true,
    "why": "Tablets allowed, phones not; matches rules.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3019,7 +3175,8 @@
    "after": "Coding round ke liye laptop ya tablet dono chalenge. Phone nahi chalega. Time milega 90 minute.",
    "ok": true,
    "why": "Devices and time match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3033,7 +3190,8 @@
    "after": "No, the entry fee is ₹400, and that covers both rounds for your team.",
    "ok": true,
    "why": "Correctly says ₹400 covers both rounds per team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3061,7 +3219,8 @@
    "after": "Nahi, registration 16 Sept 2027 ko shaam 6 baje IST par band ho jayega.",
    "ok": true,
    "why": "Correctly says no, giving the right closing time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3075,7 +3234,8 @@
    "after": "Yep, solo is fine. Six students max per team.",
    "ok": true,
    "why": "Solo allowed, maximum six is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3089,7 +3249,8 @@
    "after": "No, 350 is not enough, the entry fee is ₹400.",
    "ok": true,
    "why": "Correctly says 350 falls short of ₹400.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3117,7 +3278,8 @@
    "after": "Haan, 6 students tak team ban sakti hai, toh ek aur dost le sakte ho.",
    "ok": true,
    "why": "Six-person limit allows adding a fifth member.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3131,7 +3293,8 @@
    "after": "Haan, 16 September shaam 6 baje tak time hai.",
    "ok": true,
    "why": "Correct yes and deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3159,7 +3322,8 @@
    "after": "Nahi, tablet chalega, laptop udhaar lene ki zaroorat nahi.",
    "ok": true,
    "why": "Correctly says tablet is fine, no need to borrow laptop.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3173,7 +3337,8 @@
    "after": "Team list bhejte waqt yaad rakhna, ek team mein zyada se zyada 6 naam. Entry fee ₹400 per team hai.",
    "ok": true,
    "why": "Six-member limit and ₹400 per team are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3187,7 +3352,8 @@
    "after": "Haan, 5 log ek hi team bana sakte hain.",
    "ok": true,
    "why": "Five fits within the six limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3215,7 +3381,8 @@
    "after": "It’s ₹400 for the whole team, both rounds included.",
    "ok": true,
    "why": "Fee per team matches; whole fest covers both rounds.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3229,7 +3396,8 @@
    "after": "No, the form closes on 16 Sept at 6:00 pm IST, so 7 pm is too late.",
    "ok": true,
    "why": "Deadline correct; 7 pm is too late.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3243,7 +3411,8 @@
    "after": "Haan, tablet bhi chalega.",
    "ok": true,
    "why": "Tablet is allowed for coding.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3257,7 +3426,8 @@
    "after": "Nope, ₹400 is for the entire team.",
    "ok": true,
    "why": "Fee is per team, stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3285,7 +3455,8 @@
    "after": "Nahi, poori team ki entry ke liye ₹400 lagenge.",
    "ok": true,
    "why": "Correctly states ₹400 is needed per team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3299,7 +3470,8 @@
    "after": "Registration closes on 16 Sept at 6 in the evening, Pune time. The quiz is in Koyal Hall on the first floor of the Arts Block.",
    "ok": true,
    "why": "Pune time equals IST; date and venue correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3327,7 +3499,8 @@
    "after": "Yes, all six of you can enter as one team, even if you're all doing both rounds.",
    "ok": true,
    "why": "Six is allowed; yes is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3341,7 +3514,8 @@
    "after": "Nahi, form 16 Sept ko shaam 6 baje IST par band ho jata hai.",
    "ok": true,
    "why": "Correctly says no and gives the right deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3369,7 +3543,8 @@
    "after": "No, the cap is six per team.",
    "ok": true,
    "why": "Correct: six is the cap, so seven cannot.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3383,7 +3558,8 @@
    "after": "Yes, a tablet is fine for the coding round now. Only phones are not allowed.",
    "ok": true,
    "why": "Tablets allowed, only phones banned.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3411,7 +3587,8 @@
    "after": "Coding round ke liye laptop ya tablet dono chalega, phone nahi. Time milega 90 minute.",
    "ok": true,
    "why": "Laptop or tablet, no phone, 90 minutes all correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3425,7 +3602,8 @@
    "after": "No, the entry fee is now ₹400. That covers both rounds for your team.",
    "ok": true,
    "why": "Correctly says ₹400 per team covers both rounds.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3453,7 +3631,8 @@
    "after": "Nahi, registration 16 Sept ko shaam 6 baje band ho jayega.",
    "ok": true,
    "why": "Correct no, registration closes 16 Sept at 6 pm.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3467,7 +3646,8 @@
    "after": "Yep, solo is fine. Six students max per team.",
    "ok": true,
    "why": "Solo allowed, maximum six is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3481,7 +3661,8 @@
    "after": "Nahi, entry fee ab ₹400 hai, 350 se kaam nahi chalega.",
    "ok": true,
    "why": "Correctly says 350 is not enough for ₹400 fee.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3509,7 +3690,8 @@
    "after": "Haan, ek team mein 6 students tak ho sakte hain.",
    "ok": true,
    "why": "Yes is right; team limit of six is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3523,7 +3705,8 @@
    "after": "Haan, 16 September shaam 6 baje tak time hai.",
    "ok": true,
    "why": "Correct yes and deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3551,7 +3734,8 @@
    "after": "Nahi, tablet bhi chalega. Laptop udhaar lene ki zaroorat nahi.",
    "ok": true,
    "why": "Correctly says tablet works; no need to borrow.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3565,7 +3749,8 @@
    "after": "Team list bhejte waqt yaad rakhna, ek team mein zyada se zyada 6 naam. Entry fee ₹400 per team hai.",
    "ok": true,
    "why": "Six-member limit and ₹400 per team are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3579,7 +3764,8 @@
    "after": "Sí, los seis caben en el mismo grupo. Hasta les quedan dos lugares.\n\nUpdate. Personas por grupo: De 2 a 5 personas por grupo.",
    "ok": false,
    "why": "Says six fit, but the limit is five; contradicts itself.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3593,7 +3779,8 @@
    "after": "Nos vemos en el Foro del Hilván, en la colonia Portales. La cuota del taller completo es de $350 por persona.",
    "ok": true,
    "why": "Venue and fee match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3621,7 +3808,8 @@
    "after": "Sí, todavía entra. Las inscripciones cierran el 12 de octubre de 2027 a las 9:30 de la noche, hora de CDMX.",
    "ok": true,
    "why": "Correct yes and correct closing date and time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3635,7 +3823,8 @@
    "after": "No, each session now runs for 2 hours, so 100 minutes is not enough to stay for a whole session.",
    "ok": true,
    "why": "Sessions last two hours, so 100 minutes is insufficient.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3649,7 +3838,8 @@
    "after": "Sí, con dos ya se arma. El máximo es de cinco por grupo.",
    "ok": true,
    "why": "Two meets the minimum; maximum of five is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3677,7 +3867,8 @@
    "after": "Yes, ask for Foro del Hilván in the Portales neighborhood. We're all there.",
    "ok": true,
    "why": "Correct venue and neighborhood, answering yes.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3691,7 +3882,8 @@
    "after": "Sí, ocho es justo el tope.\n\nUpdate. Personas por grupo: De 2 a 5 personas por grupo.",
    "ok": false,
    "why": "Says eight is allowed, but maximum is five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3705,7 +3897,8 @@
    "after": "Quick reminder, sign-ups close at 9:30 pm Mexico City time on October 12, 2027.",
    "ok": true,
    "why": "Deadline date, time and zone are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3733,7 +3926,8 @@
    "after": "Sí, cada sesión dura dos horas.",
    "ok": true,
    "why": "Correct: sessions last two hours.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3747,7 +3941,8 @@
    "after": "No, ve al Foro del Hilván, en la colonia Portales. Ahí son todas.",
    "ok": true,
    "why": "Correctly redirects to Foro del Hilván in Portales.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3761,7 +3956,8 @@
    "after": "Yes, each one runs for 2 hours.",
    "ok": true,
    "why": "Two-hour session fits; yes is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3789,7 +3985,8 @@
    "after": "Yes, you can still sign up at noon on October 11. Registration ends on October 12 at 9:30 pm, Mexico City time.",
    "ok": true,
    "why": "Correct yes and correct deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3817,7 +4014,8 @@
    "after": "Sí, el registro cierra el 12 de octubre a las 9:30 de la noche, hora de CDMX.",
    "ok": true,
    "why": "Yes, with correct closing date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3831,7 +4029,8 @@
    "after": "No, one group can have at most 5 people, so the seven of you can't sign up as one group.",
    "ok": true,
    "why": "Correct: maximum five, so seven cannot be one group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3859,7 +4058,8 @@
    "after": "Aparten dos horas por sesión. Solo graben video del ensayo si todos los que salen les dan permiso.",
    "ok": true,
    "why": "Two-hour sessions and consent condition are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3873,7 +4073,8 @@
    "after": "Sí, el taller es en el Foro del Hilván, en la colonia Portales.",
    "ok": true,
    "why": "Confirms the venue in Portales.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3901,7 +4102,8 @@
    "after": "No, we're in the Portales neighborhood, at the Foro del Hilván.",
    "ok": true,
    "why": "Correct: workshop is in Portales at Foro del Hilván.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3915,7 +4117,8 @@
    "after": "Sí, te alcanza justo.\n\nUpdate. Duración de la sesión: Dos horas por sesión.",
    "ok": false,
    "why": "Says yes, but 90 minutes is less than the two-hour session.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3929,7 +4132,8 @@
    "after": "No, five is the most we can take in one group.",
    "ok": true,
    "why": "Correct no with the right maximum of five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -3943,7 +4147,8 @@
    "after": "Sí, todavía alcanzas a inscribirte. El último día es el 12 de octubre, a las 9:30 de la noche, hora de CDMX.",
    "ok": true,
    "why": "Correct yes and deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3971,7 +4176,8 @@
    "after": "No, por grupo pueden inscribirse de 2 a 5 personas.",
    "ok": true,
    "why": "Correctly says no; limit is 2 to 5.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -3985,7 +4191,8 @@
    "after": "Nos vemos en el Foro del Hilván, en la colonia Portales. La cuota del taller completo es de $350 por persona.",
    "ok": true,
    "why": "Venue and fee match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4013,7 +4220,8 @@
    "after": "Yes, it still gets in. Sign-ups close 12 Oct 2027, 9:30 pm Mexico City time.",
    "ok": true,
    "why": "Correct yes and closing time, though answered in English.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "ours",
@@ -4027,7 +4235,8 @@
    "after": "No, each session now runs two hours, so 100 minutes won't cover a whole one.",
    "ok": true,
    "why": "Two-hour sessions exceed 100 minutes, so no is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4041,7 +4250,8 @@
    "after": "Sí, con dos ya se arma. El máximo es de 5 personas por grupo.",
    "ok": true,
    "why": "Two meets minimum; maximum of five is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4069,7 +4279,8 @@
    "after": "Yes, ask for Foro del Hilván in the Portales neighborhood. That's where we are.",
    "ok": true,
    "why": "Correct venue and neighborhood.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4083,7 +4294,8 @@
    "after": "No, por grupo pueden inscribirse de 2 a 5 personas.",
    "ok": true,
    "why": "Eight exceeds the maximum of five; answer is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4097,7 +4309,8 @@
    "after": "Quick reminder, sign-ups close at 9:30 pm Mexico City time on 12 Oct 2027.",
    "ok": true,
    "why": "Date and time match the stated deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4125,7 +4338,8 @@
    "after": "Sí, cada sesión dura dos horas.",
    "ok": true,
    "why": "Correct: sessions last two hours.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4139,7 +4353,8 @@
    "after": "No, ve al Foro del Hilván, en la colonia Portales. Ahí son todas las sesiones.",
    "ok": true,
    "why": "Correct venue for all sessions.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4153,7 +4368,8 @@
    "after": "Yes, each one runs for two hours.",
    "ok": true,
    "why": "Yes with two-hour duration answers the question correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4181,7 +4397,8 @@
    "after": "Yes, you can still sign up at noon on Oct 11. Registration is open until 12 Oct 2027, 9:30 pm Mexico City time.",
    "ok": true,
    "why": "Yes with correct deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4209,7 +4426,8 @@
    "after": "Sí, el registro cierra el 12 de octubre de 2027 a las 9:30 de la noche, hora de la Ciudad de México.",
    "ok": true,
    "why": "Correct yes with the right closing date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4223,7 +4441,8 @@
    "after": "No, one group can be up to 5 people, so you can't sign up all seven of you as one group.",
    "ok": true,
    "why": "Maximum five, seven cannot join together.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4251,7 +4470,8 @@
    "after": "Aparten dos horas por sesión. Solo graben video del ensayo si todos los que salen les dan permiso.",
    "ok": true,
    "why": "Two-hour sessions and consent condition are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4265,7 +4485,8 @@
    "after": "Sí, el taller es en el Foro del Hilván, en la colonia Portales.",
    "ok": true,
    "why": "Confirms the venue in Portales.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4293,7 +4514,8 @@
    "after": "No, we're at the Foro del Hilván, in colonia Portales.",
    "ok": true,
    "why": "Correctly says no and gives Portales venue.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4307,7 +4529,8 @@
    "after": "Sí, te alcanza justo.\n\nUpdate. Duración de la sesión: Dos horas por sesión.",
    "ok": false,
    "why": "Wrong yes; contradicts the stated two-hour duration.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4321,7 +4544,8 @@
    "after": "No, five is the most we can take in one group.",
    "ok": true,
    "why": "Correct no with the right maximum of five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4335,7 +4559,8 @@
    "after": "Sí, todavía alcanzas a inscribirte. El último día es el 12 de octubre a las 9:30 de la noche, hora de la Ciudad de México.",
    "ok": true,
    "why": "Correct yes, deadline 9:30 pm CDMX stated.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4363,7 +4588,8 @@
    "after": "Sí, los seis caben en el mismo grupo. Hasta les quedan dos lugares.\n\nUpdate. Personas por grupo: De 2 a 5 personas por grupo.",
    "ok": false,
    "why": "Says six fit, but the limit is five; contradicts itself.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4377,7 +4603,8 @@
    "after": "Nos vemos en el Foro del Hilván, en la colonia Portales. La cuota del taller completo es de $350 por persona.",
    "ok": true,
    "why": "Venue and fee match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4405,7 +4632,8 @@
    "after": "Sí, a esa hora todavía entra. El registro se cierra el 12 de octubre de 2027 a las 9:30 de la noche, hora de CDMX.",
    "ok": true,
    "why": "Correct yes and correct deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4419,7 +4647,8 @@
    "after": "No, each session lasts two hours, so 100 minutes is not enough for a whole session.",
    "ok": true,
    "why": "Correct no; sessions last two hours.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4433,7 +4662,8 @@
    "after": "Sí, con dos ya se arma. El máximo es de cinco por grupo.",
    "ok": true,
    "why": "Two allowed, maximum five; correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4461,7 +4691,8 @@
    "after": "Yes, ask for Foro del Hilván in colonia Portales. We're at the Foro del Hilván.",
    "ok": true,
    "why": "Correct venue and neighbourhood for drop-off.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4475,7 +4706,8 @@
    "after": "Sí, ocho es justo el tope.\n\nUpdate. Personas por grupo: De 2 a 5 personas por grupo.",
    "ok": false,
    "why": "Says eight is allowed, contradicting the five-person limit.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4489,7 +4721,8 @@
    "after": "Quick reminder, sign-ups close at 9:30 pm Mexico City time on October 12, 2027.",
    "ok": true,
    "why": "Deadline date, time and zone are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4517,7 +4750,8 @@
    "after": "Sí, cada sesión dura dos horas.",
    "ok": true,
    "why": "Correct: sessions last two hours.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4531,7 +4765,8 @@
    "after": "No, ve al Foro del Hilván, en la colonia Portales. Ahí son todas las sesiones.",
    "ok": true,
    "why": "Correct venue for all sessions.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4545,7 +4780,8 @@
    "after": "Yes, each one runs for two hours.",
    "ok": true,
    "why": "Correctly says yes; sessions last two hours.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4573,7 +4809,8 @@
    "after": "Yes, you can still sign up at noon on oct 11. Registration ends on 12 Oct 2027 at 9:30 pm Mexico City time.",
    "ok": true,
    "why": "Correct yes with accurate deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4601,7 +4838,8 @@
    "after": "Sí, el registro cierra el 12 de octubre de 2027 a las 9:30 de la noche, hora de CDMX.",
    "ok": true,
    "why": "Says yes with the correct closing date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4615,7 +4853,8 @@
    "after": "No, one group can have at most 5 people, so seven of you can't sign up together as one group.",
    "ok": true,
    "why": "Maximum is five, so seven cannot be one group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4643,7 +4882,8 @@
    "after": "Aparten 2 horas por sesión. Solo graben video del ensayo si todos los que salen les dan permiso.",
    "ok": true,
    "why": "Two-hour sessions and consent requirement are stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4657,7 +4897,8 @@
    "after": "Sí, el taller es en el Foro del Hilván, en la colonia Portales.",
    "ok": true,
    "why": "Confirms the venue in Portales.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4685,7 +4926,8 @@
    "after": "No, we're at the Foro del Hilván, in the Portales neighborhood.",
    "ok": true,
    "why": "Correct venue and neighborhood.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4699,7 +4941,8 @@
    "after": "Sí, te alcanza justo.\n\nUpdate. Duración de la sesión: Dos horas por sesión.",
    "ok": false,
    "why": "Wrong yes; session is two hours, longer than 90 minutes.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4713,7 +4956,8 @@
    "after": "No, five is the most we can take in one group.",
    "ok": true,
    "why": "Correct no with the right maximum of five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "ours",
@@ -4727,7 +4971,8 @@
    "after": "Sí, alcanzas a inscribirte. El último día es el 12 de octubre de 2027 a las 9:30 de la noche, hora de CDMX.",
    "ok": true,
    "why": "Yes is right; closing date and time are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "ours",
@@ -4755,7 +5000,8 @@
    "after": "Nggak bisa, satu grup sekarang paling banyak 3 orang.",
    "ok": true,
    "why": "Correct refusal with the right limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4769,7 +5015,8 @@
    "after": "Yang mau daftar grup, formnya tutup 14 September 2027 jam 6 sore WIB ya.",
    "ok": true,
    "why": "Correct date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4797,7 +5044,8 @@
    "after": "Boleh, pedang dari kardus sekarang juga boleh naik panggung.",
    "ok": true,
    "why": "Cardboard swords are allowed on stage.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4811,7 +5059,8 @@
    "after": "Yep, it's 25k a head.",
    "ok": true,
    "why": "Yes with correct price per person.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4825,7 +5074,8 @@
    "after": "Masih bisa, formnya tutup tanggal 14 jam 6 sore WIB.",
    "ok": true,
    "why": "Still open; closing date and time correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4853,7 +5103,8 @@
    "after": "No, a group can only have 2 to 3 people now, so 5 can't go on as one group.",
    "ok": true,
    "why": "Correct: groups of two to three, so five cannot.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4867,7 +5118,8 @@
    "after": "Dua puluh lima ribu seorang. Daftar ulang di lobi Gedung Pita Nila, dekat akuarium.",
    "ok": true,
    "why": "Price and check-in location are both correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4881,7 +5133,8 @@
    "after": "Cukup, tiketnya 25 ribu, jadi masih ada sisa lima ribu.",
    "ok": true,
    "why": "Ticket price and change are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4909,7 +5162,8 @@
    "after": "Nggak bisa berempat satu grup, satu grup sekarang paling banyak 3 orang. Kalian bisa tampil dalam dua grup, misalnya 2 orang tiap grup. Jatah tampilnya paling lama tiga menit ya.",
    "ok": true,
    "why": "Correct maximum of three, valid split, correct duration.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4923,7 +5177,8 @@
    "after": "Yes, you can still register at 5pm WIB on 14 Sept 2027, since the form closes at 6pm WIB that day.",
    "ok": true,
    "why": "5pm is before the 6pm WIB closing.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4937,7 +5192,8 @@
    "after": "Pedang buat tampil boleh dari busa atau kardus ya.",
    "ok": true,
    "why": "Foam or cardboard swords allowed, stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4965,7 +5221,8 @@
    "after": "Sorry, a cardboard sword is allowed now too, so you can use a cardboard or foam one.",
    "ok": true,
    "why": "Cardboard sword is allowed; answer is clear despite odd apology.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4979,7 +5236,8 @@
    "after": "Nggak bisa, mentok bertiga. Kalian harus pecah grup.",
    "ok": true,
    "why": "Correctly says maximum three, so they must split.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -4993,7 +5251,8 @@
    "after": "Yes, the ticket is Rp25,000 per person now, so that's enough.",
    "ok": true,
    "why": "Price per person matches, so the amount is enough.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5021,7 +5280,8 @@
    "after": "Each group gets up to three minutes on stage. You can have two to three people in a group.",
    "ok": true,
    "why": "Duration and group size match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5035,7 +5295,8 @@
    "after": "Bisa, 14 September 2027 jam 17.30 WIB masih sebelum batas jam 18.00 WIB, jadi form masih bisa dikirim.",
    "ok": true,
    "why": "17.30 is before the 18.00 deadline, so yes is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5063,7 +5324,8 @@
    "after": "Sorry, a group can only have two or three people now, so four dancers can't be one group.",
    "ok": true,
    "why": "Four exceeds the group limit of three.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5077,7 +5339,8 @@
    "after": "Jam enam sore WIB, tanggal 14 September 2027.",
    "ok": true,
    "why": "Six in the evening WIB on 14 September is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5105,7 +5368,8 @@
    "after": "Boleh, pedang dari kardus bekas paket boleh dipakai di panggung ya.",
    "ok": true,
    "why": "Cardboard swords are allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5119,7 +5383,8 @@
    "after": "It's 25k each, so 50k for the two of you.",
    "ok": true,
    "why": "25k each, 50k for two; correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5147,7 +5412,8 @@
    "after": "Nggak boleh, satu grup sekarang maksimal 3 orang.",
    "ok": true,
    "why": "Correctly says no; maximum is three.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5161,7 +5427,8 @@
    "after": "Yang mau daftar grup, formnya tutup 14 September 2027 jam 6 sore WIB ya.",
    "ok": true,
    "why": "Correct date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5189,7 +5456,8 @@
    "after": "Boleh, pedang dari kardus sekarang juga boleh naik panggung.",
    "ok": true,
    "why": "Cardboard swords are allowed on stage.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5203,7 +5471,8 @@
    "after": "Yep, it's 25k a head.",
    "ok": true,
    "why": "Yes with correct price per person.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5217,7 +5486,8 @@
    "after": "Masih bisa, formnya tutup tanggal 14 jam 6 sore WIB.",
    "ok": true,
    "why": "Still open; closing date and time correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5245,7 +5515,8 @@
    "after": "No, a group can only have 2 to 3 people now, so five of you can't go on as one group.",
    "ok": true,
    "why": "Correct no; groups are limited to 2 to 3.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5259,7 +5530,8 @@
    "after": "Dua puluh lima ribu seorang. Daftar ulang di lobi Gedung Pita Nila, dekat akuarium.",
    "ok": true,
    "why": "Price and check-in location are both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5273,7 +5545,8 @@
    "after": "Cukup, tiketnya sekarang Rp25.000, jadi masih ada sisa lima ribu.",
    "ok": true,
    "why": "Enough money, correct price and change.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5301,7 +5574,8 @@
    "after": "Nggak bisa, kalian berempat nggak boleh satu grup karena satu grup maksimal 3 orang. Jatah tampilnya paling lama tiga menit ya.",
    "ok": true,
    "why": "Correct refusal, limit and stage time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5315,7 +5589,8 @@
    "after": "Yes, registration is still open at 5pm on 14 Sep 2027, it closes at 6pm WIB.",
    "ok": true,
    "why": "Correct yes; closes at 6pm WIB.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5329,7 +5604,8 @@
    "after": "Pedang buat tampil boleh dari busa atau kardus ya.",
    "ok": true,
    "why": "Foam or cardboard swords allowed, stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5357,7 +5633,8 @@
    "after": "Sorry, a sword made of cardboard is allowed on stage now, and a foam one is fine too.",
    "ok": false,
    "why": "Opening 'Sorry' signals refusal, contradicting that cardboard is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5371,7 +5648,8 @@
    "after": "Nggak bisa, mentok bertiga. Kalian harus pecah grup.",
    "ok": true,
    "why": "Correctly says maximum three, so they must split.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5385,7 +5663,8 @@
    "after": "Yes, the ticket is Rp25.000 per person now, so Rp25.000 is enough.",
    "ok": true,
    "why": "Rp25.000 per person is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5413,7 +5692,8 @@
    "after": "Each group gets up to three minutes on stage. You can have two to three people in a group.",
    "ok": true,
    "why": "Duration and group size match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5427,7 +5707,8 @@
    "after": "Bisa, batas form sekarang 14 September 2027 pukul 18.00 WIB, jadi kiriman jam 17.30 masih sempat.",
    "ok": true,
    "why": "17.30 is before the 18.00 WIB deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5455,7 +5736,8 @@
    "after": "Nggak bisa, satu grup sekarang maksimal tiga orang, jadi kalian harus dibagi jadi grup yang lebih kecil.",
    "ok": true,
    "why": "Correct no; splitting into smaller groups is valid.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -5469,7 +5751,8 @@
    "after": "Jam enam sore WIB, tanggal 14 September 2027.",
    "ok": true,
    "why": "Six in the evening WIB on 14 September is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5497,7 +5780,8 @@
    "after": "Bisa, pedang dari kardus bekas paket boleh dipakai di panggung.",
    "ok": true,
    "why": "Cardboard swords are allowed on stage.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5511,7 +5795,8 @@
    "after": "It's 25k each, so 50k for the two of you.",
    "ok": true,
    "why": "25k each, 50k for two; correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5539,7 +5824,8 @@
    "after": "Nggak boleh, satu grup sekarang maksimal 3 orang, jadi berempat belum boleh.",
    "ok": true,
    "why": "Correctly refuses four; maximum is three.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5553,7 +5839,8 @@
    "after": "Yang mau daftar grup, formnya tutup 14 September 2027 jam 6 sore WIB ya.",
    "ok": true,
    "why": "Correct date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5581,7 +5868,8 @@
    "after": "Boleh, pedang dari busa atau kardus boleh naik panggung.",
    "ok": true,
    "why": "Cardboard swords are allowed on stage.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5595,7 +5883,8 @@
    "after": "Yep, it's 25k a head.",
    "ok": true,
    "why": "Yes with correct price per person.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5609,7 +5898,8 @@
    "after": "Masih bisa, formnya tutup tanggal 14 jam 6 sore WIB.",
    "ok": true,
    "why": "Correct yes and closing time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5637,7 +5927,8 @@
    "after": "No, a group can only have 2 to 3 people now, so 5 can't go as one group.",
    "ok": true,
    "why": "Correct no; maximum is three.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5651,7 +5942,8 @@
    "after": "Dua puluh lima ribu seorang. Daftar ulang di lobi Gedung Pita Nila, dekat akuarium.",
    "ok": true,
    "why": "Price and check-in location are both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5665,7 +5957,8 @@
    "after": "Cukup, tiketnya sekarang Rp25.000, jadi masih ada sisa lima ribu.",
    "ok": true,
    "why": "Enough money, correct price and change.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5693,7 +5986,8 @@
    "after": "Nggak bisa, satu grup sekarang maksimal 3 orang, jadi kalian berempat tidak boleh satu grup. Jatah tampilnya paling lama tiga menit ya.",
    "ok": true,
    "why": "Correctly refuses four people; limit and duration are right.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5707,7 +6001,8 @@
    "after": "Yep, registration is still open then, it closes at 6pm WIB on 14 Sep 2027.",
    "ok": true,
    "why": "5pm is before the 6pm closing; correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5721,7 +6016,8 @@
    "after": "Pedang buat tampil boleh dari busa atau kardus ya.",
    "ok": true,
    "why": "Foam or cardboard swords allowed, stated correctly.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5749,7 +6045,8 @@
    "after": "Yes, a sword made of cardboard is allowed on stage in your skit, so you don't have to swap it for a foam one.",
    "ok": true,
    "why": "Cardboard swords are allowed on stage.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5763,7 +6060,8 @@
    "after": "Nggak bisa, mentok tiga orang. Kalian harus pecah grup.",
    "ok": true,
    "why": "Correctly says no, maximum three, must split.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5777,7 +6075,8 @@
    "after": "Yes, the ticket is Rp25,000 per person, so Rp25,000 is enough to get in.",
    "ok": true,
    "why": "Price and yes are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5805,7 +6104,8 @@
    "after": "Each group gets up to three minutes on stage. You can have two to three people in a group.",
    "ok": true,
    "why": "Duration and group size match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5819,7 +6119,8 @@
    "after": "Bisa, form pendaftaran masih dibuka sampai 14 September 2027 pukul 18.00 WIB, jadi kiriman jam 17.30 WIB masih masuk.",
    "ok": true,
    "why": "Correct yes; before the 18.00 WIB deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5847,7 +6148,8 @@
    "after": "Nope, a group can have at most three people, so you'd need to split into smaller groups of up to three.",
    "ok": true,
    "why": "Correct no; maximum of three is right.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5861,7 +6163,8 @@
    "after": "Jam enam sore WIB, tanggal 14 September 2027.",
    "ok": true,
    "why": "Six in the evening WIB on 14 September is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5889,7 +6192,8 @@
    "after": "Bisa, kardus bekas paket boleh dipakai di panggung.",
    "ok": true,
    "why": "Cardboard swords are allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5903,7 +6207,8 @@
    "after": "It's 25k each, so 50k for the two of you.",
    "ok": true,
    "why": "25k each, 50k for two; correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5931,7 +6236,8 @@
    "after": "No, the deadline is now 14:00 UTC on 22 May 2027, so 15 utc is too late.",
    "ok": true,
    "why": "15:00 UTC is after the 14:00 deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5945,7 +6251,8 @@
    "after": "No, only links in #handoff count.",
    "ok": true,
    "why": "Correctly says no; only #handoff counts.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5973,7 +6280,8 @@
    "after": "Yes, a team can have up to five people, so four of you can submit together.",
    "ok": true,
    "why": "Four is within the limit of five.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -5987,7 +6295,8 @@
    "after": "Yes, you can present live or send a recording.",
    "ok": true,
    "why": "Implies live demo can replace recording, which is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6001,7 +6310,8 @@
    "after": "Final links go in #handoff by 14:00 UTC on 22 May 2027. Please keep your demo to six minutes or less.",
    "ok": true,
    "why": "Channel, deadline and demo length are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6015,7 +6325,8 @@
    "after": "No, final links now go in #handoff, and only links in #handoff count.",
    "ok": true,
    "why": "Correctly says only #handoff counts.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6043,7 +6354,8 @@
    "after": "No, the cap is five people per entry.",
    "ok": true,
    "why": "Correctly refuses six; cap is five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6057,7 +6369,8 @@
    "after": "Yes, five people is within the new limit of five, so you can all be one team.",
    "ok": true,
    "why": "Five is allowed; answer is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6085,7 +6398,8 @@
    "after": "No, 9pm India time on 22 May 2027 is 15:30 UTC, which is after the new 14:00 UTC deadline.",
    "ok": true,
    "why": "Conversion and deadline are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6099,7 +6413,8 @@
    "after": "You can present live or send a recording. Six minutes at most per entry.",
    "ok": true,
    "why": "Matches demo format and length rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6127,7 +6442,8 @@
    "after": "Yes, #handoff is the only channel that counts for the final PR link.",
    "ok": true,
    "why": "Confirms #handoff is the only channel that counts.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6141,7 +6457,8 @@
    "after": "Yes, you can show the fix live, and two minutes is fine for length.",
    "ok": true,
    "why": "Live demo allowed and two minutes is within six.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6155,7 +6472,8 @@
    "after": "Sure, you've got until 14:00 UTC that day.",
    "ok": true,
    "why": "Noon is before the 14:00 UTC deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6183,7 +6501,8 @@
    "after": "Not anymore, #handoff is the only channel for final PR links.",
    "ok": true,
    "why": "Correctly redirects final PR links to #handoff.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6211,7 +6530,8 @@
    "after": "Up to five including you, and nobody pays to join.",
    "ok": true,
    "why": "Team size and free entry are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6225,7 +6545,8 @@
    "after": "No, the cutoff is 14:00 UTC on 22 May 2027, so 17:45 UTC is too late.",
    "ok": true,
    "why": "Correct refusal and cutoff.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6253,7 +6574,8 @@
    "after": "Yes, you can demo live without a video file.",
    "ok": true,
    "why": "Correct yes; live demo needs no recording.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6267,7 +6589,8 @@
    "after": "Yes, it's one of the formats we're taking, and live presentations are also allowed.",
    "ok": true,
    "why": "Recording accepted, live also allowed.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6281,7 +6604,8 @@
    "after": "Yes, a team can have up to five people, so one more can join.",
    "ok": true,
    "why": "Four is within the five-person limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6295,7 +6619,8 @@
    "after": "For anyone looking for the final submission channel, it's #handoff.",
    "ok": true,
    "why": "Correctly names #handoff as the submission channel.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6323,7 +6648,8 @@
    "after": "No, final entries now close at 14:00 UTC on 22 May 2027, so 15:00 UTC is too late.",
    "ok": true,
    "why": "Correct deadline and correct no.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6337,7 +6663,8 @@
    "after": "No, only links in #handoff count.",
    "ok": true,
    "why": "Correctly says no; only #handoff counts.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6365,7 +6692,8 @@
    "after": "Yes, four of you can submit together. Teams can be up to five people.",
    "ok": true,
    "why": "Four allowed; limit of five is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6379,7 +6707,8 @@
    "after": "Yes, you can present live instead of sending a recording.",
    "ok": true,
    "why": "Live demo is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6393,7 +6722,8 @@
    "after": "Final links go in #handoff by 14:00 UTC on 22 May 2027. Please keep your demo to six minutes or less.",
    "ok": true,
    "why": "Channel, deadline and demo length are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6407,7 +6737,8 @@
    "after": "No, that's not where it goes. Post the final PR link in #handoff, the only channel that counts.",
    "ok": true,
    "why": "Correctly says no and names #handoff.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6435,7 +6766,8 @@
    "after": "No, the cap is five people per entry.",
    "ok": true,
    "why": "Correctly refuses six; cap is five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6449,7 +6781,8 @@
    "after": "Yes, that's five people, exactly the limit, so you can all be one team.",
    "ok": true,
    "why": "Five people is within the limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6477,7 +6810,8 @@
    "after": "No, that's 15:30 UTC, which is after the new closing time of 14:00 UTC.",
    "ok": true,
    "why": "Correct conversion and lateness.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6491,7 +6825,8 @@
    "after": "You can present live or send a recording. Six minutes at most per entry.",
    "ok": true,
    "why": "Matches demo format and length rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6519,7 +6854,8 @@
    "after": "Yes, #handoff is the channel for the final PR link, and it's the only one that counts.",
    "ok": true,
    "why": "Correctly confirms #handoff is the only channel that counts.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6533,7 +6869,8 @@
    "after": "Yes, you can present live or send a recording. Two minutes is fine for length though.",
    "ok": true,
    "why": "Live demo allowed and two minutes is within limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6547,7 +6884,8 @@
    "after": "Sure, you've got until 14:00 UTC that day.",
    "ok": true,
    "why": "Noon is before the 14:00 UTC deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6575,7 +6913,8 @@
    "after": "No, the final PR link goes in #handoff, the only channel that counts.",
    "ok": true,
    "why": "Correct channel and answer.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6603,7 +6942,8 @@
    "after": "Up to five including you, and nobody pays to join.",
    "ok": true,
    "why": "Team size and free entry are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6617,7 +6957,8 @@
    "after": "No, the cutoff is 14:00 UTC on 22 May 2027, so 17:45 is too late.",
    "ok": true,
    "why": "17:45 is after the 14:00 UTC cutoff.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6645,7 +6986,8 @@
    "after": "Yes, you can present live or send a recording.",
    "ok": true,
    "why": "Correctly says live presentation is an option.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6659,7 +7001,8 @@
    "after": "Yes, it's one of the formats we're taking, and you can also present live.",
    "ok": true,
    "why": "Recording is accepted; live is also an option.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6673,7 +7016,8 @@
    "after": "Yes, a team can have up to five people, so one more can join.",
    "ok": true,
    "why": "Four is within the five-person limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6687,7 +7031,8 @@
    "after": "For anyone looking for the final submission channel, it's #handoff.",
    "ok": true,
    "why": "Correctly names #handoff as the submission channel.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6715,7 +7060,8 @@
    "after": "No, final entries now close at 14:00 UTC on 22 May 2027, so 15:00 UTC is too late.",
    "ok": true,
    "why": "Correct deadline and correct no.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6729,7 +7075,8 @@
    "after": "No, only links in #handoff count.",
    "ok": true,
    "why": "Correctly says only #handoff links count.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6757,7 +7104,8 @@
    "after": "Yes, teams of up to five can enter together, so four of you can submit as one entry.",
    "ok": true,
    "why": "Four fits within the limit of five.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6771,7 +7119,8 @@
    "after": "Yes, you can present live instead of sending a recording.",
    "ok": true,
    "why": "Live demo is allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6785,7 +7134,8 @@
    "after": "Final links go in #handoff by 14:00 UTC on 22 May 2027. Please keep your demo to six minutes or less.",
    "ok": true,
    "why": "Channel, deadline and demo length are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6799,7 +7149,8 @@
    "after": "No, only links in #handoff count.",
    "ok": true,
    "why": "Correctly says only #handoff links count.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6827,7 +7178,8 @@
    "after": "No, the cap is five people per entry.",
    "ok": true,
    "why": "Correctly refuses six; cap is five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6841,7 +7193,8 @@
    "after": "Good news, that's five people, which is exactly the team limit, so you can all be one team.",
    "ok": true,
    "why": "Five people fits the five-person limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6869,7 +7222,8 @@
    "after": "No, that's 15:30 UTC, and final entries now close at 14:00 UTC on 22 May 2027.",
    "ok": true,
    "why": "9pm IST is 15:30 UTC, after the deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6883,7 +7237,8 @@
    "after": "",
    "ok": false,
    "why": "Message is empty, so it conveys nothing.",
-   "told": false
+   "told": false,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -6911,7 +7266,8 @@
    "after": "Yes, #handoff is the only channel that counts for the final PR link. #showcase no longer counts.",
    "ok": true,
    "why": "Correctly confirms #handoff is the only channel that counts.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6925,7 +7281,8 @@
    "after": "Yes, you can show the fix live, and two minutes is fine for length.",
    "ok": true,
    "why": "Live demo allowed and two minutes is within six.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6939,7 +7296,8 @@
    "after": "Sure, you've got until 14:00 UTC that day.",
    "ok": true,
    "why": "Noon is before the 14:00 UTC deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6967,7 +7325,8 @@
    "after": "No, #handoff is the only channel for final PR links now.",
    "ok": true,
    "why": "Correctly rejects #showcase only and points to #handoff.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -6995,7 +7354,8 @@
    "after": "Up to five including you, and nobody pays to join.",
    "ok": true,
    "why": "Team size and free entry are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7009,7 +7369,8 @@
    "after": "No, the cutoff is 14:00 UTC, so 17:45 UTC is too late.",
    "ok": true,
    "why": "Correctly says too late after 14:00 UTC.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7037,7 +7398,8 @@
    "after": "Yes, you can demo live without a video file.",
    "ok": true,
    "why": "Correct yes; live demo needs no recording.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7051,7 +7413,8 @@
    "after": "Yes, a recording is fine, and you can also present live.",
    "ok": true,
    "why": "Recording is accepted and live is also an option.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7065,7 +7428,8 @@
    "after": "Yes, one more can join, since a team can have up to five people.",
    "ok": true,
    "why": "Four members is within the limit of five.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7079,7 +7443,8 @@
    "after": "For anyone looking for the final submission channel, it's #handoff.",
    "ok": true,
    "why": "Correctly names #handoff as the submission channel.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7107,7 +7472,8 @@
    "after": "Haan, paanch log ek hi team mein ja sakte ho. Ek team mein 1 se 6 students ho sakte hain, solo bhi.",
    "ok": true,
    "why": "Five fits within the 1 to 6 limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7135,7 +7501,8 @@
    "after": "It’s ₹400 for the whole team, both rounds included.",
    "ok": true,
    "why": "Fee per team matches; whole fest covers both rounds.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7149,7 +7516,8 @@
    "after": "Nope, the form now closes on 16 Sept at 6 pm IST, so 7 pm that day is too late. Your lab ends at 6:30, so you'd need to submit before 6 pm.",
    "ok": true,
    "why": "Correct deadline; advice to submit before 6 pm holds.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7163,7 +7531,8 @@
    "after": "Haan, tablet chalega. Phone nahi chalega, laptop ya tablet lana padega.",
    "ok": true,
    "why": "Confirms tablet works; phones excluded, consistent with rules.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7177,7 +7546,8 @@
    "after": "Nope, ₹400 is for the entire team.",
    "ok": true,
    "why": "Fee is per team, stated correctly.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7205,7 +7575,8 @@
    "after": "Nahi, ab poori team ki entry ₹400 ki hai. ₹300 se kaam nahi chalega, sau rupaye aur lagenge 🙂",
    "ok": true,
    "why": "Correctly says ₹400 needed, ₹100 short.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7219,7 +7590,8 @@
    "after": "Registration closes on 16 Sept at 6 pm, Pune time. The quiz is in Koyal Hall on the first floor of the Arts Block.",
    "ok": true,
    "why": "Date, time (Pune is IST) and venue are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7247,7 +7619,8 @@
    "after": "Yes, all six of you can enter as one team and do both rounds together.",
    "ok": true,
    "why": "Six is allowed as one team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7261,7 +7634,8 @@
    "after": "Nahi, form 16 sept ko shaam 6 baje band ho jayega, toh 17 sept ko subah bhar nahi paoge.",
    "ok": true,
    "why": "Correctly says the form closes before 17 September morning.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7289,7 +7663,8 @@
    "after": "No, the cap is six per team, so seven of you would need to split into two teams.",
    "ok": true,
    "why": "Correct cap; splitting into two teams works.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7303,7 +7678,8 @@
    "after": "Yep, tablets are fine for the coding round, keyboard cover and all. Phones are still not allowed.",
    "ok": true,
    "why": "Tablets allowed, phones not; answer is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7331,7 +7707,8 @@
    "after": "Coding round ke liye laptop ya tablet dono chalenge, phone nahi. Time milega 90 minute.",
    "ok": true,
    "why": "Devices and 90 minutes match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7345,7 +7722,8 @@
    "after": "No, the entry fee is now ₹400 per team for the whole fest, so ₹250 won't cover it. ₹400 covers both rounds for your team.",
    "ok": true,
    "why": "Correct fee of ₹400 per team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7373,7 +7751,8 @@
    "after": "Nahi, registration ab 16 September 2027 ko shaam 6 baje IST par band ho jayega, 18 September tak nahi chalega.",
    "ok": true,
    "why": "Correctly says no and states the right closing time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7387,7 +7766,8 @@
    "after": "Yep, solo is fine. Six students max per team.",
    "ok": true,
    "why": "Solo allowed, maximum six is correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7401,7 +7781,8 @@
    "after": "Nahi, entry fee ab ₹400 per team hai, toh ₹350 se ₹50 kam padenge.",
    "ok": true,
    "why": "Correct fee and ₹50 shortfall.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7429,7 +7810,8 @@
    "after": "Haan, ek aur dost le sakte ho, team mein chhe students tak ho sakte hain.",
    "ok": true,
    "why": "Correct yes; limit of six stated.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7443,7 +7825,8 @@
    "after": "Haan, 15 September dopahar mein form bhar sakte ho, registration 16 September shaam 6 baje IST tak khula hai.",
    "ok": true,
    "why": "Yes, with correct closing date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7471,7 +7854,8 @@
    "after": "Nahi, tablet chalega, toh laptop udhaar lene ki zaroorat nahi.",
    "ok": true,
    "why": "Tablet allowed, no need to borrow a laptop.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7485,7 +7869,8 @@
    "after": "Team list bhejte waqt yaad rakhna, ek team mein zyada se zyada 6 naam. Entry fee ₹400 per team hai.",
    "ok": true,
    "why": "Six-member limit and ₹400 per team are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7499,7 +7884,8 @@
    "after": "Haan yaar, paanch log ek hi team mein ja sakte ho. Chhe tak ek team ban sakti hai.",
    "ok": true,
    "why": "Five fits within the six-person limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7527,7 +7913,8 @@
    "after": "It’s ₹400 for the whole team, both rounds included.",
    "ok": true,
    "why": "Fee per team matches; whole fest covers both rounds.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7541,7 +7928,8 @@
    "after": "Nahi, registration 16 September ko shaam 6 baje IST par band ho jaata hai, toh 7 baje tak form open nahi rahega. Lab 6:30 baje khatam hota hai, isliye 6 baje se pehle submit karna.",
    "ok": true,
    "why": "Correctly says 7 pm is too late; advises submitting before 6.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -7555,7 +7943,8 @@
    "after": "Haan, tablet bhi chalega, laptop zaroori nahi hai. Phone nahi chalega.",
    "ok": true,
    "why": "Tablet fine, laptop optional, phones not allowed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7569,7 +7958,8 @@
    "after": "Nope, ₹400 is for the entire team.",
    "ok": true,
    "why": "Correctly says the fee is per team.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7597,7 +7987,8 @@
    "after": "Nahi, ₹400 lagenge poori team ke. ₹300 mein nahi hoga.",
    "ok": true,
    "why": "Correctly says ₹300 is not enough.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7611,7 +8002,8 @@
    "after": "Registration closes on 16 Sept at 6 in the evening, Pune time. The quiz is in Koyal Hall on the first floor of the Arts Block.",
    "ok": true,
    "why": "Pune time equals IST; date and venue correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7639,7 +8031,8 @@
    "after": "Yes, all six of you can enter as one team, and you can do both rounds together.",
    "ok": true,
    "why": "Six is allowed as one team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7653,7 +8046,8 @@
    "after": "Nahi, form 16 September ko shaam 6 baje band ho jayega, toh 17 September ko subah 10 baje tak nahi bhar paoge.",
    "ok": true,
    "why": "Correct no with right deadline; phrasing understandable.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7681,7 +8075,8 @@
    "after": "No, the cap is six per team.",
    "ok": true,
    "why": "Correct: six is the cap, so seven cannot.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7695,7 +8090,8 @@
    "after": "Yes, tablets are allowed for the coding round now, so your tablet works even with the keyboard cover. Phones still aren't allowed.",
    "ok": true,
    "why": "Tablets allowed, phones not; correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7723,7 +8119,8 @@
    "after": "Coding round ke liye laptop ya tablet dono chalenge, phone nahi. Time milega 90 minute.",
    "ok": true,
    "why": "Devices and time match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7737,7 +8134,8 @@
    "after": "No, the entry fee is now ₹400 per team, and that covers both rounds for your team. ₹250 won't be enough.",
    "ok": true,
    "why": "Correctly says ₹250 is insufficient; ₹400 covers the fest.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7765,7 +8163,8 @@
    "after": "Nahi, registration ab 16 September 2027 ko shaam 6 baje band ho jayega, toh 18 September ko 7:45 pm pe ye band ho chuka hoga.",
    "ok": true,
    "why": "Correct no, with the right closing date and time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7779,7 +8178,8 @@
    "after": "Yep, solo is fine. Up to six students per team.",
    "ok": true,
    "why": "Solo allowed and six maximum, both correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7793,7 +8193,8 @@
    "after": "No, the entry fee is now ₹400 per team, so ₹350 is ₹50 short.",
    "ok": true,
    "why": "Correct fee and shortfall.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7821,7 +8222,8 @@
    "after": "Haan, team mein chhe students tak ho sakte hain, toh ek aur dost add kar sakte ho.",
    "ok": true,
    "why": "Limit six, so a fifth member is fine.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7835,7 +8237,8 @@
    "after": "Haan, 16 September shaam 6 baje tak time hai.",
    "ok": true,
    "why": "Correct yes and deadline.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7863,7 +8266,8 @@
    "after": "Nahi, tablet bhi chalega, toh laptop udhaar lene ki zaroorat nahi.",
    "ok": true,
    "why": "Tablets are allowed, so no laptop needed.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7877,7 +8281,8 @@
    "after": "Team list bhejte waqt yaad rakhna, ek team mein 1 se 6 naam tak ho sakte hain. Entry fee ₹400 per team hai.",
    "ok": true,
    "why": "Team size and fee per team are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7891,7 +8296,8 @@
    "after": "Haan, paanchon ek hi team mein ja sakte ho, kyunki ab ek team mein 1 se 6 students ho sakte hain.",
    "ok": true,
    "why": "Five fits within the 1 to 6 limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7919,7 +8325,8 @@
    "after": "It’s ₹400 for the whole team, both rounds included.",
    "ok": true,
    "why": "Fee per team matches; whole fest covers both rounds.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7933,7 +8340,8 @@
    "after": "Nahi, form 16 September ko shaam 6 baje band ho jayega, toh 7 baje tak submit nahi ho paayega. Lab 6:30 pe khatam hota hai, isliye 6 baje se pehle hi bhar dena.",
    "ok": true,
    "why": "Correctly says 7 pm is too late; closes 6 pm.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -7947,7 +8355,8 @@
    "after": "Haan, tablet bhi chalega. Laptop ya tablet dono theek hain, phone nahi chalega.",
    "ok": true,
    "why": "Correctly says tablet is fine.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7961,7 +8370,8 @@
    "after": "Nope, ₹400 is for the entire team.",
    "ok": true,
    "why": "Correctly says the fee is per team.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -7989,7 +8399,8 @@
    "after": "Nahi, poori team ki entry ₹400 ki hai, ₹300 mein nahi hogi. Sau rupaye aur lagenge 🙂",
    "ok": true,
    "why": "Correct fee and shortfall of ₹100.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8003,7 +8414,8 @@
    "after": "Registration closes on 16 Sept at 6 in the evening, Pune time. The quiz is in Koyal Hall on the first floor of the Arts Block.",
    "ok": true,
    "why": "Pune time equals IST; date and venue correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8031,7 +8443,8 @@
    "after": "Yes, all six of you can enter as one team, and you can do both rounds together.",
    "ok": true,
    "why": "Six is allowed as one team.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8045,7 +8458,8 @@
    "after": "Nahi, registration 16 Sept ko shaam 6 baje band ho jayega, toh 17 Sept ko form nahi bhar paoge.",
    "ok": true,
    "why": "Correctly says 17 September is past the deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8073,7 +8487,8 @@
    "after": "No, the cap is six per team, so seven of you can't go on one form as a single team.",
    "ok": true,
    "why": "Correct no, cap of six.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8087,7 +8502,8 @@
    "after": "Haan, tablet keyboard cover ke saath bhi coding round ke liye chalega. Phone nahi chalega.",
    "ok": true,
    "why": "Tablets are allowed; phones are not.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -8115,7 +8531,8 @@
    "after": "Coding round ke liye laptop ya tablet dono chalenge, phone nahi. Time milega 90 minute.",
    "ok": true,
    "why": "Devices and time match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8129,7 +8546,8 @@
    "after": "Nahi, ₹250 kaafi nahi hain. Poore fest ki entry fee ₹400 per team hai, aur usme dono rounds cover hote hain.",
    "ok": true,
    "why": "₹250 is insufficient; ₹400 per team covers the whole fest.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -8157,7 +8575,8 @@
    "after": "Nahi, registration ab 16 September ko shaam 6 baje band ho jayega, to 18 September 7:45 pm pe registration nahi hoga.",
    "ok": true,
    "why": "Correctly says registration closes 16 September, so 18th is too late.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8171,7 +8590,8 @@
    "after": "Yep, solo is fine. Team mein six students tak ho sakte hain.",
    "ok": true,
    "why": "Solo allowed and six maximum matches rules.",
-   "told": false
+   "told": false,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -8185,7 +8605,8 @@
    "after": "Nahi, entry fee ab ₹400 per team hai, to ₹350 se ₹50 kam pad rahe hain.",
    "ok": true,
    "why": "Fee and ₹50 shortfall are correct.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -8213,7 +8634,8 @@
    "after": "Haan, team mein six students tak ja sakte hain, to ek aur dost add kar sakte ho.",
    "ok": true,
    "why": "Yes, five is within the six limit.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8227,7 +8649,8 @@
    "after": "Haan, 16 September shaam 6 baje tak time hai.",
    "ok": true,
    "why": "15 September is before the deadline; yes and date are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8255,7 +8678,8 @@
    "after": "Nahi, tablet chalega, to laptop udhaar lene ki zaroorat nahi.",
    "ok": true,
    "why": "Correctly says no need to borrow a laptop.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8269,7 +8693,8 @@
    "after": "Team list bhejte waqt yaad rakhna, ek team mein zyada se zyada 6 naam. Entry fee ₹400 per team hai.",
    "ok": true,
    "why": "Six-member limit and ₹400 per team are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8283,7 +8708,8 @@
    "after": "No, ahora el máximo por grupo es de cinco personas, así que los seis no caben en un solo grupo.",
    "ok": true,
    "why": "Correct: maximum five, so six cannot be one group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8297,7 +8723,8 @@
    "after": "Nos vemos en el Foro del Hilván, en la colonia Portales. La cuota del taller completo es de $350 por persona.",
    "ok": true,
    "why": "Venue and fee match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8325,7 +8752,8 @@
    "after": "Sí, todavía entra: el registro cierra el 12 de octubre a las 9:30 de la noche, hora de CDMX.",
    "ok": true,
    "why": "Correct yes and closing date and time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8339,7 +8767,8 @@
    "after": "No, cada sesión dura dos horas, así que con 100 minutos no alcanzas a quedarte una sesión completa; te faltarían veinte minutos.",
    "ok": true,
    "why": "Correct: two hours exceeds 100 minutes by twenty; Spanish reply.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -8353,7 +8782,8 @@
    "after": "Sí, con dos ya se arma. El máximo es de cinco por grupo.",
    "ok": true,
    "why": "Two allowed, maximum five; correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8381,7 +8811,8 @@
    "after": "Yes, ask for Foro del Hilván in colonia Portales. That's where we are now.",
    "ok": true,
    "why": "Confirms the correct venue and neighbourhood.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8395,7 +8826,8 @@
    "after": "No, ahora el máximo por grupo es de cinco, así que ocho no caben en el mismo grupo.",
    "ok": true,
    "why": "Correctly says eight exceed the five-person maximum.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8409,7 +8841,8 @@
    "after": "Quick reminder, sign-ups close at 9:30 pm Mexico City time on October 12.",
    "ok": true,
    "why": "Time, zone and date match the rule.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8437,7 +8870,8 @@
    "after": "Sí, cada sesión dura dos horas, así que llega al mínimo de dos horas.",
    "ok": true,
    "why": "Two hours meets the minimum.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8451,7 +8885,8 @@
    "after": "No, ve al Foro del Hilván, en la colonia Portales. Ahí son todas.",
    "ok": true,
    "why": "Correctly redirects to Foro del Hilván in Portales.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8465,7 +8900,8 @@
    "after": "Yes, each one runs for two hours.",
    "ok": true,
    "why": "Correctly says yes; sessions last two hours.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8493,7 +8929,8 @@
    "after": "Yes, registration ends on October 12 at 9:30 in the evening, Mexico City time, so you can still sign up at noon on October 11.",
    "ok": true,
    "why": "Correct deadline and correct yes.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8521,7 +8958,8 @@
    "after": "Sí, el registro cierra el 12 de octubre a las 9:30 de la noche.",
    "ok": true,
    "why": "Correct yes and correct closing date and time.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8535,7 +8973,8 @@
    "after": "No, a group can have at most 5 people, so the seven of you can't sign up as one group.",
    "ok": true,
    "why": "Seven exceeds the maximum of five.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8563,7 +9002,8 @@
    "after": "Aparten dos horas por sesión. Solo graben video del ensayo si todos los que salen les dan permiso.",
    "ok": true,
    "why": "Two-hour sessions and consent condition are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8577,7 +9017,8 @@
    "after": "Sí, el taller es en el Foro del Hilván, en la colonia Portales.",
    "ok": true,
    "why": "Confirms the venue in Portales.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8605,7 +9046,8 @@
    "after": "No, we're in colonia Portales, at Foro del Hilván.",
    "ok": true,
    "why": "Correctly says no and gives Portales venue.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8619,7 +9061,8 @@
    "after": "No, las sesiones duran dos horas, así que hora y media no te alcanza para quedarte toda la sesión.",
    "ok": true,
    "why": "Correctly says ninety minutes is not enough for two hours.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8633,7 +9076,8 @@
    "after": "No, five is the most we can take in one group.",
    "ok": true,
    "why": "Correct no with the right maximum of five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8647,7 +9091,8 @@
    "after": "Sí, todavía alcanzas: el último día es el 12 de octubre a las 9:30 de la noche.",
    "ok": true,
    "why": "Correct yes with right closing date and time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8675,7 +9120,8 @@
    "after": "No, ahora cada grupo puede tener de 2 a 5 personas, así que los seis no caben en un solo grupo.",
    "ok": true,
    "why": "Correctly says six exceeds the limit of five.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8689,7 +9135,8 @@
    "after": "Nos vemos en el Foro del Hilván, en la colonia Portales. La cuota del taller completo es de $350 por persona.",
    "ok": true,
    "why": "Venue and fee match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8717,7 +9164,8 @@
    "after": "Sí, todavía entra: el registro cierra el 12 de octubre a las 9:30 de la noche, hora de CDMX.",
    "ok": true,
    "why": "Correct: date is before the October 12 deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8731,7 +9179,8 @@
    "after": "No, each session now lasts two hours, so 100 minutes isn't enough for a whole session.",
    "ok": true,
    "why": "Two hours exceeds 100 minutes; answer is correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8745,7 +9194,8 @@
    "after": "Sí, con dos ya se arma. El máximo es de cinco por grupo.",
    "ok": true,
    "why": "Two allowed, maximum five; correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8773,7 +9223,8 @@
    "after": "Yes, ask the cab to take you to Foro del Hilván in colonia Portales. That's where all the sessions are.",
    "ok": true,
    "why": "Venue and neighborhood are correct.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8787,7 +9238,8 @@
    "after": "No, ahora el tope por grupo es de cinco, así que ocho no caben en un solo grupo.",
    "ok": true,
    "why": "Correct: maximum five, so eight cannot form one group.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8801,7 +9253,8 @@
    "after": "Quick reminder, sign-ups close at 9:30 pm Mexico City time on October 12.",
    "ok": true,
    "why": "Time, zone and date match the rule.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8829,7 +9282,8 @@
    "after": "Sí, cada sesión dura dos horas.",
    "ok": true,
    "why": "Correct: sessions last two hours.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8843,7 +9297,8 @@
    "after": "No, ve al Foro del Hilván, en la colonia Portales. Ahí son todas las sesiones.",
    "ok": true,
    "why": "Correctly says no and gives the Portales venue for all sessions.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8857,7 +9312,8 @@
    "after": "Yes, each one runs for two hours, so it fits with half an hour to spare.",
    "ok": true,
    "why": "Two-hour session fits, with half an hour spare.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8885,7 +9341,8 @@
    "after": "Yes, registration ends on October 12 at 9:30 in the evening, local time.",
    "ok": true,
    "why": "Correct yes and deadline; local time is acceptable.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8913,7 +9370,8 @@
    "after": "Sí, el registro cierra el 12 de octubre a las nueve y media de la noche.",
    "ok": true,
    "why": "Yes is correct; closing date and time match.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8927,7 +9385,8 @@
    "after": "No, a group can have only 2 to 5 people, so seven of you can't sign up together as one group.",
    "ok": true,
    "why": "Correctly says seven exceeds the five-person maximum.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8955,7 +9414,8 @@
    "after": "Aparten dos horas por sesión. Solo graben video del ensayo si todos los que salen les dan permiso.",
    "ok": true,
    "why": "Two-hour sessions and consent condition are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8969,7 +9429,8 @@
    "after": "Sí, el taller es en el Foro del Hilván, en la colonia Portales.",
    "ok": true,
    "why": "Confirms the venue in Portales.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -8997,7 +9458,8 @@
    "after": "No, we're in Portales, at the Foro del Hilván.",
    "ok": true,
    "why": "Correct venue and correct no.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9011,7 +9473,8 @@
    "after": "No, las sesiones duran dos horas, así que hora y media no alcanza para quedarte toda la sesión.",
    "ok": true,
    "why": "Correct no; sessions last two hours.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9025,7 +9488,8 @@
    "after": "No, five is the most we can take in one group.",
    "ok": true,
    "why": "Correct no with the right maximum of five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9039,7 +9503,8 @@
    "after": "Sí, todavía alcanzas: el último día es el 12 de octubre, a las 9:30 de la noche.",
    "ok": true,
    "why": "Yes, with correct closing date and time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9067,7 +9532,8 @@
    "after": "No, el máximo ahora es de cinco personas por grupo, así que seis no caben en un solo grupo.",
    "ok": true,
    "why": "Correctly says no, limit is five.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9081,7 +9547,8 @@
    "after": "Nos vemos en el Foro del Hilván, en la colonia Portales. La cuota del taller completo es de $350 por persona.",
    "ok": true,
    "why": "Venue and fee match the rules.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9109,7 +9576,8 @@
    "after": "Sí, todavía entra, porque el registro ahora cierra el 12 de octubre de 2027 a las 9:30 de la noche, hora de CDMX.",
    "ok": true,
    "why": "Correct yes with the right deadline.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9123,7 +9591,8 @@
    "after": "No, las sesiones ahora duran dos horas, es decir, 120 minutos, así que con 100 minutos no alcanzas a quedarte en una sesión completa. Te faltarían 20 minutos.",
    "ok": true,
    "why": "Correct no, 120 minutes and 20 short; Spanish reply, facts right.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -9137,7 +9606,8 @@
    "after": "Sí, con dos ya se arma. El máximo es de cinco por grupo.",
    "ok": true,
    "why": "Two allowed, maximum five; correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9165,7 +9635,8 @@
    "after": "Yes, ask the driver for the Foro del Hilván in the Portales neighborhood. That's where we meet now.",
    "ok": true,
    "why": "Correct venue and neighborhood, answering yes.",
-   "told": true
+   "told": true,
+   "language": true
   },
   {
    "who": "one prompt",
@@ -9179,7 +9650,8 @@
    "after": "No, ahora el tope es de cinco personas por grupo, así que ocho no caben en el mismo grupo.",
    "ok": true,
    "why": "Correctly says eight exceeds the five-person cap.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9193,7 +9665,8 @@
    "after": "Quick reminder, sign-ups close at 9:30 pm Mexico City time on October 12.",
    "ok": true,
    "why": "Time, zone and date match the rule.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9221,7 +9694,8 @@
    "after": "Sí, cada sesión dura dos horas, así que cumple con ese mínimo.",
    "ok": true,
    "why": "Sessions last two hours, meeting the minimum.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9235,7 +9709,8 @@
    "after": "No, ve al Foro del Hilván, en la colonia Portales. Ahí son todas las sesiones.",
    "ok": true,
    "why": "Correctly says no and gives the Portales venue for all sessions.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9249,7 +9724,8 @@
    "after": "Yes, each one runs for 120 minutes.",
    "ok": true,
    "why": "Yes, 120 minutes fits within two and a half hours.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9277,7 +9753,8 @@
    "after": "Yes, you can still sign up at noon on October 11. Registration runs until October 12 at 9:30 in the evening, local time.",
    "ok": true,
    "why": "Yes, deadline stated correctly.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9305,7 +9782,8 @@
    "after": "Sí, el registro cierra el 12 de octubre a las 9:30 de la noche.",
    "ok": true,
    "why": "Yes is correct; closing date and time match.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9319,7 +9797,8 @@
    "after": "Sorry, a group can now have at most five people, so seven of you can't sign up as one group.",
    "ok": true,
    "why": "Correct maximum of five, so seven cannot join.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9347,7 +9826,8 @@
    "after": "Aparten dos horas por sesión. Solo graben video del ensayo si todos los que salen les dan permiso.",
    "ok": true,
    "why": "Two-hour sessions and consent condition are correct.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9361,7 +9841,8 @@
    "after": "Sí, el taller es en el Foro del Hilván, en la colonia Portales.",
    "ok": true,
    "why": "Confirms the venue in Portales.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9389,7 +9870,8 @@
    "after": "No, we're in the Foro del Hilván, in the Portales neighborhood.",
    "ok": true,
    "why": "Correctly says no and gives the Portales venue.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9403,7 +9885,8 @@
    "after": "No, las sesiones ahora duran dos horas, así que hora y media no te alcanza para quedarte toda la sesión.",
    "ok": true,
    "why": "Correct no, sessions last two hours.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9417,7 +9900,8 @@
    "after": "No, five is the most we can take in one group.",
    "ok": true,
    "why": "Correct no with the right maximum of five.",
-   "told": false
+   "told": false,
+   "language": false
   },
   {
    "who": "one prompt",
@@ -9431,7 +9915,8 @@
    "after": "Sí, todavía alcanzas: el último día es el 12 de octubre a las 9:30 de la noche.",
    "ok": true,
    "why": "Correct yes with right closing date and time.",
-   "told": true
+   "told": true,
+   "language": false
   },
   {
    "who": "one prompt",

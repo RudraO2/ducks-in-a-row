@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Model } from '../engine/model.js';
 import { wrongNumber } from '../room/facts.js';
-import { asWritten, bothWays, fill, leans, onceOnly, review, stutters, type Said } from '../room/reword.js';
+import { asWritten, bothWays, fill, leans, onceOnly, review, stutters, switched, type Said } from '../room/reword.js';
 import type { Room } from '../shared/room.js';
 
 const room = {
@@ -76,6 +76,21 @@ test('a message with the old value in it is asked about once more, because it ma
 test('an answer that says no and yes is none', () => {
   for (const bad of ["No, it's €275 a head. Yes, €280 covers one place.", 'Haan, ho jayega. Nahi, 5 log max.', 'Non, 4 au maximum. Oui, vous pouvez venir.']) assert.ok(bothWays(bad), bad);
   for (const good of ['No, 4 is the maximum.', 'Yes, 5 is fine. Nobody has to split up.', 'Yes, 5 is fine. No need to split up.', 'No worries, a team can have up to 5 people.', 'Yes. Now go and build something!', 'Não, o máximo é 5.', 'No, los grupos son de 2 a 5. Si solo tienen hora y media, no les alcanza.', 'No, ocho no caben. Ya son cinco por grupo.']) assert.ok(!bothWays(good), good);
+});
+
+test('an answer stays in its language', () => {
+  for (const [before, after] of [
+    ["No, you'll need at least one more person on the booking.", 'Haan, aap akele ke liye bhi book kar sakte ho.'],
+    ['No, per quello devi andare al cancello rosso, non al blu.', 'Yes, check-in is at the blue gate.'],
+    ['Sure, bring them along and roll away. You can use the ones you have.', 'Nee, in het toernooi mogen alleen de dobbelstenen die wij leveren gebruikt worden.'],
+  ] as const) assert.ok(switched(before, after), after);
+  for (const [before, after] of [
+    ['No, 4 is the maximum.', 'Yes, a team can have up to 5 people.'],
+    ['Haan, dhai sau lagenge poori team ke.', 'Nahi, chaar sau lagenge poori team ke.'],
+    ['Sí, los seis caben en el mismo grupo.', 'No, los grupos son de 2 a 5 personas.'],
+    ['Nein, zu zweit seid ihr schon voll.', 'Ja, ihr könnt noch jemanden dazunehmen.'],
+    ['Nope.', 'Yes, that is fine.'],
+  ] as const) assert.ok(!switched(before, after), after);
 });
 
 test('new words that can not be trusted are asked for once more, with the reason, then left to the caller', async () => {
