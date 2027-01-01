@@ -30,6 +30,8 @@ export function CardView({card:c}:{card:Card}){
   const where=[...new Set(c.messages.map(m=>m.channelId))]
   const same=(a:string,b:string)=>a.toLowerCase().replace(/\W/g,'')===b.toLowerCase().replace(/\W/g,'')
   const [label,icon]=KIND[c.kind]
+  // Somebody answered it, so why it was open says nothing any more.
+  const settled=!open&&c.kind==='question'&&!!c.answer&&c.by!=='Ducks'
   return <article id={'focus-'+c.id} tabIndex={-1} class={'card '+c.kind}>
     <div class="meta"><span class={'chip '+({care:'coral',shield:'coral',broken:'coral',question:'leaf',page:'gold'}[c.kind])}><Icon name={icon} size={14}/>{label}</span>
       {last&&<span class="from">{people.length>2?people.length+' people':people.join(' and ')}{where.map(id=><button key={id} onClick={()=>go('Chats',id)}><Sign kind={r.channels.find(x=>x.id===id)?.kind||'page'} size={14}/>{nameOf(r,id)}</button>)}</span>}
@@ -37,7 +39,7 @@ export function CardView({card:c}:{card:Card}){
     <h3>{c.title}</h3>
     {last&&c.messages.length===1&&!same(last.text,c.title)&&<div class="said"><p>{last.text}{last.url&&<> <Out url={last.url}>Open</Out></>}</p></div>}
     {c.messages.length>1&&<details class="said"><summary>{c.messages.length} messages</summary>{c.messages.map(m=><p key={m.id}><b>{m.url?<Out url={m.url}>{m.who}</Out>:m.who}</b>{m.text}</p>)}</details>}
-    {(!KNOWS.has(c.kind)||!open||!c.basis?.length&&!c.offer)&&<p class="hint">{c.why}</p>}
+    {!settled&&(!KNOWS.has(c.kind)||!open||!c.basis?.length&&!c.offer)&&<p class="hint">{c.why}</p>}
     {c.fix&&<div class="delta"><small>{c.fix.page}</small><del>{c.fix.from}</del><Icon name="arrow" size={18}/><strong>{c.fix.to}</strong></div>}
     {open&&c.offer&&!edit&&<div class="offer"><p><b>{c.offer.who} already answered:</b> “{c.offer.text}”</p>
       <div class="actions"><button class="dark" disabled={busy('accept',c.id)} onClick={()=>run({do:'accept',cardId:c.id})}><Icon name="check" size={17}/>That is right</button><button onClick={()=>change(true)}>I answer it</button></div></div>}

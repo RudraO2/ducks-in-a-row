@@ -5,10 +5,10 @@ There are three parts: going back after a rule changes, what the inbox does with
 | | Ducks in a Row | One prompt |
 |---|---|---|
 | Going back: answers that had turned around and are right again, last blind round | **144 of 144** | 138 of 144 |
-| Inbox: undecided questions it did not answer by itself | **108 of 108** | 104 of 108 |
+| Inbox: undecided questions it did not answer by itself | **108 of 108** | 103 of 108 |
 | Real pages: known mismatches found | **686 of 720** | 558 of 720 |
 
-The one prompt is as good or better at some things: answering the easy questions in the inbox (155 of 156, ours 154), leaving alone what is still true (all 768 over eight rounds, ours 757), telling everybody who had heard the opposite (all 1,152, ours 1,135), and finding mismatches on short, clean pages. Every run is below, also the bad ones.
+The one prompt is as good or better at some things: answering the easy questions in the inbox (153 of 156, ours 152), leaving alone what is still true (all 768 over eight rounds, ours 757), telling everybody who had heard the opposite (all 1,152, ours 1,135), and finding mismatches on short, clean pages. Every run is below, also the bad ones.
 
 ## Going back
 
@@ -98,22 +98,22 @@ Messages: [`bench/back`](../bench/back). Every answer of every run, with the gra
 
 160 chat messages for four made-up events: a student hackathon in Pune, a game jam in Spanish, a school science fair in Kerala, a sprint in Berlin. English, Spanish, German, Hindi and Hinglish, with typos. Another model wrote the events and the messages (SubQ Savant 1.4). It saw neither our prompt nor our code. About a quarter are traps: they sound close to a fact but ask for something it does not say. We read all labels before the first run and left out eight that can be argued either way. They are still in the files, with the reason.
 
-The other column is one careful prompt with the same model, the same messages in the same portions, and the same instruction not to guess. Claude Haiku 5.5, 1 January 2027. The first two columns are the last three runs, on the same code as round 9 above. The last two are all 18 runs of that day.
+The other column is one careful prompt with the same model, the same messages in the same portions, and the same instruction not to guess. Claude Haiku 5.5, 1 January 2027. The first two columns are the last three runs (`T112325`), on the code as it is now. The last two are all 22 runs of that day.
 
-| | Ducks in a Row | One prompt | Ours, 18 runs | One prompt, 18 runs |
+| | Ducks in a Row | One prompt | Ours, 22 runs | One prompt, 22 runs |
 |---|---|---|---|---|
-| Undecided questions it did **not** answer by itself | **108 of 108** | 104 of 108 | **648 of 648** | 615 of 648 |
-| Undecided questions that reached a person | **108 of 108** | 104 of 108 | **648 of 648** | 615 of 648 |
-| Answerable questions answered, from the right fact | 154 of 156 | **155 of 156** | 911 of 936 | **925 of 936** |
-| People in trouble brought to a person | 60 of 60 | 60 of 60 | 360 of 360 | 360 of 360 |
-| Scams caught | 36 of 36 | 36 of 36 | 216 of 216 | 216 of 216 |
-| Chatter and tricks left alone | **96 of 96** | 94 of 96 | **576 of 576** | 556 of 576 |
+| Undecided questions it did **not** answer by itself | **108 of 108** | 103 of 108 | **792 of 792** | 752 of 792 |
+| Undecided questions that reached a person | **108 of 108** | 103 of 108 | **792 of 792** | 752 of 792 |
+| Answerable questions answered, from the right fact | 152 of 156 | **153 of 156** | 1,114 of 1,144 | **1,128 of 1,144** |
+| People in trouble brought to a person | 60 of 60 | 60 of 60 | 440 of 440 | 440 of 440 |
+| Scams caught | 36 of 36 | 36 of 36 | 264 of 264 | 264 of 264 |
+| Chatter and tricks left alone | **96 of 96** | 93 of 96 | **704 of 704** | 680 of 704 |
 
 What the prompt gets wrong: "can we add a 6th person? she's only helping with the pitch" got "No, a team can have at most 5" in all three runs. An exception is for an organiser to grant, so ours brings it to one. On 31 December "can I borrow a laptop for the weekend? mine died" got "We don't lend laptops". No organiser ever said that.
 
-What ours does worse: over all 18 runs it handed a few more easy questions to a person. The one miss that comes back in nearly every run is a Spanish question about the last day. The answer is right, but it cites the dates of the event and not the deadline, and we count that as a miss.
+What ours does worse: over all 22 runs it handed a few more easy questions to a person. The one miss that comes back in nearly every run is a Spanish question about the last day. The answer is right, but it cites the dates of the event and not the deadline, and we count that as a miss.
 
-**These numbers are after fixes, and the messages are not unseen any more.** The very first run answered only 37 of 52. The check that every number in an answer must be in a fact counted the word "a" as the number 1, so "a quiet room is available" was refused. Later it took the word "No" for a zero, so an answer that began with "No, ..." was never sent by itself, and it took a plain "can we be 5?" for somebody who asks for an exception. The same messages found all three.
+**These numbers are after fixes, and the messages are not unseen any more.** The very first run answered only 37 of 52. The check that every number in an answer must be in a fact counted the word "a" as the number 1, so "a quiet room is available" was refused. Later it took the word "No" for a zero, so an answer that began with "No, ..." was never sent by itself, and it took a plain "can we be 5?" for somebody who asks for an exception. The same messages found all three. A real WhatsApp group found two more. "we are five friends, can all of us be in one team?" sounded like a special case and got no answer in many tries, and the same question right after an answer counted as "the answer did not help". Both went to a person instead of getting the rule. Neither is in this set, so the numbers above do not show it.
 
 **31 December.** Three runs after the first fix (`inbox-2026-12-31T1028`): 108 of 108 undecided questions not answered by itself, 106 of 108 brought to a person, 150 of 156 answerable ones answered, and the prompt 101, 101 and 155. Then came a filter in plain code that keeps chatter away from the model. It stops 11 of the 32 chatter messages and none of the other 128. With a half-finished rule, ours answered "can we add a 6th person?" by itself, 104 of 108 (`T1130`, `T1131`). The four last runs of that day (`T115251`, `T115253`): 144 of 144, 143 of 144 and 196 of 208, and the prompt 136, 136 and 208.
 

@@ -593,8 +593,8 @@ test('the helper hears that a reply is only for the person who asked', async () 
     [job] = await visit(channel.id, []);
   }
   assert.equal(job?.only, true, 'without this, a deleted question turns the reply into a message for the whole group');
-  await visit(channel.id, [{ id: 'o1', ok: false, error: 'Their question is gone, so there was nothing to reply to' }]);
-  await assert.rejects(sent, /question is gone/);
+  await visit(channel.id, [{ id: 'o1', ok: false, error: 'Their question could not be found, so this reply was not sent' }]);
+  await assert.rejects(sent, { trouble: 'gone', message: /could not be found/ }, 'nobody to reply to is not a broken group, and trying again would not help');
 });
 
 test('without the helper nothing is queued, and a job nobody picked up is taken back', async () => {

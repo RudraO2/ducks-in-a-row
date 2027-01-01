@@ -159,10 +159,10 @@ On the facts alone the two are about even. The prompt slips on the language of t
 
 | | Ducks in a Row | One careful prompt |
 |---|---|---|
-| Undecided questions it did not answer by itself | **108 of 108** | 104 of 108 |
-| Answerable questions answered, from the right fact | 154 of 156 | **155 of 156** |
+| Undecided questions it did not answer by itself | **108 of 108** | 103 of 108 |
+| Answerable questions answered, from the right fact | 152 of 156 | **153 of 156** |
 | People in trouble brought to a person | 60 of 60 | 60 of 60 |
-| Chatter and tricks left alone | **96 of 96** | 94 of 96 |
+| Chatter and tricks left alone | **96 of 96** | 93 of 96 |
 
 Somebody wanted to add a sixth person who only helps with the pitch. The single prompt said no, all three times. That is for an organiser to decide, so ours asks. The price is a few easy questions that land on your desk too.
 

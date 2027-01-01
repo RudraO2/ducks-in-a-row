@@ -44,7 +44,7 @@ interface Kept {
   paused: boolean;
   /** Messages we sent, by job: never the same job twice. */
   sent: { job: string; id: string; at: number; jid: string; text: string; gone?: true }[];
-  /** Messages the desk got, so that an answer can still go under them after a restart. */
+  /** Messages the desk got, so that an answer can still go under them after a restart, or after the group was off for a night. */
   heard: { id: string; jid: string; from?: string; mine?: true; text: string }[];
   /** Our polls. `message` holds the secret that opens the votes, so it stays here. Who voted for what stays here too. */
   polls: { id: string; jid: string; at: number; options: string[]; message: string; votes: Record<string, number[]>; told?: string }[];
@@ -231,6 +231,8 @@ async function connect(): Promise<void> {
       groups.clear();
       listed = false;
       recent.clear();
+      kept.heard = [];
+      keep();
       say('This computer was unlinked on the phone. Scan the new code to link it again');
       tries = 0;
     }
@@ -302,7 +304,7 @@ async function work(link: Link, job: Job): Promise<Result> {
       return { id, ok: true, remoteId: sent.key.id };
     }
     const quoted = original(job.target);
-    if (job.only && !quoted) return no('Their question is gone, so there was nothing to reply to');
+    if (job.only && !quoted) return no('Their question could not be found, so this reply was not sent');
     await sock.sendPresenceUpdate('composing', jid).catch(() => undefined);
     await pause(gap(text.length));
     const sent = await sock.sendMessage(jid, { text }, quoted ? { quoted } : {});
@@ -388,7 +390,6 @@ async function serve(link: Link): Promise<void> {
 
 function off(link: Link): void {
   kept.on = kept.on.filter((l) => l !== link);
-  kept.heard = kept.heard.filter((h) => h.jid !== link.jid);
   waiting.delete(link);
   arrived.delete(link);
   keep();
