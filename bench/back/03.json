@@ -1,0 +1,382 @@
+{
+  "title": "Bracken Loop Runners",
+  "about": "A neighbourhood running club in Bristol holds guided trail runs for beginners.",
+  "zone": "Europe/London",
+  "facts": [
+    {
+      "id": "group",
+      "topic": "Group bookings",
+      "question": "How many runners can I put on one booking?",
+      "value": "Up to 12 runners per booking",
+      "new": "Up to 16 runners per booking"
+    },
+    {
+      "id": "ticket",
+      "topic": "Run fee",
+      "question": "What does a guided run cost?",
+      "value": "£8 per runner",
+      "new": "£5 per runner"
+    },
+    {
+      "id": "meet",
+      "topic": "Meeting point",
+      "question": "Where does the group meet for the start?",
+      "value": "At the east gate of Alderwick Park",
+      "new": "At the west gate of Alderwick Park"
+    },
+    {
+      "id": "pets",
+      "topic": "Pet dogs",
+      "question": "Can pet dogs join the run?",
+      "value": "Pet dogs can run with us on a short lead",
+      "new": "Leave pet dogs at home, even if they're on a lead"
+    },
+    {
+      "id": "loop",
+      "topic": "Course length",
+      "question": "How far is one loop?",
+      "value": "5 km per loop",
+      "new": null
+    },
+    {
+      "id": "cutoff",
+      "topic": "Booking deadline",
+      "question": "When do bookings close for the autumn run?",
+      "value": "10 October 2027 at 5 pm UK time",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": null,
+      "asked": null,
+      "text": "Meet at the east gate of Alderwick Park. We're doing the usual 5 km loop.",
+      "states": [
+        "meet",
+        "loop"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Meet at the west gate of Alderwick Park. One loop is still 5 km."
+    },
+    {
+      "id": "m02",
+      "who": "Kit",
+      "asked": "can my terrier run with me on a short lead?",
+      "text": "Yes, just keep him on that short lead.",
+      "states": [
+        "pets"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Pet dogs cannot join the run, even on a short lead."
+    },
+    {
+      "id": "m03",
+      "who": "Ash",
+      "asked": "how many marshals are helping out?",
+      "text": "We've got 12 marshals.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Bea",
+      "asked": "i've only got a fiver, will that pay for my run?",
+      "text": "No, you'd need another three quid.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "£5 covers the full fee for one runner."
+    },
+    {
+      "id": "m05",
+      "who": "Alf",
+      "asked": "what's the most i can put on a single booking?",
+      "text": "A dozen runners, tops.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "One booking can cover up to 16 runners."
+    },
+    {
+      "id": "m06",
+      "who": "Stan",
+      "asked": "is the west gate of alderwick park the meeting spot?",
+      "text": "No, we meet on the other side at the east gate.",
+      "states": [
+        "meet"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Yes, the group meets at the west gate of Alderwick Park."
+    },
+    {
+      "id": "m07",
+      "who": "Gwen",
+      "asked": "is it five miles per lap?",
+      "text": "It's five kilometres per lap, easy mix-up!",
+      "states": [
+        "loop"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Rae",
+      "asked": "can i put all 14 of us on one bookng?",
+      "text": "No, you'd have to split that across bookings.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All 14 runners fit on one booking. The new limit is 16."
+    },
+    {
+      "id": "m09",
+      "who": "Mel",
+      "asked": "will a tenner cover just me?",
+      "text": "Yep, it's £8 each so you'll have £2 left.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "£10 covers one £5 entry and leaves £5."
+    },
+    {
+      "id": "m10",
+      "who": "Pat",
+      "asked": "is the east gate the right meeting point to send my lift?",
+      "text": "Yes, the group meets at the east gate of Alderwick Park.",
+      "states": [
+        "meet"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The east gate is the wrong meeting point. Send the driver to the west gate of Alderwick Park."
+    },
+    {
+      "id": "m11",
+      "who": "Ed",
+      "asked": "when's the last call for autumn bookings?",
+      "text": "Bookings close at 5 pm UK time on 10 October 2027.",
+      "states": [
+        "cutoff"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": null,
+      "asked": null,
+      "text": "If you're bringing your pet dog on the run, keep it on a short lead. Dogs are welcome that way 🐾",
+      "states": [
+        "pets"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Pet dogs cannot take part, even on a short lead."
+    },
+    {
+      "id": "m13",
+      "who": "Liv",
+      "asked": "does £12 cover me and my sister for one run each?",
+      "text": "No, for two of you it's sixteen pounds.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "£12 is enough for both runners. Two entries cost £10."
+    },
+    {
+      "id": "m14",
+      "who": "Ollie",
+      "asked": "my pup's tiny, can she come along if i use a short lead?",
+      "text": "Yes, she's welcome to run with us on a short lead.",
+      "states": [
+        "pets"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Even a small pet dog on a short lead cannot join the run."
+    },
+    {
+      "id": "m15",
+      "who": "Ali",
+      "asked": "was it the east gate where we met last year?",
+      "text": "It was, we met at the east gate last year.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m16",
+      "who": "Jen",
+      "asked": "where are we meeting? pin won't load",
+      "text": "At Alderwick Park, by the east gate.",
+      "states": [
+        "meet"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The meeting point is the west gate of Alderwick Park."
+    },
+    {
+      "id": "m17",
+      "who": "Rob",
+      "asked": "there's 16 names on my list, can i put them all on one booking?",
+      "text": "Afraid not, that's four too many for one booking.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All 16 runners can go on one booking."
+    },
+    {
+      "id": "m18",
+      "who": "Mo",
+      "asked": "will 11 of us fit on one booking?",
+      "text": "Yep, eleven fits easily.",
+      "states": [
+        "group"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Tess",
+      "asked": "is seven quid enough for a place?",
+      "text": "No, you're a pound short.",
+      "states": [
+        "ticket"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "£7 is enough for one £5 place."
+    },
+    {
+      "id": "m20",
+      "who": null,
+      "asked": null,
+      "text": "Autumn bookings close at 5 pm UK time on 10 October 2027. You can put up to twelve runners on one booking.",
+      "states": [
+        "group",
+        "cutoff"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Autumn bookings close at 5 pm UK time on 10 October 2027. One booking can include up to 16 runners."
+    },
+    {
+      "id": "m21",
+      "who": null,
+      "asked": null,
+      "text": "Has anyone picked up a grey glove from the benches?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Ben",
+      "asked": "my dog's on a short lead, can he run with the slow group?",
+      "text": "Yes, he's welcome on the run with a short lead.",
+      "states": [
+        "pets"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Pet dogs cannot join the run on a lead, even with the slow group."
+    },
+    {
+      "id": "m23",
+      "who": "Inez",
+      "asked": "what's the cost per person and how far is a loop again?",
+      "text": "Eight quid each, and one loop is 5 km.",
+      "states": [
+        "ticket",
+        "loop"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The fee is £5 per person. One loop is 5 km."
+    },
+    {
+      "id": "m24",
+      "who": "Cal",
+      "asked": "just checking, are we gathering by alderwick park's east gate before we set off?",
+      "text": "Yes, that's the gate to head for 👍",
+      "states": [
+        "meet"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The group gathers at the west gate of Alderwick Park, not the east gate."
+    },
+    {
+      "id": "m25",
+      "who": "Dot",
+      "asked": "how did the new shoes feel?",
+      "text": "Bit stiff at first, lovely by the end.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "Nell",
+      "asked": "got a 13th runner, can i add them to our booking of twelve?",
+      "text": "No, twelve fills the booking.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can add the thirteenth runner. A booking holds up to 16."
+    },
+    {
+      "id": "m27",
+      "who": "Will",
+      "asked": "can we squeeze 18 onto one booking?",
+      "text": "No, we can only take 12 per booking.",
+      "states": [
+        "group"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Eighteen runners still cannot share one booking. The maximum is 16."
+    },
+    {
+      "id": "m28",
+      "who": "Jules",
+      "asked": "are we still meeting somewhere in alderwick park?",
+      "text": "Yes, we're meeting at one of the park gates.",
+      "states": [
+        "meet"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

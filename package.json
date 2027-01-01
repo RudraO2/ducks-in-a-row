@@ -12,6 +12,7 @@
     "dev": "tsx watch --env-file=.env.local src/server/local.ts",
     "bots": "tsx --env-file=.env.local src/bots.ts",
     "bench:inbox": "tsx --env-file=.env.local bench/inbox.ts",
+    "bench:back": "tsx --env-file=.env.local bench/back.ts",
     "check": "tsx --env-file=.env.local src/cli.ts",
     "test": "node --import tsx --test \"src/**/*.test.ts\" \"bench/*.test.ts\"",
     "types": "tsc --noEmit"

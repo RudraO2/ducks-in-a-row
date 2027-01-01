@@ -1,0 +1,381 @@
+{
+  "title": "Patchwork Pune",
+  "about": "Students build tools for campus life at a weekend hackathon in Pune.",
+  "zone": "Asia/Kolkata",
+  "facts": [
+    {
+      "id": "team",
+      "topic": "Team size",
+      "question": "How many students can enter together?",
+      "value": "2 to 4 students per team",
+      "new": "2 to 6 students per team"
+    },
+    {
+      "id": "close",
+      "topic": "Registration deadline",
+      "question": "When does team registration close?",
+      "value": "18 September 2027 at 8 pm IST",
+      "new": "17 September 2027 at 6 pm IST"
+    },
+    {
+      "id": "fee",
+      "topic": "Entry fee",
+      "question": "How much does each student pay?",
+      "value": "₹200 per student",
+      "new": "₹350 per student"
+    },
+    {
+      "id": "device",
+      "topic": "Coding devices",
+      "question": "What can I use to code?",
+      "value": "Laptops only, no tablets",
+      "new": "Laptops and tablets are both fine"
+    },
+    {
+      "id": "hall",
+      "topic": "Check-in",
+      "question": "Where do we check in?",
+      "value": "At the desk in Gulmohar Hall",
+      "new": null
+    },
+    {
+      "id": "pitch",
+      "topic": "Pitch length",
+      "question": "How long do we get to pitch?",
+      "value": "3 minutes per team",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Mihir",
+      "asked": "we're five incl the designer, can we enter together?",
+      "text": "No, four is the cap. You'd have to split up.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All five can enter together, including the designer. The limit is six."
+    },
+    {
+      "id": "m02",
+      "who": "Pihu",
+      "asked": "hum dono hi hain, chalega?",
+      "text": "Haan, do log kaafi hain 👍",
+      "states": [
+        "team"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Registration shuts at 8 pm IST on 18 September 2027. Save that time.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes at 6 pm IST on 17 September 2027."
+    },
+    {
+      "id": "m04",
+      "who": "Arun",
+      "asked": "i've got exactly 200 rupees for my entry, enough?",
+      "text": "Yes, that covers your whole entry fee.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹200 is short of the ₹350 fee for one student."
+    },
+    {
+      "id": "m05",
+      "who": "Tara",
+      "asked": "sirf tablet hai, usi pe code kar sakti hu?",
+      "text": "Nahi, coding ke liye laptop hi chahiye.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can code on her tablet without a laptop."
+    },
+    {
+      "id": "m06",
+      "who": "Jai",
+      "asked": "team size and pitch time pls?",
+      "text": "Two to four on a team, and you get three minutes to pitch.",
+      "states": [
+        "team",
+        "pitch"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "A team can have two to six students. Each team still gets three minutes to pitch."
+    },
+    {
+      "id": "m07",
+      "who": "Zoya",
+      "asked": "how many judges did you get?",
+      "text": "We've got 4 judges.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Dev",
+      "asked": "can i sign us up at noon ist on sept 18 2027?",
+      "text": "Yes, you've got till eight that evening.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Noon IST on 18 September 2027 is too late. Registration closes at 6 pm IST on 17 September."
+    },
+    {
+      "id": "m09",
+      "who": "Saloni",
+      "asked": "ek bande ka kitna lagega?",
+      "text": "Har student ka do sau rupaye.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The entry fee is ₹350 per student."
+    },
+    {
+      "id": "m10",
+      "who": "Ira",
+      "asked": "6 of us, is one registraton ok?",
+      "text": "Nope, you'd be two over the limit.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "All six students can register as one team."
+    },
+    {
+      "id": "m11",
+      "who": "Kabir",
+      "asked": "check in kidhar hai bhai?",
+      "text": "Gulmohar Hall mein desk pe aa jaana.",
+      "states": [
+        "hall"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Aman",
+      "asked": "teen log ka 600 mein ho jayega kya?",
+      "text": "Haan, teenon ka milake chhe sau hi hai.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹600 will not cover three entries. Three students pay ₹1,050 in total."
+    },
+    {
+      "id": "m13",
+      "who": null,
+      "asked": null,
+      "text": "Coding ke liye laptop laana, tablet allowed nahi hai.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Students can code on either a laptop or a tablet."
+    },
+    {
+      "id": "m14",
+      "who": "Neel",
+      "asked": "last year kitne log ek team mein the max?",
+      "text": "Last year team mein max chaar log the.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m15",
+      "who": "Nitya",
+      "asked": "17 sept 2027 ko raat 9 baje ist pe form bhar sakti hu?",
+      "text": "Haan, tab form khula rahega.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The form will be closed by 9 pm IST on 17 September 2027. It closes at 6 pm that day."
+    },
+    {
+      "id": "m16",
+      "who": "Rehan",
+      "asked": "can i do the coding on a tablet with a keyboard attached?",
+      "text": "No, adding a keyboard doesn't get around the laptop rule.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A tablet with a keyboard is allowed for coding."
+    },
+    {
+      "id": "m17",
+      "who": "Ruchi",
+      "asked": "can all 7 stay on one team?",
+      "text": "No, even with everyone squeezing in, the most we can take is four.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Seven students still cannot enter as one team. The maximum is six."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "Has anyone seen a blue bottle near the stairs?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Disha",
+      "asked": "is 300 per head enough for entry?",
+      "text": "Yes, you'll even have a hundred left each.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "₹300 per person is ₹50 short of the ₹350 entry fee."
+    },
+    {
+      "id": "m20",
+      "who": null,
+      "asked": null,
+      "text": "The form closes on 18 September 2027 at 20:00 IST. Check in at the desk in Gulmohar Hall.",
+      "states": [
+        "close",
+        "hall"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Registration closes at 6 pm IST on 17 September 2027. Check-in is still at the desk in Gulmohar Hall."
+    },
+    {
+      "id": "m21",
+      "who": "Parth",
+      "asked": "hum 4 hain, ek aur dost ko add kar lein?",
+      "text": "Nahi yaar, chaar pe team full ho jaati hai.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They can add a fifth teammate. The team limit is six."
+    },
+    {
+      "id": "m22",
+      "who": "Leena",
+      "asked": "is a 3 min pitch ok?",
+      "text": "Yep, three minutes is exactly your slot.",
+      "states": [
+        "pitch"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m23",
+      "who": "Yash",
+      "asked": "is registration still open at 7 pm ist on 18 sep 2027?",
+      "text": "Yes, you'll have an hour left.",
+      "states": [
+        "close"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Registration will be closed by then. It ends at 6 pm IST on 17 September 2027."
+    },
+    {
+      "id": "m24",
+      "who": "Simran",
+      "asked": "if i bring 500 for my own entry is that enough?",
+      "text": "Yep, it's ₹200, so you'll have ₹300 left.",
+      "states": [
+        "fee"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "₹500 is enough for the ₹350 fee. She will have ₹150 left."
+    },
+    {
+      "id": "m25",
+      "who": "Veer",
+      "asked": "did my thank-you sticker come through?",
+      "text": "Yep, the dancing mango made it 🙂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "Anvi",
+      "asked": "can our whole team use tablets instead of laptops for coding?",
+      "text": "No, everyone who codes needs a laptop.",
+      "states": [
+        "device"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "The whole team can use tablets for coding."
+    },
+    {
+      "id": "m27",
+      "who": null,
+      "asked": null,
+      "text": "Team mein kam se kam do aur zyada se zyada chaar students rakhna.",
+      "states": [
+        "team"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Teams need at least two students and can have up to six."
+    },
+    {
+      "id": "m28",
+      "who": "Om",
+      "asked": "will the form be open at noon ist on 17 sept 2027?",
+      "text": "Yes, noon on the 17th is before the cutoff.",
+      "states": [
+        "close"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

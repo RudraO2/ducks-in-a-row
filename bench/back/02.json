@@ -1,0 +1,381 @@
+{
+  "title": "Jam del Farol de Papel",
+  "about": "A bilingual game jam in Bogotá brings first-time developers together to build games about light.",
+  "zone": "America/Bogota",
+  "facts": [
+    {
+      "id": "crew",
+      "topic": "Team size",
+      "question": "How many people can make one game together?",
+      "value": "Solo or in teams of up to 5",
+      "new": "Solo or in teams of up to 3"
+    },
+    {
+      "id": "upload",
+      "topic": "Upload deadline",
+      "question": "When do game uploads close?",
+      "value": "6 June 2027 at 6 pm Bogotá time",
+      "new": "7 June 2027 at 9 pm Bogotá time"
+    },
+    {
+      "id": "reuse",
+      "topic": "Existing gameplay code",
+      "question": "Can we use gameplay code we wrote before the jam?",
+      "value": "You can bring your own old gameplay code",
+      "new": "Write all gameplay code during the jam, even if the old code is yours"
+    },
+    {
+      "id": "clip",
+      "topic": "Trailer duration",
+      "question": "How long can our trailer be?",
+      "value": "One minute max",
+      "new": "Up to a minute and a half"
+    },
+    {
+      "id": "cost",
+      "topic": "Entry price",
+      "question": "How much does it cost to join?",
+      "value": "Free for everyone",
+      "new": null
+    },
+    {
+      "id": "room",
+      "topic": "Playtest venue",
+      "question": "Where is the in-person playtest?",
+      "value": "Sala Cometa, second floor",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Luz",
+      "asked": "voy sola, se puede?",
+      "text": "Sí, puedes hacer el juego tú sola.",
+      "states": [
+        "crew"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m02",
+      "who": "Emi",
+      "asked": "mi tráiler dura 1:15, lo puedo dejar así?",
+      "text": "No, te toca quitarle quince segundos.",
+      "states": [
+        "clip"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 75-second trailer can stay as it is. The limit is 90 seconds."
+    },
+    {
+      "id": "m03",
+      "who": null,
+      "asked": null,
+      "text": "Ojo, la subida de juegos cierra el 6 de junio de 2027 a las seis de la tarde, hora de Bogotá.",
+      "states": [
+        "upload"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Game uploads close at 9 pm Bogotá time on 7 June 2027."
+    },
+    {
+      "id": "m04",
+      "who": "Beto",
+      "asked": "somos 4 y ya tenemos nombre jaja, cabemos en un equipo?",
+      "text": "Sí, hasta les queda un cupo libre.",
+      "states": [
+        "crew"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Four people cannot enter together because the team limit is three."
+    },
+    {
+      "id": "m05",
+      "who": "May",
+      "asked": "can we use the jumping code i wrote for my old game?",
+      "text": "Yes, it's your own gameplay code, so you can bring it over.",
+      "states": [
+        "reuse"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They cannot reuse the old jumping code. All gameplay code must be written during the jam."
+    },
+    {
+      "id": "m06",
+      "who": "Hugo",
+      "asked": "cuántos juegos probaste en la jam pasada?",
+      "text": "Probé cinco en la edición pasada.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m07",
+      "who": "Nico",
+      "asked": "would a two minute trailer fit?",
+      "text": "No, the longest trailer we accept is one minute.",
+      "states": [
+        "clip"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Two minutes is still too long. Cut the trailer to 90 seconds or less."
+    },
+    {
+      "id": "m08",
+      "who": "Sol",
+      "asked": "puedo subir el juego el 7 de junio de 2027 al mediodía hora de bogotá?",
+      "text": "No, para entonces ya se habrá cerrado la subida.",
+      "states": [
+        "upload"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They can upload at noon Bogotá time on 7 June 2027. Uploads close at 9 pm that day."
+    },
+    {
+      "id": "m09",
+      "who": "Paz",
+      "asked": "how much to enter if it's my first jam?",
+      "text": "It's free, same as for everyone else.",
+      "states": [
+        "cost"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m10",
+      "who": null,
+      "asked": null,
+      "text": "Teams can have up to five people. Playtesting is upstairs on the second floor in Sala Cometa.",
+      "states": [
+        "crew",
+        "room"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Teams can have up to three people. Playtesting is still in Sala Cometa on the second floor."
+    },
+    {
+      "id": "m11",
+      "who": "Mar",
+      "asked": "hice un sistema de combate antes de la jam, ¿puedo usar ese código mío?",
+      "text": "Sí, si lo escribiste tú, úsalo sin problema.",
+      "states": [
+        "reuse"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She cannot use combat code written before the jam, even her own."
+    },
+    {
+      "id": "m12",
+      "who": "Alex",
+      "asked": "can i submit a 90 sec trailer without trimming it?",
+      "text": "Nope, that's half a minute over.",
+      "states": [
+        "clip"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 90-second trailer is allowed without trimming."
+    },
+    {
+      "id": "m13",
+      "who": "Teo",
+      "asked": "a qué hora cierran las entregas? se me perdió el aviso",
+      "text": "El 6 de junio de 2027 a las 18:00, hora de Bogotá.",
+      "states": [
+        "upload"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Submissions close at 9 pm Bogotá time on 7 June 2027."
+    },
+    {
+      "id": "m14",
+      "who": "Ivy",
+      "asked": "anyone got a spare usb cable?",
+      "text": "I've got one in my bag 🙂",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m15",
+      "who": "Wes",
+      "asked": "five of us made one game, can we enter as a team?",
+      "text": "Yes, five is just within the limit.",
+      "states": [
+        "crew"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five people cannot enter as one team. The limit is three."
+    },
+    {
+      "id": "m16",
+      "who": null,
+      "asked": null,
+      "text": "La inscripción es gratis y pueden reutilizar código de jugabilidad propio de antes de la jam.",
+      "states": [
+        "reuse",
+        "cost"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Entry is free. All gameplay code must be written during the jam."
+    },
+    {
+      "id": "m17",
+      "who": "Dani",
+      "asked": "can i upload at 8pm bogotá time on june 6 2027?",
+      "text": "No, that's two hours too late.",
+      "states": [
+        "upload"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "An upload at 8 pm Bogotá time on 6 June 2027 is allowed. The deadline is 9 pm the following day."
+    },
+    {
+      "id": "m18",
+      "who": "Cris",
+      "asked": "el video quedó en 58 segundos, ¿cabe?",
+      "text": "Sí, 58 segundos está bien.",
+      "states": [
+        "clip"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Isa",
+      "asked": "ya somos tres, podemos sumar a otra artista?",
+      "text": "Sí, con ella serían cuatro y caben.",
+      "states": [
+        "crew"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They cannot add a fourth teammate. Three is the maximum."
+    },
+    {
+      "id": "m20",
+      "who": "Ren",
+      "asked": "somos seis, entramos juntos?",
+      "text": "No, el tope es de cinco por equipo.",
+      "states": [
+        "crew"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Six is still too many for one team. The maximum is three."
+    },
+    {
+      "id": "m21",
+      "who": null,
+      "asked": null,
+      "text": "¿Alguien encontró unas gafas al lado del proyector?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Jo",
+      "asked": "is 61 seconds ok for the trailer? wanna keep that last second of credits",
+      "text": "No, even one second over a minute is too much.",
+      "states": [
+        "clip"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A 61-second trailer is fine. The maximum is 90 seconds."
+    },
+    {
+      "id": "m23",
+      "who": null,
+      "asked": null,
+      "text": "Un minuto de tope para el tráiler, contando los créditos.",
+      "states": [
+        "clip"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The trailer can run up to 90 seconds including the credits."
+    },
+    {
+      "id": "m24",
+      "who": "Fede",
+      "asked": "puedo copiar de mi juego viejo el código que escribí para mover al personaje?",
+      "text": "Sí, puedes reutilizar tu propio código de movimiento.",
+      "states": [
+        "reuse"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "He cannot copy old character movement code. He must write it during the jam."
+    },
+    {
+      "id": "m25",
+      "who": "Noa",
+      "asked": "where do we go to test the games in person?",
+      "text": "Sala Cometa on the second floor.",
+      "states": [
+        "room"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "Ana",
+      "asked": "el 7 de junio de 2027 a las 8 de la noche en bogotá todavía puedo subirlo?",
+      "text": "No, la entrega cierra el día anterior.",
+      "states": [
+        "upload"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can upload at 8 pm Bogotá time on 7 June 2027. Submissions close an hour later."
+    },
+    {
+      "id": "m27",
+      "who": "Fran",
+      "asked": "is june 5 2027 at noon bogotá time early enough to submit?",
+      "text": "Yes, the cutoff is 6 pm Bogotá time on June 6, 2027.",
+      "states": [
+        "upload"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Noon on 5 June 2027 is early enough. The deadline is 9 pm Bogotá time on 7 June 2027."
+    },
+    {
+      "id": "m28",
+      "who": "Santi",
+      "asked": "cuánto duraba el tráiler ganador del año pasado?",
+      "text": "Duraba un minuto justo.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}

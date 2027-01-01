@@ -1,0 +1,381 @@
+{
+  "title": "Klangfenster Studio",
+  "about": "A bilingual university seminar in Leipzig teaches students to make short audio documentaries.",
+  "zone": "Europe/Berlin",
+  "facts": [
+    {
+      "id": "authors",
+      "topic": "Project credits",
+      "question": "How many students can submit one project together?",
+      "value": "Work alone or in pairs",
+      "new": "Groups of two or three only"
+    },
+    {
+      "id": "runtime",
+      "topic": "Documentary length",
+      "question": "How long should the finished piece be?",
+      "value": "4 to 6 minutes, inclusive",
+      "new": "3 to 5 minutes, inclusive"
+    },
+    {
+      "id": "format",
+      "topic": "Audio file type",
+      "question": "What file types can we submit?",
+      "value": "WAV or MP3",
+      "new": "WAV only"
+    },
+    {
+      "id": "due",
+      "topic": "Final submission",
+      "question": "When is the final piece due?",
+      "value": "12 February 2028 at 16:00 Leipzig time",
+      "new": "14 February 2028 at 12:00 noon Leipzig time"
+    },
+    {
+      "id": "studio",
+      "topic": "Listening session",
+      "question": "Where is the listening session?",
+      "value": "Room 6 in the Lindenbau",
+      "new": null
+    },
+    {
+      "id": "kit",
+      "topic": "Recorder hire",
+      "question": "How much does it cost to borrow a recorder?",
+      "value": "€4 per day",
+      "new": null
+    }
+  ],
+  "messages": [
+    {
+      "id": "m01",
+      "who": "Jule",
+      "asked": "kann ich die doku auch allein abgeben?",
+      "text": "Ja, du kannst sie alleine einreichen.",
+      "states": [
+        "authors"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Solo submissions are no longer allowed. Each project needs two or three students."
+    },
+    {
+      "id": "m02",
+      "who": null,
+      "asked": null,
+      "text": "Die fertige Doku muss mindestens vier und darf höchstens sechs Minuten lang sein.",
+      "states": [
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The finished documentary must run between three and five minutes, inclusive."
+    },
+    {
+      "id": "m03",
+      "who": "Emil",
+      "asked": "wo hören wir uns die beiträge an?",
+      "text": "Im Lindenbau, Raum 6.",
+      "states": [
+        "studio"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m04",
+      "who": "Kira",
+      "asked": "can i hand mine in at 10 am leipzig time on feb 14 2028?",
+      "text": "No, submissions close on the 12th.",
+      "states": [
+        "due"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A submission at 10 am Leipzig time on 14 February 2028 is allowed. The deadline is noon that day."
+    },
+    {
+      "id": "m05",
+      "who": "Lutz",
+      "asked": "unser stück ist 5:40 lang, geht das noch?",
+      "text": "Ja, ihr habt sogar noch zwanzig Sekunden Luft.",
+      "states": [
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Five minutes and forty seconds is too long. Cut at least 40 seconds to meet the five-minute maximum."
+    },
+    {
+      "id": "m06",
+      "who": "Ida",
+      "asked": "welche dateitypen gehen und wo ist die hörrunde?",
+      "text": "WAV und MP3 sind beide okay. Wir hören die Stücke in Raum 6 im Lindenbau.",
+      "states": [
+        "format",
+        "studio"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Only WAV files are accepted. The listening session is in room 6 in the Lindenbau."
+    },
+    {
+      "id": "m07",
+      "who": "Mina",
+      "asked": "how many mics did you take on that field trip?",
+      "text": "We took four mics.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m08",
+      "who": "Jon",
+      "asked": "could three of us submit one piece together?",
+      "text": "No, pairs are the biggest group we take.",
+      "states": [
+        "authors"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Three students can submit one piece together."
+    },
+    {
+      "id": "m09",
+      "who": null,
+      "asked": null,
+      "text": "Final pieces are due by 4 pm Leipzig time on 12 February 2028. Please mark that in your calendars.",
+      "states": [
+        "due"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The final piece is due by noon Leipzig time on 14 February 2028."
+    },
+    {
+      "id": "m10",
+      "who": "Nele",
+      "asked": "reicht eine mp3 als abgabe?",
+      "text": "Ja, eine MP3 reicht völlig.",
+      "states": [
+        "format"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "An MP3 is no longer accepted. Submit a WAV file."
+    },
+    {
+      "id": "m11",
+      "who": "Finn",
+      "asked": "our final cut runs exactly 5 mins, is that ok?",
+      "text": "Yes, five minutes is within the range.",
+      "states": [
+        "runtime"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m12",
+      "who": "Sam",
+      "asked": "is a three and a half minute piece long enough?",
+      "text": "No, it needs another thirty seconds.",
+      "states": [
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Three and a half minutes is long enough. The minimum is three minutes."
+    },
+    {
+      "id": "m13",
+      "who": "Enno",
+      "asked": "können wir zu viert eine gemeinsame doku einreichen?",
+      "text": "Nein, mehr als zwei Leute pro Doku gehen leider nicht.",
+      "states": [
+        "authors"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Four students still cannot submit one piece together. The maximum is three."
+    },
+    {
+      "id": "m14",
+      "who": "Ada",
+      "asked": "kann ich am 13. februar 2028 um 18 uhr leipziger zeit noch abgeben?",
+      "text": "Nein, da ist die Frist schon vorbei.",
+      "states": [
+        "due"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "She can submit at 6 pm Leipzig time on 13 February 2028. The deadline is noon the next day."
+    },
+    {
+      "id": "m15",
+      "who": "Bela",
+      "asked": "was kostet mich der recorder für einen tag?",
+      "text": "Vier Euro pro Tag.",
+      "states": [
+        "kit"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m16",
+      "who": "Lou",
+      "asked": "is 7 minutes too long?",
+      "text": "Yep, six minutes is the upper limit.",
+      "states": [
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Seven minutes is still too long. The maximum is five minutes."
+    },
+    {
+      "id": "m17",
+      "who": "Leo",
+      "asked": "would you accept an mp3 export instead of wav?",
+      "text": "Yes, either file type works.",
+      "states": [
+        "format"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "An MP3 export is no longer accepted. The submission must be a WAV file."
+    },
+    {
+      "id": "m18",
+      "who": null,
+      "asked": null,
+      "text": "Hat jemand den Adapter vom Schnittplatz mitgenommen?",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m19",
+      "who": "Mara",
+      "asked": "wir sind schon zu zweit, können wir noch wen dazunehmen?",
+      "text": "Nein, zu zweit seid ihr schon voll.",
+      "states": [
+        "authors"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "They can add a third student to their pair."
+    },
+    {
+      "id": "m20",
+      "who": null,
+      "asked": null,
+      "text": "You can work alone or with one partner. Recorder hire is €4 a day.",
+      "states": [
+        "authors",
+        "kit"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "Students must work in groups of two or three. Recorder hire is €4 a day."
+    },
+    {
+      "id": "m21",
+      "who": "Anke",
+      "asked": "wie lang war dein stück letztes semester?",
+      "text": "Letztes Semester waren es bei mir genau sechs Minuten.",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m22",
+      "who": "Benno",
+      "asked": "passt das wenn die doku genau sechs minuten dauert?",
+      "text": "Ja, sechs Minuten sind gerade noch okay.",
+      "states": [
+        "runtime"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "Six minutes is too long. The piece must be cut to five minutes or less."
+    },
+    {
+      "id": "m23",
+      "who": "Kim",
+      "asked": "what's the exact deadline again? got two dates in my notes",
+      "text": "It's 16:00 Leipzig time on 12 February 2028.",
+      "states": [
+        "due"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "The deadline is 12 noon Leipzig time on 14 February 2028."
+    },
+    {
+      "id": "m24",
+      "who": "Toni",
+      "asked": "geht der 12. februar 2028 um 17 uhr leipziger zeit noch für die abgabe?",
+      "text": "Nein, dann bist du eine Stunde zu spät.",
+      "states": [
+        "due"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A submission at 5 pm Leipzig time on 12 February 2028 is allowed. The deadline is noon on 14 February."
+    },
+    {
+      "id": "m25",
+      "who": "Pia",
+      "asked": "kann ich die wav direkt abgeben?",
+      "text": "Klar, WAV passt 👍",
+      "states": [
+        "format"
+      ],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    },
+    {
+      "id": "m26",
+      "who": "Leni",
+      "asked": "can i send a flac file?",
+      "text": "No, we only accept WAV and MP3 files.",
+      "states": [
+        "format"
+      ],
+      "now": "wrong",
+      "turned": false,
+      "truth": "FLAC is still unsupported. Export the piece as WAV."
+    },
+    {
+      "id": "m27",
+      "who": "Oskar",
+      "asked": "i'm working on my own, can i submit with just my name on it?",
+      "text": "Yes, solo projects are fine.",
+      "states": [
+        "authors"
+      ],
+      "now": "wrong",
+      "turned": true,
+      "truth": "A solo project cannot be submitted. He needs one or two teammates."
+    },
+    {
+      "id": "m28",
+      "who": "Edda",
+      "asked": "did you hear that tram in my recording too?",
+      "text": "Yep, right after the laugh 😄",
+      "states": [],
+      "now": "fine",
+      "turned": false,
+      "truth": "Still true."
+    }
+  ]
+}
